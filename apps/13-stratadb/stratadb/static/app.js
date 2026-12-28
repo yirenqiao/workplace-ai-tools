@@ -1,4 +1,4 @@
-import { act, api, confirmBox, day, el, gb, lang, num, report, t, tidy, toast, when, whenCalm, yen } from "/ui/core.js";
+import { act, api, confirmBox, currency, day, el, gb, lang, locale, money, num, report, t, tidy, toast, when, whenCalm } from "/ui/core.js";
 import { refreshStatus, reload, startApp } from "/ui/shell.js";
 import { answerBody, answerParts, follow, sourceList } from "/ui/answer.js";
 import { levelTag, setupProgress, startSetup } from "/ui/ai.js";
@@ -8,17 +8,18 @@ const put = (path, body) => api(path, { method: "PUT", body });
 const post = (path, body = {}) => api(path, { method: "POST", body });
 const drop = (path) => api(path, { method: "DELETE" });
 const comma = (list) => list.join(t("common.comma"));
-const money = (v) => v > 0 && v < 10 ? t("money.yen", { n: num(v, 2) }) : yen(Math.round(v));
+/** One answer costs less than a penny: then with two digits that count. */
+const cost = (v) => v > 0 && v < .1 ? new Intl.NumberFormat(locale(), { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumSignificantDigits: 2 }).format(v) : money(v);
 const tag = (tone, ...text) => el(`span.tag.${tone}`, ...text);
 const sample = () => tag("plain", t("sample.tag"));
 const dollars = (v) => `$${num(v, 3)}`;
 const appName = (id) => t(`app_name.${id}`);
-const ago = (iso) => { const n = Math.round((new Date(new Date().toDateString()) - new Date(new Date(iso).toDateString())) / 864e5); return n < 1 ? t("ago.today") : t("ago.days", { n: num(n) }); };
-/** The words that are only in one of the two questions are marked. Chinese is compared by characters. */
+const ago = (iso) => { const n = Math.round((new Date(new Date().toDateString()) - new Date(new Date(iso).toDateString())) / 864e5); return n < 1 ? t("ago.today") : n === 1 ? t("ago.yesterday") : t("ago.days", { n: num(n) }); };
+/** The words that are only in one of the two questions are marked: whole words, and in Japanese and Chinese also a few characters. */
 function marked(text, words) {
   const found = words.filter((w) => w && text.toLowerCase().includes(w.toLowerCase())).sort((a, b) => b.length - a.length);
   if (!found.length) return [text];
-  const any = new RegExp(`(${found.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  const any = new RegExp(`(${found.map((w) => { const plain = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return /^\w.*\w$|^\w$/.test(w) ? `\\b${plain}\\b` : plain; }).join("|")})`, "gi");
   return text.split(any).map((p, i) => i % 2 ? el("mark.diff", p) : p);
 }
 const why = (r) => t(r.kind === "near" ? "held.near" : `held.${r.how}`);
@@ -26,17 +27,17 @@ const spare = (e) => e.spare ? t(`engine.${e.spare}`) : "";
 
 // ---------------------------------------------------------------- how much was saved
 async function homePage() {
-  const d = await api("/api/overview"), s = d.saved, top = Math.max(...s.days.map((x) => x.yen), .01);
+  const d = await api("/api/overview"), s = d.saved, top = Math.max(...s.days.map((x) => x.amount), .0001);
   const formula = el("details.panel", el("summary", el("b", t("home.formula"))), el(".stack", { style: "margin-top:10px" },
-    el("p.formula", t("home.formula_text", { rate: num(s.rate, 2) })),
-    s.rows.length ? el(".scroll", el("table.mid", el("thead", el("tr", [["home.app"], ["home.model"], ["home.count", 1], ["home.in", 1], ["home.out", 1], ["home.price", 1], ["home.yen", 1]].map(([k, n]) => el(n ? "th.num" : "th", t(k))))), el("tbody", s.rows.map((r) => el("tr", el("td", appName(r.app)), el("td", r.model),
-      el("td.num", num(r.count)), el("td.num", num(r.in)), el("td.num", num(r.out)), el("td.num", `${dollars(r.price.in)} / ${dollars(r.price.out)}`), el("td.num", el("b", money(r.yen))))), el("tr", el("td", { colSpan: 6 }, el("b", t("home.total"))), el("td.num", el("b", money(s.yen))))))) : null,
-    s.rows[0] && el("p.small", t("home.example", { in: num(s.rows[0].in), out: num(s.rows[0].out), pin: num(s.rows[0].price.in, 3), pout: num(s.rows[0].price.out, 3), rate: num(s.rate, 2), yen: money(s.rows[0].yen) })),
-    s.rows.some((r) => r.guessed) && el("p.small.muted", t("home.guessed")), el("p.small.muted", t("home.rules")), el(".row", el("a.button", { href: "#connect" }, t("home.change")), s.rows.length > 0 && el("a.button", { href: "/api/saved.csv", download: "" }, t("home.csv")))));
-  const chart = el("div", el(".daybars", { role: "img", "aria-label": t("home.chart") }, s.days.map((x) => el(`i${x.yen ? "" : ".none"}`, { style: `height:${Math.max(1, x.yen / top * 100)}%`, title: `${day(x.day)}${t("common.colon")}${money(x.yen)}` }))), el(".axis.small.muted", el("span", day(s.from)), el("span", t("home.chart")), el("span", day(s.to))));
+    el("p.formula", t("home.formula_text", { rate: num(s.rate, 3), currency: s.currency })),
+    s.rows.length ? el(".scroll", el("table.mid", el("thead", el("tr", [["home.app"], ["home.model"], ["home.count", 1], ["home.in", 1], ["home.out", 1], ["home.price", 1], ["home.saved", 1]].map(([k, n]) => el(n ? "th.num" : "th", t(k))))), el("tbody", s.rows.map((r) => el("tr", el("td", appName(r.app)), el("td", r.model),
+      el("td.num", num(r.count)), el("td.num", num(r.in)), el("td.num", num(r.out)), el("td.num", `${dollars(r.price.in)} / ${dollars(r.price.out)}`), el("td.num", el("b", cost(r.amount))))), el("tr", el("td", { colSpan: 6 }, el("b", t("home.total"))), el("td.num", el("b", cost(s.amount))))))) : null,
+    s.rows[0] && el("p.small", t("home.example", { in: num(s.rows[0].in), out: num(s.rows[0].out), pin: num(s.rows[0].price.in, 3), pout: num(s.rows[0].price.out, 3), rate: num(s.rate, 3), saved: cost(s.rows[0].amount) })),
+    s.rows.some((r) => r.guessed) && el("p.small.muted", t("home.guessed")), el("p.small.muted", t("home.rules")), el(".row", el("a.button", { href: "#connect" }, t("home.change")), s.rows.length > 0 && el("a.button", { href: `/api/saved.csv?lang=${lang}`, download: "" }, t("home.csv")))));
+  const chart = el("div", el(".daybars", { role: "img", "aria-label": t("home.chart") }, s.days.map((x) => el(`i${x.amount ? "" : ".none"}`, { style: `height:${Math.max(1, x.amount / top * 100)}%`, title: `${day(x.day)}${t("common.colon")}${cost(x.amount)}` }))), el(".axis.small.muted", el("span", day(s.from)), el("span", t("home.chart")), el("span", day(s.to))));
   const held = d.held.filter((r) => r.kind !== "near").slice(0, 8);
   return el(".stack", { style: "gap:18px" }, el("p.lead", { style: "margin:0" }, t("home.lead"), " ", d.sample && sample()),
-    el("section.panel", el(".hero", el("div", el("h2", t("home.title")), el(".yen", money(s.yen)), el("p.small.muted", t("home.period", { from: day(s.from), to: day(s.to) }))), chart)),
+    el("section.panel", el(".hero", el("div", el("h2", t("home.title")), el(".amount", cost(s.amount)), el("p.small.muted", t("home.period", { from: day(s.from), to: day(s.to) }))), chart)),
     formula,
     el("section.panel", el(".facts", el("div", el("span.small.muted", t("home.hits")), el("b", t("home.times", { n: num(s.hits) })), el("span.small.muted", t("home.of", { n: num(s.asked), p: num(s.asked ? s.hits / s.asked * 100 : 0) }))),
       el("div", el("span.small.muted", t("home.waited")), el("b", t(s.waited < 90 ? "home.seconds" : "home.minutes", { n: num(s.waited < 90 ? s.waited : s.waited / 60) })), el("span.small.muted", t("home.waited_text"))),
@@ -54,7 +55,7 @@ function heldRow(r) {
 let last = { question: "", person: "staff" };
 async function askPage(arg) {
   if (info.people.includes(arg)) last.person = arg;
-  const box = el(".stack", { style: "gap:16px" }), out = el(".stack"), d = await api("/api/overview"), tries = d.sample ? info.tries[lang] || info.tries.en : [];
+  const box = el(".stack", { style: "gap:16px" }), out = el(".stack"), d = await api("/api/overview"), tries = d.sample ? await api(`/api/tries?lang=${lang}`) : [];
   const text = el("textarea", { rows: 2, maxLength: 1000, "aria-label": t("ask.question"), placeholder: t("ask.placeholder") }, last.question);
   const person = el("select", { "aria-label": t("ask.person") }, info.people.map((p) => el("option", { value: p, selected: p === last.person }, t(`person.${p}`))));
   const button = el("button.primary", { type: "button" }, t("ask.send"));
@@ -93,7 +94,7 @@ function oldCard(e, run, question) {
   const useful = el("button", { type: "button", onclick: act(async () => { await post(`/api/useful/${e.log}`); useful.setAttribute("aria-pressed", "true"); toast(t("ask.useful_done")); }) }, t("ask.useful"));
   card.append(el(".row.between", el(".row", tag("ok", t("ask.from_memory")), levelTag(e.level), e.sample && sample()), el("span.small.muted", t(`how.${e.how}`))),
     el(".body", answerBody(e.text, [], (n) => { const x = card.querySelector(`.source[data-n="${n}"]`); if (x) { x.parentElement.open = true; card.querySelectorAll(".source").forEach((s) => s.classList.toggle("on", s === x)); x.scrollIntoView({ block: "nearest" }); } })),
-    el("dl.was", el("dt", t("ask.day")), el("dd", el("b", when(e.asked_at)), ` ${t("ask.day_ago", { ago: ago(e.asked_at) })}`), el("dt", t("ask.first")), el("dd", e.question), e.question !== question ? [el("dt", t("ask.now")), el("dd", question)] : null, el("dt", t("ask.cost")), el("dd", e.saved === null ? t(e.place === "local" ? "ask.cost_local" : "ask.cost_unknown", { model: e.model }) : [el("b", money(e.saved)), ` ${t("ask.cost_text", { model: e.model, s: num(e.seconds, 1) })}`])),
+    el("dl.was", el("dt", t("ask.day")), el("dd", el("b", when(e.asked_at)), ` ${t("ask.day_ago", { ago: ago(e.asked_at) })}`), el("dt", t("ask.first")), el("dd", e.question), e.question !== question ? [el("dt", t("ask.now")), el("dd", question)] : null, el("dt", t("ask.cost")), el("dd", e.saved === null ? t(e.place === "local" ? "ask.cost_local" : "ask.cost_unknown", { model: e.model, zero: money(0) }) : [el("b", cost(e.saved)), ` ${t("ask.cost_text", { model: e.model, s: num(e.seconds, 1) })}`])),
     sourceList(sources), el(".row", el("button", { type: "button", onclick: act(() => run("again", { replaces: e.id, log: e.log })) }, t("ask.again")), useful));
   return card;
 }
@@ -113,7 +114,7 @@ async function entriesPage() {
   const draw = () => {
     const q = search.value.trim().toLowerCase(), rows = all.filter((e) => (e.state === "ok") === (show === "ok") && (!q || `${e.question}${e.text}${e.also.join("")}`.toLowerCase().includes(q)));
     list.replaceChildren(...(rows.length ? rows.slice(0, 200).map((e) => el(`.item${e.state === "ok" ? "" : ".out"}`, el(".row.between", el(".row", el("b.q", e.question), levelTag(e.level), e.sample && sample()), el("button.quiet.danger", { type: "button", "aria-label": `${e.question} ${t("entries.forget")}`, onclick: act(async () => { await drop(`/api/entries/${e.id}`); all.splice(all.indexOf(e), 1); draw(); }) }, t("entries.forget"))),
-      e.state !== "ok" && el(".note.bad.small", t(`entries.${e.stale_why}`, { day: day(e.stale_at.slice(0, 10)) })), el("p", tidy(e.text)), e.also.length > 0 && el("p.small", t("entries.also"), t("common.colon"), e.also.join(" ／ ")),
+      e.state !== "ok" && el(".note.bad.small", t(`entries.${e.stale_why}`, { day: day(e.stale_at.slice(0, 10)) })), el("p", tidy(e.text)), e.also.length > 0 && el("p.small", t("entries.also"), t("common.colon"), e.also.join(" / ")),
       el("p.small.muted", comma([appName(e.app), when(e.asked_at), e.model, t("entries.used", { n: num(e.used) }), ...e.sources.filter((s) => s.doc).slice(0, 2).map((s) => `${s.doc}${s.heading ? ` ${s.heading}` : ""}`), e.until && e.state === "ok" ? t("entries.until", { day: day(e.until.slice(0, 10)) }) : ""].filter(Boolean))))) : [el("p.empty", t("entries.none"))]));
     seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.show === show)));
   };
@@ -129,7 +130,7 @@ async function entriesPage() {
 async function docsPage() {
   const { rows: docs, hidden } = await api(`/api/docs?person=${last.person}`), box = el(".stack", { style: "gap:16px" }), list = el(".stack");
   function editor(d) {
-    const title = el("input", { type: "text", maxLength: 120, value: d?.title || "", lang: "ja" }), text = el("textarea", { rows: 12, lang: "ja" }, d?.text || ""), readers = el("select", {}, info.readers.map((r) => el("option", { value: r, selected: r === (d?.readers || "all") }, t(`readers.${r}`))));
+    const title = el("input", { type: "text", maxLength: 120, value: d?.title || "" }), text = el("textarea", { rows: 12 }, d?.text || ""), readers = el("select", {}, info.readers.map((r) => el("option", { value: r, selected: r === (d?.readers || "all") }, t(`readers.${r}`))));
     const save = act(async () => {
       const r = d ? await put(`/api/docs/${d.id}`, { title: title.value, text: text.value, readers: readers.value }) : await post("/api/docs", { title: title.value, text: text.value, readers: readers.value });
       toast(r.outdated ? t("docs.saved_out", { n: num(r.outdated) }) : t("common.saved"));
@@ -141,7 +142,7 @@ async function docsPage() {
   const draw = () => list.replaceChildren(...(docs.length ? docs.map((d) => {
     const row = el("section.panel", el(".row.between", el(".row", el("b", d.title), tag(d.readers === "hr" ? "confidential" : "internal", t(`readers.${d.readers}`)), d.sample && sample()), el(".row", el("button", { type: "button", "aria-label": `${d.title} ${t("docs.edit")}`, onclick: () => { draw(); [...list.children][docs.indexOf(d)].replaceWith(editor(d)); } }, t("docs.edit")),
       el("button.quiet.danger", { type: "button", "aria-label": `${d.title} ${t("common.delete")}`, onclick: act(async () => { if (await confirmBox(t("docs.remove"), t("docs.remove_text", { name: d.title, n: num(d.answers) }), t("common.delete"))) { const r = await drop(`/api/docs/${d.id}`); toast(t("docs.saved_out", { n: num(r.outdated) })); reload(); } }) }, t("common.delete")))),
-      el("p.small.muted", comma([t("docs.at", { at: when(d.at) }), t("docs.answers", { n: num(d.answers) })])), el("details", el("summary.small", t("docs.show")), el("pre.text", { lang: "ja" }, d.text)));
+      el("p.small.muted", comma([t("docs.at", { at: when(d.at) }), t("docs.answers", { n: num(d.answers) })])), el("details", el("summary.small", t("docs.show")), el("pre.text", d.text)));
     return row;
   }) : [el("section.panel.empty", t("docs.none"))]));
   const add = el("div", el("button", { type: "button", onclick: () => { add.replaceChildren(editor(null)); } }, t("docs.add")));
@@ -157,11 +158,11 @@ async function connectPage() {
   const saveApp = (a) => (queue = queue.catch(() => {}).then(async () => { await put(`/api/apps/${a.id}`, { on: a.on, share: a.share, confidential: a.confidential }); toast(t("common.saved")); }));
   const box = (a, k) => { const c = el("input", { type: "checkbox", checked: a[k], disabled: a.id === "stratadb" || k !== "on" && !a.on, onchange: act(async () => { a[k] = c.checked; const rest = [...table.querySelectorAll(`[data-app="${a.id}"]`)]; if (k === "on") rest.forEach((x) => { if (x !== c) x.disabled = !a.on; }); await saveApp(a); }) }); c.dataset.app = a.id; return el("label", c, el("span.small", t(`connect.${k}`))); };
   table.append(el("h2", t("connect.title")), el("p.small.muted", { style: "margin-bottom:8px" }, t("connect.text")), el("table.switches", el("thead", el("tr", el("th", t("home.app")), el("th", t("connect.on")), el("th", t("connect.share")), el("th", t("connect.confidential")))), el("tbody", apps.map((a) => el("tr", el("td", el("b", appName(a.id))), ["on", "share", "confidential"].map((k) => el("td", box(a, k)))))),), el("ul.small.muted", { style: "margin-top:10px" }, ["on", "share", "confidential"].map((k) => el("li", t(`connect.${k}_text`)))));
-  const setting = (key, value, label, min, max, step) => { const f = el("input", { type: "number", value, min, max, step }); f.addEventListener("change", act(async () => { if (!f.checkValidity() || f.value === "") { f.value = p[key]; return; } p[key] = (await put("/api/prices", { [key]: Number(f.value) }))[key]; toast(t("common.saved")); })); return el("label.field", el("span", t(label)), f, el("small", t(`${label}_text`))); };
+  const setting = (key, value, label, min, max, step, more) => { const f = el("input", { type: "number", value, min, max, step }); f.addEventListener("change", act(async () => { if (!f.checkValidity() || f.value === "") { f.value = p[key]; return; } p[key] = (await put("/api/prices", { [key]: Number(f.value) }))[key]; toast(t("common.saved")); })); return el("label.field", el("span", t(label, more)), f, el("small", t(`${label}_text`, more))); };
   const drawPrices = (open = false) => {
     const own = el(".row", ...["model", "price_in", "price_out"].map((k) => el("input", k === "model" ? { type: "text", maxLength: 100, "aria-label": t("prices.model"), placeholder: t("prices.model"), value: Object.keys(p.unknown)[0] || "" } : { type: "number", min: 0, max: 10000, step: .001, "aria-label": t(`prices.${k}`), placeholder: t(`prices.${k}`) })));
     own.append(el("button", { type: "button", onclick: act(async () => { const [m, a, b] = own.querySelectorAll("input"); if (!m.value.trim() || a.value === "" || b.value === "") { [m, a, b].find((x) => !x.value.trim()).focus(); return; } Object.assign(p, await put("/api/prices", { model: m.value, price_in: Number(a.value), price_out: Number(b.value) })); drawPrices(true); }) }, t("prices.add")));
-    prices.replaceChildren(el("h2", t("prices.title")), el(".pair", setting("rate", p.rate, "prices.rate", 1, 10000, .01), setting("days", p.days, "prices.days", 0, 3650, 1)),
+    prices.replaceChildren(el("h2", t("prices.title")), el(".pair", setting("rate", p.rate, "prices.rate", .0001, 10000, "any", { currency: p.currency }), setting("days", p.days, "prices.days", 0, 3650, 1)),
       el("details", { open }, el("summary", t("prices.table", { day: day(p.table.checked) })), el(".scroll", el("table.price", el("thead", el("tr", el("th", t("home.model")), el("th.num", t("prices.price_in")), el("th.num", t("prices.price_out")), el("th"))), el("tbody",
         Object.entries(p.own).map(([m, x]) => el("tr", el("td", m, " ", tag("plain", t("prices.own"))), el("td.num", num(x.in, 3)), el("td.num", num(x.out, 3)), el("td", el("button.quiet.danger", { type: "button", "aria-label": `${m} ${t("common.delete")}`, onclick: act(async () => { Object.assign(p, await put("/api/prices", { model: m })); drawPrices(true); }) }, t("common.delete"))))),
         p.table.models.map((m) => el("tr", el("td", m.id), el("td.num", num(m.in, 3)), el("td.num", num(m.out, 3)), el("td", m.later && el("span.small.muted", t("prices.later", { day: day(m.later.day), in: num(m.later.in, 3), out: num(m.later.out, 3) })))))))), el("p.small.muted", t("prices.source"), " ", Object.entries(p.table.sources).map(([k, u]) => [el("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, new URL(u).host), " "]))),
