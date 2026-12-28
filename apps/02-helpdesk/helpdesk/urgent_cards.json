@@ -105,7 +105,7 @@
    "zh": ["已经付款？先给银行打电话，请求追回。", "报告：Report Fraud，https://www.reportfraud.police.uk 或 0300 123 2040（英格兰、威尔士和北爱尔兰）。苏格兰：警察 101。", "通知真正的供应商或同事：可能有人在偷看他们的邮箱。保留所有信息。"]},
   "sources": [{"name": "GOV.UK: Report internet scams and phishing", "url": "https://www.gov.uk/report-suspicious-emails-websites-phishing"}, {"name": "NCSC: What to do after a scam message", "url": "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do"}]},
  "danger": {
-  "contact": {"name": "Fire brigade and ambulance, then reception on ext. 100", "phone": "999", "night": ""},
+  "contact": {"name": "Emergency services", "phone": "999", "night": ""},
   "steps": {
    "en": ["Get away from it and warn the people around you. Smoke or fire: set off the fire alarm and leave the building.", "Call 999 from a safe place, then reception on ext. 100.", "Do not touch the device, the water or the cables, and do not go back for a laptop or a bag."],
    "ja": ["その場を離れ、周りの人に知らせてください。煙や火のときは、火災報知器を押して建物の外に出てください。", "安全な場所から999番に電話し、そのあと受付（内線100）に電話してください。", "機器、水、ケーブルに触らないでください。パソコンやかばんを取りに戻らないでください。"],

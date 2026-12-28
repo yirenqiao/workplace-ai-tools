@@ -108,7 +108,7 @@ async function askPage() {
     input, el(".row.between", personSelect("employee", t("ask.person")), el(".row", clear, send)));
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   paint();
-  return el(".talk", list, form, el(".note.bad", el("b", t("alarm.always")), ` ${cards.lost.contact.name} `, el("b", cards.lost.contact.phone), cards.lost.contact.night && ` / ${t("alarm.night", { night: cards.lost.contact.night })}`, el("br"), el("b", t("alarm.danger")), " ", el("b", cards.danger.contact.phone)), sampleNote());
+  return el(".talk", list, form, el(".note.bad", el("b", t("alarm.always")), ` ${cards.lost.contact.name} `, el("b", { style: "white-space:nowrap" }, cards.lost.contact.phone), cards.lost.contact.night && ` / ${t("alarm.night", { night: cards.lost.contact.night })}`, el("br"), el("b", t("alarm.danger")), " ", el("b", cards.danger.contact.phone)), sampleNote());
 }
 
 async function minePage() {
@@ -292,7 +292,7 @@ async function manualPage(id) {
 // ---------------------------------------------------------------- fewer inquiries
 async function insightPage() {
   const r = await api("/api/insight");
-  const short = (iso) => new Intl.DateTimeFormat(locale(), { month: lang === "en" ? "short" : "numeric", day: "numeric" }).format(new Date(`${iso}T00:00`));
+  const short = (iso) => new Intl.DateTimeFormat(locale(), { month: "numeric", day: "numeric" }).format(new Date(`${iso}T00:00`));
   const rate = (weeks) => { const s = weeks.reduce((a, w) => a + w.self, 0), all = s + weeks.reduce((a, w) => a + w.staff, 0); return all ? s / all * 100 : null; };
   const early = rate(r.weeks.slice(0, 4)), late = rate(r.weeks.slice(-4)), top = r.staff[0];
   const pct = (x) => x === null ? "–" : `${num(x)}%`;
