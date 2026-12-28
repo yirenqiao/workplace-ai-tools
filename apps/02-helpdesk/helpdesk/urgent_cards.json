@@ -118,7 +118,7 @@
    "en": ["Switch the power off only if that is safe. Nobody uses the device again before a competent person has checked it.", "Shut down servers from outside the room if they hang on that power supply.", "A fire from a short circuit, or somebody hurt by electricity? Check whether it has to be reported to the HSE (RIDDOR)."],
    "ja": ["電源は、安全にできるときだけ切ってください。専門の人が調べるまで、その機器を使わないでください。", "その電源につながっているサーバーは、部屋の外から停止してください。", "ショートによる火事、感電によるけががあったら、HSEへの届け出（RIDDOR）が要るか確かめてください。"],
    "zh": ["只有在安全的情况下才切断电源。在专业人员检查之前，任何人都不要再使用该设备。", "如果服务器接在这个电源上，请在房间外将其关机。", "短路引起火灾，或有人触电受伤？请确认是否要向 HSE 报告（RIDDOR）。"]},
-  "sources": [{"name": "HSE: Electrical safety, questions and answers", "url": "https://www.hse.gov.uk/electricity/faq.htm"}, {"name": "HSE: Dangerous occurrences (RIDDOR)", "url": "https://www.hse.gov.uk/riddor/dangerous-occurences.htm"}]},
+  "sources": [{"name": "GOV.UK: 999 and 112", "url": "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers"}, {"name": "HSE: Electrical safety, questions and answers", "url": "https://www.hse.gov.uk/electricity/faq.htm"}, {"name": "HSE: Dangerous occurrences (RIDDOR)", "url": "https://www.hse.gov.uk/riddor/dangerous-occurences.htm"}]},
  "stranger": {
   "contact": {"name": "Reception", "phone": "ext. 100", "night": "security firm, 01632 960 100"},
   "steps": {
