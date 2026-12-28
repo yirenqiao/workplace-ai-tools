@@ -1,41 +1,43 @@
-"""MCP interface for AgentGate or another MCP client. Reading only, and no text of any paper: titles, states and figures."""
+"""MCP interface for AgentGate or another MCP client. Reading only, and no text of any paper: states, titles and figures."""
 from __future__ import annotations
 
 from mcp.server import MCPServer
 
 from ai_core import registry
 
-from . import APP, __version__, plan
+from . import APP, NAME, __version__, plan, topics
 from .desk import Desk
 
 
 def create(desk: Desk) -> MCPServer:
-    server = MCPServer("HoshiCheck", version=__version__, log_level="WARNING", instructions="State of the self-assessment for ★3 of the SCS evaluation scheme. It gives figures and titles, never the text of a paper, and it does not say whether a company passes.")
+    server = MCPServer(NAME, version=__version__, log_level="WARNING", instructions="State of security questionnaires and of the self-check of a company. It gives figures and titles, never the text of a paper, and it does not say whether a company is secure.")
 
-    def pick(project: int) -> dict | None:
-        return next((p for p in desk.projects() if not project or p["id"] == project), None)
+    def pick(form: int) -> dict | None:
+        """The questionnaire with this number; without one the newest that has not been sent, otherwise the self-check."""
+        every = [f for p in desk.projects() for f in desk.forms(p["id"])]
+        return next((f for f in every if f["id"] == form), None) if form else next((f for f in every if f["kind"] == "file" and not f["sent"]), every[0] if every else None)
 
     @server.tool()
-    def assessment_status(project: int = 0) -> dict:
-        """How many of the checks are decided, and how many have evidence in the papers. Without a number: the newest assessment."""
-        p = pick(project)
-        if p is None:
+    def assessment_status(form: int = 0) -> dict:
+        """How many questions of a questionnaire are answered, and for how many the papers hold evidence. Without a number: the newest open one."""
+        f = pick(form)
+        if f is None:
             return {"error": "not found"}
-        found, said = desk.findings(p["id"]), desk.answers(p["id"])
-        states = [(said.get(k) or {}).get("state", "") for k in found]
-        return {"id": p["id"], "sample": p["sample"], "checks": len(found), "met": states.count("ok"), "not_met": states.count("ng"), "not_applicable": states.count("out"), "undecided": states.count(""),
-                "evidence_complete": sum(f["status"] == "met" for f in found.values()), "evidence_partly": sum(f["status"] == "partly" for f in found.values())}
+        items, found, said = desk.items(f["id"]), desk.findings(f["id"]), desk.answers(f["id"])
+        states = [(said.get(x["key"]) or {}).get("state", "") for x in items]
+        groups = [x["draft"]["group"] for x, s in zip(found, states) if not s]
+        return {"id": f["id"], "kind": f["kind"], "due": f["due"], "questions": len(items), "answered": sum(bool(s) for s in states), "ready_to_confirm": groups.count("ready"), "needs_a_look": groups.count("look"), "no_evidence": groups.count("none"),
+                "evidence_complete": sum(x["status"] == "met" for x in found), "evidence_partly": sum(x["status"] == "partly" for x in found)}
 
     @server.tool()
-    def open_checks(project: int = 0, limit: int = 20) -> list[dict]:
-        """What is still open, in the order of the plan: number, short title and what is missing (codes, no text from papers)."""
-        p = pick(project)
-        if p is None:
+    def open_checks(form: int = 0, limit: int = 20) -> list[dict]:
+        """What is still missing, in the order of the plan: number, topic and what is missing (codes, no text from papers)."""
+        f = pick(form)
+        if f is None:
             return []
-        checks, found, said = desk.sheet()["checks"], desk.findings(p["id"]), desk.answers(p["id"])
-        order = plan.tasks(checks, found, said, desk.day(p["id"]), p["hours"])
-        keys = [k for t in order for k in t["keys"]][:max(1, min(limit, 107))]
-        return [{"check": k, "title": plan.about(k)["title"].get("ja", ""), "found": found[k]["status"], "missing": [w[0] for w in found[k]["why"]]} for k in keys]
+        items, found, p = desk.items(f["id"]), desk.findings(f["id"]), desk.project(f["project"])
+        order = plan.tasks(items, found, desk.answers(f["id"]), desk.day(p["id"]), p["hours"])
+        return [{"check": items[n]["no"], "title": topics.about(found[n]["topic"])["title"].get("en", ""), "found": found[n]["status"], "missing": [w[0] for w in found[n]["why"]]} for n in [n for t in order for n in t["items"]][:max(1, min(limit, 200))]]
 
     return server
 

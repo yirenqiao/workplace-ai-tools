@@ -1,0 +1,1979 @@
+{
+ "functions": [
+  {
+   "id": "GV",
+   "name": {
+    "en": "Govern",
+    "ja": "統治",
+    "zh": "治理"
+   }
+  },
+  {
+   "id": "ID",
+   "name": {
+    "en": "Identify",
+    "ja": "識別",
+    "zh": "识别"
+   }
+  },
+  {
+   "id": "PR",
+   "name": {
+    "en": "Protect",
+    "ja": "防御",
+    "zh": "保护"
+   }
+  },
+  {
+   "id": "DE",
+   "name": {
+    "en": "Detect",
+    "ja": "検知",
+    "zh": "检测"
+   }
+  },
+  {
+   "id": "RS",
+   "name": {
+    "en": "Respond",
+    "ja": "対応",
+    "zh": "响应"
+   }
+  },
+  {
+   "id": "RC",
+   "name": {
+    "en": "Recover",
+    "ja": "復旧",
+    "zh": "恢复"
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "responsible",
+   "function": "GV",
+   "csf": [
+    "GV.RR-02",
+    "GV.RR-01"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Name the person who is responsible for security",
+    "ja": "セキュリティの責任者を決める",
+    "zh": "确定安全负责人"
+   },
+   "ask": {
+    "en": "Who is responsible for security, and who stands in for that person?",
+    "ja": "セキュリティの責任者はだれで、代わりはだれですか。",
+    "zh": "谁负责安全，由谁代理？"
+   },
+   "look": {
+    "en": "A name or a role in a policy, a job description or a list of contacts. “Everybody” is nobody.",
+    "ja": "規程、職務の説明、連絡先に書かれた名前か役割。「全員」はだれでもないのと同じ。",
+    "zh": "制度、岗位说明或联系人清单中的姓名或岗位。“所有人”等于没有人。"
+   },
+   "product": "policy",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "policy",
+   "function": "GV",
+   "csf": [
+    "GV.PO-01",
+    "GV.PO-02"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Have security rules that are approved and up to date",
+    "ja": "承認された最新のセキュリティ規程を持つ",
+    "zh": "制定经批准且最新的安全制度"
+   },
+   "ask": {
+    "en": "Is there a security policy, who approved it, and when was it last looked at?",
+    "ja": "セキュリティの規程はありますか。だれが承認し、最後に見直したのはいつですか。",
+    "zh": "有安全制度吗？由谁批准，上次检查是什么时候？"
+   },
+   "look": {
+    "en": "A paper in force with the name of the person who approved it and a date. A draft does not count.",
+    "ja": "承認者と日付のある、有効な規程。案は数えない。",
+    "zh": "写有批准人和日期的有效制度。草案不算。"
+   },
+   "product": "policy",
+   "kind": "rule",
+   "hours": 4,
+   "want": "name"
+  },
+  {
+   "id": "it-supplier",
+   "function": "GV",
+   "csf": [
+    "GV.SC-05",
+    "GV.SC-07",
+    "DE.CM-06"
+   ],
+   "ncsc": "D",
+   "title": {
+    "en": "Get the IT supplier to confirm the controls",
+    "ja": "IT業者に対策の実施を確認してもらう",
+    "zh": "让IT供应商确认控制措施"
+   },
+   "ask": {
+    "en": "If somebody outside manages your IT, how do you know that the controls are kept?",
+    "ja": "外部の業者がITを管理している場合、対策が守られていることをどう確かめていますか。",
+    "zh": "如果由外部管理IT，您如何知道控制措施得到遵守？"
+   },
+   "look": {
+    "en": "The contract or a statement of the supplier that names the controls, or a report about them.",
+    "ja": "対策を挙げた契約書、業者の説明書、または報告書。",
+    "zh": "写明控制措施的合同、供应商声明或相关报告。"
+   },
+   "product": "supplier",
+   "kind": "record",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "cloud-terms",
+   "function": "GV",
+   "csf": [
+    "GV.SC-05",
+    "GV.SC-06"
+   ],
+   "ncsc": "D",
+   "title": {
+    "en": "Check what the cloud providers have promised",
+    "ja": "クラウド事業者が約束している内容を確かめる",
+    "zh": "确认云服务商作出的承诺"
+   },
+   "ask": {
+    "en": "Where does each cloud provider commit itself to the controls that it carries out for you?",
+    "ja": "事業者が代わりに行う対策は、どの契約や文書で約束されていますか。",
+    "zh": "云服务商代为实施的控制措施写在哪份合同或文件中？"
+   },
+   "look": {
+    "en": "For every service: the contract, security statement or trust page that was looked at, and when.",
+    "ja": "サービスごとに、確かめた契約書やセキュリティの説明と、その日付。",
+    "zh": "每项服务所查看的合同、安全声明或信任中心页面及日期。"
+   },
+   "product": "cloud",
+   "kind": "record",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "suppliers",
+   "function": "GV",
+   "csf": [
+    "GV.SC-04",
+    "GV.SC-07"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Know the suppliers that matter, and check them",
+    "ja": "重要な取引先を把握し、確かめる",
+    "zh": "掌握重要供应商并进行检查"
+   },
+   "ask": {
+    "en": "Which suppliers handle your data or could stop your work, and what did you check about them?",
+    "ja": "データを扱う、または止まると困る取引先はどこで、何を確かめましたか。",
+    "zh": "哪些供应商处理你们的数据或会影响运营，检查过什么？"
+   },
+   "look": {
+    "en": "A list of the suppliers with what was checked: contract, certificate, questionnaire.",
+    "ja": "契約、認証、質問票など、確かめた内容のある取引先の一覧。",
+    "zh": "写有检查内容（合同、证书、问卷）的供应商清单。"
+   },
+   "product": "supplier",
+   "kind": "list",
+   "hours": 3,
+   "want": "how"
+  },
+  {
+   "id": "network-map",
+   "function": "ID",
+   "csf": [
+    "ID.AM-03"
+   ],
+   "ncsc": "D",
+   "title": {
+    "en": "Write down your sites and networks, and who runs them",
+    "ja": "拠点とネットワーク、その担当を書く",
+    "zh": "写明地点、网络及负责人"
+   },
+   "ask": {
+    "en": "Which offices and networks are there, and who looks after them?",
+    "ja": "どの事務所とネットワークがあり、だれが管理していますか。",
+    "zh": "有哪些办公地点和网络，由谁管理？"
+   },
+   "look": {
+    "en": "A paper that names the sites, the internet connection of each and who runs IT.",
+    "ja": "拠点、それぞれのインターネット接続、ITの担当を書いた資料。",
+    "zh": "写明地点、各自的互联网连接和IT负责人的资料。"
+   },
+   "product": "devices",
+   "kind": "rule",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "devices",
+   "function": "ID",
+   "csf": [
+    "ID.AM-01",
+    "ID.AM-02"
+   ],
+   "ncsc": "D",
+   "title": {
+    "en": "List every computer, phone and tablet",
+    "ja": "すべてのパソコン、スマートフォン、タブレットを一覧にする",
+    "zh": "列出所有电脑、手机和平板"
+   },
+   "ask": {
+    "en": "Which computers, phones and tablets are in use, and which operating system does each one run?",
+    "ja": "どのパソコン、スマートフォン、タブレットを使い、それぞれのOSは何ですか。",
+    "zh": "使用哪些电脑、手机和平板，各自运行什么操作系统？"
+   },
+   "look": {
+    "en": "A list with the make or model and the operating system with its version, with no empty cells.",
+    "ja": "製造元か機種と、OSとその版が空欄なく書かれた一覧。",
+    "zh": "写有厂商或型号、操作系统及版本且没有空格的清单。"
+   },
+   "product": "devices",
+   "kind": "list",
+   "hours": 3,
+   "want": "how"
+  },
+  {
+   "id": "cloud-list",
+   "function": "ID",
+   "csf": [
+    "ID.AM-02",
+    "ID.AM-04"
+   ],
+   "ncsc": "D",
+   "title": {
+    "en": "List every cloud service in use",
+    "ja": "使っているクラウドサービスをすべて一覧にする",
+    "zh": "列出使用的所有云服务"
+   },
+   "ask": {
+    "en": "Which cloud services hold the company's data?",
+    "ja": "会社のデータがあるクラウドサービスはどれですか。",
+    "zh": "哪些云服务保存着公司的数据？"
+   },
+   "look": {
+    "en": "A list of the services with the provider and what each is used for.",
+    "ja": "提供者と用途を書いたサービスの一覧。",
+    "zh": "写有提供商和用途的服务清单。"
+   },
+   "product": "cloud",
+   "kind": "list",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "own-devices",
+   "function": "ID",
+   "csf": [
+    "ID.AM-01",
+    "PR.AA-05"
+   ],
+   "ncsc": "D",
+   "title": {
+    "en": "Decide about people's own phones and computers",
+    "ja": "個人の端末の扱いを決める",
+    "zh": "规定个人设备的使用"
+   },
+   "ask": {
+    "en": "Do people reach company data from devices of their own, and under which conditions?",
+    "ja": "個人の端末から会社のデータを使いますか。その条件は何ですか。",
+    "zh": "员工是否用自己的设备访问公司数据，条件是什么？"
+   },
+   "look": {
+    "en": "A rule that forbids it or sets the conditions, and, where it is allowed, a list of the devices.",
+    "ja": "禁止するか条件を定めた決まり。認める場合は端末の一覧。",
+    "zh": "禁止使用或规定条件的制度；如允许，还需设备清单。"
+   },
+   "product": "byod",
+   "kind": "rule",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "data",
+   "function": "ID",
+   "csf": [
+    "ID.AM-07",
+    "ID.AM-05",
+    "PR.AA-05"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "List the data you hold and who may see it",
+    "ja": "持っているデータと、見てよい人を一覧にする",
+    "zh": "列出所持数据及可查看人员"
+   },
+   "ask": {
+    "en": "Which personal and confidential data do you hold, where is it, and who may see it?",
+    "ja": "どの個人情報や機密情報を、どこに持ち、だれが見てよいですか。",
+    "zh": "持有哪些个人和机密数据，存放在哪里，谁可以查看？"
+   },
+   "look": {
+    "en": "A list with the kind of data, the place and the people or teams with access.",
+    "ja": "データの種類、場所、見てよい人や部門のある一覧。",
+    "zh": "写有数据种类、存放位置和可访问人员或部门的清单。"
+   },
+   "product": "data",
+   "kind": "list",
+   "hours": 4,
+   "want": "how"
+  },
+  {
+   "id": "disposal",
+   "function": "ID",
+   "csf": [
+    "ID.AM-08",
+    "PR.PS-03"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Wipe or destroy old equipment and papers",
+    "ja": "古い機器と書類のデータを消すか壊す",
+    "zh": "清除或销毁旧设备和纸质资料"
+   },
+   "ask": {
+    "en": "What happens to the data on old computers, phones and paper?",
+    "ja": "古いパソコン、スマートフォン、紙の書類のデータをどうしていますか。",
+    "zh": "旧电脑、手机和纸质资料上的数据如何处理？"
+   },
+   "look": {
+    "en": "A certificate of destruction or a record of the wiping, not only a rule.",
+    "ja": "決まりだけでなく、廃棄の証明書や消去の記録。",
+    "zh": "销毁证明或清除记录，而不仅是制度。"
+   },
+   "product": "data",
+   "kind": "record",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "lessons",
+   "function": "ID",
+   "csf": [
+    "ID.IM-03",
+    "ID.IM-02"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Learn from incidents and practise",
+    "ja": "事故から学び、訓練する",
+    "zh": "从事件中学习并演练"
+   },
+   "ask": {
+    "en": "What did you change after the last incident, or when did you last practise one?",
+    "ja": "最後の事故のあとに何を変えましたか。または最後に訓練したのはいつですか。",
+    "zh": "上次事件后做了哪些改变？或者上次演练是什么时候？"
+   },
+   "look": {
+    "en": "Notes after an incident or an exercise with a date, and what was decided.",
+    "ja": "事故や訓練のあとの、日付と決めたことのある記録。",
+    "zh": "事件或演练后的记录，写有日期和决定事项。"
+   },
+   "product": "incident",
+   "kind": "record",
+   "hours": 2,
+   "want": "date"
+  },
+  {
+   "id": "joiners",
+   "function": "PR",
+   "csf": [
+    "PR.AA-01",
+    "PR.AA-05"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Decide who asks for and who approves an account",
+    "ja": "アカウントの申請と承認を決める",
+    "zh": "规定账户由谁申请、由谁批准"
+   },
+   "ask": {
+    "en": "How is a new account asked for, and who approves it?",
+    "ja": "新しいアカウントは、だれが申請し、だれが承認しますか。",
+    "zh": "新账户如何申请，由谁批准？"
+   },
+   "look": {
+    "en": "A rule with a request and an approval, or approved requests.",
+    "ja": "申請と承認のある決まり、または承認済みの申請書。",
+    "zh": "包含申请和批准的制度，或已批准的申请。"
+   },
+   "product": "accounts",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "own-account",
+   "function": "PR",
+   "csf": [
+    "PR.AA-01",
+    "PR.AA-03"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Give everybody an account of their own",
+    "ja": "一人に一つのアカウントを渡す",
+    "zh": "每人使用自己的账户"
+   },
+   "ask": {
+    "en": "Does everybody have an account of their own, with none of them shared?",
+    "ja": "だれもが自分のアカウントを持ち、共用のものはありませんか。",
+    "zh": "是否每个人都有自己的账户，没有共用账户？"
+   },
+   "look": {
+    "en": "A rule against sharing, and no shared sign-in in the lists.",
+    "ja": "共用を禁じる決まり。一覧に共用のサインインがないこと。",
+    "zh": "禁止共用的制度，且清单中没有共用登录。"
+   },
+   "product": "accounts",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "sign-in",
+   "function": "PR",
+   "csf": [
+    "PR.AA-03"
+   ],
+   "ncsc": "E.2",
+   "title": {
+    "en": "Let nobody reach data without signing in",
+    "ja": "サインインなしで会社のデータに触れさせない",
+    "zh": "未登录者不得访问数据"
+   },
+   "ask": {
+    "en": "Does everybody have to sign in before they reach files, systems or cloud services?",
+    "ja": "ファイル、システム、クラウドサービスを使う前に、必ずサインインが必要ですか。",
+    "zh": "访问文件、系统或云服务之前是否都必须登录？"
+   },
+   "look": {
+    "en": "A rule or a setting that asks for a sign-in, and no computer or share that opens without one.",
+    "ja": "サインインを求める決まりか設定。サインインなしで開くパソコンや共有フォルダがないこと。",
+    "zh": "要求登录的制度或设置，且没有无需登录即可打开的电脑或共享。"
+   },
+   "product": "accounts",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "leavers",
+   "function": "PR",
+   "csf": [
+    "PR.AA-01",
+    "PR.AA-05"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Close accounts when people leave",
+    "ja": "辞めた人のアカウントを止める",
+    "zh": "人员离职时关闭账户"
+   },
+   "ask": {
+    "en": "How soon is the account of a leaver closed, and is it really done?",
+    "ja": "退職者のアカウントはいつまでに止めますか。実際に止めていますか。",
+    "zh": "离职者的账户多久关闭，是否真的执行？"
+   },
+   "look": {
+    "en": "A rule, and a leavers' list or checklist with the last day and the day the account was closed.",
+    "ja": "決まりと、最終日とアカウントを止めた日のある退職者の記録。",
+    "zh": "制度，以及写有最后工作日和账户关闭日期的离职记录。"
+   },
+   "product": "accounts",
+   "kind": "record",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "old-accounts",
+   "function": "PR",
+   "csf": [
+    "PR.AA-01",
+    "PR.PS-01"
+   ],
+   "ncsc": "E.2",
+   "title": {
+    "en": "Remove guest accounts and accounts that nobody uses",
+    "ja": "ゲストや使わないアカウントを消す",
+    "zh": "删除访客账户和无人使用的账户"
+   },
+   "ask": {
+    "en": "When were unused and guest accounts last looked for on computers, servers and cloud services?",
+    "ja": "使わないアカウントやゲストを最後に確かめたのはいつですか。",
+    "zh": "上次检查未使用账户和访客账户是什么时候？"
+   },
+   "look": {
+    "en": "A dated review of the accounts, or a setting that shows guest accounts are off.",
+    "ja": "日付のあるアカウントの見直し。または、ゲストが無効だとわかる設定。",
+    "zh": "带日期的账户检查，或显示访客账户已关闭的设置。"
+   },
+   "product": "tidy",
+   "kind": "record",
+   "hours": 1,
+   "want": "date"
+  },
+  {
+   "id": "mfa",
+   "function": "PR",
+   "csf": [
+    "PR.AA-03"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Ask for a second factor on every cloud service",
+    "ja": "すべてのクラウドサービスで多要素認証を使う",
+    "zh": "所有云服务都使用多因素认证"
+   },
+   "ask": {
+    "en": "Is multi-factor authentication on for all users of every cloud service?",
+    "ja": "どのクラウドサービスでも、全員に多要素認証が有効ですか。",
+    "zh": "每项云服务的所有用户是否都开启了多因素认证？"
+   },
+   "look": {
+    "en": "The list of cloud services with MFA shown for each one, for all users and not only for administrators.",
+    "ja": "サービスごとに多要素認証の有無がわかる一覧。管理者だけでなく全員が対象。",
+    "zh": "写明每项云服务多因素认证情况的清单，须针对所有用户而不只是管理员。"
+   },
+   "product": "mfa",
+   "kind": "setting",
+   "hours": 3,
+   "want": "how"
+  },
+  {
+   "id": "admin-separate",
+   "function": "PR",
+   "csf": [
+    "PR.AA-05"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Keep administrator accounts for administration only",
+    "ja": "管理者のアカウントを管理作業だけに使う",
+    "zh": "管理员账户只用于管理工作"
+   },
+   "ask": {
+    "en": "Do administrators have a second, ordinary account for email and the web?",
+    "ja": "管理者は、メールやWeb用に別の普通のアカウントを持っていますか。",
+    "zh": "管理员是否另有普通账户用于邮件和上网？"
+   },
+   "look": {
+    "en": "A rule, and a list of the administrator accounts that shows they are separate.",
+    "ja": "決まりと、別々だとわかる管理者アカウントの一覧。",
+    "zh": "制度，以及显示账户分开的管理员账户清单。"
+   },
+   "product": "admin",
+   "kind": "rule",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "admin-review",
+   "function": "PR",
+   "csf": [
+    "PR.AA-05"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Take administrator rights away when a role changes",
+    "ja": "役割が変わったら管理者権限を外す",
+    "zh": "职务变动时收回管理员权限"
+   },
+   "ask": {
+    "en": "When were administrator rights last reviewed, and what was taken away?",
+    "ja": "管理者権限を最後に見直したのはいつで、何を外しましたか。",
+    "zh": "管理员权限上次检查是什么时候，收回了什么？"
+   },
+   "look": {
+    "en": "A dated review of the administrator accounts, or a removal after a change of role.",
+    "ja": "日付のある管理者アカウントの見直し、または異動後に外した記録。",
+    "zh": "带日期的管理员账户检查，或职务变动后的收回记录。"
+   },
+   "product": "admin",
+   "kind": "record",
+   "hours": 1,
+   "want": "date"
+  },
+  {
+   "id": "supplier-accounts",
+   "function": "PR",
+   "csf": [
+    "PR.AA-05",
+    "GV.SC-07"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Control the accounts of suppliers",
+    "ja": "取引先が使うアカウントを管理する",
+    "zh": "管理供应商使用的账户"
+   },
+   "ask": {
+    "en": "Which suppliers have an account with you, and who switches it on and off?",
+    "ja": "どの取引先がアカウントを持ち、だれが有効・無効にしていますか。",
+    "zh": "哪些供应商拥有账户，由谁启用和停用？"
+   },
+   "look": {
+    "en": "A list or rule for the accounts of suppliers: approved, personal, with MFA, and closed at the end.",
+    "ja": "取引先のアカウントの一覧か決まり。承認、個人ごと、多要素認証、終了時の停止。",
+    "zh": "供应商账户的清单或制度：经批准、专人使用、有多因素认证、结束时关闭。"
+   },
+   "product": "supplier",
+   "kind": "list",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "password-length",
+   "function": "PR",
+   "csf": [
+    "PR.AA-01"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Set a minimum length for passwords",
+    "ja": "パスワードの最低の長さを決める",
+    "zh": "规定密码的最短长度"
+   },
+   "ask": {
+    "en": "What is the shortest password allowed: 12 characters, or 8 with MFA or a deny list?",
+    "ja": "パスワードは最低何文字ですか。12文字、または多要素認証か禁止リストがあって8文字ですか。",
+    "zh": "允许的最短密码是多少位：12位，还是配合多因素认证或禁用列表的8位？"
+   },
+   "look": {
+    "en": "A rule with the number, and settings that enforce it.",
+    "ja": "文字数のある決まりと、それを強制する設定。",
+    "zh": "写有位数的制度，以及强制执行的设置。"
+   },
+   "product": "passwords",
+   "kind": "rule",
+   "hours": 1,
+   "want": "number"
+  },
+  {
+   "id": "guessing",
+   "function": "PR",
+   "csf": [
+    "PR.AA-03"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Protect passwords against guessing",
+    "ja": "パスワードを総当たりから守る",
+    "zh": "防止密码被暴力猜测"
+   },
+   "ask": {
+    "en": "What stops somebody from trying passwords again and again?",
+    "ja": "何度もパスワードを試されることを、どう防いでいますか。",
+    "zh": "如何阻止他人反复尝试密码？"
+   },
+   "look": {
+    "en": "MFA, a lock after 10 tries at most, or waiting times that grow.",
+    "ja": "多要素認証、10回以内でのロック、または延びていく待ち時間。",
+    "zh": "多因素认证、最多10次后锁定，或逐渐延长的等待时间。"
+   },
+   "product": "passwords",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "password-help",
+   "function": "PR",
+   "csf": [
+    "PR.AA-01",
+    "PR.AT-01"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Help people to choose good passwords",
+    "ja": "よいパスワードを選べるように手助けする",
+    "zh": "帮助员工选择好密码"
+   },
+   "ask": {
+    "en": "What do you tell people about unique passwords, and can they store them safely?",
+    "ja": "使い回さないことをどう伝え、安全な保管方法を用意していますか。",
+    "zh": "如何告知员工不要重复使用密码，是否提供安全的保存方式？"
+   },
+   "look": {
+    "en": "Guidance such as three random words, a password manager, and no forced change every few months.",
+    "ja": "ランダムな3語などの手引き、パスワード管理ツール、定期変更を求めないこと。",
+    "zh": "如“三个随机词”的指引、密码管理器，且不强制定期更换。"
+   },
+   "product": "passwords",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "password-leak",
+   "function": "PR",
+   "csf": [
+    "PR.AA-01",
+    "RS.MI-01"
+   ],
+   "ncsc": "E.4",
+   "title": {
+    "en": "Say what to do when a password has leaked",
+    "ja": "パスワードが漏れたときの手順を決める",
+    "zh": "规定密码泄露时的处理办法"
+   },
+   "ask": {
+    "en": "What must be done, and how fast, when a password may be known to others?",
+    "ja": "パスワードを知られたおそれがあるとき、何をいつまでにしますか。",
+    "zh": "密码可能被他人知道时，要做什么、多快完成？"
+   },
+   "look": {
+    "en": "A rule or procedure that tells people to change it at once and whom to tell.",
+    "ja": "すぐに変えることと連絡先を書いた決まりか手順。",
+    "zh": "要求立即更改并说明通知谁的制度或流程。"
+   },
+   "product": "passwords",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "default-passwords",
+   "function": "PR",
+   "csf": [
+    "PR.PS-01"
+   ],
+   "ncsc": "E.2",
+   "title": {
+    "en": "Change default and guessable passwords",
+    "ja": "初期パスワードや推測しやすいパスワードを変える",
+    "zh": "更改默认或易猜的密码"
+   },
+   "ask": {
+    "en": "Are default passwords changed on every device and service before it is used?",
+    "ja": "どの機器とサービスも、使い始める前に初期パスワードを変えていますか。",
+    "zh": "每台设备和服务在使用前是否都更改了默认密码？"
+   },
+   "look": {
+    "en": "A rule for new devices and services, and a record or checklist that shows it was done.",
+    "ja": "新しい機器とサービスについての決まりと、実施の記録か確認表。",
+    "zh": "关于新设备和服务的制度，以及已执行的记录或检查表。"
+   },
+   "product": "tidy",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "training",
+   "function": "PR",
+   "csf": [
+    "PR.AT-01"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Train everybody every year, also about phishing",
+    "ja": "毎年、全員にフィッシングも含めた教育をする",
+    "zh": "每年对所有人进行培训，包括网络钓鱼"
+   },
+   "ask": {
+    "en": "When was the last training on security and phishing, and who took part?",
+    "ja": "セキュリティとフィッシングの教育を最後にしたのはいつで、だれが受けましたか。",
+    "zh": "上次安全和网络钓鱼培训是什么时候，谁参加了？"
+   },
+   "look": {
+    "en": "A list of the people with the date, no older than a year, and nobody missing.",
+    "ja": "日付のある受講者の一覧。1年以内で、抜けている人がいないこと。",
+    "zh": "写有日期的参加者清单，不超过一年且无人遗漏。"
+   },
+   "product": "training",
+   "kind": "record",
+   "hours": 4,
+   "want": "date"
+  },
+  {
+   "id": "firewall",
+   "function": "PR",
+   "csf": [
+    "PR.IR-01"
+   ],
+   "ncsc": "E.1",
+   "title": {
+    "en": "Put every device behind a firewall",
+    "ja": "すべての機器をファイアウォールで守る",
+    "zh": "让每台设备都受防火墙保护"
+   },
+   "ask": {
+    "en": "Is every device protected by a boundary firewall or by its own software firewall?",
+    "ja": "すべての機器が、境界のファイアウォールか端末のファイアウォールで守られていますか。",
+    "zh": "每台设备是否都受边界防火墙或自身软件防火墙保护？"
+   },
+   "look": {
+    "en": "The firewall or router of each site, and the firewall setting of the computers.",
+    "ja": "各拠点のファイアウォールかルーターと、パソコンのファイアウォールの設定。",
+    "zh": "各地点的防火墙或路由器，以及电脑的防火墙设置。"
+   },
+   "product": "firewall",
+   "kind": "setting",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "inbound",
+   "function": "PR",
+   "csf": [
+    "PR.IR-01"
+   ],
+   "ncsc": "E.1",
+   "title": {
+    "en": "Block incoming connections by default",
+    "ja": "外からの通信は初めから止める",
+    "zh": "默认阻止入站连接"
+   },
+   "ask": {
+    "en": "Does every firewall block incoming connections unless a rule allows them?",
+    "ja": "どのファイアウォールも、許可の決まりがない外からの通信を止めていますか。",
+    "zh": "每个防火墙是否都阻止没有规则允许的入站连接？"
+   },
+   "look": {
+    "en": "A setting or a last rule such as “any, any, deny”.",
+    "ja": "「すべて拒否」の設定や最後のルール。",
+    "zh": "“全部拒绝”的设置或最后一条规则。"
+   },
+   "product": "firewall",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "port-approval",
+   "function": "PR",
+   "csf": [
+    "PR.IR-01",
+    "PR.PS-01"
+   ],
+   "ncsc": "E.1",
+   "title": {
+    "en": "Have every incoming rule approved, with its reason",
+    "ja": "外からの通信の許可に、承認と理由を残す",
+    "zh": "每条入站规则都要有批准和理由"
+   },
+   "ask": {
+    "en": "Who approved each incoming rule, and what is it needed for?",
+    "ja": "外からの通信を許可するルールは、だれが承認し、何のために必要ですか。",
+    "zh": "每条入站规则由谁批准，用途是什么？"
+   },
+   "look": {
+    "en": "A list of the incoming rules with the business need and the name of the person who approved each.",
+    "ja": "業務上の理由と承認者を書いた、ルールの一覧。",
+    "zh": "写有业务理由和批准人的入站规则清单。"
+   },
+   "product": "rules",
+   "kind": "list",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "port-review",
+   "function": "PR",
+   "csf": [
+    "PR.IR-01",
+    "PR.PS-01"
+   ],
+   "ncsc": "E.1",
+   "title": {
+    "en": "Remove firewall rules that nobody needs any more",
+    "ja": "要らなくなったルールを消す",
+    "zh": "删除不再需要的防火墙规则"
+   },
+   "ask": {
+    "en": "When were the firewall rules last gone through, and what was removed?",
+    "ja": "ルールを最後に見直したのはいつで、何を消しましたか。",
+    "zh": "防火墙规则上次检查是什么时候，删除了什么？"
+   },
+   "look": {
+    "en": "A dated review or a removal, and no active rule whose reason has gone.",
+    "ja": "日付のある見直しか削除の記録。理由のなくなったルールが有効のまま残っていないこと。",
+    "zh": "带日期的检查或删除记录，且没有理由已消失仍生效的规则。"
+   },
+   "product": "rules",
+   "kind": "record",
+   "hours": 1,
+   "want": "date"
+  },
+  {
+   "id": "router-password",
+   "function": "PR",
+   "csf": [
+    "PR.PS-01"
+   ],
+   "ncsc": "E.1",
+   "title": {
+    "en": "Change the default password of firewalls and routers",
+    "ja": "ファイアウォールとルーターの初期パスワードを変える",
+    "zh": "更改防火墙和路由器的默认密码"
+   },
+   "ask": {
+    "en": "Has the default administrator password of every firewall and router been changed?",
+    "ja": "すべてのファイアウォールとルーターの管理者の初期パスワードを変えましたか。",
+    "zh": "所有防火墙和路由器的默认管理员密码是否已更改？"
+   },
+   "look": {
+    "en": "A record or a setting for each firewall and router that says so.",
+    "ja": "機器ごとに、変更したことがわかる記録か設定。",
+    "zh": "每台防火墙和路由器已更改的记录或设置。"
+   },
+   "product": "firewall",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "router-admin",
+   "function": "PR",
+   "csf": [
+    "PR.IR-01"
+   ],
+   "ncsc": "E.1",
+   "title": {
+    "en": "Keep the firewall's administration page off the internet",
+    "ja": "ファイアウォールの管理画面をインターネットに出さない",
+    "zh": "不让防火墙管理页面暴露在互联网上"
+   },
+   "ask": {
+    "en": "Can the administration page of the firewall be reached from the internet, and if so, why and how is it protected?",
+    "ja": "ファイアウォールの管理画面にインターネットから入れますか。入れる場合、その理由と守り方は何ですか。",
+    "zh": "能否从互联网访问防火墙的管理页面？如果可以，原因和保护方式是什么？"
+   },
+   "look": {
+    "en": "A setting that shows it is off, or the written need together with MFA or an allow list of addresses.",
+    "ja": "無効だとわかる設定。または、必要な理由と、多要素認証かIPアドレスの制限。",
+    "zh": "显示已关闭的设置；或书面理由加上多因素认证或IP白名单。"
+   },
+   "product": "firewall",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "firmware",
+   "function": "PR",
+   "csf": [
+    "PR.PS-02"
+   ],
+   "ncsc": "B",
+   "title": {
+    "en": "Keep the firmware of firewalls and routers up to date",
+    "ja": "ファイアウォールとルーターのファームウェアを更新する",
+    "zh": "及时更新防火墙和路由器固件"
+   },
+   "ask": {
+    "en": "Are firewalls and routers still supported, and is their firmware updated within 14 days too?",
+    "ja": "ファイアウォールとルーターもサポート中で、ファームウェアを14日以内に更新していますか。",
+    "zh": "防火墙和路由器是否仍受支持，固件是否也在14天内更新？"
+   },
+   "look": {
+    "en": "The firmware version with the day it was installed, or an automatic update of the device.",
+    "ja": "ファームウェアの版と入れた日。または機器の自動更新。",
+    "zh": "固件版本和安装日期，或设备的自动更新。"
+   },
+   "product": "updates",
+   "kind": "record",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "laptop-firewall",
+   "function": "PR",
+   "csf": [
+    "PR.IR-01"
+   ],
+   "ncsc": "E.1",
+   "title": {
+    "en": "Switch on the firewall of laptops that travel",
+    "ja": "持ち出すパソコンのファイアウォールを有効にする",
+    "zh": "开启外出笔记本电脑的防火墙"
+   },
+   "ask": {
+    "en": "Is the software firewall on for every device that is used on other people's networks?",
+    "ja": "社外のネットワークで使う端末のファイアウォールは、すべて有効ですか。",
+    "zh": "在他人网络上使用的设备是否都开启了软件防火墙？"
+   },
+   "look": {
+    "en": "A setting, or the PC check of each laptop.",
+    "ja": "設定、またはノートパソコンごとのPC点検の結果。",
+    "zh": "设置，或每台笔记本电脑的电脑检查结果。"
+   },
+   "product": "settings",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "remote",
+   "function": "PR",
+   "csf": [
+    "PR.IR-01",
+    "PR.AA-05"
+   ],
+   "ncsc": "D",
+   "title": {
+    "en": "Say how home and remote workers are protected",
+    "ja": "在宅・社外で働く人の守り方を決める",
+    "zh": "说明居家和远程办公如何得到保护"
+   },
+   "ask": {
+    "en": "What protects a device that is used at home or on the road: its own firewall or a company VPN?",
+    "ja": "自宅や外出先で使う端末を守るのは、端末のファイアウォールですか、会社のVPNですか。",
+    "zh": "在家或外出使用的设备由什么保护：自身的防火墙还是公司VPN？"
+   },
+   "look": {
+    "en": "A rule or a setting for remote work that names the software firewall or the company VPN.",
+    "ja": "社外での仕事について、端末のファイアウォールか会社のVPNを挙げた決まりか設定。",
+    "zh": "关于远程办公的制度或设置，其中写明软件防火墙或公司VPN。"
+   },
+   "product": "settings",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "screen-lock",
+   "function": "PR",
+   "csf": [
+    "PR.AA-03"
+   ],
+   "ncsc": "E.2",
+   "title": {
+    "en": "Lock every computer and phone",
+    "ja": "すべてのパソコンとスマートフォンにロックをかける",
+    "zh": "为每台电脑和手机设置锁定"
+   },
+   "ask": {
+    "en": "Do computers, phones and tablets all need a PIN, a password or a fingerprint to open?",
+    "ja": "パソコン、スマートフォン、タブレットは、すべてPIN、パスワード、生体認証で開くようになっていますか。",
+    "zh": "电脑、手机和平板是否都需要PIN码、密码或生物识别才能打开？"
+   },
+   "look": {
+    "en": "A rule or setting for computers and also for phones and tablets.",
+    "ja": "パソコンだけでなく、スマートフォンとタブレットも含む決まりか設定。",
+    "zh": "涵盖电脑以及手机和平板的制度或设置。"
+   },
+   "product": "settings",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "lockout",
+   "function": "PR",
+   "csf": [
+    "PR.AA-03"
+   ],
+   "ncsc": "E.2",
+   "title": {
+    "en": "Lock a device after 10 wrong tries at most",
+    "ja": "10回以内の失敗で端末をロックする",
+    "zh": "最多10次错误后锁定设备"
+   },
+   "ask": {
+    "en": "After how many wrong tries does a device lock or slow down?",
+    "ja": "何回まちがえると、端末がロックするか待ち時間が延びますか。",
+    "zh": "错误多少次后设备会锁定或延迟？"
+   },
+   "look": {
+    "en": "A setting with a number: at most 10 tries, or at most 10 guesses in 5 minutes.",
+    "ja": "回数のある設定。10回以内、または5分間に10回まで。",
+    "zh": "写有次数的设置：最多10次，或5分钟内最多10次。"
+   },
+   "product": "settings",
+   "kind": "setting",
+   "hours": 1,
+   "want": "number"
+  },
+  {
+   "id": "pin",
+   "function": "PR",
+   "csf": [
+    "PR.AA-01"
+   ],
+   "ncsc": "E.2",
+   "title": {
+    "en": "Set PINs to 6 characters or more",
+    "ja": "PINを6文字以上にする",
+    "zh": "PIN码至少设为6位"
+   },
+   "ask": {
+    "en": "How long must a PIN or password be that only unlocks a device?",
+    "ja": "端末を開くだけのPINやパスワードは、最低何文字ですか。",
+    "zh": "仅用于解锁设备的PIN码或密码最短多少位？"
+   },
+   "look": {
+    "en": "A setting with a number. Phones are easily forgotten here.",
+    "ja": "文字数のある設定。スマートフォンが忘れられやすい。",
+    "zh": "写有位数的设置。手机容易被遗漏。"
+   },
+   "product": "settings",
+   "kind": "setting",
+   "hours": 1,
+   "want": "number"
+  },
+  {
+   "id": "encryption",
+   "function": "PR",
+   "csf": [
+    "PR.DS-01",
+    "PR.DS-02"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Encrypt laptops, and what is sent out",
+    "ja": "ノートパソコンと、外へ送るデータを暗号化する",
+    "zh": "加密笔记本电脑和对外发送的数据"
+   },
+   "ask": {
+    "en": "Are laptops encrypted, and how is confidential data sent?",
+    "ja": "ノートパソコンは暗号化されていますか。機密のデータはどう送りますか。",
+    "zh": "笔记本电脑是否加密，机密数据如何发送？"
+   },
+   "look": {
+    "en": "A setting or a column in the list of devices, and the way files are sent.",
+    "ja": "設定か機器一覧の列、そしてファイルの送り方。",
+    "zh": "设置或设备清单中的一列，以及文件的发送方式。"
+   },
+   "product": "settings",
+   "kind": "setting",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "supported",
+   "function": "PR",
+   "csf": [
+    "PR.PS-02",
+    "ID.AM-08"
+   ],
+   "ncsc": "E.3",
+   "title": {
+    "en": "Use only licensed software that is still supported",
+    "ja": "サポート中で正規のソフトだけを使う",
+    "zh": "只使用正版且仍受支持的软件"
+   },
+   "ask": {
+    "en": "Is every operating system and program still supported by its maker?",
+    "ja": "どのOSとソフトも、まだ製造元のサポート期間内ですか。",
+    "zh": "所有操作系统和程序是否仍受厂商支持？"
+   },
+   "look": {
+    "en": "The list of devices with exact versions. The dates of Microsoft products are compared by the program.",
+    "ja": "正確な版のある機器一覧。Microsoft製品の期限はこのプログラムが照らし合わせる。",
+    "zh": "写有准确版本的设备清单。微软产品的日期由本程序比对。"
+   },
+   "product": "support",
+   "kind": "list",
+   "hours": 3,
+   "want": "how"
+  },
+  {
+   "id": "retire",
+   "function": "PR",
+   "csf": [
+    "PR.PS-02",
+    "ID.AM-08"
+   ],
+   "ncsc": "E.3",
+   "title": {
+    "en": "Remove or cut off what is no longer supported",
+    "ja": "サポートが切れたものは外すか切り離す",
+    "zh": "移除或隔离不再受支持的软件"
+   },
+   "ask": {
+    "en": "What happens to a system whose support has ended?",
+    "ja": "サポートが切れたものはどうしていますか。",
+    "zh": "支持已结束的系统如何处理？"
+   },
+   "look": {
+    "en": "Nothing past its support in the lists, or a separate network without any internet access for it.",
+    "ja": "一覧に期限切れがないこと。あれば、インターネットにつながらない別のネットワークにあること。",
+    "zh": "清单中没有已过支持期的项目；如有，须在完全不联网的独立网络中。"
+   },
+   "product": "support",
+   "kind": "record",
+   "hours": 4,
+   "want": "how"
+  },
+  {
+   "id": "auto-update",
+   "function": "PR",
+   "csf": [
+    "PR.PS-02"
+   ],
+   "ncsc": "E.3",
+   "title": {
+    "en": "Switch on automatic updates",
+    "ja": "自動更新を有効にする",
+    "zh": "开启自动更新"
+   },
+   "ask": {
+    "en": "Are automatic updates on for systems, programs, browsers and phones?",
+    "ja": "OS、ソフト、ブラウザ、スマートフォンの自動更新は有効ですか。",
+    "zh": "系统、程序、浏览器和手机是否开启了自动更新？"
+   },
+   "look": {
+    "en": "A setting or an update policy for all devices, or the PC check.",
+    "ja": "全機器の設定か更新の決まり、またはPC点検の結果。",
+    "zh": "所有设备的设置或更新策略，或电脑检查结果。"
+   },
+   "product": "updates",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "patching",
+   "function": "PR",
+   "csf": [
+    "PR.PS-02",
+    "ID.RA-01"
+   ],
+   "ncsc": "E.3",
+   "title": {
+    "en": "Install important updates within 14 days",
+    "ja": "重要な更新を14日以内に入れる",
+    "zh": "14天内安装重要更新"
+   },
+   "ask": {
+    "en": "Were all critical and high-risk updates installed within 14 days of their release?",
+    "ja": "緊急・高リスクの更新を、公開から14日以内にすべて入れましたか。",
+    "zh": "所有严重和高风险更新是否都在发布后14天内安装？"
+   },
+   "look": {
+    "en": "A log with the day of release and the day of installation. The program counts the days.",
+    "ja": "公開日と適用日のある記録。日数はこのプログラムが数える。",
+    "zh": "写有发布日期和安装日期的记录。天数由本程序计算。"
+   },
+   "product": "updates",
+   "kind": "record",
+   "hours": 2,
+   "want": "number"
+  },
+  {
+   "id": "unused-software",
+   "function": "PR",
+   "csf": [
+    "PR.PS-01",
+    "PR.PS-02"
+   ],
+   "ncsc": "E.2",
+   "title": {
+    "en": "Remove software that nobody needs",
+    "ja": "要らないソフトを消す",
+    "zh": "删除不需要的软件"
+   },
+   "ask": {
+    "en": "How is software that is not needed found and removed?",
+    "ja": "要らないソフトを、どのように見つけて消していますか。",
+    "zh": "如何发现并删除不需要的软件？"
+   },
+   "look": {
+    "en": "A standard build or a dated review in which unneeded software was removed.",
+    "ja": "標準の設定手順、または要らないソフトを消した日付のある記録。",
+    "zh": "标准安装配置，或删除不需要软件的带日期记录。"
+   },
+   "product": "tidy",
+   "kind": "record",
+   "hours": 2,
+   "want": "date"
+  },
+  {
+   "id": "apps",
+   "function": "PR",
+   "csf": [
+    "PR.PS-05"
+   ],
+   "ncsc": "E.5",
+   "title": {
+    "en": "Allow only approved apps on phones and tablets",
+    "ja": "スマートフォンとタブレットは許可したアプリだけにする",
+    "zh": "手机和平板只允许批准的应用"
+   },
+   "ask": {
+    "en": "Which apps are approved, and what stops people from installing others?",
+    "ja": "許可したアプリはどれで、ほかのアプリを入れられないようにしていますか。",
+    "zh": "批准了哪些应用，如何防止安装其他应用？"
+   },
+   "look": {
+    "en": "A list of approved apps and a rule or setting that lets nothing else be installed. Phones usually have no anti-malware software, so this is what protects them.",
+    "ja": "許可したアプリの一覧と、ほかを入れさせない決まりか設定。スマートフォンには対策ソフトがないことが多く、これが守りになる。",
+    "zh": "批准应用清单，以及禁止安装其他应用的制度或设置。手机通常没有防恶意软件，因此要靠这一点保护。"
+   },
+   "product": "apps",
+   "kind": "list",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "autorun",
+   "function": "PR",
+   "csf": [
+    "PR.PS-01",
+    "PR.PS-05"
+   ],
+   "ncsc": "E.2",
+   "title": {
+    "en": "Switch off AutoRun",
+    "ja": "自動実行を止める",
+    "zh": "关闭自动运行"
+   },
+   "ask": {
+    "en": "Is AutoRun or AutoPlay switched off on every computer?",
+    "ja": "すべてのパソコンで自動実行・自動再生が無効ですか。",
+    "zh": "所有电脑是否都关闭了自动运行/自动播放？"
+   },
+   "look": {
+    "en": "A setting for all computers, or the PC check.",
+    "ja": "全パソコンの設定、またはPC点検の結果。",
+    "zh": "所有电脑的设置，或电脑检查结果。"
+   },
+   "product": "settings",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "malware",
+   "function": "PR",
+   "csf": [
+    "PR.PS-05",
+    "DE.CM-09"
+   ],
+   "ncsc": "E.5",
+   "title": {
+    "en": "Protect every device against malware",
+    "ja": "すべての機器をマルウェアから守る",
+    "zh": "保护每台设备免受恶意软件侵害"
+   },
+   "ask": {
+    "en": "Is malware protection active on every computer and server?",
+    "ja": "すべてのパソコンとサーバで、マルウェア対策が動いていますか。",
+    "zh": "每台电脑和服务器是否都启用了恶意软件防护？"
+   },
+   "look": {
+    "en": "The console of the anti-malware software, compared with the list of devices, or the PC check.",
+    "ja": "対策ソフトの管理画面と機器一覧の照らし合わせ、またはPC点検の結果。",
+    "zh": "防恶意软件控制台与设备清单的比对，或电脑检查结果。"
+   },
+   "product": "malware",
+   "kind": "setting",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "malware-fresh",
+   "function": "PR",
+   "csf": [
+    "PR.PS-02",
+    "DE.CM-09"
+   ],
+   "ncsc": "E.5",
+   "title": {
+    "en": "Keep the anti-malware software up to date",
+    "ja": "対策ソフトを最新に保つ",
+    "zh": "保持防恶意软件最新"
+   },
+   "ask": {
+    "en": "Are the program and its signatures updated automatically?",
+    "ja": "対策ソフトと定義ファイルは自動で更新されますか。",
+    "zh": "软件及其病毒库是否自动更新？"
+   },
+   "look": {
+    "en": "The date of the signatures on every device, or a setting for automatic updates.",
+    "ja": "機器ごとの定義ファイルの日付、または自動更新の設定。",
+    "zh": "每台设备的病毒库日期，或自动更新设置。"
+   },
+   "product": "malware",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "bad-sites",
+   "function": "PR",
+   "csf": [
+    "PR.PS-05",
+    "DE.CM-01"
+   ],
+   "ncsc": "E.5",
+   "title": {
+    "en": "Block dangerous websites",
+    "ja": "危険なWebサイトを止める",
+    "zh": "阻止危险网站"
+   },
+   "ask": {
+    "en": "What stops a browser from opening a known malicious website?",
+    "ja": "危険なWebサイトを開くことを、何が止めていますか。",
+    "zh": "什么措施能阻止浏览器打开已知的恶意网站？"
+   },
+   "look": {
+    "en": "Web protection in the anti-malware software, SmartScreen in the browser, or a web filter.",
+    "ja": "対策ソフトのWeb保護、ブラウザのSmartScreen、またはWebフィルター。",
+    "zh": "防恶意软件的网页防护、浏览器的SmartScreen或网页过滤。"
+   },
+   "product": "malware",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "backup",
+   "function": "PR",
+   "csf": [
+    "PR.DS-11"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Back up the important data",
+    "ja": "大切なデータをバックアップする",
+    "zh": "备份重要数据"
+   },
+   "ask": {
+    "en": "What is backed up, how often, and did the last one work?",
+    "ja": "何を、どのくらいの頻度でバックアップし、最後のものは成功しましたか。",
+    "zh": "备份什么、多久一次，最近一次是否成功？"
+   },
+   "look": {
+    "en": "A log or a report of recent backups without failures.",
+    "ja": "最近のバックアップの記録か報告。失敗がないこと。",
+    "zh": "近期备份的日志或报告，且没有失败。"
+   },
+   "product": "backup",
+   "kind": "record",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "backup-apart",
+   "function": "PR",
+   "csf": [
+    "PR.DS-11"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Keep one copy where an attacker cannot reach it",
+    "ja": "攻撃者が届かない場所に写しを一つ置く",
+    "zh": "在攻击者无法触及的地方保留一份副本"
+   },
+   "ask": {
+    "en": "Is one copy kept offline or in another place?",
+    "ja": "写しの一つを、オフラインか別の場所に置いていますか。",
+    "zh": "是否有一份副本离线保存或存放在其他地点？"
+   },
+   "look": {
+    "en": "A disk that is unplugged, another site, or a cloud copy that cannot be changed.",
+    "ja": "取り外したディスク、別の拠点、または書き換えられないクラウドの写し。",
+    "zh": "拔下的磁盘、其他地点，或无法更改的云端副本。"
+   },
+   "product": "backup",
+   "kind": "setting",
+   "hours": 2,
+   "want": "how"
+  },
+  {
+   "id": "physical",
+   "function": "PR",
+   "csf": [
+    "PR.AA-06"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Control doors, keys and visitors",
+    "ja": "扉、鍵、来客を管理する",
+    "zh": "管理门、钥匙和访客"
+   },
+   "ask": {
+    "en": "Who can get into the rooms with computers and papers, and what happens with visitors?",
+    "ja": "パソコンや書類のある部屋にだれが入れ、来客はどうしていますか。",
+    "zh": "谁可以进入存放电脑和资料的房间，访客如何处理？"
+   },
+   "look": {
+    "en": "A list of keys or cards, a locked server room, a visitors' book.",
+    "ja": "鍵やカードの一覧、施錠したサーバ室、来客の記録。",
+    "zh": "钥匙或门卡清单、上锁的服务器间、访客登记。"
+   },
+   "product": "building",
+   "kind": "rule",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "malware-live",
+   "function": "DE",
+   "csf": [
+    "DE.CM-09"
+   ],
+   "ncsc": "E.5",
+   "title": {
+    "en": "Have malware stopped before it runs",
+    "ja": "マルウェアが動く前に止める",
+    "zh": "在恶意软件运行前加以阻止"
+   },
+   "ask": {
+    "en": "Does the software check files the moment they are opened, and block what is harmful?",
+    "ja": "ファイルを開くときに調べ、危険なものを止めますか。",
+    "zh": "软件是否在打开文件时立即检查并阻止有害内容？"
+   },
+   "look": {
+    "en": "Real-time or on-access protection that is on for every device.",
+    "ja": "すべての機器で有効なリアルタイム保護。",
+    "zh": "所有设备都开启的实时防护。"
+   },
+   "product": "malware",
+   "kind": "setting",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "logs",
+   "function": "DE",
+   "csf": [
+    "DE.CM-09",
+    "PR.PS-04",
+    "DE.AE-02"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Keep logs, and look at them",
+    "ja": "ログを残し、見る",
+    "zh": "保留日志并查看"
+   },
+   "ask": {
+    "en": "Which logs are kept, for how long, and who looks at them?",
+    "ja": "どのログをどのくらい残し、だれが見ていますか。",
+    "zh": "保留哪些日志、保留多久，由谁查看？"
+   },
+   "look": {
+    "en": "A setting with the time they are kept, and a sign that somebody reads them or gets alerts.",
+    "ja": "残す期間のある設定と、だれかが見ているか通知を受けている証拠。",
+    "zh": "写有保留期限的设置，以及有人查看或收到警报的证据。"
+   },
+   "product": "logs",
+   "kind": "record",
+   "hours": 3,
+   "want": "how"
+  },
+  {
+   "id": "incident-plan",
+   "function": "RS",
+   "csf": [
+    "RS.MA-01",
+    "ID.IM-04"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Write down what to do in an incident",
+    "ja": "事故のときにすることを書いておく",
+    "zh": "写明发生事件时的处理办法"
+   },
+   "ask": {
+    "en": "What does somebody do who clicks on a bad link or finds a computer locked?",
+    "ja": "悪いリンクを押した人や、パソコンが使えなくなった人は、何をしますか。",
+    "zh": "点击了恶意链接或发现电脑被锁的人该怎么做？"
+   },
+   "look": {
+    "en": "The first steps, whom to tell, and who decides.",
+    "ja": "最初の手順、知らせる相手、決める人。",
+    "zh": "最初步骤、通知对象和决策人。"
+   },
+   "product": "incident",
+   "kind": "rule",
+   "hours": 3,
+   "want": "how"
+  },
+  {
+   "id": "incident-contacts",
+   "function": "RS",
+   "csf": [
+    "RS.CO-02",
+    "GV.SC-08"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Have the phone numbers ready",
+    "ja": "連絡先をすぐ使えるようにする",
+    "zh": "准备好联系电话"
+   },
+   "ask": {
+    "en": "Whom do you call in an incident, inside and outside the company?",
+    "ja": "事故のとき、社内と社外のだれに連絡しますか。",
+    "zh": "发生事件时，公司内外要联系谁？"
+   },
+   "look": {
+    "en": "A list with numbers: the person in charge, the IT supplier, the insurer, the authorities, the bank.",
+    "ja": "番号のある一覧：責任者、IT業者、保険会社、関係当局、銀行。",
+    "zh": "写有号码的清单：负责人、IT供应商、保险公司、主管机关、银行。"
+   },
+   "product": "incident",
+   "kind": "list",
+   "hours": 1,
+   "want": "how"
+  },
+  {
+   "id": "restore-test",
+   "function": "RC",
+   "csf": [
+    "RC.RP-03",
+    "PR.DS-11"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Try to restore a backup every year",
+    "ja": "毎年、バックアップから戻してみる",
+    "zh": "每年尝试恢复备份"
+   },
+   "ask": {
+    "en": "When did you last restore something from a backup, and did it work?",
+    "ja": "最後にバックアップから戻したのはいつで、うまくいきましたか。",
+    "zh": "上次从备份恢复是什么时候，是否成功？"
+   },
+   "look": {
+    "en": "A note with the date, what was restored and whether it opened.",
+    "ja": "日付、戻したもの、開けたかどうかの記録。",
+    "zh": "写有日期、恢复内容和能否打开的记录。"
+   },
+   "product": "backup",
+   "kind": "record",
+   "hours": 2,
+   "want": "date"
+  },
+  {
+   "id": "recovery-order",
+   "function": "RC",
+   "csf": [
+    "RC.RP-02",
+    "RC.RP-04",
+    "GV.OC-05"
+   ],
+   "ncsc": "",
+   "title": {
+    "en": "Decide what has to work again first",
+    "ja": "先に復旧するものを決める",
+    "zh": "确定先恢复什么"
+   },
+   "ask": {
+    "en": "Which systems have to be back first, how fast, and how do you work until then?",
+    "ja": "どの仕組みを先に、いつまでに戻し、それまでどう仕事をしますか。",
+    "zh": "哪些系统先恢复、多快恢复，在此之前如何工作？"
+   },
+   "look": {
+    "en": "A short list with the order, the time and the way to work without them.",
+    "ja": "順番、時間、なしで仕事をする方法のある短い一覧。",
+    "zh": "写有顺序、时间和替代工作方式的简短清单。"
+   },
+   "product": "recovery",
+   "kind": "rule",
+   "hours": 3,
+   "want": "how"
+  }
+ ],
+ "more": [
+  {
+   "id": "insurance",
+   "title": {
+    "en": "Cyber insurance",
+    "ja": "サイバー保険",
+    "zh": "网络保险"
+   },
+   "product": "policy"
+  },
+  {
+   "id": "certificate",
+   "title": {
+    "en": "Certificates",
+    "ja": "認証",
+    "zh": "认证"
+   },
+   "product": "proof"
+  },
+  {
+   "id": "pentest",
+   "title": {
+    "en": "Test or audit by somebody outside",
+    "ja": "外部による検査",
+    "zh": "外部测试或审计"
+   },
+   "product": "proof"
+  },
+  {
+   "id": "screening",
+   "title": {
+    "en": "Checks before somebody is employed",
+    "ja": "採用前の確認",
+    "zh": "入职前审查"
+   },
+   "product": "staff"
+  },
+  {
+   "id": "secrecy",
+   "title": {
+    "en": "Confidentiality",
+    "ja": "守秘義務",
+    "zh": "保密"
+   },
+   "product": "staff"
+  },
+  {
+   "id": "privacy",
+   "title": {
+    "en": "Data protection",
+    "ja": "個人情報の保護",
+    "zh": "数据保护"
+   },
+   "product": "data"
+  },
+  {
+   "id": "data-place",
+   "title": {
+    "en": "Where the data is stored",
+    "ja": "データの保存場所",
+    "zh": "数据存放地点"
+   },
+   "product": "cloud"
+  },
+  {
+   "id": "retention",
+   "title": {
+    "en": "How long data is kept",
+    "ja": "データの保存期間",
+    "zh": "数据保留期限"
+   },
+   "product": "data"
+  },
+  {
+   "id": "guest-wifi",
+   "title": {
+    "en": "Separate networks",
+    "ja": "ネットワークの分離",
+    "zh": "网络隔离"
+   },
+   "product": "firewall"
+  },
+  {
+   "id": "removable",
+   "title": {
+    "en": "USB sticks and drives",
+    "ja": "USBメモリなど",
+    "zh": "U盘和移动硬盘"
+   },
+   "product": "settings"
+  },
+  {
+   "id": "email-guard",
+   "title": {
+    "en": "Protection of email",
+    "ja": "メールの保護",
+    "zh": "邮件防护"
+   },
+   "product": "malware"
+  },
+  {
+   "id": "changes",
+   "title": {
+    "en": "Changes to systems",
+    "ja": "システムの変更管理",
+    "zh": "系统变更"
+   },
+   "product": "policy"
+  },
+  {
+   "id": "breach-history",
+   "title": {
+    "en": "Incidents in the past",
+    "ja": "過去の事故",
+    "zh": "过去的事件"
+   },
+   "product": "incident"
+  },
+  {
+   "id": "least-access",
+   "title": {
+    "en": "Access only where it is needed",
+    "ja": "必要な人だけのアクセス",
+    "zh": "仅按需访问"
+   },
+   "product": "data"
+  },
+  {
+   "id": "clear-desk",
+   "title": {
+    "en": "Clear desk and screen",
+    "ja": "机と画面の整理",
+    "zh": "清洁桌面和屏幕"
+   },
+   "product": "building"
+  },
+  {
+   "id": "development",
+   "title": {
+    "en": "Software development",
+    "ja": "ソフトウェア開発",
+    "zh": "软件开发"
+   },
+   "product": "other"
+  },
+  {
+   "id": "cards",
+   "title": {
+    "en": "Card payments",
+    "ja": "カード決済",
+    "zh": "银行卡支付"
+   },
+   "product": "other"
+  },
+  {
+   "id": "data-centre",
+   "title": {
+    "en": "Own data centre",
+    "ja": "自社データセンター",
+    "zh": "自有数据中心"
+   },
+   "product": "building"
+  },
+  {
+   "id": "continuity-test",
+   "title": {
+    "en": "Practising the recovery",
+    "ja": "復旧の訓練",
+    "zh": "恢复演练"
+   },
+   "product": "recovery"
+  },
+  {
+   "id": "tell-customers",
+   "title": {
+    "en": "Informing customers of an incident",
+    "ja": "事故のときの取引先への連絡",
+    "zh": "事件发生时通知客户"
+   },
+   "product": "incident"
+  },
+  {
+   "id": "visitors",
+   "title": {
+    "en": "Visitors",
+    "ja": "来客",
+    "zh": "访客"
+   },
+   "product": "building"
+  },
+  {
+   "id": "keys",
+   "title": {
+    "en": "Keys and cards",
+    "ja": "鍵とカード",
+    "zh": "钥匙和门卡"
+   },
+   "product": "building"
+  },
+  {
+   "id": "alarm",
+   "title": {
+    "en": "Burglar alarm",
+    "ja": "防犯装置",
+    "zh": "防盗报警"
+   },
+   "product": "building"
+  },
+  {
+   "id": "cameras",
+   "title": {
+    "en": "Cameras",
+    "ja": "監視カメラ",
+    "zh": "监控摄像"
+   },
+   "product": "building"
+  },
+  {
+   "id": "server-room",
+   "title": {
+    "en": "Room with the servers",
+    "ja": "サーバ室",
+    "zh": "服务器间"
+   },
+   "product": "building"
+  },
+  {
+   "id": "phone-control",
+   "title": {
+    "en": "Central management of phones",
+    "ja": "スマートフォンの一元管理",
+    "zh": "手机统一管理"
+   },
+   "product": "apps"
+  }
+ ],
+ "csf": {
+  "title": "The NIST Cybersecurity Framework (CSF) 2.0",
+  "url": "https://doi.org/10.6028/NIST.CSWP.29",
+  "cite": "National Institute of Standards and Technology (2024) The NIST Cybersecurity Framework (CSF) 2.0. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 29. https://doi.org/10.6028/NIST.CSWP.29",
+  "courtesy": "Republished courtesy of the National Institute of Standards and Technology.",
+  "outcomes": {
+   "DE.AE-02": "Potentially adverse events are analyzed to better understand associated activities",
+   "DE.CM-01": "Networks and network services are monitored to find potentially adverse events",
+   "DE.CM-06": "External service provider activities and services are monitored to find potentially adverse events",
+   "DE.CM-09": "Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events",
+   "GV.OC-05": "Outcomes, capabilities, and services that the organization depends on are understood and communicated",
+   "GV.PO-01": "Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities and is communicated and enforced",
+   "GV.PO-02": "Policy for managing cybersecurity risks is reviewed, updated, communicated, and enforced to reflect changes in requirements, threats, technology, and organizational mission",
+   "GV.RR-01": "Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk-aware, ethical, and continually improving",
+   "GV.RR-02": "Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced",
+   "GV.SC-04": "Suppliers are known and prioritized by criticality",
+   "GV.SC-05": "Requirements to address cybersecurity risks in supply chains are established, prioritized, and integrated into contracts and other types of agreements with suppliers and other relevant third parties",
+   "GV.SC-06": "Planning and due diligence are performed to reduce risks before entering into formal supplier or other third-party relationships",
+   "GV.SC-07": "The risks posed by a supplier, their products and services, and other third parties are understood, recorded, prioritized, assessed, responded to, and monitored over the course of the relationship",
+   "GV.SC-08": "Relevant suppliers and other third parties are included in incident planning, response, and recovery activities",
+   "ID.AM-01": "Inventories of hardware managed by the organization are maintained",
+   "ID.AM-02": "Inventories of software, services, and systems managed by the organization are maintained",
+   "ID.AM-03": "Representations of the organization's authorized network communication and internal and external network data flows are maintained",
+   "ID.AM-04": "Inventories of services provided by suppliers are maintained",
+   "ID.AM-05": "Assets are prioritized based on classification, criticality, resources, and impact on the mission",
+   "ID.AM-07": "Inventories of data and corresponding metadata for designated data types are maintained",
+   "ID.AM-08": "Systems, hardware, software, services, and data are managed throughout their life cycles",
+   "ID.IM-02": "Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties",
+   "ID.IM-03": "Improvements are identified from execution of operational processes, procedures, and activities",
+   "ID.IM-04": "Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved",
+   "ID.RA-01": "Vulnerabilities in assets are identified, validated, and recorded",
+   "PR.AA-01": "Identities and credentials for authorized users, services, and hardware are managed by the organization",
+   "PR.AA-03": "Users, services, and hardware are authenticated",
+   "PR.AA-05": "Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties",
+   "PR.AA-06": "Physical access to assets is managed, monitored, and enforced commensurate with risk",
+   "PR.AT-01": "Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind",
+   "PR.DS-01": "The confidentiality, integrity, and availability of data-at-rest are protected",
+   "PR.DS-02": "The confidentiality, integrity, and availability of data-in-transit are protected",
+   "PR.DS-11": "Backups of data are created, protected, maintained, and tested",
+   "PR.IR-01": "Networks and environments are protected from unauthorized logical access and usage",
+   "PR.PS-01": "Configuration management practices are established and applied",
+   "PR.PS-02": "Software is maintained, replaced, and removed commensurate with risk",
+   "PR.PS-03": "Hardware is maintained, replaced, and removed commensurate with risk",
+   "PR.PS-04": "Log records are generated and made available for continuous monitoring",
+   "PR.PS-05": "Installation and execution of unauthorized software are prevented",
+   "RC.RP-02": "Recovery actions are selected, scoped, prioritized, and performed",
+   "RC.RP-03": "The integrity of backups and other restoration assets is verified before using them for restoration",
+   "RC.RP-04": "Critical mission functions and cybersecurity risk management are considered to establish post-incident operational norms",
+   "RS.CO-02": "Internal and external stakeholders are notified of incidents",
+   "RS.MA-01": "The incident response plan is executed in coordination with relevant third parties once an incident is declared",
+   "RS.MI-01": "Incidents are contained"
+  }
+ },
+ "ncsc": {
+  "title": "National Cyber Security Centre (UK), Requirements for IT Infrastructure v3.3 (27 April 2026)",
+  "url": "https://www.ncsc.gov.uk/cyberessentials/resources"
+ }
+}

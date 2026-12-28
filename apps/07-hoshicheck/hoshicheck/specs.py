@@ -1,836 +1,1413 @@
-"""What counts as evidence for each of the 107 適合基準 of ★3. One line per check, in the order of the official sheet.
+"""What counts as evidence for each topic: the items of the self-check, and more that customers often ask about.
 
-These patterns are this program's own reading of the official text. They decide what is shown as a candidate, never whether the
-company passes.
+These patterns are this program's own reading of good practice. They decide what is shown as a candidate, never whether a
+company is safe or passes anything.
 """
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from datetime import date
 
+from ai_core.textindex import tokenize
+
 from . import lifecycle
-from .judge import _OTHER_KEYS, NONE, PARTLY, Judge, Material, Result, beside, close, column, either, find, first, ledger, number, practice, rule, yearly
-from .reading import DONE, IS, RULE, days, filled, norm
+from .judge import MET, NO, NONE, PARTLY, YEAR, Judge, Material, Result, column, concerns, dated, fallback, find, first, first_cell, from_pcs, lines, number, pairs, quote, rule, said, short_of, shown
+from .reading import DONE, IS, RULE, WEAK, days, filled, negated, norm
 
-_OFFICER = r"(?:情報)?セキュリティ(?:の|を)?(?:統括|管理|最高)?(?:する)?(?:責任者|役員|担当役員)|統括責任者|統括(?:する)?役員|CISO|最高情報|情報(?:管理|セキュリティ)?(?:統括|総括)|管理責任者|(?:取締役|社長|代表|役員|常務|専務|部長|理事長|施設長|所長)[^。\n]{0,25}(?:統括|責任|任命|充て|あた|兼|務め|とする|指揮)"
-_DEPT = r"(?:情報システム|情報企画|情シス|システム|IT|ICT|DX|総務|管理|経営企画|セキュリティ)[^。、\n]{0,10}(?:部|課|室|係|グループ|チーム|担当|委員会|本部)|情シス|事務局|(?:セキュリティ|システム|IT|ICT)(?:の)?(?:担当|推進|委員)|CSIRT|シーサート"
-_DUTY = r"責任|権限|役割|任務|統括|承認|決定|指示|策定|推進|管理|対応|教育|周知|監督|担う|担当|行う|務める|掌理|所管|判断|報告"
-_ID = r"ユーザー?\s?(?:ID|アカウント)|利用者\s?(?:ID|登録|番号)|アカウント|(?<![A-Za-z])ID(?![A-Za-z])|ログイン情報"
-_ADMIN = r"管理者\s?(?:ID|アカウント|権限|用)|特権|root|Administrator|アドミン|admin|管理者として"
-_ASK, _YES = r"申請|依頼|届|申し出|申込|起票|連絡票|願|伺い|申し立て|お願い|(?:に|へ)[^。]{0,20}(?:書く|聞く|頼む)", r"承認|許可|決裁|認め|了承|承諾|裁可|OK"
-_FW = r"ファイア?ウォ[ー－-]?ル|ルーター|外から中|UTM|ルータ|FW|FortiGate|境界(?:機器|装置)|ゲートウェイ|ネットワーク機器"
-_CLOUD = r"クラウド|SaaS|サービス(?:一覧|台帳|リスト)|(?:新しい|契約(?:している)?|使っている)サービス|外部(?:情報)?サービス|外部委託|ASP|ウェブサービス|Webサービス|オンラインサービス|生成AI|外部システム|社外(?:の)?(?:システム|サービス)|利用サービス"
-_SECRET = r"機密|秘密|社外秘|重要(?:な)?情報|情報資産|極秘|個人情報|営業秘密|部外秘"
-_INC = r"インシデント|セキュリティ事[故件案]|情報(?:漏え?い|漏洩|事故)|事故|緊急(?:時|事態)|異常|ウイルス感染|トラブル"
-_TELL = r"周知|通知|お知らせ|掲示|掲載|メール|配布|共有|説明|案内|公開|展開|投稿|回覧|伝え|連絡|アップ"
-_DELETE = r"削除|無効|停止|使えなく|取り上げ|回収|止ま|消し(?:て|ま)|抹消|失効|消す|消去|消して|剥奪|解除|はく奪|止め|外す|外し|閉じ|廃止|取り消"
-_SOON = r"速やか|直ちに|すぐ|即(?:日|時|座)|当日|同日|その日|最終日|辞める日|\d+\s*(?:営業)?日以内|翌(?:営業)?日|遅滞なく|最終(?:出勤|出社|勤務)日|退職日|までに|\d+\s*時間以内|日付で|時点で"
-_PW = r"パスワード|暗証番号|パスコード|PIN|認証|合言葉|ログイン"
-_TRAIN = r"教育|訓練|研修|オリエンテーション|オンボーディング|勉強会|講習|eラーニング|e-ラーニング|演習"
-_AV = r"ウイルス(?:対策|検査|スキャン|検索)?|マルウェア|ウィルス|アンチウイルス|EDR|Defender|エンドポイント|セキュリティ(?:対策)?ソフト"
-_PATCH = r"パッチ|修正プログラム|(?:OS|ソフト|ブラウザ)[^。]{0,8}更新|更新(?:の|を)?(?:適用|当て)|不具合(?:の)?修正|アップデート|更新プログラム|脆弱性|Windows ?Update|セキュリティ更新|ファームウェア|バージョンアップ"
-_BACKUP = r"バックアップ|Backup|(?:SSD|HDD|ディスク|NAS)[^。]{0,12}(?:コピー|記録)|(?:毎晩|毎日|毎月|毎週)[^。]{0,12}コピー|複製保管|世代管理|スナップショット|(?:電子)?(?:データ|ファイル)?の?控え(?!室|目|る|て|め)|退避"
-_BCP = r"復旧|再開|止まった(?:ら|とき)|止まる|戻す|事業継続|BCP|業務(?:の)?継続|再開|障害"
-_DEV = r"ルータ|スイッチ|ファイア?ウォ[ー－-]?ル|UTM|アクセスポイント|無線AP|(?<![A-Za-z])AP(?![A-Za-z])|ネットワーク機器|FortiGate|ONU|VPN装置|ハブ"
-_SERVER = r"サーバ|仮想|ハイパーバイザ|ESXi|Hyper-V|NAS|Windows Server|Linux"
-_PC = r"パソコン|(?<![A-Za-z])PC(?![A-Za-z])|ノート|デスクトップ|シンクライアント|端末|MacBook|iMac|Mac"
-_POLICY = r"(?:情報)?セキュリティ(?:対応|基本|対策)?(?:の|に関する|についての)?(?:方針|ポリシー|宣言|憲章|考え方|約束|基本姿勢)|基本方針"
-
-_MAKER, _OSCOL = r"製造元|メーカー?|メーカ名|機種|型番|製品名|モデル", r"(?<![A-Za-z])OS|オペレーティング|基本ソフト"
-
-
-def _title(topic: str, needs_text: str = "") -> Judge:
-    """A paper of this kind exists: its title or a heading says so, and it holds more than a wish."""
-    def run(m: Material) -> dict:
-        r = Result(["paper"])
-        for draft in (False, True):
-            for p in m.papers:
-                if p.draft != draft:
-                    continue
-                for u in p.units:
-                    head = norm(f"{p.title} {u.label} {u.head}")
-                    if u.kind in ("rule", "contract", "ledger", "notice") and re.search(topic, head, re.I) and (not needs_text or re.search(needs_text, norm(u.text), re.I)):
-                        body = [s for s, k in u.sentences if k in (RULE, IS)] or [u.text.split("\n")[0]]
-                        r.need["paper"] = True
-                        r.add(u, body[0], "paper")
-                        if draft:
-                            r.say("draft")
-                        return close(r)
-        return close(r)
-    return run
+_PC = r"\b(?:PCs?|laptops?|notebooks?|desktops?|computers?|workstations?|MacBooks?|iMacs?|Macs?|thin clients?|machines?|Chromebooks?|Surface|ThinkPad|Latitude|OptiPlex|EliteBook|ProBook|tower|all-in-one)\b"
+_PHONE = r"\b(?:phones?|mobiles?|smartphones?|tablets?|iPhones?|iPads?|Android|iOS|iPadOS|handsets?|Galaxy|Pixel)\b"
+_SERVER = r"\b(?:servers?|NAS|Synology|hypervisors?|ESXi|Hyper-V|VMs?|virtual machines?|domain controller)\b"
+_NET = r"\b(?:routers?|firewalls?|switch(?:es)?|access points?|APs?|gateways?|UTM|FortiGate|FortiOS|Firebox|SonicWall|DrayTek|Vigor|Meraki|UniFi|Dream Machine|WatchGuard|pfSense|OPNsense|Zyxel|MikroTik|Hub [0-9])\b"
+_FW = r"\b(?:routers?|firewalls?|FortiGate|Firebox|SonicWall|DrayTek|Vigor|Meraki|UniFi|WatchGuard|Sophos (?:XGS?|Firewall|UTM)|pfSense|OPNsense|Zyxel|MikroTik|gateway|broadband box|Smart Hub)\b"
+_CLOUD = r"\b(?:cloud|SaaS|online (?:services?|systems?|accounts?|tools?)|web (?:services?|apps?)|hosted|subscriptions?|(?:services|logins|apps|software|systems) (?:we|list|register|used|in use)|Microsoft 365|Office 365|M365|Google Workspace)\b"
+_ACCOUNT = r"\b(?:accounts?|log-?ins?|log-?ons?|user ?names?|users?|user IDs?|credentials|access|mailbox(?:es)?|profiles?)\b"
+_ADMIN = r"\b(?:admin(?:istrator|istrative|s)?|privileged|super ?users?|root|global admins?|elevated|domain admins?)\b"
+_PW = r"\b(?:passwords?|passphrases?|passcodes?|PINs?|pass ?codes?)\b"
+_MFA = r"\b(?:MFA|2FA|multi[- ]?factor|two[- ]?(?:factor|step)|2[- ]step|second (?:step|factor)|2SV|authenticator|(?:code|prompt|tap) (?:from|on|in) (?:the|an|their|your|his|her|my) (?:app|phone)|passkeys?|security keys?|SSO)\b"
+_AV = r"\b(?:anti-?virus|AV|anti-?malware|malware|virus(?:es)?|Defender|Bitdefender|Sophos|ESET|Malwarebytes|Norton|McAfee|Trend Micro|Kaspersky|Webroot|Avast|CrowdStrike|SentinelOne|Huntress|EDR|endpoint (?:protection|security))\b"
+_UPDATE = r"\b(?:updates?|updated|updating|patch(?:es|ed|ing)?|hotfix(?:es)?|fixes)\b"
+_REMOTE = r"\b(?:from home|at home|home ?work\w*|work\w* (?:from home|remotely|away)|remote(?:ly)?|hybrid|on the road|off-?site|travel\w*|away from the office|outside the office|WFH|out and about|on site at|caf[eé]s?|hotels?|public wi-?fi)\b"
+_SUPPLIER = r"\b(?:suppliers?|contractors?|third[- ]part(?:y|ies)|vendors?|external|outside (?:people|companies|firms?)|IT (?:support|provider|company|partner|firm)|managed service\w*|MSP|engineers? from|support (?:company|provider|firm|desk))\b"
+_OWN = r"\b(?:(?:personal(?:ly[- ]owned)?|private(?:ly[- ]owned)?|own|user-owned|employee-owned)(?: \w+| \([^)]*\)){0,2}? (?:phones?|mobiles?|devices?|laptops?|computers?|tablets?|iPads?|iPhones?|PCs?|equipment|kit)|BYOD|bring your own)\b"
+_LOG = r"\b(?:logs?|logging|logged events?|event viewer|audit (?:log|trail)|SIEM|sign-?in (?:log|report)s?|warnings? about|odd sign-?ins?|security alerts?)\b"
+_MAKER, _OS = r"\b(?:make|maker|manufacturer|model|brand|device|type|hardware|description|item|what|kit)\b", r"\b(?:OS|operating system|system|software version|platform|version|windows|build|runs)\b"
+_CLOSE = r"\b(?:disabl\w+|delet\w+|clos\w+|switch\w* off|turn\w* off|remov\w+|revok\w+|deactivat\w+|suspend\w*|block\w*|cancel\w*|kill\w*|shut off|taken? (?:off|away)|stopp?\w*)\b"
+_APART = r"\b(?:isolated|air-?gapped|separate (?:network|VLAN)|own (?:network|VLAN)|(?:not|never) (?:on|connected to) (?:the |any )?(?:network|internet|office network)|no (?:internet|network)(?: access| connection)?|off(?:line| the network)|standalone|stand-alone|segregated|unplugged from the network|disconnected|cut off from)\b"
+_BACKUP = r"\b(?:back-?ups?|back(?:ed|s|ing)? up|cop(?:y|ies) (?:of (?:the|our|all|your|everything)|goes?|is|are|every)|restor(?:e|es|ed|ing)|Veeam|Acronis|Datto|snapshots?)\b"
+_TRAIN = r"\b(?:training|trained|toolbox talk|talk on|signed as attended|course|e-?learning|awareness|refresher|induction|toolbox talk|briefing|module|webinar|phish\w* (?:test|exercise|simulation|campaign)|simulated phish\w*)\b"
+_INCIDENT = r"\b(?:incidents?|breach(?:es)?|ransomware|cyber ?attacks?|hacked|data loss|something (?:goes|went|looks?) wrong|emergency|compromised|infected|outbreak)\b"
+_SECURITY = r"\b(?:security|cyber\w*|data protection|IT (?:security|safety))\b"
+_DATA = r"\b(?:personal data|customer (?:data|details|records|information)|staff (?:data|records|files)|payroll|HR (?:data|files|records)|confidential|sensitive|bank details|data (?:we|held|register|map|list|inventory|types?)|information (?:asset|classification|register)|records of processing|ROPA)\b"
+_NOT_GIVEN = r"(?:no\b|not |none|missing|outstanding|pending|ask|tbc)"
 
 
-# ---------------------------------------------------------------- judges that need more than words
-def _notice(topic: str, also: str = "", within: int = 0) -> Judge:
-    """「周知していること」: the notice itself, or a record that it was sent."""
-    t, a = re.compile(topic, re.I), re.compile(also or ".", re.I)
-    other = _OTHER_KEYS if topic == _PW else None
-
-    def run(m: Material) -> dict:
-        r, hits = Result(["told"]), []
-        for u in m.units:
-            if u.draft or u.kind not in ("notice", "record", "ledger", "rule"):
-                continue
-            body = norm(u.about())
-            if not t.search(body) or not a.search(body) or other and other.search(norm(u.label or u.text[:80])):
-                continue
-            if u.rows:
-                for row in () if re.search(r"入手|収集|脆弱性|更新(?:の)?(?:適用|記録)", norm(u.head)) else u.rows:
-                    text = norm(" / ".join(row))
-                    if t.search(text) and a.search(text) and re.search(_TELL + r"|" + _TRAIN, norm(u.head + " ".join(u.columns) + text)) and not re.search(r"予定|未実施", text):
-                        when = [d for d in days(text) if d <= m.base]
-                        if when:
-                            hits.append((max(when), u, " / ".join(c for c in row if c)))
-                continue
-            if u.kind == "notice":
-                best = next((s for s, k in u.sentences if t.search(norm(s)) and a.search(norm(s))), None) or next((s for s, k in u.sentences if t.search(norm(s))), u.sentences[0][0] if u.sentences else u.text)
-                hits.append((u.day or date.min, u, best))
-                continue
-            for s, k in u.sentences:
-                if k in (DONE, IS) and t.search(norm(s) + norm(u.head)) and a.search(norm(s)) and re.search(_TELL, norm(s)) and not (k == IS and u.kind == "rule" and not re.search(r"(?:て|で)(?:いる|います|ある|あります)", norm(s))):
-                    hits.append((u.day or date.min, u, s))
-        if hits:
-            day, u, text = max(hits, key=lambda h: (h[0], h[1].kind == "notice"))
-            r.need["told"] = True
-            r.add(u, text, "told", day=None if day == date.min else day)
-            if within and day != date.min and (m.base - day).days > within:
-                r.say("old", day=day.isoformat(), days=(m.base - day).days)
-            from .judge import who
-            said = who("\n".join((u.context, *(x for x in u.text.split("\n")[:12]))) if u.kind == "notice" else u.text)
-            if said and "staff" in said and not {"temps", "seconded"} & said:         # told to the staff only
-                r.need["people"] = False
-                r.say("people", groups=[g for g in ("officers", "temps", "seconded") if g not in said])
-            r.facts["last"] = "" if day == date.min else day.isoformat()
-        else:
-            only = Result(["told"])
-            find(m, only, topic, {"told": _TELL}, (RULE,), near=also)
-            if only.need["told"]:
-                r.evidence += only.evidence
-                r.say("rule_only")
-        return close(r, need_all=False)
-    return run
+def _live(row: list[str]) -> bool:
+    """A device that has been scrapped does not count any more."""
+    return not re.search(r"\b(?:disposed|scrapped|retired|recycled|sold|written off|returned to|decommissioned|destroyed)\b", norm(" ".join(row)), re.I)
 
 
-def _password_rule(m: Material) -> dict:
-    """8 characters with a second factor or a lock, otherwise 10 with capitals, small letters and digits."""
-    r = Result(["length", "guard"])
-    found = [x for x in number(m, _PW, r"(\d{1,2})\s*(?:文字|桁|字)(?!以下|以内|まで|未満)", (RULE, IS)) if (not x[1].rows or x[1].ruled) and not re.search(_FW, norm(x[1].head + x[2])) and not re.search(r"Wi-?Fi|無線|来客|ゲスト|zip|ZIP|添付|PIN|スマートフォン|スマホ|暗証|パスコード|ファイル", norm(x[2]))]
-    if not found:
-        from .judge import _fallback
-        _fallback(m, r, _PW, {"length": r"\d\s*(?:文字|桁)|長さ|桁数"})
-        return close(r)
-    best = max(found, key=lambda x: (x[3] == RULE, x[1].kind == "rule", x[0]))
-    value, u, s, _ = best
-    r.facts["length"] = value
-    r.need["length"] = value >= 8
-    r.add(u, s, "length")
-    guard = Result(["mfa", "lock", "mix"])
-    find(m, guard, _PW + r"|多要素|二段階|ロック", {"mfa": r"多要素|二要素|2要素|2段階|二段階|MFA|認証アプリ|ワンタイム", "lock": r"(?:回)[^。]{0,25}(?:ロック|停止|無効|使えなく|できなく)|ロックアウト|アカウント(?:を)?ロック", "mix": r"大文字[^。]{0,12}小文字[^。]{0,16}数字|英数字?(?:記号)?[^。]{0,8}(?:混在|組み合わせ|組合せ|混ぜ)[^。]{0,12}大(?:文字)?|英大(?:文字)?[^。]{0,4}(?:英)?小(?:文字)?[^。]{0,8}数字"}, (RULE, IS), lists=False)
-    guard.evidence = [e for e in guard.evidence if not re.search(_FW, norm(e["quote"] + e["name"]))]
-    for n in guard.need:
-        guard.need[n] = any(n in e["need"].split(",") for e in guard.evidence)
-    for e in guard.evidence:
-        r.evidence.append(dict(e, need="guard"))
-    protected = guard.need["mfa"] or guard.need["lock"]
-    r.need["guard"] = value >= 8 and protected or value >= 10 and guard.need["mix"]
-    if value < 8:
-        r.say("low", value=value, limit=8)
-    elif not r.need["guard"]:
-        r.say("low", value=value, limit=10)
-    return close(r)
+def _device_lists(m: Material) -> list:
+    """Lists in which every line is a device with its system."""
+    out = []
+    for u in m.units:
+        if u.rows and not u.draft and column(u, r"\b(?:release\w*|rule|direction|port|last (?:working )?day)\b") < 0:
+            devices = sum(bool(re.search(f"{_PC}|{_PHONE}|{_SERVER}", norm(f"{u.label} {' '.join(x)}"), re.I)) for x in u.rows)
+            if devices >= max(1, len(u.rows) * .4) and (column(u, _OS) >= 0 or any(re.search(r"\b(?:Windows|macOS|Android|iOS|iPadOS|Ubuntu)\b", " ".join(x)) for x in u.rows)):
+                out.append(u)
+    return out
 
 
-def _lock(m: Material) -> dict:
-    r = Result(["lock"])
-    for x, u, s, k in number(m, r"ロック|ログオン|ログイン|サインイン|画面|解除|失敗|試行", r"(\d{1,2})\s*回[^。]{0,40}(?:ロック|停止|無効|使え|できな|初期化|消去|待|間隔)|(?:しきい値|閾値|失敗(?:回数)?|試行(?:回数)?)[^\d。]{0,12}(\d{1,2})", (IS, DONE, RULE)):
-        if re.search(_FW, norm(u.head + s)) or r.evidence and not (k in (IS, DONE) and r.facts.get("kind") == RULE):
-            continue
-        r.evidence.clear()
-        r.why.clear()
-        r.facts.update(times=x, kind=k)
-        r.need["lock"] = 0 < x <= 10
-        r.add(u, s, "lock", day=u.day)
-        if not r.need["lock"]:
-            r.say("low", value=x, limit=10)
-        if k == RULE and u.kind not in ("setting", "ledger"):
-            r.say("rule_only")
-    _from_pcs(m, r, "lock", lambda p: 0 < (p.get("lockout_threshold") or 0) <= 10)
+def _system(row: list[str]) -> str:
+    return next((c for c in row if re.search(r"\b(?:Windows|Win ?1[01]|macOS|OS X|Android|iOS|iPadOS|Ubuntu|Debian|Linux|ChromeOS|Server 20\d\d)\b", norm(c), re.I)), "")
+
+
+def _shape(u) -> str:
+    return f"{u.label}: {', '.join(c for c in u.columns if c)} ({len(u.rows)} rows)"
+
+
+def _nobody(m: Material, r: Result, need: str, pattern: str) -> bool:
+    """"Nobody works from home": the paper itself says that the question does not arise."""
+    for u, s, _ in said(m, pattern, (IS, RULE, DONE), lists=False):
+        if re.search(pattern, norm(s), re.I):
+            r.got(need, u, s, day=u.day)
+            r.facts["not_here"] = True
+            return True
+    return False
+
+
+def _share(r: Result, u, c: int, need: str, good) -> None:
+    """"5 of 6" lines of a list have this column in order."""
+    fine = [x for x in u.rows if good(x[c])]
+    r.need[need] = len(fine) == len(u.rows)
+    r.facts.update(rows=len(u.rows), ok=len(fine))
+    r.add(u, f"{u.columns[c]}: {len(fine)} of {len(u.rows)}", need, day=u.day)
+    if len(fine) < len(u.rows):
+        r.say("count", ok=len(fine), of=len(u.rows), names=[first_cell(x) for x in u.rows if x not in fine][:6])
+
+
+# ---------------------------------------------------------------- what there is
+def _map(m: Material) -> dict:
+    """The sentences that say which places and networks there are and who runs them, taken together."""
+    needs = {"unit": r"\b(?:managed by|run by|looked after by|responsib\w+|in charge|look(?:s|ed)? after|IT (?:manager|department|team|lead)|by the \w+ (?:manager|team|department))\b",
+             "network": r"\b(?:networks?|internet|broadband|firewalls?|routers?|LAN|VLANs?|VPN|leased line|fibre)\b", "place": r"\b(?:offices?|sites?|premises|branch(?:es)?|warehouses?|showrooms?|workshops?|shops?|buildings?|floors?|depots?|units?|clinics?|surger(?:y|ies)|schools?|locations?|studios?|practices?)\b"}
+    r = Result(needs)
+    near = r"\b(?:scope|in scope|(?:policy|document|this) (?:covers?|applies to|includes?)|whole (?:company|business|organisation|firm)|entire (?:company|business|organisation)|covers? (?:all|the|every|both|our)|everything that connects|network (?:plan|map|diagram|overview))\b"
+    units = [u for u in m.units if not u.rows and not u.draft and u.kind in ("rule", "record", "notice", "setting") and (re.search(r"\b(?:scope|network|sites?)\b", norm(u.label), re.I) or re.search(near, norm(u.text), re.I))]
+    for u in sorted(units, key=lambda u: -sum(bool(re.search(p, norm(u.text), re.I)) for p in needs.values())):
+        for s, _ in u.sentences:
+            for n, p in needs.items():
+                if not r.need[n] and re.search(p, norm(s), re.I) and not negated(s):
+                    r.got(n, u, s, day=u.day)
     if not r.evidence:
-        return practice(r"ロック|ログオン|ログイン|サインイン", {"lock": r"(?:試行|失敗)[^。]{0,30}(?:間隔|ロック|待)|ロックアウト"})(m)
-    if any(re.search(r"スマート|スマホ|携帯|タブレット|iPhone|Android|iPad", norm(u.text)) for u in m.units):        # the company has phones: they have to lock as well
-        from .judge import concerns
-        concerns(m, r, r"(?:スマート|スマホ|携帯|タブレット)[^。]{0,60}(?:ロック|間違|失敗|回)|(?:ロック|間違|まちが|失敗)[^。]{0,60}(?:スマート|スマホ|携帯|タブレット)")
-    return close(r)
+        find(m, r, r"\b(?:broadband|internet|network|router|IT)\b", {"network": r"\b(?:one|two|both|each|every|our|the) (?:\w+ ){0,3}(?:broadband|router|network|firewall|line)\b"}, (IS,), ("rule",), lists=False)
+    return r.close()
 
 
-def _from_pcs(m: Material, r: Result, need: str, ok) -> None:
-    """The results of the check of single PCs count for more than a sentence in a paper."""
-    if not m.pcs:
-        return
-    good = [p for p in m.pcs if ok(p)]
-    r.facts.update(pcs=len(m.pcs), pcs_ok=len(good))
-    r.need[need] = len(good) == len(m.pcs)
-    r.why[:] = [w for w in r.why if w[0] not in ("rule_only", "low", "weak")]         # what is set is known now
-    r.add(None, "、".join(p["name"] for p in m.pcs if p not in good) or "OK", need, "pc", ok=len(good), of=len(m.pcs))
-    if len(good) < len(m.pcs):
-        r.say("count", ok=len(good), of=len(m.pcs), names=[p["name"] for p in m.pcs if p not in good][:6])
+def _computers(m: Material) -> dict:
+    """The list of devices: every line with its system and version, and the phones as well."""
+    r, lists = Result(["pc", "system"]), _device_lists(m)
+    bare, count = [], 0
+    for u in sorted(lists, key=lambda u: -len(u.rows)):
+        mine = [x for x in u.rows if _live(x) and re.search(f"{_PC}|{_PHONE}", norm(f"{u.label} {' '.join(x)}"), re.I) and not re.search(_SERVER + "|" + _NET, norm(" ".join(x[:4])), re.I)]
+        if not mine:
+            continue
+        r.got("pc", u, _shape(u), day=u.day, rows=len(mine))
+        with_ = [x for x in mine if _system(x)]
+        r.need["system"] = r.need["system"] or bool(with_)
+        blank = [x for x in mine if not _system(x) and (column(u, _OS) >= 0 or with_)]
+        if blank and not any(re.search(re.escape(first_cell(blank[0])), v.text) and v is not u for v in lists):
+            r.against(u, pairs(u, blank[0]), "blanks", cells=len(blank), rows=len(mine))
+        # "Windows 11" alone does not say whether it is still supported
+        bare += [first_cell(x) for x in with_ if re.search(r"\bWindows 1[01]\b", norm(_system(x)), re.I) and not re.search(r"\b2[0-9]H[12]\b|LTSC|\b(?:19|2[26])\d{3}\b", norm(" ".join(x)), re.I)]
+        count += len(mine)
+        if len(lists) > 1 and len(mine) >= 5:
+            break
+    if not count:
+        fallback(m, r, _PC, {"list": r"\b(?:list|register|inventory)\b"})
+        return r.close()
+    r.facts["rows"] = count
+    if bare:
+        r.say("no_version", count=len(bare), names=bare[:6])
+    everything = " ".join(norm(f"{u.label} {' '.join(x)}") for u in m.units if u.rows and u.kind != "record" for x in u.rows)
+    for u, s, k in said(m, _PHONE, (IS, RULE, DONE), lists=False):
+        if re.search(r"\b(?:e-?mails?|files?|teams|outlook|rota|calendar|work|apps?|company phones?|issued)\b", norm(s), re.I) and not re.search(r"\b(?:must not|may not|not allowed|not permitted|no personal|do not)\b", norm(s), re.I) and not re.search(_PHONE, everything, re.I):
+            r.against(u, s, "things", things=["phone"])
+            break
+    return r.close()
 
 
-def _least(m: Material) -> dict:
-    """6 characters to open a PC or a phone."""
+_SERVICES = {"Microsoft 365": r"Microsoft 365|Office 365|M365|O365|SharePoint|OneDrive", "Google Workspace": r"Google Workspace|G Suite|Google Drive|Gmail", **{n: re.escape(n) for n in (
+    "Dropbox", "Xero", "QuickBooks", "Slack", "Trello", "Asana", "Zoom", "Mailchimp", "Canva", "Shopify", "Squarespace", "HubSpot", "Salesforce", "Zendesk", "DocuSign", "1Password", "LastPass", "Bitwarden", "Sage", "BrightHR", "WhatsApp", "Notion", "GitHub", "Monday.com")}}
+
+
+def _cloud_lists(m: Material) -> list:
+    out, devices = [], _device_lists(m)
+    for u in m.units:
+        if u.rows and not u.draft and u not in devices and column(u, r"\b(?:rule|port|released?|last (?:working )?day)\b") < 0:
+            known = sum(any(re.search(rf"\b(?:{p})\b", norm(" ".join(x)), re.I) for p in _SERVICES.values()) for x in u.rows)
+            named = column(u, r"\b(?:service|application|app|system|platform|tool|product|software|login)\b") >= 0
+            if known and named or re.search(r"\b(?:cloud|SaaS|online)\b", norm(f"{u.head} {u.label} {' '.join(u.columns)}"), re.I) and named or known >= 2:
+                out.append(u)
+    return sorted(out, key=lambda u: -len(u.rows))
+
+
+def _clouds(m: Material) -> dict:
+    """The list of services, and services that other papers name although they are not in it."""
+    r, lists = Result(["service", "purpose"]), _cloud_lists(m)
+    if not lists:
+        fallback(m, r, _CLOUD, {"list": r"\b(?:list|register|which|services?)\b"})
+        if not r.evidence:
+            names = r"\b(?:" + "|".join(_SERVICES.values()) + r")\b"
+            find(m, r, names, {"service": names}, (IS, RULE, DONE), lists=False)
+            if r.evidence:
+                r.need["service"] = False
+                r.say("no_list")
+        return r.close()
+    u = lists[0]
+    r.need["service"] = True
+    r.need["purpose"] = column(u, r"\b(?:use|used|purpose|what|for|holds?|data|does|function|description|supplier|provider|vendor|owner|contains?|information)\b") >= 0
+    r.facts["rows"] = len(u.rows)
+    r.add(u, _shape(u), "service", day=u.day, rows=len(u.rows))
+    listed = norm(" ".join(c for v in lists for x in v.rows for c in x))
+    for name, p in _SERVICES.items():
+        if re.search(rf"\b(?:{p})\b", listed, re.I):
+            continue
+        for v, s, k in said(m, rf"\b(?:{p})\b", (IS, RULE, DONE), lists=False):
+            if re.search(rf"\b(?:{p})\b", norm(s)) and not re.search(r"\b(?:not|no longer|stopped|cancelled|instead of|used to|former|old)\b", norm(s), re.I):
+                r.against(v, s, "unlisted", names=[name])
+                break
+    return r.close()
+
+
+def _own_devices(m: Material) -> dict:
+    """Forbidden is an answer. Allowed needs conditions and a list of the devices."""
+    r = Result(["byod"])
+    texts = [(u, s, k) for u, s, k in said(m, _OWN, (RULE, IS, DONE), lists=False) if re.search(_OWN, norm(s), re.I)]
+    if not texts:
+        fallback(m, r, _OWN, {"byod": _OWN})
+        return r.close()
+    no = [x for x in texts if re.search(r"\b(?:must not|may not|cannot|can't|not (?:be )?(?:used|allowed|permitted)|do not (?:use|connect)|don't (?:use|connect)|forbidden|prohibited|never|no (?:personal|private))\b|\bonly (?:company|work)[- ]", norm(x[1]), re.I) and x[2] != DONE]
+    if no:
+        u, s, _ = max(no, key=lambda x: x[0].kind == "rule")
+        r.got("byod", u, s)
+        r.facts["forbidden"] = True
+        for u, s, k in texts:          # and somebody does it all the same
+            if k == IS and u.kind != "rule" and re.search(r"\b(?:uses?|using|reads?|gets?|has|have|on)\b", norm(s), re.I) and re.search(r"\b(?:e-?mails?|files?|teams|outlook|work)\b", norm(s), re.I) and not negated(s):
+                r.against(u, s, day=u.day)
+                break
+        return r.close()
+    u, s, _ = max(texts, key=lambda x: (x[0].kind == "rule", len(x[1])))
+    r.got("byod", u, s, day=u.day)
+    rows = [(v, x) for v in m.units if v.rows and not v.draft and v.kind != "record" for x in v.rows if re.search(r"\b(?:personal|own|BYOD|private)\b", norm(" ".join(x)), re.I) and re.search(f"{_PHONE}|{_PC}", norm(" ".join([v.label, *x])), re.I)]
+    kept = [x for x in texts if re.search(r"\b(?:Intune|MDM|enrol\w*|register(?:ed)?|managed|work profile|company portal|listed)\b", norm(x[1]), re.I) and not negated(x[1])]
+    if rows:
+        r.add(rows[0][0], pairs(*rows[0]), "byod")
+    elif kept:
+        r.add(kept[0][0], kept[0][1], "byod")
+    else:
+        r.say("no_list")
+    return r.close()
+
+
+def _remote(m: Material) -> dict:
+    r = Result(["guard"])
+    if _nobody(m, r, "guard", r"\b(?:nobody|no[- ]one|no staff|none of us) (?:\w+ )?(?:works?|working) (?:from home|remotely|at home)\b|\b(?:home|remote) working is not (?:allowed|permitted|possible|offered)\b|\bwe (?:do not|don't) (?:work|offer|allow) (?:from home|home working|remote working)\b"):
+        return r.close()
+    guard = r"\b(?:VPN|firewalls?|Always On|ZTNA|virtual desktop|remote desktop gateway|Citrix|AVD)\b"
+    find(m, r, _REMOTE, {"guard": guard}, (RULE, IS, DONE), lists=False, prefer=("rule",))
+    if not r.evidence:
+        hit = next(((u, s) for u, s, _ in said(m, _REMOTE, (RULE, IS), ("rule", "notice", "record"), lists=False) if re.search(_REMOTE, norm(s), re.I)), None)
+        if hit:          # it is allowed, and nothing says what protects it
+            r.add(*hit, day=hit[0].day)
+        else:
+            fallback(m, r, _REMOTE, {"guard": guard})
+    return r.close()
+
+
+def _promised(m: Material) -> dict:
+    """Service by service: where the provider commits itself."""
+    pattern = r"\b(?:contracts?|terms|agreement|DPA|data processing|trust cent(?:re|er)|security (?:page|statement|terms|overview|checked|white ?paper|summary|review)|ISO ?27001|SOC ?2|certificat\w+|privacy (?:statement|notice)|shared responsibility|due diligence|assurance)\b"
+    for u in _cloud_lists(m):
+        c = column(u, pattern)
+        if c >= 0:
+            r = Result(["checked"])
+            _share(r, u, c, "checked", lambda v: filled(v) and not re.match(_NOT_GIVEN, norm(v).strip(), re.I))
+            return r.close()
+    return shown(rf"\b(?:cloud|hosting|hosted|provider|{'|'.join(_SERVICES.values())})\b", {"checked": pattern})(m)
+
+
+_FIVE = {"firewall": r"\bfirewalls?\b|\brouters?\b", "settings": r"\b(?:configur\w+|settings|build|harden\w*|default passwords?)\b", "updates": _UPDATE, "access": r"\b(?:accounts?|MFA|two[- ]?(?:step|factor)|passwords?|permissions|access control|leavers?)\b", "malware": _AV, "backup": _BACKUP}
+
+
+def _managed(m: Material) -> dict:
+    """The contract, a report or a statement of the IT supplier: how many of the basics does it speak about?"""
+    r = Result(["controls"])
+    if _nobody(m, r, "controls", r"\b(?:no|without an?) (?:external|outside|outsourced) (?:IT|supplier|support|company)\b|\b(?:IT|everything) is (?:run|done|managed|looked after) (?:entirely |completely |all )?in[- ]house\b|\bwe (?:do|look after) (?:all )?(?:our|the) (?:own )?IT ourselves\b|\bnobody outside\b"):
+        return r.close()
+    best: tuple = ()
+    for p in m.papers:
+        text = norm(" ".join([p.title, p.name, *(u.about() for u in p.units)]))
+        if p.draft or not (re.search(_SUPPLIER, text, re.I) or any(u.kind == "contract" for u in p.units)) or not re.search(r"\b(?:report|contract|agreement|statement|service|visit|under the contract|we (?:install|keep|monitor|manage|look after|check)|on your behalf|SLA|summary)\b", text, re.I):
+            continue
+        if all(u.kind == "rule" for u in p.units) and not re.search(r"\b(?:IT support|IT provider|MSP|managed service)", norm(p.title), re.I):
+            continue
+        named = [k for k, x in _FIVE.items() if re.search(x, text, re.I)]
+        if named and (not best or len(named) > len(best[1])):
+            best = p, named
+    if best:
+        p, named = best
+        r.facts["controls"] = named
+        for k in named[:4]:
+            u, s = next(((u, s) for u in p.units for s in ([x for x, _ in u.sentences] or [pairs(u, x) for x in u.rows]) if re.search(_FIVE[k], norm(s), re.I)), (p.units[0], p.title))
+            r.add(u, s, "controls", day=u.day)
+        r.need["controls"] = len(named) >= 3
+        if len(named) < 3:
+            r.say("few_controls", things=[k for k in _FIVE if k not in named])
+        when = max((u.day for u in p.units if u.day), default=None)
+        if when and (m.base - when).days > YEAR:
+            r.say("old", day=when.isoformat(), days=(m.base - when).days)
+        return r.close()
+    for u, s, k in said(m, _SUPPLIER, (IS, RULE, DONE), lists=False):
+        if re.search(r"\b(?:looks? after|manages?|run by|supports?|maintains?|responsible)\b", norm(s), re.I) and re.search(r"\b(?:computers?|IT|router|network|servers?|laptops?|systems?)\b", norm(s)):
+            r.against(u, s, "no_statement", day=u.day)
+            break
+    return r.close()
+
+
+# ---------------------------------------------------------------- firewalls
+def _inbound(m: Material) -> list[tuple]:
+    """[(unit, row, reason?, approver?, active?)] for every rule that lets something in."""
+    out = []
+    for u in m.units:
+        if not u.rows or u.draft or not (re.search(r"\b(?:firewall|router|rules?|port forward\w*|NAT|inbound|incoming)\b", norm(f"{u.head} {u.label}"), re.I) and column(u, r"\b(?:port|service|from|source|action|destination|forward\w*|opening|direction)\b") >= 0):
+            continue
+        why, who = column(u, r"\b(?:reason|need|purpose|why|justification|what (?:it is |it's )?for|for what|used for|comment|notes?|description)\b"), column(u, r"\b(?:approved|authorised|authorized|signed off|agreed|requested|ok'?d|by whom|who|by)\b")
+        for x in u.rows:
+            text = norm(pairs(u, x))
+            if re.search(r"\b(?:deny|block(?:ed)?|drop|reject|outbound|outgoing|out)\b", " ".join(norm(c) for c in x), re.I) and not re.search(r"\b(?:inbound|incoming)\b.*\b(?:allow|permit|accept|open)", text, re.I) or not re.search(r"\b(?:allow|permit|accept|open|forward\w*|yes|on|active|enabled|in)\b", text, re.I) and column(u, r"\baction\b") >= 0:
+                continue
+            out.append((u, x, why >= 0 and filled(x[why]), who >= 0 and filled(x[who]), not re.search(r"(?:^|: )(?:disabled|off|inactive|deleted|removed|closed|no)(?: |$)|\b(?:deleted|removed|closed) (?:on|in)\b", text, re.I)))
+    return out
+
+
+_GONE = r"\b(?:no longer|(?:contract|project|work|job|support) (?:has )?(?:ended|finished|over)|ended|left|old|former|gone|not (?:used|needed|required)|unused|replaced|finished|used to|since moved|cancelled|expired|don't (?:use|need|have))\b"
+
+
+def _approved(m: Material) -> dict:
+    r, rules = Result(["reason", "approved"]), [x for x in _inbound(m) if x[4]]
+    if rules:
+        u = rules[0][0]
+        r.need.update(reason=any(x[2] for x in rules), approved=any(x[3] for x in rules))
+        r.facts.update(rows=len(rules))
+        r.add(u, _shape(u), ",".join(k for k, v in r.need.items() if v), day=u.day, rows=len(rules))
+        bad = [x for x in rules if not (x[2] and x[3])]
+        if bad and all(r.need.values()):
+            r.against(bad[0][0], pairs(*bad[0][:2]), "blanks", cells=sum((not x[2]) + (not x[3]) for x in bad), rows=len(rules))
+        return r.close()
+    if _nobody(m, r, "reason", r"\bno (?:inbound|incoming|open) (?:rules?|ports?|connections?|services?)\b|\bnothing is (?:open|published)\b|\bno ports? (?:are |is )?(?:open|forwarded)\b|\bno port forward\w*\b"):
+        r.need["approved"] = True          # no rule, so there is nothing to approve
+        return r.close()
+    needs = {"approved": r"\b(?:approv\w+|authoris\w+|sign(?:ed|s)?[- ]?off|agreed (?:by|with)|permission)\b", "reason": r"\b(?:reasons?|business need|why|purpose|justif\w+|what it is for|needed for|documented)\b"}
+    find(m, r, r"\b(?:firewall rules?|ports?|inbound|incoming|openings?|port forward\w*|opened? (?:up )?(?:on|in) the (?:firewall|router))\b", needs, (RULE, IS, DONE), lists=False)
+    if any(r.need.values()) and all(e["kind"] == "rule" for e in r.evidence):
+        r.say("rule_only")
+    if not r.evidence:
+        fallback(m, r, _FW, {"approved": needs["approved"]})
+    return r.close()
+
+
+def _old_rules(m: Material, r: Result) -> None:
+    for u, x, why, _, active in _inbound(m):
+        text = norm(pairs(u, x))
+        if active and (re.search(_GONE, text, re.I) or not why and column(u, r"\b(?:reason|need|purpose|why|justification|what for|description)\b") >= 0):
+            r.against(u, pairs(u, x))
+            return
+
+
+def _default_deny(m: Material) -> dict:
+    """A last rule "any, any, deny", a setting, or a sentence."""
+    r = Result(["deny"])
+    for u in m.units:
+        if u.rows and not u.draft and re.search(_FW + r"|\brules?\b", norm(f"{u.head} {u.label}"), re.I):
+            for x in u.rows:
+                text = norm(" / ".join(x))
+                if re.search(r"\b(?:deny|block|drop|reject)\w*\b", text, re.I) and re.search(r"\b(?:any|all|everything|default|inbound|incoming)\b|\*", text, re.I):
+                    r.got("deny", u, pairs(u, x), day=u.day)
+                    break
+    if not r.evidence:
+        return shown(_FW + r"|\b(?:inbound|incoming|from (?:the )?(?:outside|internet)|coming in)\b", {"deny": r"\b(?:default(?:s)?[- ](?:deny|block)|(?:inbound|incoming|unsolicited|coming in|from (?:the )?(?:outside|internet))\b[^.]{0,60}\b(?:block\w*|den(?:y|ied)|dropp?\w*|reject\w*|closed|off|refused)|(?:block\w*|den(?:y|ies|ied)|dropp?\w*|rejects?|refuses?|stops?)\b[^.]{0,40}\b(?:inbound|incoming|coming in|everything|all (?:traffic|connections)|by default|unsolicited|from (?:the )?(?:outside|internet))|(?:no|nothing) (?:inbound|incoming|open|ports?)[^.]{0,30}|no ports? (?:are |is )?(?:open|forwarded)|stealth)\b"},
+                     pc=lambda p: p.get("inbound_block"), denied=True)(m)
+    if m.pcs:
+        from_pcs(m, r, "deny", lambda p: p.get("inbound_block"))
+    return r.close()
+
+
+def _protected_by_firewall(m: Material) -> dict:
+    """A firewall or router at the edge that is said to filter, or the software firewall of every computer."""
+    r = Result(["firewall"])
+    on = r"\b(?:on|enabled|active|installed|in place|running|protect\w*|behind|between|both|each|every|block\w*|filter\w*|sits|managed|set up|configured|joined to the internet through|switched on)\b"
+    find(m, r, r"\b(?:firewalls?|Firebox|FortiGate|SonicWall|pfSense)\b", {"firewall": on}, (IS, DONE), skip=r"\brule|wall chart")
+    if not r.evidence:
+        find(m, r, _FW, {"firewall": r"\b(?:block\w*|filter\w*|den(?:y|ies)|built-in firewall|closed)\b"}, (IS, DONE))
+    for u in m.units if not r.evidence else ():
+        x = next((x for x in u.rows if re.search(r"\b(?:firewalls?|UTM|FortiGate|Firebox|SonicWall|pfSense)\b", norm(" ".join(x)), re.I)), None) if not u.draft and column(u, _MAKER) >= 0 else None
+        if x:
+            r.got("firewall", u, pairs(u, x), day=u.day)
+            break
+    if not r.evidence:
+        return shown(_FW, {"firewall": r"\bfirewalls?\b"}, pc=lambda p: p.get("firewall_on"))(m)
+    if m.pcs:
+        from_pcs(m, r, "firewall", lambda p: p.get("firewall_on"))
+    concerns(m, r, r"\bfirewalls?\b", skip=r"\b(?:rules?|password|firmware|admin)\b", cell=r"\bfirewall\b")
+    return r.close()
+
+
+# ---------------------------------------------------------------- settings of the devices
+_TRIES = r"\b(?:after|threshold|of|to|allows?|than|at)?\W{0,3}(\d{1,2})\s*(?:invalid |failed |wrong |incorrect |unsuccessful |bad |login |log-?on |sign-in )*(?:attempts?|tries|goes|guesses|times|log-?ons?|failures)\b|\b(?:threshold|attempts?|lock-?out|tries)\b[^.\d]{0,30}(\d{1,2})\b(?!\s*(?:min|sec|hour|day|char|digit))"
+
+
+def _tries(m: Material) -> dict:
+    r = Result(["lock"])
+    near = r"\b(?:lock(?:s|ed|out)?|lock-?outs?|attempts?|wrong|failed|tries|guess\w*|wipes?|threshold)\b"
+    found = [x for x in number(m, near, _TRIES) if re.search(near, norm(x[2]), re.I) and 0 < x[0] < 100]
+    if found:
+        shown_ = [x for x in found if x[3] != RULE and x[1].kind in ("setting", "record", "ledger", "notice", "contract")]
+        value, u, s, k = max(shown_ or found, key=lambda x: x[0])          # the weakest setting counts
+        r.facts["times"] = value
+        r.need["lock"] = value <= 10
+        r.add(u, s, "lock", day=u.day)
+        if value > 10:
+            r.say("low", value=value, limit=10)
+        if not shown_ and not (k == IS and u.kind == "rule"):
+            r.say("rule_only")
+    if m.pcs:
+        from_pcs(m, r, "lock", lambda p: 0 < p["lockout_threshold"] <= 10 if p.get("lockout_threshold") is not None else None)
+    if not r.evidence:
+        return shown(near, {"lock": r"\b(?:lock-?out|locks? (?:itself|out|the account|you out)|throttl\w+|longer and longer|delay\w*)\b"})(m)
+    concerns(m, r, r"\block(?:s|ed|out)?\b[^.]*\b(?:attempts?|tries|wrong)\b", cell=r"\b(?:lock-?out|attempts)\b")
+    return r.close()
+
+
+def _has_phones(m: Material) -> bool:
+    if any(re.search(_PHONE, norm(" ".join(x)), re.I) for u in _device_lists(m) for x in u.rows):
+        return True
+    return any(re.search(_PHONE, norm(s), re.I) and re.search(r"\b(?:e-?mails?|teams|outlook|company|work|issued|apps?|files?|managed)\b", norm(s), re.I) and not re.search(r"\b(?:must not|may not|not allowed|not permitted|no personal|phone number|ring|call)\b", norm(s), re.I) for _, s, _ in said(m, _PHONE, (IS, RULE, DONE), lists=False))
+
+
+def _locked(m: Material) -> dict:
+    """Computers, and the phones too when there are any."""
+    words = r"\b(?:locks?|locked|screen ?lock|PIN|passcode|fingerprint|face|Windows Hello|Face ID|Touch ID|biometric\w*|(?:password|sign in|log in|log on)[^.]{0,30}\b(?:to (?:open|unlock|get in|use)|again|every time))\b"
+    r = Result(["pc", "phone"] if _has_phones(m) else ["pc"])
+    pool = [(u, s, norm(f"{u.label} {s}")) for u, s, k in said(m, words, (RULE, IS, DONE)) if re.search(words, norm(s), re.I) and not negated(s) and not re.search(r"\b(?:door|cabinet|cupboard|drawer|safe|key ?code|alarm|padlock|bike|gate|account locks|lock-?out)\b", norm(s), re.I)]
+    for need, p in (("pc", _PC + r"|\b(?:screens?|devices?|desks?|Windows|equipment)\b"), ("phone", _PHONE + r"|\b(?:all devices|every device|digits)\b")):
+        if need in r.need and (hits := [x for x in pool if re.search(p, x[2], re.I)]):
+            u, s, _ = max(hits, key=lambda x: (x[0].kind in ("setting", "rule"), len(x[1]) < 200))
+            r.got(need, u, s, day=u.day)
+    if not r.evidence:
+        fallback(m, r, words, {"pc": words})
+        return r.close()
+    if r.need["pc"] and not r.need.get("phone", True):
+        r.say("things", things=["phone"])
+    concerns(m, r, r"\b(?:lock|PIN|password|passcode|sign in|log in)\b", skip=r"\b(?:firewall|router|wi-?fi|customers?|guest|account|service|MFA|expire|change)\b", cell=r"\b(?:screen ?lock|PIN|passcode)\b")
+    _open(m, r, r"\b(?:without (?:a |any )?(?:password|PIN|log-?in|sign|asking)|automatically (?:logs?|signs?) (?:in|on)|auto-?(?:log-?in|log-?on|sign-?in)|stays? (?:logged in|unlocked|open)|no (?:password|PIN))\b")
+    return r.close()
+
+
+def _open(m: Material, r: Result, pattern: str) -> None:
+    """Something that opens without a password."""
+    for u, s, _ in said(m, pattern, (IS, DONE, WEAK, RULE)):
+        if re.search(pattern, norm(s), re.I):
+            r.against(u, s, day=u.day)
+            return
+
+
+def _pin(m: Material) -> dict:
+    """At least 6 characters to open a device. A shorter PIN anywhere counts more than a long password."""
     r = Result(["length"])
-    found = [x for x in number(m, r"ログオン|ログイン|サインイン|ロック|スマートフォン|スマホ|PIN|パスコード|暗証|端末|パソコン", r"(\d{1,2})\s*(?:文字|桁|ケタ)", (IS, DONE, RULE)) if not re.search(r"Wi-?Fi|無線|来客|ゲスト|zip|添付", norm(x[2]), re.I)]
-    firm = [x for x in found if x[3] != RULE or x[1].kind in ("setting", "ledger")]
-    if firm or found:
-        value, u, s, k = min(firm or found, key=lambda x: x[0])
+    near = r"\b(?:PINs?|passcodes?|unlock\w*|screen ?lock|lock(?:s|ed)?|Windows Hello|passwords?|minimum)\b"
+    found = [x for x in number(m, near, r"\b(\d{1,2})[- ]?(?:or more |plus |\+ ?)?(?:digits?|characters?|chars?|letters?|numbers|figures)\b|\b(?:length|PIN|passcode)\b[^.\d]{0,24}(\d{1,2})\b(?!\s*(?:min|sec|hour|day|attempt|tries|wrong|failed|invalid))", skip=r"\b(?:alarm|door|card|bank|wi-?fi|voicemail|till|admin password|passphrases? for)\b")
+             if re.search(near, norm(x[2]), re.I) and 1 < x[0] < 40]
+    pins = [x for x in found if re.search(r"\b(?:PIN|passcode|digits?|unlock|screen ?lock|Hello)\b", norm(x[2]), re.I)]
+    if found:
+        value, u, s, k = min(pins or found, key=lambda x: x[0])
         r.facts["length"] = value
         r.need["length"] = value >= 6
         r.add(u, s, "length", day=u.day)
         if value < 6:
             r.say("low", value=value, limit=6)
-        if not firm:
+        elif not any(x[1].kind in ("setting", "record", "ledger", "contract") for x in pins or found):
             r.say("rule_only")
-    _from_pcs(m, r, "length", lambda p: (p.get("min_password") or 0) >= 6)
-    return close(r)
+        elif not pins and _has_phones(m):
+            r.say("things", things=["phone"])
+    if m.pcs:
+        from_pcs(m, r, "length", lambda p: p["min_password"] >= 6 if p.get("min_password") is not None else None)
+    return r.close()
 
 
-def _applied(m: Material) -> dict:
-    """The password rule is really set in the systems, and in every one of them."""
-    r = Result(["set"])
-    for u in m.units:
-        if u.kind not in ("setting", "ledger", "record") or u.draft:
-            continue
+def _sign_in(m: Material) -> dict:
+    out = rule(r"\b(?:log|sign)(?:s|ging|ging|ing)?[- ]?(?:in|on)\b|" + _ACCOUNT + "|" + _PW, {"signin": r"\b(?:(?:accounts?|log-?ins?) of (?:their|his|her|your|its|one's) own|own (?:user ?name|account|log-?in|password|credentials)|(?:log|sign)(?:s|ging|ing)?[- ]?(?:in|on)\b[^.]{0,60}\b(?:before|with|using|to (?:use|get|reach|open|access)|required|needed)|(?:unique|individual|personal|named) (?:user ?name|account|log-?in|ID|user)|authenticat\w+|(?:need|requires?|asks? for) (?:a|your|the|their) (?:password|log-?in|user ?name|PIN)|password-protected)\b"}, skip=r"\b(?:suppliers?|contractors?|external|visitors?|guests?|wi-?fi)\b", lists=True)(m)
+    if not out["evidence"]:
+        return out
+    r = Result([])
+    r.need, r.evidence, r.why, r.facts = out["need"], out["evidence"], out["why"], out["facts"]
+    _open(m, r, r"\b(?:opens?|starts?|boots?|logs?|open|works?)\b[^.]{0,40}\bwithout (?:a |any )?(?:password|log-?in|sign|PIN)|\b(?:auto-?(?:log-?in|log-?on|sign-?in)|automatic (?:log-?in|sign-?in)|stays? (?:logged|signed) in|no (?:password|log-?in) (?:is |was )?(?:needed|on|set|required|for)|open to (?:everyone|everybody|anyone)|anyone (?:on the network )?can (?:open|see|get))\b")
+    return r.close()
+
+
+# ---------------------------------------------------------------- updates
+def _expired(m: Material) -> tuple[list, list, int, int]:
+    """(past its support and on the network, past but apart, lines with a known date, all lines)"""
+    gone, apart, known, total, seen = [], [], 0, 0, set()
+    for u in _device_lists(m):
+        end_ = column(u, r"\b(?:end of (?:support|life)|EOL|EOS|support(?:ed)? (?:until|ends?|to)|supported)\b")
         for x in u.rows:
-            line = norm(" / ".join(f"{n}：{c}" for n, c in zip(u.columns, x)))
-            v = re.search(r"(\d{1,2})\s*(?:文字|桁)", line)
-            if v and re.search(r"パスワード|PW", line) and not re.search(r"Wi-?Fi|来客|ゲスト|PIN|スマート|携帯|暗証|パスコード|履歴|過去", line, re.I) and int(v[1]) < 8:
-                r.add(u, line, "concern", day=u.day)
-                r.say("low", value=int(v[1]), limit=8)
-    find(m, r, _PW, {"set": r"(?:最小|最短|長さ|桁数|文字数|文字|桁)[^。]{0,30}\d|多要素|MFA|二段階|2段階|ロックアウト|ポリシー[^。]{0,15}(?:適用|設定|強制)"}, (IS, DONE), where=("setting", "record", "ledger", "notice", "rule"))
-    _from_pcs(m, r, "set", lambda p: (p.get("min_password") or 0) >= 8)
-    if not r.evidence:
-        only = _password_rule(m)
-        if only["evidence"]:
-            r.evidence = only["evidence"][:2]
-            r.say("rule_only")
-    return close(r, need_all=False)
-
-
-_THINGS = {"pc": r"パソコン|(?<![A-Za-z])PC(?![A-Za-z])|端末", "server": r"サーバ|NAS", "phone": r"スマート|スマホ|携帯|タブレット", "cloud": r"クラウド|サービス|システム"}
-
-
-def _default_password(m: Material) -> dict:
-    """PCs, servers, phones and cloud services: a rule that names only some of them leaves the others out."""
-    out = rule(_PW, {"default": r"(?:初期|デフォルト|出荷時|納入時|工場|仮の|仮パス|購入時|最初|はじめから|付いて|付され|付与され)[^。\n]{0,40}(?:パスワード|PW|設定|もの)[^。\n]{0,70}(?:変更|変え|改め|替え|使用し(?:ない|て)|使わない|そのまま|まま)"})(m)
-    if out["status"] == "met":
-        text = norm(" ".join(e["quote"] for e in out["evidence"]))
-        named = {k for k, p in _THINGS.items() if re.search(p, text)}
-        if named and len(named) < 4 and not re.search(r"(?:すべて|全て|あらゆる|各)の?(?:機器|システム|ID)|機器(?:と|及び|や|、)サービス", text):
-            return {**out, "status": PARTLY, "why": [*out["why"], ["things", {"things": [k for k in _THINGS if k not in named]}]]}
-    return out
-
-
-def _mfa(m: Material) -> dict:
-    """Every cloud service with important information asks for a second factor."""
-    r = Result(["mfa"])
+            if not _live(x) or first_cell(x).lower() in seen:
+                continue
+            seen.add(first_cell(x).lower())
+            total += 1
+            end = lifecycle.end_of(norm(" ".join(x)))
+            if not end and end_ >= 0:
+                end = max(days(x[end_], u.year), default=None) or (date.min if re.match(r"(?:no|ended|expired|unsupported)\b", norm(x[end_]), re.I) else None)
+            known += bool(end) or bool(re.search(r"\b(?:macOS|iOS|iPadOS|Android|ChromeOS|Ubuntu)\s*\d", norm(" ".join(x)), re.I))
+            if end and end < m.base:
+                (apart if re.search(_APART, norm(" ".join(x)), re.I) else gone).append((u, x, end))
     for u in m.units:
-        if not u.rows or u.draft:
-            continue
-        c = column(u, r"多要素|二要素|2要素|MFA|二段階|2段階|追加認証")
-        if c < 0:
-            continue
-        w = column(u, r"機密|重要|大事|情報(?:の)?(?:区分|種類)|取扱(?:い)?情報|扱う情報|データ")
-        rows = [x for x in u.rows if filled(x[0])]
-        heavy = [x for x in rows if w < 0 or re.search(r"^置く|重要|機密|極秘|秘|あり|有|高|○|◯|個人|顧客|A", norm(x[w])) and not re.search(r"なし|無|置かない|公開(?:情報)?のみ", norm(x[w]))]
-        plain = lambda v: re.sub(r"[（(][^（）()]*[）)]", "", norm(v)) or norm(v)  # noqa: E731
-        good = [x for x in heavy if re.search(r"全員|オン|有効|あり|有|済|○|◯|必須|ON|はい|認証アプリ|SMS|ワンタイム|適用|設定|アプリ|キー|対応|証明書", norm(x[c]), re.I) and not re.search(r"未|無効|なし|×|不可|非対応|OFF|オフ|任意|一部|管理者だけ|まだ", plain(x[c]), re.I)]
-        if heavy:
-            r.need["mfa"] = len(good) == len(heavy)
-            r.facts.update(services=len(heavy), protected=len(good))
-            r.add(u, f"{u.columns[c]}：{len(good)} / {len(heavy)}（{'、'.join(x[0] or x[1] for x in heavy)}）", "mfa", day=u.day)
-            if len(good) < len(heavy):
-                r.say("count", ok=len(good), of=len(heavy), names=[x[0] or x[1] for x in heavy if x not in good][:6])
-            return close(r)
-    return practice(_CLOUD + r"|Microsoft|Google|会計|kintone|認証", {"mfa": r"多要素|二要素|2要素|MFA|二段階|2段階|認証アプリ|ワンタイム"}, watch=r"多要素|二要素|2要素|MFA|二段階|2段階")(m)
+        if u.rows and not u.draft and u not in _device_lists(m) and (c := column(u, r"\b(?:end of (?:support|life)|EOL|support(?:ed)? (?:until|ends?|to|by)|updates (?:until|end))\b")) >= 0:
+            for x in u.rows:
+                if _live(x) and (end := max(days(x[c], u.year), default=None)):
+                    total, known = total + 1, known + 1
+                    if end < m.base:
+                        gone.append((u, x, end))
+    for p in m.pcs:
+        end = lifecycle.end_of(f"{p.get('os', '')} {p.get('os_version', '')}")
+        if end and end < m.base and not any(p["name"].lower() in norm(" ".join(x)).lower() for _, x, _ in gone + apart):
+            gone.append((None, [p["name"], p["os"], p["os_version"]], end))
+    return gone, apart, known, total
 
 
-_FACTOR = r"認証アプリ|ワンタイム|SMS|証明書|指紋|顔認証|生体|セキュリティキー|パスキー|トークン|プッシュ(?:通知|承認)|Authenticator|OTP|確認コード|FIDO"
+_ENDED = r"\b(?:no longer supported|unsupported|out of support|end[- ]of[- ](?:life|support)|support (?:has )?(?:ended|ends|finished|ran out|stopped)|gets? no(?: more)? (?:updates|patches)|gets nothing any more|not supported)\b"
 
 
-def _mfa_length(m: Material) -> dict:
-    r = Result(["length"])
-    found = [x for x in number(m, r"多要素|二要素|MFA|二段階|2段階|クラウド|Microsoft|Google|SSO|パスワード", r"(\d{1,2})\s*(?:文字|桁)(?!以下|以内|まで|未満)", (IS, DONE, RULE)) if not re.search(r"Wi-?Fi|無線|来客|ゲスト|zip|添付|PIN|パスコード|スマートフォン|スマホ|暗証", norm(x[2]), re.I)]
-    if found:
-        found = [x for x in found if not re.search(_FW, norm(x[1].head + x[2]))] or found
-        value, u, s, k = max(found, key=lambda x: (bool(re.search(r"多要素|MFA|クラウド|二段階|2段階|Microsoft|Google|SSO", norm(x[2]))), x[3] != RULE, x[1].kind in ("setting", "ledger"), x[0]))
-        each = [x for x in found if x[1] is u and u.rows]          # one line per service: the shortest one counts
-        if each:
-            value, u, s, k = min(each, key=lambda x: x[0])
-        r.facts["length"] = value
-        r.need["length"] = value >= 8
-        r.add(u, s, "length", day=u.day)
-        if value < 8:
-            r.say("low", value=value, limit=8)
-        elif k == RULE and u.kind not in ("setting", "ledger"):
-            r.say("rule_only")
-    return close(r)
+def _past(r: Result, gone: list) -> None:
+    u, x, _ = gone[0]
+    r.against(u, " / ".join(c for c in x if c), "expired", count=len(gone), names=[f"{first_cell(x)} ({end.isoformat() if end > date.min else '?'})" for _, x, end in gone][:6])
 
 
-def _all_rows(topic: str, col: str, good: str, rows: str = "", bad: str = r"未|無効|なし|×|不可|OFF|(?<!有)無(?!線)|不明|期限切れ", words: Judge | None = None, need: str = "all") -> Judge:
-    """A list in which every row must say yes."""
-    def run(m: Material) -> dict:
-        best = None
-        for u in m.units:
-            if not u.rows or u.draft:
-                continue
-            c = column(u, col)
-            if c < 0 or not re.search(topic, norm(f"{u.head} {u.label} {' '.join(u.columns)}"), re.I):
-                continue
-            mine = [x for x in u.rows if not rows or re.search(rows, norm(" ".join([u.label, *x])), re.I)]
-            if mine and (best is None or len(mine) > len(best[1])):
-                best = u, mine, c
-        if not best:
-            return words(m) if words else Result([need]).out()
-        u, mine, c = best
-        yes = [x for x in mine if filled(x[c]) and re.search(good, norm(x[c]), re.I) and not re.search(bad, re.sub(r"[（(][^（）()]*[）)]", "", norm(x[c])) or norm(x[c]), re.I)]
-        r = Result([need])
-        r.need[need] = len(yes) == len(mine)
-        r.facts.update(rows=len(mine), ok=len(yes))
-        r.add(u, f"{u.columns[c]}：{len(yes)} / {len(mine)}", need, day=u.day)
-        if len(yes) < len(mine):
-            r.say("count", ok=len(yes), of=len(mine), names=[next((y for y in x if y), "") for x in mine if x not in yes][:6])
-        return close(r)
-    return run
+def _said_expired(m: Material, r: Result) -> None:
+    for u, s, _ in said(m, _ENDED, (IS, DONE, WEAK), ("record", "notice", "setting", "ledger", "contract")):
+        if re.search(_ENDED, norm(s), re.I) and not re.search(_APART + r"|\b(?:nothing|none|no device|removed|replaced|will be|when|before)\b", norm(s), re.I):
+            r.against(u, s, day=u.day)
+            return
 
 
 def _supported(m: Material) -> dict:
-    """Nothing in the list is past the end of its support, or it is cut off from the internet."""
-    r = Result(["supported", "licensed"])
-    gone, soon, known, total = [], [], 0, 0
-    for u in m.units:
-        if not u.rows or u.draft or u.kind not in ("ledger", "setting", "record"):
-            continue
-        cells = [i for i, c in enumerate(u.columns) if re.search(_OSCOL + r"|ソフト|バージョン|版|エディション|製品", norm(c), re.I)]
-        ends = column(u, r"サポート(?:期限|終了|状況)|EOL|保守期限")
-        if not cells or not re.search(_OSCOL, norm(" ".join(u.columns))) or column(u, r"^台数$") >= 0:
-            continue
-        for x in u.rows:
-            total += 1
-            text = norm(" ".join(x[i] for i in cells))
-            end = lifecycle.end_of(text)
-            said = days(x[ends]) if ends >= 0 else []
-            end = end or (max(said) if said else None)
-            known += bool(end)
-            if end and end < m.base:
-                (soon if re.search(_APART, _pairs(u, x)) else gone).append((u, x, end))
-    if total:
-        r.facts.update(rows=total, known=known, expired=len(gone), apart=len(soon))
+    r = Result(["supported"])
+    gone, apart, known, total = _expired(m)
+    if total or gone:
+        r.facts.update(rows=total, known=known, expired=len(gone), apart=len(apart))
         r.need["supported"] = known > 0 and not gone
-        u, x, end = gone[0] if gone else next((u_, x_, None) for u_ in m.units if u_.rows and re.search(_OSCOL, norm(" ".join(u_.columns))) for x_ in u_.rows)
-        r.add(u, " / ".join(c for c in x if c), "concern" if gone else "supported")
         if gone:
-            r.say("expired", count=len(gone), names=[f"{next((y for y in x if y), '')}（{end}）" for _, x, end in gone][:6])
-    find(m, r, r"ライセンス|正規|自動(?:更新|アップデート)|サポート", {"licensed": r"ライセンス[^。]{0,30}(?:管理|確認|有効|一致|数|台|済|付与)|正規(?:品|ライセンス)|自動(?:更新|アップデート)[^。]{0,20}(?:有効|オン|ON|して)"}, (IS, DONE, RULE))
-    for u in m.units:
-        c = column(u, r"ライセンス") if u.rows and not u.draft else -1
-        if c >= 0 and not r.need["licensed"] and sum(filled(x[c]) for x in u.rows) >= len(u.rows) * .8:
-            r.need["licensed"] = True
-            r.add(u, f"{u.label}：{u.columns[c]}（{len(u.rows)}行）", "licensed")
-    if not total:
-        return practice(r"サポート|EOL|更改|ライセンス", {"supported": r"サポート(?:期限|終了|が切れ|切れ|中|内)", "licensed": r"ライセンス|自動(?:更新|アップデート)"})(m)
-    if r.need["supported"] and not r.need["licensed"]:
-        r.say("missing", items=["licensed"])
-    return close(r)
+            _past(r, gone)
+        lists = _device_lists(m)
+        if lists and total:
+            u = max(lists, key=lambda u: len(u.rows))
+            r.add(u, _shape(u), "supported", day=u.day)
+            bare = [first_cell(x) for u in lists for x in u.rows if _live(x) and re.search(r"\bWindows 1[01]\b", norm(_system(x)), re.I) and not lifecycle.end_of(norm(" ".join(x)))]
+            if bare:
+                r.say("no_version", count=len(bare), names=bare[:6])
+    if not gone:
+        _said_expired(m, r)
+    if not r.evidence:
+        return rule(r"\b(?:support(?:ed)?|licen[cs]\w+|end of life)\b", {"supported": r"\b(?:only|all|must be|still) [^.]{0,40}\b(?:supported|licen[cs]ed)\b|" + _ENDED})(m)
+    return r.close()
 
 
-def _within_14(m: Material) -> dict:
-    """Release day and day of installation, line by line."""
+def _unsupported(m: Material) -> dict:
+    """What has run out is gone or cut off. When nothing has run out, the list itself shows it."""
+    r = Result(["gone"])
+    gone, apart, known, total = _expired(m)
+    old = r"\bWindows (?:7|8(?:\.1)?|10)\b"
+    find(m, r, _ENDED + r"|\b(?:support ends|replace\w*|retired?|unsupported|Windows (?:7|8|10)|old(?:er)? (?:systems?|versions?|computers?))\b",
+         {"gone": rf"(?:{_ENDED}|{old}|\bbefore (?:its )?support ends\b)[^.]*\b(?:remov\w+|replac\w+|tak\w+ (?:off|out)|isolat\w+|scrapp\w+|retir\w+|dispos\w+|swapp\w+|upgrad\w+|separate|offline)\b|\b(?:remov\w+|replac\w+|tak\w+ off|scrapp\w+|retir\w+|dispos\w+|swapp\w+|upgrad\w+)\b[^.]*(?:{_ENDED}|{old})"}, (DONE, RULE, IS))
+    if gone:
+        r.need["gone"] = False
+        _past(r, gone)
+        return r.close()
+    if apart:
+        r.got("gone", apart[0][0], pairs(*apart[0][:2]))
+    elif total and known >= total * .6:
+        u = max(_device_lists(m), key=lambda u: len(u.rows))
+        r.got("gone", u, _shape(u), day=u.day)
+    elif r.evidence and all(e["kind"] == "rule" for e in r.evidence):
+        r.say("rule_only")
+    _said_expired(m, r)
+    return r.close()
+
+
+def _fourteen(m: Material) -> dict:
+    """Day of release and day of installation, line by line."""
     r = Result(["fast"])
     for u in m.units:
         if not u.rows or u.draft:
             continue
-        over = column(u, r"(?:14\s*日|2\s*週間|期限)[^/]{0,8}(?:超|過ぎ|遅れ|以降)")
-        counts = [int(v[0]) for x in u.rows if over >= 0 and (v := re.search(r"\d+", norm(x[over])))]
-        if counts:            # a report that only gives the numbers
-            r.need["fast"] = not sum(counts)
-            r.facts.update(rows=len(counts), late=sum(counts))
-            r.add(u, _pairs(u, max(u.rows, key=lambda x: int((re.search(r"\d+", norm(x[over])) or ["0"])[0]))), "fast", day=u.day)
-            if sum(counts):
-                r.say("late_n", count=sum(counts))
-            return close(r)
-        a, b = column(u, r"公開|リリース|配信|発表|提供(?:日|開始)|公表|発行"), column(u, r"適用(?:完了)?(?:日|した|$)|当て(?:た|日)|実施日|更新(?:した)?日|完了日|対応(?:した)?日|導入日")
-        if a < 0 or b < 0 or a == b:
+        a, b = column(u, r"\b(?:released?|published|issued|available|came out|out on|release date|patch tuesday)\b"), column(u, r"\b(?:installed|applied|deployed|completed?|done|rolled out|finished|patched|on all|fixed)\b")
+        if a < 0 or b < 0 or a == b or re.search(_FW + r"|firmware", norm(u.label), re.I):
             continue
-        late, done = [], []
+        done, late = [], []
         for x in u.rows:
-            first, last = days(x[a]), days(x[b])
-            if first and last:
-                (done if (last[0] - first[0]).days <= 14 else late).append(((last[0] - first[0]).days, x))
-            elif first and (m.base - first[0]).days > 14 and not re.search(r"該当(?:機|製品)?(?:なし|せず)|対象(?:外|なし)|不要", norm(" ".join(x))):
-                late.append(((m.base - first[0]).days, x))
+            start, end = days(x[a], u.year), days(x[b], u.year)
+            if re.search(r"\b(?:not (?:affected|applicable|needed|installed here)|n/a|low|moderate|optional|feature)\b", norm(" ".join(x)), re.I) and not (start and end and (end[-1] - start[0]).days <= 14):
+                continue
+            if start and end:
+                (done if (end[-1] - start[0]).days <= 14 else late).append(((end[-1] - start[0]).days, x))
+            elif start and (m.base - start[0]).days > 14:
+                late.append(((m.base - start[0]).days, x))
         if done or late:
             r.facts.update(rows=len(done) + len(late), late=len(late), most=max(d for d, _ in done + late))
             r.need["fast"] = not late
-            newest = max((d for _, x in done + late for d in days(" ".join(x)) if d <= m.base), default=None)
-            r.add(u, f"{u.label}：{len(done)} / {len(done) + len(late)}", "fast", day=newest)
-            for n, x in late[:2]:
-                r.add(u, " / ".join(c for c in x if c), "concern", days=n)
+            r.add(u, f"{u.label}: {len(done)} of {len(done) + len(late)} within 14 days", "fast", day=u.day)
+            for _, x in late[:2]:
+                r.add(u, pairs(u, x), "concern")
             if late:
                 r.say("late", count=len(late), most=max(d for d, _ in late))
-            return close(r)
-    return practice(_PATCH, {"fast": r"14\s*日|(?:2|二|２)\s*週間|(?:1|一)\s*週間以内|[1-7]\s*日以内|自動(?:で)?(?:更新|適用|アップデート|的)"})(m)
+            concerns(m, r, _UPDATE, skip=_FW + r"|firmware", most=1)
+            return r.close()
+    fast = r"\b(?:within|in|inside|under|no (?:later|more) than|up to) (?:the )?(?:14|7|10|5|3|2|fourteen|ten|seven|five|three|two|a few|one|a) (?:\w+ )?(?:days?|weeks?|hours?|fortnight)\b|\b(?:two weeks|a fortnight|14[- ]days?|same (?:day|week)|days? after (?:release|it came out|they came out))\b"
+    out = shown(_UPDATE, {"fast": fast}, watch=_UPDATE, skip=_FW + r"|firmware")(m)
+    slow = [x for x in number(m, _UPDATE, r"\bwithin (\d{1,3}) (?:working |calendar )?days\b", (RULE, IS), ("rule", "contract")) if x[0] > 14]
+    if slow and not out["evidence"]:
+        value, u, s, _ = slow[0]
+        r.add(u, s, "fast")
+        r.say("late_rule", days=value)
+        return r.close()
+    return out
 
 
-def _backup_done(m: Material) -> dict:
-    r, best = Result(["done"]), None
-    bad: list[tuple] = []
+def _firmware(m: Material) -> dict:
+    r = Result(["firmware"])
+    near = r"\bfirmware\b|(?:" + _FW + r"[^.]*" + _UPDATE + r")|(?:" + _UPDATE + r"[^.]*" + _FW + ")"
+    hits = [(u, s, k) for u, s, k in said(m, near, (IS, DONE, RULE)) if re.search(near, norm(s), re.I) and not re.search(r"\brules?\b", norm(s), re.I)]
+    firm = [x for x in hits if x[2] != RULE and not negated(x[1])]
+    auto = r"\b(?:automatic\w*|itself|by themselves|nightly|overnight)\b"
+    if firm:
+        u, s, _ = max(firm, key=lambda x: (bool(re.search(auto, norm(x[1]), re.I)), x[0].day or date.min))
+        r.got("firmware", u, s, day=u.day)
+        both = days(s, u.year)
+        if len(both) >= 2 and 14 < (max(both) - min(both)).days < 700 and not re.search(auto, norm(s), re.I):
+            r.say("late", count=1, most=(max(both) - min(both)).days)
+        elif not any(re.search(auto + r"|\b(?:latest|current|up to date|within)\b", norm(x[1]), re.I) for x in firm) and len(both) < 2 and u.day and (m.base - u.day).days > 92:
+            r.say("old", day=u.day.isoformat(), days=(m.base - u.day).days)
+    elif hits:
+        r.add(hits[0][0], hits[0][1], "firmware")
+        r.say("rule_only")
+    else:
+        fallback(m, r, _FW + r"|\bfirmware\b", {"firmware": r"\bfirmware\b|" + _UPDATE})
+    for u, s, k in said(m, _FW + r"|\bfirmware\b", (IS, DONE, WEAK)) if r.evidence else ():
+        if re.search(r"\bfirmware\b|" + _FW, norm(s), re.I) and re.search(r"\b(?:out of date|(?:years?|months?) (?:old|behind)|(?:was|is|still) (?:from|on) (?:version )?(?:20[12]\d|\d+\.\d+ from)|end of life|no longer (?:supported|gets?)|not (?:been )?updated)\b", norm(s), re.I):
+            r.against(u, s, day=u.day)
+            break
+    return r.close()
+
+
+# ---------------------------------------------------------------- people
+def _leavers(m: Material) -> dict:
+    """The last day of a leaver against the day the account was closed."""
+    r = Result(["closed"])
     for u in m.units:
-        if u.draft or not re.search(_BACKUP, norm(u.about()), re.I):
+        if not u.rows or u.draft:
             continue
-        if u.rows and u.kind in ("record", "setting", "ledger"):
-            for x in u.rows:
-                text = norm(" / ".join(x))
-                when = [d for d in days(text) if d <= m.base]
-                if when and re.search(r"失敗|エラー|未取得|NG|中断", text) and (m.base - max(when)).days <= 60:
-                    bad.append((max(when), u, " / ".join(c for c in x if c)))
-                if when and re.search(r"成功|正常|完了|OK|○|◯|済|問題なし|取得", text) and not re.search(r"失敗|エラー|未取得|NG", text) and (best is None or max(when) > best[0]):
-                    best = max(when), u, " / ".join(c for c in x if c)
-        elif u.kind in ("record", "notice"):
-            for s, k in u.sentences:
-                if k in (DONE, IS) and re.search(_BACKUP, norm(s)) and re.search(r"成功|正常|完了|取得|確認", norm(s)) and u.day and not negated_(s) and (best is None or u.day > best[0]):
-                    best = u.day, u, s
+        a, b = column(u, r"\b(?:last (?:working )?day|leaving date|left(?: on)?|leave date|end date|date left|finished|contract end)\b"), column(u, r"\b(?:account|access|log-?ins?|e-?mail|mailbox|IT|disabled|closed|deactivated|removed|M365|365)\b")
+        if a < 0 or b < 0 or a == b:
+            continue
+        late, open_, ok = [], [], []
+        for x in u.rows:
+            left, shut = days(x[a], u.year), days(x[b], u.year)
+            if not left or left[0] > m.base:
+                continue
+            if shut:
+                (late if (shut[-1] - left[0]).days > 7 else ok).append(((shut[-1] - left[0]).days, x))
+            elif re.match(r"(?:yes|done|same day|closed|disabled|ok|y|✓|deleted)\b", norm(x[b]).strip(), re.I):
+                ok.append((0, x))
+            else:
+                open_.append((0, x))
+        if late or open_ or ok:
+            r.facts.update(rows=len(late) + len(open_) + len(ok), ok=len(ok), most=max((n for n, _ in late + ok), default=0))
+            r.need["closed"] = not late and not open_
+            r.add(u, f"{u.label}: {len(ok)} of {len(ok) + len(late) + len(open_)}", "closed", day=u.day)
+            if late:
+                n, x = max(late, key=lambda y: y[0])
+                r.against(u, pairs(u, x), "late_removal", days=n)
+            if open_:
+                r.against(u, pairs(u, open_[0][1]))
+            break
+    near = r"\b(?:leavers?|leaves?|leaving|left|last (?:working )?day|resign\w*|when (?:somebody|someone|people|staff|a person)|finish(?:es|ed)|no longer (?:works?|needed|required)|inactive|unused|dormant)\b"
+    other = r"\b(?:firewall|port|software|program)\b"
+    if not r.evidence:
+        find(m, r, near, {"closed": _CLOSE}, (DONE,), ("record", "notice", "setting", "ledger", "contract"), skip=other)
+        only = Result(["closed"])
+        find(m, only, near, {"closed": _CLOSE}, (RULE, IS), ("rule", "contract", "notice"), lists=False, skip=other)
+        if only.evidence and not r.evidence:
+            r.say("rule_only")
+        r.evidence += only.evidence
+    if not r.evidence:
+        fallback(m, r, near, {"closed": _CLOSE + "|" + _ACCOUNT})
+    # somebody who has left is still in a list of accounts
+    for u, s, _ in said(m, near, (IS, DONE, WEAK), ("record", "notice", "ledger", "setting", "contract")):
+        line = norm(s)
+        if re.search(r"\bleft\b|\bleaver|\blast day\b|\bno longer (?:works?|here|with us)\b", line, re.I) and re.search(r"\b(?:still (?:active|open|enabled|has|there|on|works?|live)|not (?:yet )?(?:been )?(?:disabled|closed|removed|deleted))\b|: (?:active|enabled|yes)\b", line, re.I) and not re.search(r"\b(?:now|today)\b[^.]*" + _CLOSE, line, re.I):
+            r.against(u, s, day=u.day)
+            break
+    return r.close()
+
+
+def _mfa(m: Material) -> dict:
+    """Every cloud service, for all users."""
+    r = Result(["mfa"])
+    yes = r"^(?:yes|y|on|enabled|enforced|required|active|all|✓|✔|x?done|app|sms|authenticator|passkeys?|mandatory|always)\b"
+    part = r"\b(?:admin\w*|only|some|partly|partial\w*|optional|except|not (?:for|all|yet)|off for|for \w+$|\d+ of \d+|most|half)\b"
+
+    def good(cell: str) -> bool:
+        cell = norm(cell).strip()
+        return bool(re.search(yes, cell, re.I) and not re.search(part, cell, re.I) or re.search(r"\b(?:all (?:users|staff)|everyone|everybody|on for all)\b", cell, re.I) and not re.search(r"\b(?:not|except|off)\b", cell, re.I))
+    for u in _cloud_lists(m):
+        c = column(u, _MFA + r"|\b(?:step|factor|2FA|sign-?in security)\b")
+        if c >= 0:
+            _share(r, u, c, "mfa", good)
+            return r.close()
+    out = shown(_MFA, {"mfa": rf"(?:{_MFA})[^.]*\b(?:on|enabled|enforced|active|required|switched on|turned on|set up|needed|asks?|for (?:all|every\w*))\b|\b(?:all|every\w*|use|uses|needs?|asks? for|enforced?|switched on|turned on|enabled|set up)\b[^.]*(?:{_MFA})"}, watch=_MFA)(m)
+    if out["status"] == MET and not any(re.search(r"\b(?:all|every\w*|each|always|whole)\b", norm(e["quote"]), re.I) for e in out["evidence"]):
+        return {**out, "status": PARTLY, "why": [*out["why"], ["not_all", {}]]}
+    return out
+
+
+def _separate(m: Material) -> dict:
+    """The rule, and nobody who reads mail with administrator rights."""
+    r = Result(["separate"])
+    p = r"\b(?:separate|second|own admin|different|dedicated|only (?:for|used|when|to)|not (?:be )?(?:used? )?for (?:e-?mail|browsing|everyday|daily|day-to-day)|no (?:e-?mail|mailbox|browsing)|two accounts|(?:normal|ordinary|standard|everyday) (?:user )?account)\b"
+    find(m, r, _ADMIN, {"separate": p}, (RULE, IS, DONE), denied=True, skip=r"\b(?:default|router|firewall) password\b")
+    if not r.evidence:
+        fallback(m, r, _ADMIN, {"separate": p + r"|\be-?mail\b"})
+    if any(q.get("user_is_admin") for q in m.pcs):
+        from_pcs(m, r, "separate", lambda q: None if q.get("user_is_admin") is None else not q["user_is_admin"])
+    for u, s, k in said(m, _ADMIN, (IS, DONE, WEAK), ("record", "notice", "setting", "ledger", "rule", "contract")):
+        line = norm(s)
+        if re.search(r"\b(?:everyday|normal|daily|day-to-day|usual|same|own|main) (?:\w+ )?(?:account|log-?in|user)\b[^.]*\b(?:admin|rights)|\b(?:admin\w*|rights)\b[^.]*\b(?:(?:everyday|normal|daily|day-to-day|usual|same|main) (?:\w+ )?(?:account|log-?in)|for (?:everything|e-?mail)|reads? (?:his|her|their)? ?(?:e-?mail|mail))\b|\b(?:everybody|everyone|all (?:of us|staff|users)|we all|both of us) (?:is|are|has|have) (?:\w+ )?(?:local )?admin", line, re.I) and not re.search(r"\b(?:separate|not|removed|taken away|second|no longer)\b", line, re.I):
+            r.against(u, s, day=u.day)
+            break
+    return r.close()
+
+
+def _length(m: Material) -> dict:
+    """12 characters, or 8 with a second factor or a list of forbidden passwords."""
+    r = Result(["length"])
+    near = _PW
+    found = [x for x in number(m, near, r"\b(\d{1,2})[- ]?(?:or more |plus |\+ ?)?(?:characters?|chars?|letters?|long)\b|\b(?:minimum|length|at least)\b[^.\d]{0,24}(\d{1,2})\b(?!\s*(?:min|sec|hour|day|attempt|tries|wrong|failed|invalid|month|week|digit|times))", skip=r"\b(?:wi-?fi|PINs?|digits?|history|remember(?:ed)?|previous|max\w*|up to|firewalls?|routers?|FW-?\d+|administrator password)\b")
+             if re.search(near, norm(x[2]), re.I) and 4 <= x[0] <= 40]
+    if not found:
+        out = rule(near, {"length": r"\b(?:long(?:er)?|length|at least)\b"})(m)
+        return {**out, "status": PARTLY, "why": [["no_number", {}]]} if out["status"] == MET else out
+    shown_ = [x for x in found if x[1].kind in ("setting", "ledger") or x[1].kind == "record" and x[3] != RULE]
+    rules = sorted((x for x in found if x[1].kind in ("rule", "notice", "contract")), key=lambda x: (x[3] == RULE, x[1].kind == "rule", x[0]))
+    value, u, s, k = min(shown_, key=lambda x: x[0]) if shown_ else rules[-1] if rules else max(found, key=lambda x: x[0])
+    r.facts.update(length=value, rule=rules[-1][0] if rules else None, set=value if shown_ else None)
+    guard = any(re.search(r"\b(?:deny ?list|blocks? (?:common|weak|known)|banned passwords?|common passwords? (?:are |is )?(?:blocked|rejected|refused)|password protection)\b", norm(x), re.I) and not negated(x) for _, x, _ in said(m, near, (IS, DONE, RULE))) or value >= 8 and _mfa(m)["status"] == MET
+    r.need["length"] = value >= 12 or value >= 8 and guard
+    r.add(u, s, "length", day=u.day)
+    if rules and shown_:
+        r.add(rules[-1][1], rules[-1][2], "length")
+    if not r.need["length"]:
+        r.say("low", value=value, limit=12)
+    if m.pcs:
+        from_pcs(m, r, "length", lambda p: (p["min_password"] >= 12 or p["min_password"] >= 8 and guard) if p.get("min_password") is not None else None)
+    return r.close()
+
+
+def _brute(m: Material) -> dict:
+    """A lock after ten tries at most, or a second factor everywhere."""
+    lock = _tries(m)
+    if lock["status"] == MET:
+        return lock
+    second = _mfa(m)
+    return second if second["status"] == MET or not lock["evidence"] else lock
+
+
+def _good_passwords(m: Material) -> dict:
+    """Guidance and a safe place. Forced changes and rules about special characters speak against it: they make passwords worse."""
+    r = Result(["unique", "store"])
+    find(m, r, _PW, {"unique": r"\b(?:three (?:random )?words|random words|unique|(?:different|another|not the same|don't re-?use|do not re-?use|never re-?use|re-?use\w*|not re-?use\w*)|used? (?:at home|elsewhere|privately|anywhere else)|pet'?s? names?|guess\w*|common passwords?|(?:company|bakery|your|firm's|own) names?|birthdays?)\b",
+                     "store": r"\b(?:password (?:manager|app|vault|safe)|1Password|LastPass|Bitwarden|Keeper|KeePass|Dashlane|locked (?:cabinet|drawer|safe)|key vault|vault)\b"}, (RULE, IS, DONE, WEAK), lists=False, denied=True, prefer=("rule", "notice"))
+    for u, s, k in said(m, _PW, (IS, DONE)):          # where they really are
+        if re.search(r"\b(?:not stored safely|written in (?:its|the) code|sticky notes?|post-?its?|in (?:a|an|the) (?:spreadsheet|Excel|Word file|text file|notebook))\b", norm(s), re.I) and not negated(re.sub(r"not stored safely", "", s)):
+            r.against(u, s, day=u.day)
+            break
+    for u, s, k in said(m, _PW, (RULE, IS, DONE)) if r.evidence else ():
+        line = norm(s)
+        if negated(s) or re.search(r"\b(?:do not|don't|no (?:need|regular)|not (?:have to|need|ask)|never)\b", line, re.I):
+            continue
+        if re.search(r"\b(?:chang\w+|expir\w+|renew\w*|reset|maximum (?:password )?age|valid for)\b[^.]{0,40}\b(?:every|each|after|:)?\s*(?:\d+|thirty|sixty|ninety|three|six|two|couple of|few)?\s*(?:days|weeks|months|quarter|month|year)\b", line, re.I) and not re.search(r"\b(?:lock|attempt|leaver|at once|same day|straight away|within)\b", line, re.I):
+            r.against(u, s, "expiry", day=u.day)
+        elif re.search(r"\b(?:must|need|at least|require\w*|contain|enabled|on)\b[^.]*\b(?:special characters?|symbols?|upper[- ]?case|capital letters?|complexity)\b|\bcomplexity\b[^.]*\b(?:on|enabled|required|yes)\b", line, re.I):
+            r.against(u, s, "complexity", day=u.day)
+    return r.close()
+
+
+_KNOWN = r"(?:compromised|know[s]? (?:your|the|a) password|(?:somebody|someone|anybody|others?) (?:else )?(?:knows?|has|may|might|could|got|have)|got hold|stolen|leak\w*|phish\w+|hacked|suspect\w*|typed (?:it|your password)|gave (?:away|your)|given away|been seen|has seen|seen it|think (?:that )?(?:your|a|the) (?:password|account)|(?:lost|clicked)\b[^.]*\bpassword)"
+_leaked = rule(_PW + r"|\b(?:compromised|phish\w+|clicked|suspicious|stolen|lost|hacked)\b", {"leak": rf"\b{_KNOWN}\b[^.]*\b(?:chang\w+|reset\w*|new (?:password|one))\b|\b(?:chang\w+|reset\w*)\b[^.]*\b{_KNOWN}\b"})
+
+
+def _third(m: Material) -> dict:
+    """Accounts of suppliers: a list or a rule that names them and says how they are controlled."""
+    r = Result(["third"])
+    if _nobody(m, r, "third", r"\bno (?:supplier|third part\w+|contractor|outsider|external\w*|outside \w+)\b[^.]{0,30}\b(?:has|have|account|access|log-?in)\b"):
+        return r.close()
+    control = r"\b(?:named|own|individual|personal|approved|switch\w* (?:on|off)|only when|on request|enabled (?:for|when|only)|disabled (?:after|when|once|between)|time-limited|expir\w+|for the job|MFA|2FA|code from an app|two[- ]?factor|supervised|until|signed|list)\b"
+    access = rf"(?:{_ACCOUNT}|\bVPN\b|\bremote (?:session|support|access)\b)"
+    find(m, r, _SUPPLIER, {"third": rf"{access}[^.]*(?:{control})|(?:{control})[^.]*{access}"}, (RULE, IS, DONE))
+    for u in m.units:
+        for x in u.rows if not u.draft and column(u, _ACCOUNT + r"|\b(?:user|name|who)\b") >= 0 else ():
+            if re.search(_SUPPLIER, norm(" ".join(x)), re.I) and re.search(r"\b(?:account|admin|access|user|log-?in|VPN)\b", norm(f"{u.head} {' '.join(u.columns)}"), re.I):
+                r.got("third", u, pairs(u, x), day=u.day)
+                if re.search(r"\bshared\b", norm(" ".join(x)), re.I) or re.search(_GONE, norm(" ".join(x)), re.I) and not re.search(_CLOSE, norm(" ".join(x)), re.I):
+                    r.against(u, pairs(u, x), day=u.day)
+                break
+    if not r.evidence:
+        hit = next(((u, s) for u, s, _ in said(m, _SUPPLIER, (IS, DONE, RULE), lists=False) if re.search(_SUPPLIER, norm(s), re.I) and re.search(r"\b(?:log-?in|account|access|VPN|password|connects?|remote)\b", norm(s), re.I)), None)
+        if hit:
+            r.against(*hit, "not_controlled")
+        else:
+            fallback(m, r, _SUPPLIER, {"third": _ACCOUNT})
+        return r.close()
+    concerns(m, r, _SUPPLIER + r"[^.]*" + _ACCOUNT, most=1)
+    for u, s, _ in said(m, _SUPPLIER, (IS, DONE, WEAK)):
+        if re.search(_SUPPLIER, norm(s), re.I) and re.search(r"\bshare[sd]?\b[^.]*\b(?:log-?in|account|password)|\b(?:log-?in|account|password)\b[^.]*\bshared\b|\b(?:use|uses|using|has|have) (?:our|the|my) (?:admin|administrator)", norm(s), re.I):
+            r.against(u, s, "shared", day=u.day)
+            break
+    return r.close()
+
+
+def _unique(m: Material) -> dict:
+    """An account for everybody, and no shared one in any paper."""
+    r = Result(["own"])
+    find(m, r, _ACCOUNT + "|" + _PW, {"own": r"\b(?:(?:accounts?|log-?ins?) of (?:their|his|her|your|its|one's) own|own (?:user ?names?|accounts?|log-?ins?|credentials|IDs?|sign-?in)|(?:unique|individual|personal|named) (?:user ?names?|user|accounts?|log-?ins?|IDs?|credentials)|(?:not|never|n't)(?: be)? shar\w+|no shar(?:ed|ing)|one (?:account|user ?name|log-?in) (?:each|per)|(?:keep|kept) (?:it|them) to yourself|generic (?:log-?ins?|accounts?) are not)\b"},
+         (RULE, IS, DONE), denied=True, prefer=("rule",), skip=r"\bwi-?fi\b")
+    if not r.evidence:
+        fallback(m, r, _ACCOUNT, {"own": r"\bshar\w+|\bown\b|\bunique\b"})
+    for u in m.units:
+        c = column(u, r"\b(?:who|users?|used by|account|name|log-?in|person|people|type|notes?|remarks?|comments?)\b") if u.rows and not u.draft and u.kind != "contract" else -1
+        for x in u.rows if c >= 0 else ():
+            text = norm(" / ".join(x))
+            if re.search(r"\b(?:shared (?:by|log-?in|account|user|password)|same log-?in|one log-?in|generic|shared between|we all use|everyone uses the)\b", text, re.I) and not re.search(r"\b(?:mailbox|calendar|drive|folder|removed|deleted|disabled|no longer)\b", text, re.I):
+                r.against(u, pairs(u, x), "shared", day=u.day)
+                break
+    for u, s, k in said(m, r"\bshar(?:e|es|ed|ing)\b|\bsame (?:log-?in|password|code|PIN|account)\b|\bone (?:log-?in|account) (?:for|between)\b|\b(?:we|they) all (?:use|log in)\b|\b(?:generic|joint) (?:account|log-?in)", (IS, DONE, WEAK), lists=False):
+        line = norm(s)
+        if re.search(r"\b(?:shar(?:e|es|ed|ing) (?:a |an |the |one |their )?(?:\w+ )?(?:log-?in|account|password|user|PIN|code)|(?:log-?in|account|password|PIN|code)s?\b[^.]{0,40}\b(?:is |are )?shared|same (?:log-?in|password|code|PIN|account)|one (?:log-?in|account) (?:for|between)|all (?:use|log in) (?:with |as )?(?:the )?same)\b", line, re.I) and not negated(s) and not re.search(r"\b(?:no longer|stopped|removed|replaced|own|wi-?fi|mailbox)\b", line, re.I):
+            r.against(u, s, "shared", day=u.day)
+            break
+    return r.close()
+
+
+# ---------------------------------------------------------------- malware
+def _devices(m: Material) -> set[str]:
+    """Computers and servers in the lists of devices, by their first cell. Phones have no anti-malware software of their own."""
+    out: dict[str, set[str]] = {}
+    for u in _device_lists(m):
+        for x in u.rows if u.kind == "ledger" else ():
+            text, cells_ = norm(f"{u.label} {' '.join(x)}"), norm(" ".join(x))
+            if _live(x) and (re.search(_PC + "|" + _SERVER, text, re.I) or re.search(r"\b(?:Windows|macOS)\b", text)) and not re.search(_PHONE, cells_, re.I) and not re.search(r"\b(?:printer|switch|router|firewall|access point|monitor|till)\b", norm(" ".join(x[:3])), re.I):
+                out.setdefault(u.doc, set()).add(first_cell(x).lower())
+    return max(out.values(), key=len, default=set())
+
+
+def _console(m: Material):
+    """The list of the anti-malware software: a line for every computer."""
+    best, devices = None, _device_lists(m)
+    for u in m.units:
+        if not u.rows or u.draft or u.kind == "rule":
+            continue
+        own = (re.search(_AV, norm(f"{u.head} {u.label}"), re.I) or column(u, _AV + r"|\breal-?time\b|\bprotection\b|\bsignatures?\b") >= 0) and column(u, r"\b(?:device|computer|name|machine|host\w*|PC|endpoint|asset)\b") >= 0
+        if (own or u in devices and column(u, _AV + r"|\bprotection\b") >= 0) and (best is None or len(u.rows) > len(best.rows)):
+            best = u
+    return best
+
+
+_ON = r"^(?:on|yes|y|ok|active|enabled|running|healthy|protected|up to date|good|green|installed|current|✓|✔|\w+ (?:defender|antivirus))\b|\b(?:Defender|Bitdefender|Sophos|ESET|Malwarebytes|Norton|McAfee|Webroot)\b|\bactive\b"
+_NO = r"\b(?:off|not|disabled|inactive|none|missing|expired|out of date|no)\b"
+
+
+def _all_protected(m: Material) -> dict:
+    r, u = Result(["all"]), _console(m)
+    if u is not None:
+        s = column(u, r"\b(?:status|state|real-?time|protection|active)\b")
+        s = s if s >= 0 else column(u, _AV)
+        rows = [x for x in u.rows if first_cell(x) and _live(x)]
+        off = [x for x in rows if s >= 0 and (not re.search(_ON, norm(x[s]).strip(), re.I) and not days(x[s]) or re.search(_NO, norm(x[s]), re.I))]
+        names, known = {first_cell(x).lower() for x in rows}, _devices(m)
+        absent = sorted(known - names) if known and len(known & names) >= len(known) * .4 else []
+        of = max(len(rows) + len(absent), len(known) if len(known) > len(rows) and not absent and not (known & names) else 0)
+        ok = len(rows) - len(off)
+        r.need["all"] = ok >= of
+        r.facts.update(rows=len(rows), ok=ok, devices=len(known))
+        r.add(u, f"{u.label}: {ok} of {of}", "all", day=u.day)
+        if ok < of:
+            r.say("count", ok=ok, of=of, names=[first_cell(x) for x in off][:6] + [a.upper() for a in absent[:max(0, 6 - len(off))]])
+    elif m.pcs:
+        from_pcs(m, r, "all", lambda p: p.get("av_on"))
+    if not r.evidence:
+        where = r"\b(?:computers?|devices?|laptops?|PCs?|servers?|machines?|endpoints?)\b"
+        return shown(_AV, {"all": rf"\b(?:all|every|each|both)\b[^.]*{where}|{where}[^.]*\b(?:protected|covered|run|runs|running|have|has|with)\b|\b(?:installed|runs?|running|active|on) (?:on )?(?:all|every|each)\b"},
+                     watch=_AV + r"|\bprotection\b", cell=_AV + r"|\bprotection\b")(m)
+    concerns(m, r, _AV, skip=r"\b(?:phones?|signature|scan)\b", most=1)
+    return r.close()
+
+
+def _cells(m: Material, col: str, need: str, good: str, words: Judge, pc=None) -> dict:
+    """One column of the anti-malware list in which every line has to say yes."""
+    u = _console(m)
+    c = column(u, col) if u is not None else -1
+    if c < 0:
+        return words(m)
+    r = Result([need])
+    rows = [x for x in u.rows if first_cell(x) and _live(x) and norm(x[c]).strip()]
+    newest = max((d for x in rows for d in days(x[c], u.year)), default=None)
+
+    def fine(cell: str) -> bool:
+        cell = norm(cell).strip()
+        if newest and (d := days(cell, u.year)):
+            return (newest - d[-1]).days <= 7
+        if n := re.search(r"\b(\d+) days?\b", cell):
+            return int(n[1]) <= 7
+        return bool(re.search(good, cell, re.I)) and not re.search(_NO, cell, re.I)
+    ok = [x for x in rows if fine(x[c])]
+    r.need[need] = bool(rows) and len(ok) == len(rows)
+    r.add(u, f"{u.columns[c]}: {len(ok)} of {len(rows)}", need, day=u.day)
+    if len(ok) < len(rows):
+        r.say("count", ok=len(ok), of=len(rows), names=[first_cell(x) for x in rows if x not in ok][:6])
+    if pc and m.pcs:
+        from_pcs(m, r, need, pc)
+    return r.close()
+
+
+def _signatures(m: Material) -> dict:
+    pc = lambda p: p["av_signature_age"] <= 7 if p.get("av_signature_age") is not None else None  # noqa: E731
+    return _cells(m, r"\b(?:signatures?|definitions?|updated|version|last update|engine)\b", "fresh", r"\b(?:up[- ]to[- ]date|current|latest|today|automatic\w*|ok|yes|on)\b", shown(
+        _AV, {"fresh": r"\b(?:up[- ]to[- ]date|updat\w+ (?:itself|themselves|automatically|every|daily|hourly|on (?:its|their) own|several)|automatic\w* updat\w+|(?:signatures?|definitions?)\b[^.]*\b(?:updat\w+|daily|hour\w*|current|latest|day old|automatic\w*)|kept (?:up to date|current)|latest (?:version|definitions|signatures))\b"},
+        watch=r"\b(?:signatures?|definitions?|virus updates?)\b|" + _AV + r"[^.]*\bupdat", pc=pc), pc)
+
+
+def _stopped(m: Material) -> dict:
+    pc = lambda p: p.get("av_realtime")  # noqa: E731
+    what = r"\b(?:files?|downloads?|malware|virus\w*|threats?|trojans?|attachments?|items?)\b"
+    return _cells(m, r"\b(?:real-?time|on-access|live|protection|status|state)\b", "blocks", _ON, shown(
+        _AV, {"blocks": rf"\b(?:real-?time|on-access|live) (?:protection|scanning|scan)?|\b(?:block\w*|quarantin\w*|stopp?\w*|caught|prevent\w*|remov\w+|clean\w*)\b[^.]*{what}|{what}[^.]*\b(?:block\w*|quarantin\w*|stopped|caught|prevented|removed)\b|\bscans? (?:files|everything|attachments|each|every)[^.]*\b(?:open\w*|download\w*|access\w*|arriv\w*)\b"},
+        watch=r"\breal-?time\b", pc=pc), pc)
+
+
+def _websites(m: Material) -> dict:
+    pc = lambda p: p.get("web_protection")  # noqa: E731
+    return _cells(m, r"\b(?:web|SmartScreen|browsing|network protection|URL|internet)\b", "web", _ON, shown(
+        r"\b(?:web|websites?|browsing|browsers?|SmartScreen|DNS|links?|internet|URLs?|pages?|sites?)\b", {"web": r"\b(?:web (?:protection|filter\w*|shield|control|security|guard)|SmartScreen|safe browsing|(?:DNS|content|URL) filter\w*|safe links|network protection|(?:dangerous|malicious|bad|harmful|phishing|known) (?:web ?)?(?:sites?|pages?|links?|URLs?)[^.]*\b(?:block\w*|stopp?\w*|filter\w*|warn\w*)|(?:block\w*|stopp?\w*|filter\w*|warn\w*)\b[^.]*\b(?:dangerous|malicious|bad|harmful|phishing|known|websites?))\b"},
+        watch=r"\b(?:web (?:protection|filter\w*)|SmartScreen|safe browsing)\b", pc=pc), pc)
+
+
+def _apps(m: Material) -> dict:
+    """A list of approved apps, and something that keeps out the others."""
+    r = Result(["approved", "blocked"])
+    near = r"\b(?:apps?|applications?|software|programs?|allow-?list\w*|whitelist\w*|app store|play store|managed store)\b"
+    find(m, r, near, {"approved": r"\b(?:approved (?:list|apps?|applications?|software|programs?)|list of (?:approved|allowed|permitted)|allow-?list\w*|whitelist\w*|(?:apps?|programs?|software) (?:we|that are|on) (?:publish|allow|approve|approved|the (?:approved )?list)|published|only (?:the |those |these |apps |approved |software )[^.]{0,40}\b(?:installed|allowed|list|publish|approved)|managed (?:store|Google Play)|company portal)\b",
+                      "blocked": r"\b(?:only\b[^.]{0,60}\b(?:can|may|be) (?:be )?(?:installed|used|run|added)|(?:cannot|can't|not|nobody can|no[- ]one can|unable to|may not|must not|stops?|prevents?|blocks?|don't|do not)\b[^.]{0,40}\binstall\w*|users may install programs: no|install\w*[^.]{0,30}\b(?:blocked|disabled|not (?:possible|allowed|permitted)|needs? (?:an )?admin|only (?:by|through|from)))\b"},
+         (RULE, IS, DONE), denied=True)
+    if not r.evidence:
+        fallback(m, r, near, {"approved": r"\b(?:approved|allow-?list|whitelist|install)\b"})
+        return r.close()
+    if all(e["kind"] in ("rule", "notice") for e in r.evidence):
+        r.say("rule_only")
+    if _has_phones(m) and not any(re.search(_PHONE + r"|\b(?:managed store|Intune|MDM|app store|play store|devices?)\b", norm(f"{e['quote']} {e['name']} {e['label']}"), re.I) for e in r.evidence if e["need"] != "concern"):
+        r.say("things", things=["phone"])
+    concerns(m, r, r"\bapps?\b[^.]*\binstall|\binstall\w*[^.]*\bapps?\b", most=1)
+    return r.close()
+
+
+# ---------------------------------------------------------------- what goes beyond the devices
+def _responsible(m: Material) -> dict:
+    """A person or a role that is responsible for security. "Everybody" is nobody."""
+    who = r"(?:[A-Z][a-z]+ [A-Z][a-z]+|\b(?:[Dd]irector|[Mm]anager|[Oo]fficer|[Ll]ead|[Hh]ead|[Oo]wner|[Pp]artner|[Aa]dministrator|CISO|DPO)\b)"
+    r = Result(["who"])
+    for u, s, k in said(m, _SECURITY + r"|\b(?:responsib\w+|accountable|in charge)\b", (RULE, IS, DONE)):
+        line = norm(s)
+        if u.rows and column(u, r"\b(?:responsib\w+|role|function|task|duty)\b") < 0:
+            continue
+        if re.search(r"\b(?:responsib\w+|accountable|in charge|looks after|leads? on|owns?|owner|(?:security|protection) (?:lead|officer|manager))\b", line, re.I) and re.search(_SECURITY, line + " " + norm(u.head) + " " + norm(m.by_id[u.doc].text[:400]), re.I) and re.search(who, line) and not negated(s) and not re.search(r"\b(?:everyone|everybody|all staff|each of us) (?:is|are) responsible", line, re.I):
+            if not r.evidence or u.kind in ("rule", "ledger") and r.evidence[0]["kind"] not in ("rule", "ledger"):
+                r.evidence.clear()
+                r.got("who", u, s, day=u.day)
+    if not r.evidence:
+        fallback(m, r, _SECURITY, {"who": r"\bresponsib\w+|\bin charge\b|\bwho\b"})
+    return r.close()
+
+
+def _policy(m: Material) -> dict:
+    """A paper with the rules for security that is in force and approved, and that somebody has looked at in the last two years."""
+    r = Result(["paper", "approved"])
+    names = r"\b(?:(?:information|cyber|IT|data)[ -]?(?:security|safety)|acceptable use|IT|computer|security|data protection)\b[^.]{0,30}\b(?:polic(?:y|ies)|rules|handbook|standard|guidelines)\b|\bstaff handbook\b"
+    papers = [p for p in m.papers if re.search(names, norm(f"{p.title} {p.name}"), re.I) and p.units]
+    live = [p for p in papers if not p.draft]
+    if not live:
+        if papers:
+            r.against(papers[0].units[0], next((s for s, _ in papers[0].units[0].sentences), papers[0].title), "draft")
+        else:
+            hit = next(((u, s) for u, s, k in said(m, names, (RULE, IS, DONE, WEAK)) if re.search(names, norm(s), re.I)), None)
+            if hit:
+                r.against(*hit, "says_no" if negated(hit[1]) else "only_named")
+        return r.close()
+    p = max(live, key=lambda p: (bool(re.search(r"\bsecurity\b", norm(p.title), re.I)), len(p.units)))
+    text, start = norm(p.text), next((u for u in p.units if u.sentences), p.units[0])
+    r.got("paper", start, next((s for s, k in start.sentences if k in (RULE, IS)), p.title))
+    if ok := re.search(r"(?m)^.*\b(?:approved|signed off|authorised|adopted|agreed)\b.*$|^.*\b(?:last )?review(?:ed)?\b.*\d{4}.*$", text, re.I):
+        r.got("approved", start, ok.group().strip("| "))
+    seen = [d for line in text.split("\n") if re.search(r"\b(?:approved|review(?:ed)?|effective|in force|version|updated|revised|issued|date|adopted)\b", line, re.I) and not re.search(r"\bnext\b|\bdue\b", line, re.I) for d in days(line) if d <= m.base] or [d for d in days(p.effective or "") if d <= m.base]
+    for q in live:          # a review that was announced and has not happened
+        head = norm("\n".join(q.text.split("\n")[:25]))
+        if (due := re.search(r"next review[^\n]{0,40}", head, re.I)) and (when := days(due.group()) or days(_below(q, r"\bnext review\b"))) and max(when) < m.base:
+            r.against(q.units[0], due.group(), "review_due", paper=q.title, day=max(when).isoformat())
+            break
+    if seen:
+        r.facts["last"] = max(seen).isoformat()
+        if (m.base - max(seen)).days > 2 * YEAR:
+            r.say("old", day=max(seen).isoformat(), days=(m.base - max(seen)).days)
+    return r.close()
+
+
+def _below(p, heading: str) -> str:
+    """What stands under a heading in the first table of a paper."""
+    for u in p.units:
+        if u.rows and (c := column(u, heading)) >= 0:
+            return " ".join(x[c] for x in u.rows)
+    return ""
+
+
+def _data(m: Material) -> dict:
+    """What data there is, where it is, and who may see it."""
+    r = Result(["what", "where", "who"])
+    cols = {"what": r"\b(?:data|information|type|records?|what|category|asset|description)\b", "where": r"\b(?:where|location|system|stored|held in|kept|place|folder|application)\b", "who": r"\b(?:who|access|owner|responsible|seen by|department|team|users?)\b"}
+    best, devices = (), _device_lists(m)
+    for u in m.units:
+        if u.rows and not u.draft and u not in devices and re.search(_DATA + r"|\b(?:data|information|folders?|shares?|permissions)\b", norm(f"{u.head} {u.label} {' '.join(u.columns)}"), re.I) and column(u, r"\b(?:released|port|MFA|last (?:working )?day|backup)\b") < 0:
+            at = {k: column(u, p) for k, p in cols.items()}
+            n = sum(i >= 0 for i in at.values())
+            if n >= 2 and (not best or n > best[0]):
+                best = n, u, at
+    if not best:
+        best = next(((3, u, at) for u in m.units if u.rows and not u.draft and u not in devices and min((at := {k: column(u, p) for k, p in {"what": r"^(?:what|kind|type|data)\b", "where": r"^(?:where|place|location|system)\b", "who": r"^(?:who (?:may|can|has)|access|seen by)\b"}.items()}).values()) >= 0), ())
     if best:
-        r.need["done"] = True
-        r.add(best[1], best[2], "done", day=best[0])
+        _, u, at = best
+        r.need.update({k: i >= 0 for k, i in at.items()})
+        r.facts["rows"] = len(u.rows)
+        r.add(u, _shape(u), ",".join(k for k, v in r.need.items() if v), day=u.day, rows=len(u.rows))
+        if empty := [x for x in u.rows if any(i >= 0 and not filled(x[i]) for i in at.values())]:
+            r.against(u, pairs(u, empty[0]), "blanks", cells=sum(not filled(x[i]) for x in u.rows for i in at.values() if i >= 0), rows=len(u.rows))
+        return r.close()
+    find(m, r, _DATA, {"what": _DATA, "where": r"\b(?:stored|kept|held|saved|in (?:the )?(?:folder|drive|safe|cabinet|SharePoint|cloud)|on (?:the )?(?:server|drive|NAS))\b", "who": r"\b(?:only\b[^.]{0,50}\b(?:access|see|open|read|have)|(?:access|see|open|read)\b[^.]{0,40}\bonly|restricted|limited to|need[- ]to[- ]know|permissions?)\b"}, (RULE, IS, DONE), denied=True, lists=False)
+    if r.evidence:
+        r.say("no_list")
+    else:
+        fallback(m, r, _DATA, {"what": _DATA})
+    return r.close()
+
+
+def _backups(m: Material) -> dict:
+    """Backups that really ran: a log, a report or a setting, and no failure that nobody looked at."""
+    r, best, bad = Result(["done"]), None, []
+    for u in m.units:
+        if not u.rows or u.draft or not re.search(_BACKUP, norm(f"{u.head} {u.label} {' '.join(u.columns)}"), re.I):
+            continue
+        for x in u.rows:
+            text, when = norm(" / ".join(x)), [d for d in days(" / ".join(x), u.year) if d <= m.base]
+            if re.search(r"\b(?:fail\w*|error|incomplete|missed|not (?:run|completed|done)|aborted)\b", text, re.I):
+                if when and (m.base - max(when)).days <= 60:
+                    bad.append((max(when), u, x))
+            elif when and re.search(r"\b(?:ok|success\w*|completed?|done|good|yes|passed|finished|✓)\b", text, re.I) and (best is None or max(when) > best[0]):
+                best = max(when), u, x
+    if best:
+        r.got("done", best[1], pairs(*best[1:]), day=best[0])
         r.facts["last"] = best[0].isoformat()
         if (m.base - best[0]).days > 45:
             r.say("old", day=best[0].isoformat(), days=(m.base - best[0]).days)
-        if len(bad) >= 3:
-            r.add(bad[-1][1], bad[-1][2], "concern", day=bad[-1][0])
-            r.say("failed", count=len(bad))
-        return close(r)
-    return practice(_BACKUP, {"done": r"取得|バックアップ(?:を|して|され)|自動"}, near=_BACKUP)(m)
+        if len(bad) >= 2:
+            r.against(bad[-1][1], pairs(*bad[-1][1:]), "failed", count=len(bad))
+        return r.close()
+    when = r"\b(?:every (?:night|day|evening|hour|\d+ hours|week\w*|sunday|friday|month)|nightly|daily|hourly|weekly|monthly|each (?:night|day|evening|week)|overnight|automatic\w*|at \d{1,2}[:.]\d\d)\b"
+    return shown(_BACKUP, {"done": rf"{_BACKUP}[^.]*(?:{when})|(?:{when})[^.]*{_BACKUP}|\b(?:last|latest) (?:successful )?backup\b"}, watch=_BACKUP, skip=r"\b(?:phone|generator|power|router|line)\b")(m)
 
 
-def _scan(m: Material) -> dict:
-    """The day of the last scan, device by device."""
+def _training(m: Material) -> dict:
+    """Training that took place in the last year, about phishing or the like, and for everybody."""
+    r, best, missing = Result(["held"]), None, []
+    topic = r"\b(?:phish\w*|security|cyber\w*|data protection|GDPR|passwords?|scams?|fraud|suspicious|privacy|awareness)\b"
     for u in m.units:
-        c = column(u, r"(?:前回|最終|最新|直近)[^/]{0,10}(?:スキャン|検索|検査|フル|全体)|(?:スキャン|検索|検査)[^/]{0,8}(?:日|実施)") if u.rows and not u.draft else -1
-        if c < 0 or not re.search(_AV + r"|スキャン|検索", norm(u.about()), re.I):
+        if u.draft or not re.search(_TRAIN, norm(u.about()), re.I) or not re.search(topic, norm(u.about()), re.I):
             continue
-        when = [(max(days(x[c])), x) for x in u.rows if days(x[c])]
-        if len(when) < len(u.rows) / 2:
-            continue
-        newest = max(d for d, _ in when)
-        late = [(d, x) for d, x in when if (newest - d).days > 31]
-        r = Result(["scanned"])
-        r.need["scanned"] = not late
-        r.facts.update(rows=len(when), ok=len(when) - len(late), last=newest.isoformat())
-        r.add(u, f"{u.columns[c]}：{len(when) - len(late)} / {len(when)}", "scanned", day=newest)
-        if late:
-            r.say("count", ok=len(when) - len(late), of=len(when), names=[next((y for y in x if y), "") for _, x in late][:6])
-        return close(r)
-    return practice(_AV + r"|スキャン", {"scanned": r"スキャン[^。\n]{0,60}(?:完了|実施|実行|済|検出|異常なし|問題なし|\d{4})|最終スキャン|リアルタイム(?:保護|スキャン|検知)?[^。\n]{0,30}(?:有効|オン|ON)|振る舞い検知[^。\n]{0,20}有効"}, watch=r"スキャン|ウイルス(?:対策|検査)",
-                    extra=lambda m, r: _from_pcs(m, r, "scanned", lambda p: p.get("av_realtime") is True or (p.get("scan_age") or 999) <= 14))(m)
-
-
-def _protected(m: Material) -> dict:
-    """Protection on every PC and server: the list of the console against the list of devices."""
-    r = Result(["all"])
-    if m.pcs:
-        _from_pcs(m, r, "all", lambda p: p.get("av_on") is True)
-    console = next((u for u in m.units if u.rows and len(u.rows) >= 2 and not u.draft and re.search(_AV, norm(u.head), re.I) and column(u, r"端末|PC|パソコン|ホスト|コンピュータ|機器|デバイス|名称|管理番号") >= 0 and column(u, r"状態|定義|バージョン|リアルタイム|稼働|導入|検索|スキャン") >= 0), None)
-    if console is None:
-        words = _all_rows(_AV + r"|資産|機器|端末|PC", _AV, r"導入|有効|あり|有|済|○|◯|稼働|正常|ON|Defender|最新|\w{3,}", words=practice(_AV, {"all": r"(?:全|すべて|全て)[^。\n]{0,60}(?:導入|インストール|入れ|稼働|有効|配布)|(?:導入|インストール)[^。\n]{0,30}(?:済|率|完了|100)"}, near=_AV, watch=_AV))
-        out = words(m)
-        return out if out["evidence"] or not m.pcs else close(r)
-    s = column(console, r"状態|稼働|有効|リアルタイム")
-    off = [x for x in console.rows if s >= 0 and re.search(r"無効|停止|OFF|未|エラー|異常|切断", norm(x[s]))]
-    known = _devices(m)
-    r.need["all"] = not off and len(console.rows) >= known
-    r.facts.update(rows=len(console.rows), ok=len(console.rows) - len(off), devices=known)
-    r.add(console, f"{console.label}：{len(console.rows) - len(off)} / {max(known, len(console.rows))}", "all", day=console.day)
-    if off or len(console.rows) < known:
-        r.say("count", ok=len(console.rows) - len(off), of=max(known, len(console.rows)), names=[next((y for y in x if y), "") for x in off][:6])
-    return close(r)
-
-
-def _devices(m: Material) -> int:
-    """How many PCs and servers the lists of devices hold, without those that are not on the network."""
-    count = 0
-    for wanted, other in ((_PC, _SERVER + "|" + _DEV), (_SERVER, r"ノート|デスクトップ")):
-        best = 0
-        for u in m.units:
-            if u.rows and not u.draft and u.kind == "ledger" and column(u, _MAKER) >= 0 and column(u, _OSCOL) >= 0 and column(u, r"^台数$") < 0:
-                n = sum(bool(re.search(wanted, norm(" ".join([u.label, *x])), re.I)) and not re.search(other, norm(" ".join(x)), re.I) and not re.search(_APART, _pairs(u, x)) for x in u.rows)
-                best = max(best, n)
-        count += best
-    return count
-
-
-_APART = r"切り離|隔離|オフライン|ネットワーク(?:に)?(?:未接続|非接続|接続なし)|スタンドアロン|インターネット(?:接続)?(?:なし|不可|遮断)|(?:LAN|ネットワーク|接続)[^/]{0,8}[:：]\s*(?:なし|無|×|未接続)|つないでいない|接続していない|ESU|延長(?:セキュリティ)?更新"
-
-
-def _pairs(u, x) -> str:
-    return norm(" / ".join(f"{n}：{c}" for n, c in zip(u.columns, x) if c))
-
-
-def _admin_removed(m: Material) -> dict:
-    """The day somebody left against the day the administrator ID was stopped."""
-    base = practice(_ADMIN, {"removed": rf"(?:退職|不要|異動|未使用|使わ|契約(?:終了|満了)|離任|棚卸|状態)[^。\n]{{0,80}}(?:{_DELETE})|(?:{_DELETE})[^。\n]{{0,10}}(?:日|済|完了|しました|した)"}, near=_ADMIN)(m)
-    r = Result(["removed"])
-    r.need, r.evidence, r.why, r.facts = base["need"], base["evidence"], base["why"], base["facts"]
-    for u in m.units:
-        stop = column(u, rf"(?:{_DELETE})(?:した)?(?:日|年月日)") if u.rows and not u.draft and re.search(_ADMIN, norm(u.about())) else -1
-        for x in u.rows if stop >= 0 else ():
-            text = norm(" ".join(x))
-            left = re.search(r"(\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?)\s*(?:付)?(?:で|に)?\s*(?:退職|離任|異動|契約終了)", text)
-            gone, ended = days(left[1]) if left else [], days(x[stop])
-            if gone and ended and (ended[0] - gone[0]).days > 7:
-                r.add(u, _pairs(u, x), "concern", day=ended[0])
-                r.say("late_removal", days=(ended[0] - gone[0]).days)
-            elif re.search(r"退職|離任|契約終了", text) and not ended and not re.search(rf"状態[:：][^/]*(?:{_DELETE})", _pairs(u, x)):
-                r.add(u, _pairs(u, x), "concern")
-                r.say("concern")
-    return close(r, need_all=not any(w[0] in ("rule_only", "weak", "says_no", "draft") for w in r.why))
-
-
-def _least_rights(m: Material) -> dict:
-    """Everybody with the highest rights is not 「必要最低限」."""
-    base = first(ledger(_ADMIN, {"use": r"用途|目的|対象|業務|システム|作業|(?:何|なん)のため", "scope": r"権限|範囲|ロール|役割|できること"}, full=True), practice(_ADMIN, {"use": r"用途|目的|業務|作業|運用", "scope": r"(?:最小|最低限|必要(?:な|最)|限定|限っ|のみ)[^。\n]{0,30}(?:権限|付与|操作)?|権限を(?:分け|分離|細分)"}, near=_ADMIN))(m)
-    for u in m.units:
-        c = column(u, r"権限|ロール") if u.rows and not u.draft and re.search(_ADMIN, norm(u.head + " ".join(u.columns))) else -1
-        if c < 0:
-            continue
-        live = [x for x in u.rows if not re.search(r"停止|削除|無効", _pairs(u, x))]
-        top = [x for x in live if re.search(r"Domain Admins|全(?:体|社)?管理者|グローバル管理者|全権限|フル(?:コントロール|権限|アクセス)|すべての(?:権限|操作)|特権管理者|Enterprise Admins", norm(x[c]), re.I)]
-        if len(live) >= 3 and len(top) >= 3 and len(top) >= len(live) * .5:
-            r = Result([])
-            r.need, r.evidence, r.why, r.facts = base["need"], base["evidence"], base["why"], base["facts"]
-            r.add(u, _pairs(u, top[-1]), "concern")
-            r.say("all_top", count=len(top), of=len(live))
-            return close(r)
-    return base
-
-
-def _fw_removed(m: Material) -> dict:
-    """Rules of the firewall that are still on although their reason has gone."""
-    base = practice(_FW + r"|ルール|フィルタ|ポリシー", {"removed": rf"(?:不要|使(?:わ|用し)な|未使用|古い|役目を終|終了した|旧)[^。\n]{{0,60}}(?:ルール|ポリシー|設定|ポート|許可)?[^。\n]{{0,40}}(?:{_DELETE})"}, near=_FW + r"|ルール|ポリシー|ポート", where=("rule", "notice", "record", "setting"))(m)
-    r = Result(["removed"])
-    r.need, r.evidence, r.why, r.facts = base["need"], base["evidence"], base["why"], base["facts"]
-    for u in m.units:
-        if u.rows and not u.draft and column(u, r"送信元|アクセス元|接続元|source") >= 0:
-            for x in u.rows:
-                text = _pairs(u, x)
-                if re.search(r"(?:取引|契約|保守|利用|使用|工事|案件)[^/]{0,8}(?:終了|終わ|満了|解約)|旧|不要|使っていない|未使用|廃止|撤去", text) and not re.search(rf"(?:状態|動作|有効)[^/]*[:：][^/]*(?:{_DELETE}|拒否|済)", text):
-                    r.add(u, text, "concern")
-                    r.say("concern")
-                    break
-    return close(r, need_all=not any(w[0] in ("rule_only", "weak", "says_no", "draft") for w in r.why))
-
-
-def _judged(m: Material) -> dict:
-    """Suspicious events, and whether somebody said that they are an incident or not."""
-    for u in m.units:
-        c = column(u, r"判定|判断|当たるか|該当(?:する|か)|インシデント(?:か|該当)") if u.rows and not u.draft and u.kind in ("record", "ledger") else -1
-        if c < 0 or not re.search(r"ログ|記録|アラート|警報|点検|検知|監視", norm(u.head)) or len(u.rows) < 2 or column(u, r"記入欄") >= 0:
-            continue
-        odd = [x for x in u.rows if not re.search(r"異常なし|目立つものなし|問題なし|特になし|不審なし", norm(" ".join(x[:c])))]
-        blank = [x for x in odd if not filled(x[c])]
-        r = Result(["judged"])
-        r.need["judged"] = len(odd) > len(blank)
-        r.facts.update(rows=len(odd), ok=len(odd) - len(blank))
-        if odd:
-            r.add(u, _pairs(u, next((x for x in odd if x not in blank), odd[0])), "judged", day=u.day)
-        if blank:
-            r.add(u, _pairs(u, blank[0]), "concern", day=u.day)
-            r.say("blanks", cells=len(blank), rows=len(odd))
-        return close(r)
-    return practice(r"ログ|アラート|不審|検知|異常|" + _INC, {"judged": r"(?:不審|異常|疑わし|検知|アラート|警報|該当)[^。\n]{0,120}(?:判断|判定|該当|切り分け|見極|トリアージ|認定|当たるか)"}, rule_ok=True)(m)
-
-
-def negated_(s: str) -> bool:
-    from .reading import negated
-    return negated(s)
-
-
-def _records_kept(m: Material) -> dict:
-    """The record that is here has been kept; a rule about how long makes it complete."""
-    r = Result(["kept"])
-    table = ledger(_TRAIN + r"|受講", {"when": r"日|時期|年月", "who": r"受講|参加|氏名|対象|出席|人数"})(m)
-    if table["need"].get("when") and table["evidence"]:
-        r.need["kept"], r.evidence = True, [dict(table["evidence"][0], need="kept")]
-    else:
-        find(m, r, _TRAIN + r"|記録", {"kept": r"保管|保存|残し|ファイリング|綴"}, (IS, DONE), near=r"記録|受講|教育|訓練|研修|名簿")
-        if not r.need["kept"]:
-            only = Result(["kept"])
-            find(m, only, _TRAIN, {"kept": r"保管|保存|残す"}, (RULE,), near=r"記録|受講|教育|訓練|研修|名簿")
-            if only.evidence:
-                r.evidence = only.evidence
-                r.say("rule_only")
-    return close(r, need_all=False)
-
-
-def _contacts(topic: str, needs: dict[str, str], plain: str = "") -> Judge:
-    """A list with telephone numbers or addresses in which these people and places are named."""
-    how = re.compile(r"\d{2,4}-\d{2,4}-\d{3,4}|内線\s*\d+|[\w.+-]+@[\w.-]+|#\d{4}|\b1(?:10|19)\b|Slack|Teams|チャット|https?://")
-
-    def run(m: Material) -> dict:
-        r = Result(list(needs))
-        for u in m.units:
-            if u.draft or not re.search(topic, norm(f"{u.about()} {m.by_id[u.doc].title}"), re.I) or not how.search(norm(u.text)):
+        for x in u.rows:
+            text = norm(pairs(u, x))
+            if not re.search(topic, f"{text} {norm(u.label)} {norm(u.head)}", re.I):
                 continue
-            if plain and re.search(plain, norm(f"{u.head} {u.label}"), re.I):
-                continue
-            pieces = [" / ".join(c for c in x if c) for x in u.rows] if u.rows else [s for s, _ in u.sentences] or u.text.split("\n")
-            named = u.rows and column(u, r"電話|内線|メール|連絡先|携帯|TEL|アドレス|番号") >= 0
-            for x in u.rows if named else ():
-                if re.search(_OFFICER + r"|役員|取締役|社長", norm(" ".join(x))) and not how.search(norm(" ".join(x))):
-                    r.add(u, _pairs(u, x), "concern")
-                    r.say("blanks", cells=sum(not filled(c) for c in x) or 1, rows=len(u.rows))
-            for need, pattern in needs.items():
-                if r.need[need]:
-                    continue
-                for s in pieces:
-                    if re.search(pattern, norm(s), re.I) and (how.search(norm(s)) or named and how.search(norm(s))):
-                        r.need[need] = True
-                        r.add(u, s, need)
-                        break
-        return close(r)
-    return run
-
-
-def _yearly_training(m: Material) -> dict:
-    """Material handed out to new people and every year."""
-    r = Result(["material", "yearly", "newcomers"])
-    topic = _TRAIN
-    about = r"インシデント|事故|不審|異常|ウイルス|感染|情報漏|漏え|漏洩|標的型|フィッシング|紛失|セキュリティ"
-    for u in m.units:
-        if u.draft or not re.search(topic, norm(u.about()), re.I) or not re.search(about, norm(u.about())):
-            continue
-        for s, k in _pieces(u):
-            line = norm(s)
-            if k not in (DONE, IS) or not (re.search(about, line) or re.search(about, norm(u.head))) or re.search(r"予定|未実施|延期", line):
-                continue
-            when = [d for d in days(s) if d <= m.base] or ([u.day] if u.day and u.day <= m.base else [])
-            fresh = when and (m.base - max(when)).days <= 366
-            if re.search(r"資料|教材|テキスト|スライド|動画|配布|掲示|配信|eラーニング|e-ラーニング|ハンドブック|冊子", line) or re.search(r"資料|教材", norm(" ".join(u.columns))):
-                r.need["material"] = True
-                r.add(u, s, "material", day=max(when) if when else None)
-            if fresh:
-                r.need["yearly"] = True
-                r.add(u, s, "yearly", day=max(when))
-            elif when and not r.need["yearly"]:
-                r.facts["old"] = max(filter(None, (r.facts.get("old"), max(when).isoformat())))
-                r.add(u, s, "yearly", day=max(when))
-            if re.search(r"新入|入社|新規(?:採用|受入|受け入れ)|受入(?:時|れ時)|着任|新人|オンボーディング|採用時|配属時", line):
-                r.need["newcomers"] = True
-                r.add(u, s, "newcomers", day=max(when) if when else None)
-    if not r.need["yearly"] and r.facts.get("old"):
-        d = date.fromisoformat(r.facts["old"])
-        r.say("old", day=r.facts["old"], days=(m.base - d).days)
-    only = Result(["rule"])
-    find(m, only, topic, {"rule": r"入社|新規|受入|年\s*\d*\s*回|毎年"}, (RULE,), near=_TRAIN)
-    if only.evidence and not all(r.need.values()):
-        r.evidence += [dict(e, need="rule") for e in only.evidence]
-        r.say("rule_only") if not any(r.need.values()) else None
-    from .judge import _people
-    if any(r.need.values()):
-        _people(m, r)
-    return close(r)
-
-
-def _pieces(u):
-    from .judge import _lines
-    return _lines(u)
-
-
-def _training_held(m: Material) -> dict:
-    r, best = Result(["held"]), None
-    for u in m.units:
-        if u.draft or not re.search(_TRAIN, norm(u.about()), re.I):
-            continue
-        for s, k in _pieces(u):
-            line = norm(s)
-            if k not in (DONE, IS) or re.search(r"予定|未実施|延期|中止", line) or not re.search(r"eラーニング|e-ラーニング|集合|研修|勉強会|訓練|講習|演習|オンライン|対面|会議室|開催|講義|動画", line, re.I) or not re.search(r"セキュリティ|インシデント|事故|不審|情報|標的型|フィッシング|ウイルス|漏え|漏洩", line + norm(u.head)):
-                continue
-            when = [d for d in days(s) if d <= m.base] or ([u.day] if u.day and u.day <= m.base else [])
-            if when and (best is None or max(when) > best[0]):
-                best = max(when), u, s
+            when = [d for d in days(" / ".join(x), u.year) if d <= m.base]
+            if when and not re.search(r"\b(?:booked|planned|postponed|cancelled|to do)\b", text, re.I):
+                if best is None or max(when) > best[0]:
+                    best = max(when), u, pairs(u, x)
+            elif re.search(r"\b(?:not (?:yet )?(?:done|completed|attended|started)|outstanding|overdue|no|missed|absent|booked|to do)\b", " ".join(norm(c) for c in x), re.I) or column(u, r"\b(?:date|completed|attended|done)\b") >= 0 and not when:
+                missing.append((u, x))
+        for s, k in u.sentences:
+            if k in (DONE, IS) and re.search(_TRAIN, norm(s), re.I) and not negated(s) and re.search(r"\b(?:did|done|held|took|ran|attended|completed|had|gave|given|sat|finished|was|were|last)\b", norm(s), re.I):
+                when = [d for d in days(s, u.year) if d <= m.base] or ([u.day] if u.day and u.day <= m.base else [])
+                if when and (best is None or max(when) > best[0]):
+                    best = max(when), u, s
     if best:
-        r.need["held"] = True
-        r.add(best[1], best[2], "held", day=best[0])
+        r.got("held", best[1], best[2], day=best[0])
         r.facts["last"] = best[0].isoformat()
-        if (m.base - best[0]).days > 366:
+        if (m.base - best[0]).days > YEAR:
             r.say("old", day=best[0].isoformat(), days=(m.base - best[0]).days)
-        from .judge import _people
-        _people(m, r)
-        return close(r)
-    return practice(_TRAIN, {"held": r"実施|開催|受講|行"}, near=_TRAIN, people=True)(m)
+        for u, s, k in said(m, r"\b(?:course|training|talk|session)\b", (IS, DONE), lists=False):          # "done by 29 of 34"
+            if not missing and short_of(norm(s)) and re.search(topic + "|" + _TRAIN, norm(s), re.I):
+                r.against(u, s, day=u.day)
+                break
+        if missing:
+            r.against(missing[0][0], pairs(*missing[0]), "not_everybody", count=len(missing))
+        concerns(m, r, _TRAIN, most=1)
+        return r.close()
+    find(m, r, _TRAIN, {"held": r"\b(?:every (?:year|\w+ months?)|annual\w*|yearly|once a year|must (?:complete|attend|take)|new (?:starters?|joiners?|staff)|all staff|everyone|induction)\b"}, (RULE, IS), ("rule", "notice"), lists=False)
+    if r.evidence:
+        r.need["held"] = False
+        r.say("rule_only")
+    else:
+        fallback(m, r, _TRAIN, {"held": topic})
+    return r.close()
 
 
-def _inbound_rules(m: Material) -> dict:
-    """A list of the rules of the firewall, or a paper that says which connections are let in."""
-    r = Result(["rules"])
+def _contacts(m: Material) -> dict:
+    """Numbers and addresses that are needed when something has happened, inside and outside."""
+    how = r"(?:\+?\d[\d ()-]{7,}\d|\b(?:ext(?:ension)?\.?|x) ?\d{2,5}\b|[\w.+-]+@[\w.-]+)"
+    groups = {"inside": r"\b(?:IT|manager|director|officer|lead|owner|head|MD|office|security|duty)\b", "outside": r"\b(?:supplier|support|provider|police|action fraud|report fraud|ICO|NCSC|insur\w+|bank|lawyer|solicitor|broadband|hosting|authority|forensic\w*|company|ltd|agency|customer)\b"}
+    r = Result(groups)
     for u in m.units:
-        if u.rows and not u.draft and (column(u, r"送信元|アクセス元|接続元|どこから|source") >= 0 and column(u, r"宛先|どこへ|どうする|ポート|サービス|許可|動作|アクション|プロトコル|dest") >= 0) and re.search(_FW + r"|ルール|ポリシー|フィルタ|通信", norm(u.about()), re.I):
-            r.need["rules"] = True
-            r.facts["rows"] = len(u.rows)
-            r.add(u, f"{u.label}：{'、'.join(u.columns)}（{len(u.rows)}行）", "rules", day=u.day)
-            return close(r)
-    return rule(_FW, {"rules": r"(?:インバウンド|外部から|インターネットから|外から|内向き|受信)[^。]{0,60}(?:許可|拒否|遮断|ルール|ポート|限|通)|(?:許可|開放)する(?:通信|ポート)"})(m)
+        if u.draft or not re.search(how, norm(u.text)) or not re.search(_INCIDENT + r"|\b(?:emergency|contacts?|who to (?:call|ring|tell)|call list|out of hours)\b", norm(f"{u.about()} {m.by_id[u.doc].title}"), re.I):
+            continue
+        for s in [pairs(u, x) for x in u.rows] or [*(x for x, _ in u.sentences), *u.text.split("\n")]:
+            for need, p in groups.items() if re.search(how, norm(s)) else ():
+                if not r.need[need] and re.search(p, norm(s), re.I):
+                    r.got(need, u, s, day=u.day)
+    if not r.evidence:
+        fallback(m, r, _INCIDENT, {"inside": r"\b(?:ring|call|tell|contact|phone)\b"})
+    return r.close()
 
 
-def _both(a: Judge, b: Judge) -> Judge:
-    """Two things that both have to be told."""
+def _suppliers(m: Material) -> dict:
+    """A list of the suppliers that matter, and what was looked at before they were trusted."""
+    r = Result(["list", "checked"])
+    for u in m.units:
+        if not u.rows or u.draft or not re.search(r"\b(?:suppliers?|vendors?|providers?|processors?|third part\w+|contractors?|partners?)\b", norm(f"{u.head} {u.label} {' '.join(u.columns)}"), re.I) or column(u, r"\b(?:port|released|last (?:working )?day)\b") >= 0:
+            continue
+        c = column(u, r"\b(?:check\w*|review\w*|assess\w*|risk|contract|DPA|agreement|certificat\w+|ISO|security|questionnaire|approved|due diligence|NDA|terms)\b")
+        if not r.need["list"] or c >= 0 and not r.need["checked"]:
+            r.got("list", u, _shape(u), day=u.day, rows=len(u.rows))
+            if c >= 0:
+                _share(r, u, c, "checked", lambda v: filled(v) and not re.match(_NOT_GIVEN, norm(v).strip(), re.I))
+    if r.evidence:
+        return r.close()
+    find(m, r, r"\b(?:suppliers?|vendors?|providers?|processors?|third part\w+|contractors?)\b", {"checked": r"\b(?:check\w*|assess\w*|due diligence|questionnaire|references?|certificat\w+|before (?:we|they|signing)|contracts?|NDA|data processing agreement|DPA|confidentiality)\b"}, (RULE, IS, DONE), lists=False)
+    if r.evidence and all(e["kind"] == "rule" for e in r.evidence):
+        r.say("rule_only")
+    if not r.evidence:
+        fallback(m, r, _SUPPLIER, {"checked": r"\bcheck\w*|\bassess\w*"})
+    return r.close()
+
+
+def _recovery(m: Material) -> dict:
+    """What has to work again first, how fast, and how work goes on until then."""
+    near = r"\b(?:recover\w*|comes? back|back first|has to work first|back (?:within|on the same)|business continuity|disaster|BCP|DR plan|(?:systems?|server|internet|power|IT) (?:is |are |goes |go |fails?|failure|down|outage)|back up and running|carry on|priority|priorities|outage|contingency|by hand|on paper)\b"
+    needs = {"order": r"\b(?:first|priority|priorities|order (?:of|in which)|critical systems?|most important|RTO)\b", "time": r"\b(?:within|in|after|up to|no longer than|maximum|RTO|RPO)\b[^.]{0,24}\b(?:\d+|one|two|three|four|half|a)\b[^.]{0,12}\b(?:hours?|days?|working days?|minutes)\b",
+             "how": r"\b(?:on paper|by hand|manual\w*|paper forms?|spare|replacement|other (?:site|branch)|from home|mobile|hotspot|work-?around|in the meantime|until then|restore\w*)\b"}
+    r = Result(needs)
+    for u in m.units:
+        if u.rows and not u.draft and re.search(near, norm(f"{u.head} {u.label}"), re.I):
+            c = {"order": column(u, r"\b(?:order|priority|first|rank|no)\b"), "time": column(u, r"\b(?:RTO|within|hours|time|how (?:fast|long|soon)|max\w*|back by)\b"), "how": column(u, r"\b(?:how|until then|meantime|work-?around|manual|fallback|without)\b")}
+            if any(i >= 0 for i in c.values()):
+                r.need.update({k: r.need[k] or i >= 0 for k, i in c.items()})
+                r.add(u, _shape(u), ",".join(k for k, i in c.items() if i >= 0), day=u.day)
+    left = {k: p for k, p in needs.items() if not r.need[k]}
+    find(m, more := Result(left), near, left, (RULE, IS, DONE), ("rule", "record", "notice", "contract"), lists=False, skip=r"\b(?:account|password)\b")
+    r.evidence += more.evidence
+    r.need.update({k: True for k, v in more.need.items() if v})
+    if not r.evidence:
+        fallback(m, r, near, needs)
+    return r.close()
+
+
+def _encrypted(m: Material) -> dict:
+    """Laptops that can be lost, and what is sent out."""
+    near = r"\b(?:encrypt\w*|BitLocker|FileVault|TLS|HTTPS|SFTP|S/MIME|secure (?:link|transfer|portal))\b"
+    r = Result(["device", "sent"])
+    for u in _device_lists(m):
+        if (c := column(u, near)) >= 0:          # what can be carried away; a desktop computer is not asked
+            away = [x for x in u.rows if re.search(r"\b(?:laptops?|notebooks?|tablets?|phones?|MacBooks?|Surface|ThinkPad|Latitude)\b", norm(" ".join(x)), re.I)]
+            _share(r, replace(u, rows=away or u.rows), c, "device", lambda v: bool(re.search(r"^(?:yes|y|on|enabled|BitLocker|FileVault|encrypted|✓|built-in|device)\b", norm(v).strip(), re.I)))
+            break
+    left = {k: p for k, p in {"device": r"\b(?:laptops?|disks?|drives?|devices?|computers?|BitLocker|FileVault|phones?|hard)\b", "sent": r"\b(?:sent|send|sending|transfer\w*|e-?mail\w*|TLS|HTTPS|SFTP|portal|link|upload\w*|transit|website)\b"}.items() if not any(k in e["need"].split(",") for e in r.evidence)}
+    find(m, more := Result(left), near, left, (IS, DONE, RULE), skip=r"^(?:supplier|vendor|provider|company|service)\w*: ")
+    r.evidence += more.evidence
+    r.need.update({k: True for k, v in more.need.items() if v})
+    if not r.evidence:
+        fallback(m, r, near, {"device": near})
+        return r.close()
+    if all(e["kind"] == "rule" for e in r.evidence):
+        r.say("rule_only")
+    if m.pcs:
+        from_pcs(m, r, "device", lambda p: p.get("encrypted"))
+    concerns(m, r, near)
+    return r.close()
+
+
+def _history(m: Material) -> dict:
+    """What has happened in the past. "Nothing" is an answer as well."""
+    r = Result(["told"])
+    event = r"\b(?:wrong (?:person|address|lender|client|customer|recipient|party)|quarantin\w+|clicked (?:on )?|phish\w+|ransomware|hacked|stolen|lost (?:a |the |his |her )?(?:laptop|phone|tablet|papers|folder|stick)|breach|virus|attack\w*|fake (?:invoice|e-?mail)|made to look like|broken into|strange sign-?in)\b"
+    hits = []
+    for u in m.units:
+        book = re.search(r"\b(?:incidents?|breach(?:es)?|near miss(?:es)?|what happened|security events?)\b(?!.*\b(?:plan|procedure|response)\b)", norm(f"{u.head} {u.label}"), re.I)
+        for s, k in lines(u) if not u.draft and u.kind in ("record", "notice", "ledger") else ():
+            if s.startswith("Subject"):
+                continue
+            day = max((d for d in [*days(s, u.year), *([u.day] if u.day else [])] if d <= m.base), default=None)
+            if k in (DONE, IS) and day and (re.search(event, norm(s), re.I) or book and k == DONE):
+                hits.append((bool(book) + len(m.hint & set(tokenize(norm(s)))), day, u, s))
+            elif re.search(r"\bno (?:security )?(?:incidents?|breach(?:es)?)\b", norm(s), re.I):
+                hits.append((0, day or date.min, u, s))
+    for _, day, u, s in sorted(hits, key=lambda h: (-h[0], -h[1].toordinal()))[:4]:
+        r.got("told", u, s, day=None if day == date.min else day)
+    return r.close()
+
+
+_CERTS = r"\b(?:ISO(?:/IEC)? ?270\d\d|SOC ?[12]|Cyber Essentials(?: Plus)?|TISAX|PCI[- ]DSS)\b"
+
+
+def _certified(m: Material) -> dict:
+    """Which certificates the company has itself, and until when."""
+    r, no = Result(["told"]), None
+    for u, s, k in said(m, _CERTS, (IS, DONE, WEAK, RULE)):
+        line = norm(s)
+        if m.hint and (name := next((t for t in ("27001", "tisax", "soc") if t in m.hint), "")) and not re.search(rf"\b{name}\b", line, re.I):
+            continue          # the customer asks for this one
+        if not re.search(_CERTS, line, re.I) or re.search(r"\b(?:suppliers?|vendors?|their|provider|hosting|data cent\w+)\b", line, re.I):
+            continue
+        cells_ = [c.strip() for c in re.split(r" / |: ", line)]
+        if negated(s) or any(re.match(r"(?:no|none|not)\b", c, re.I) for c in cells_) or k == WEAK or re.search(r"\b(?:want us to|asks? for|would (?:need|like)|by the end of)\b", line, re.I):
+            no = no or (u, s)
+        elif until := days(s, u.year):
+            r.got("told", u, s, day=u.day)
+            if max(until) < m.base:
+                r.say("ran_out", day=max(until).isoformat())
+        elif not r.evidence and re.search(r"\b(?:certified|certificate|valid|passed|hold|awarded|yes)\b", line, re.I):
+            r.got("told", u, s, day=u.day)
+    if no and (not r.evidence or any(w[0] == "ran_out" for w in r.why)):
+        r = Result(["told"])
+        r.against(*no, "says_no")
+    elif not r.evidence:
+        fallback(m, r, _CERTS, {"told": _CERTS})
+    return r.close()
+
+
+def _plain(near: str, rule_ok: bool = True, skip: str = "", dated_: bool = False) -> Judge:
+    """A topic that needs no more than a sentence about it. A denial is an answer as well."""
     def run(m: Material) -> dict:
-        x, y = a(m), b(m)
-        if x["status"] == "met" and y["status"] != "met":
-            return {**x, "status": PARTLY, "why": [*x["why"], ["missing", {"items": ["leak"]}]]}
-        return x
+        r = Result(["told"])
+        hits = [(u, s, k) for u, s, k in said(m, near, (IS, DONE, RULE, WEAK)) if re.search(near, norm(s if u.sentences else f"{u.label} {s}"), re.I) and not (skip and re.search(skip, norm(s), re.I))]
+        firm = [x for x in hits if x[2] != WEAK]
+        if not firm:
+            fallback(m, r, near, {"told": near})
+            return r.close()
+        late = lambda x: dated_ and bool(d := days(x[1], x[0].year)) and max(d) >= m.base  # noqa: E731 - a policy that is still running goes before one that has run out
+        u, s, k = max(firm, key=lambda x: (late(x), len(m.hint & set(tokenize(norm(f"{x[0].label} {x[1]}")))), x[2] in (IS, DONE) or rule_ok, not _denies(x[0], x[1]), x[0].kind != "notice", x[0].day or date.min, min(len(x[1]), 160)))
+        if _denies(u, s):
+            r.against(u, s, "says_no", day=u.day)
+            return r.close()
+        r.got("told", u, s, day=u.day)
+        if not rule_ok and (k == RULE or u.kind == "rule" and not u.rows):
+            r.say("rule_only")
+        if re.search(r"\bwe ask (?:them|for|that|our)\b", norm(s), re.I):
+            r.say("weak")
+        when = days(s, u.year) or ([u.day] if u.day else []) or days(u.head) or (days(" ".join(x.text for x in m.units if x.doc == u.doc)[:3000], u.year) if dated_ else [])
+        if past := [d for d in when if d <= m.base]:
+            r.facts["last"] = max(past).isoformat()
+        until = r"\b(?:until|expir\w+|valid|renew\w*|runs? out|to)\b"
+        if dated_ and when and max(when) < m.base:
+            if re.search(until, norm(s), re.I):
+                r.say("ran_out", day=max(when).isoformat())
+            elif (m.base - max(when)).days > YEAR:
+                r.say("old", day=max(when).isoformat(), days=(m.base - max(when)).days)
+        concerns(m, r, near, skip, most=1)
+        for v in m.units if len(r.evidence) < 2 else ():          # another line of a list, or the next sentence, tells another story
+            told = [pairs(v, x) for x in v.rows] if re.search(near, norm(f"{v.label} {' '.join(v.columns)}"), re.I) and not v.draft else [x for x, _ in v.sentences] if v is u else []
+            if odd := next((x for x in told if x != s and re.search(r"\bnever (?:got|came|returned|given)|\bnot (?:returned|given back|known|found)|\bmissing\b|\blost\b|\bno \w+ there\b|\bnot there\b", norm(x), re.I)), None):
+                r.against(v, odd, day=v.day)
+                break
+        c = next((i for i, n in enumerate(u.columns) if u.rows and re.search(near, norm(n), re.I)), -1)
+        if c > 0 and len(u.rows) > 1:          # the column is there, and not every line has something in it
+            fine = [x for x in u.rows if filled(x[c]) and not re.match(_NOT_GIVEN, norm(x[c]).strip(), re.I)]
+            if len(fine) < len(u.rows):
+                r.say("count", ok=len(fine), of=len(u.rows), names=[first_cell(x) for x in u.rows if x not in fine][:6])
+        return r.close()
     return run
 
 
-def _shared_cases(m: Material) -> dict:
-    return _notice(r"事例|注意喚起|10大脅威|被害|ヒヤリ|他社|ランサム|手口|不審(?:な)?メール|なりすまし|フィッシング|攻撃", r"対策|対応|注意|気を付け|気をつけ|防|お願い|ください|再発|ポイント|事例|共有", within=366)(m)
+def _denies(u, s: str) -> bool:
+    """"We have none of our own", or a line of a form whose answer begins with "no"."""
+    return negated(s) or bool(re.search(r"\b(?:none of (?:our|its|their) own|we have none|no such|not restricted|never had)\b", norm(s), re.I)) or bool(u.rows) and any(re.match(r"(?:no|none|not|never)\b", v.split(": ", 1)[-1], re.I) for v in norm(s).split(" / "))
 
 
-def _serious_shared(m: Material) -> dict:
-    """A serious case that was passed on when it happened."""
-    r = _notice(r"(?:重大|大規模|緊急|他社|同業|国内|当社|取引先|グループ会社)[^。\n]{0,40}(?:インシデント|事故|攻撃|被害|漏え?い|漏洩|ランサム|感染|停止)|(?:ランサム|サイバー攻撃|不正アクセス|情報漏)[^。\n]{0,30}(?:発生|被害|報道|受けた|ありました|やられ|止ま|感染)", r"対策|対応|注意|ください|再発|共有|確認", within=0)(m)
-    if r["status"] == NONE:
-        return practice(_INC, {"told": r"重大[^。]{0,40}(?:共有|周知|知らせ|通知|展開)|(?:発生|起き)[^。]{0,20}(?:その都度|都度|臨時|直ち|速やか)[^。]{0,20}(?:共有|周知|知らせ|展開)"})(m)
-    return r
-
-
-_CONTRACT_NEEDS = {"definition": r"(?:機密|秘密)(?:情報)?(?:と)?(?:は|とは|の定義)|定義|(?:機密|秘密)である旨", "use": r"目的(?:以外|外)|本(?:契約|業務|件)[^。]{0,20}(?:以外|のみ|ために)|使用(?:し|する)[^。]{0,12}(?:ない|限)|利用(?:制限|目的)", "keep": r"保管|善良な管理|管理者の注意|施錠|厳重に管理|適切に管理",
-                   "copy": r"複製|複写|コピー|写し", "third": r"第三者|開示[^。]{0,10}(?:しない|ならない|禁)|再委託|漏え?い[^。]{0,8}(?:しない|ならない)", "back": r"返還|返却|返す|返し|廃棄|破棄|消去|処分"}
+_ON_WORDS = r"\b(?:on|enabled|active|automatic\w*|itself|themselves|by themselves|on their own|overnight|switched on|turned on|yes)\b"
+_RULES_IN = r"\b(?:(?:firewall|router|inbound|port|incoming)(?:\W+\w+){0,2}? (?:rules?|openings?|forward\w*)|port forward\w*|ports?|openings?|firewall rules|rules on the (?:firewall|router))\b"
+_PLACE = r"\b(?:doors?|locks?|locked|keys?|key ?(?:card|fob|code)s?|fobs?|badges?|alarms?|CCTV|visitors?|reception|server (?:room|cupboard|cabinet)|entrance|sign(?:ed)? in|escort\w*)\b"
 
 SPECS: dict[str, Judge] = {
-    # 1 ガバナンスの整備
-    "1-2-1-1①": rule(r"セキュリティ|情報管理|情報システム|体制", {"officer": _OFFICER, "dept": _DEPT}),
-    "1-2-1-1②": rule(r"セキュリティ|情報管理|情報システム|体制", {"officer_duty": rf"(?:{_OFFICER})[^。\n]{{0,90}}(?:{_DUTY})", "dept_duty": rf"(?:{_DEPT})[^。\n]{{0,90}}(?:{_DUTY})"}),
-    "1-2-1-2①": _contacts(r"連絡先|連絡網|体制|名簿|窓口|問い合わせ", {"officer": _OFFICER + r"|役員|取締役|社長|代表|理事|責任者|部長", "dept": _DEPT + r"|担当"}, plain=r"インシデント|緊急|事故"),
-    "1-2-1-3①": yearly(r"(?<!インシデント)(?:体制|連絡先|役割|組織図|連絡網|責任者|担当者)"),
-    "1-2-3-1①": rule(r"秘密|守秘|機密|漏", {"secrecy": r"(?:秘密|機密|業務上知|知り得|職務上)[^。\n]{0,80}(?:漏|洩|口外|開示|第三者|保持|守|他に)|守秘義務|秘密(?:を)?保持"}, people=True),
-    "1-2-3-2①": practice(r"守秘|秘密|誓約|機密", {"explained": r"(?:入社|受入|受け入れ|採用|着任|契約時|初日|オリエンテーション|オンボーディング|新入)[^。\n]{0,80}(?:説明|署名|提出|読み合わせ|渡|配布|誓約|確認)|(?:説明|誓約書|署名)[^。\n]{0,60}(?:入社|受入|採用|新入|初日)"}),
-    "1-3-1-1①": either(_title(_POLICY, r"セキュリティ|情報"), rule(r"セキュリティ", {"paper": _POLICY})),
-    "1-3-1-2①": practice(_POLICY, {"open": r"ピン留め|(?:ポータル|ナビ|規程集|イントラ|掲示|共有(?:フォルダ|ドライブ)|サイト|Wiki|wiki|Notion|グループウェア|壁|入口|食堂|休憩室|ホームページ|社内ページ)[^。\n]{0,60}(?:掲|載|閲覧|見|置|参照|公開|貼|アクセス)|(?:いつでも|常時|常に|誰でも)[^。\n]{0,30}(?:見|閲覧|参照|読)"}, near=r"方針|ポリシー|宣言", watch=r"(?:方針|ポリシー|ポータル|ナビ|規程集|掲示)[^。\n]{0,80}(?:見られ(?:ない|て|ず)|入れない|閲覧でき(?:ない|ず)|届かない|読めない)"),
-    "1-3-1-3①": _notice(_POLICY, r"改[定正訂]|見直|変更|更新|新しく|第\d+版|改め"),
-    # 2 取引先管理
-    "2-1-1-1①": first(ledger(_CLOUD + r"|取引先|接続先|外部接続|EDI", {"system": r"サービス|システム|名称|接続先|ツール", "provider": r"提供|事業者|会社|ベンダー?|取引先|運営|契約先|管理(?:元|者)|どこの"}), practice(_CLOUD + r"|接続", {"system": r"(?:一覧|台帳|リスト|ツール|管理表)[^。\n]{0,40}(?:管理|把握|記録|登録|整理)"})),
-    "2-1-1-1②": ledger(_CLOUD + r"|取引先|接続先|外部接続|EDI", {"system": r"サービス|システム|名称|接続先|ツール", "provider": r"提供|事業者|会社|ベンダー?|取引先|運営|契約先|管理(?:元|者)|どこの"}, full=True),
-    "2-1-1-2①": yearly(_CLOUD + r"|接続先|外部接続|取引先(?:との)?(?:接続|システム)|EDI"),
-    "2-1-2-1①": rule(r"秘密|機密|開示|受領者|甲|乙", _CONTRACT_NEEDS, where=("contract",)),
-    "2-1-4-1①": rule(r"取引先|委託|受託|甲|乙|再委託|協力会社|パートナー|子会社", {"report": rf"(?:{_INC}|漏え?い|漏洩|侵害|不正アクセス|紛失)[^。\n]{{0,80}}(?:報告|通知|連絡|知らせ)", "roles": r"(?:調査|原因|対応|復旧|費用|損害|協力|再発防止|役割|責任|分担|負担)[^。\n]{0,60}(?:行|負|協力|担|とる|講じ|定め|分担|負担|従|賠償)"}, near=r"漏|事故|インシデント|事案|不正アクセス|侵害|紛失|異常", where=("contract",)),
-    # 3 リスクの特定
-    "3-1-1-1①": first(ledger(_PC + r"|資産|機器", {"maker": _MAKER, "os": _OSCOL}, rows=_PC, skip_rows=_SERVER + "|" + _DEV), practice(_PC, {"maker": r"(?:資産管理|MDM|Intune|Jamf|台帳|ツール|一覧)[^。\n]{0,50}(?:管理|把握|収集|記録|登録)"})),
-    "3-1-1-1②": ledger(_PC + r"|資産|機器", {"maker": _MAKER, "os": _OSCOL}, rows=_PC, skip_rows=_SERVER + "|" + _DEV, full=True),
-    "3-1-1-2①": ledger(_SERVER + r"|資産|機器", {"maker": _MAKER, "os": _OSCOL}, rows=_SERVER, skip_rows=r"ノート|デスクトップ"),
-    "3-1-1-2②": ledger(_SERVER + r"|資産|機器", {"maker": _MAKER, "os": _OSCOL}, rows=_SERVER, skip_rows=r"ノート|デスクトップ", full=True),
-    "3-1-1-3①": rule(_PC + r"|機器|ソフト|サーバ", {"rule": r"(?:機器|端末|パソコン|PC|ソフト|サーバ|USB)[^。\n]{0,80}(?:承認|許可|管理|禁|申請|届|持ち|導入|設置|接続|台帳|限)"}),
-    "3-1-1-3②": rule(_PC + r"|機器|ソフト|サーバ|ネットワーク", {"acquire": r"導入|購入|調達|インストール|リース|選定", "place": r"設置|配置|据え?付|置き場|置く|持ち出|持出|施錠", "connect": r"接続|つなぐ|つなが|つない|LAN", "patch": _PATCH + r"|最新(?:の)?(?:状態|版)"}, near=r"機器|端末|パソコン|PC|ソフト|サーバ|OS|ネットワーク|LAN|USB|Update|更新|パッチ|アップデート|脆弱性"),
-    "3-1-1-4①": yearly(r"(?:機器|端末|パソコン|PC|ソフト|IT|ルール|規程|細則|規則|セキュリティ)[^。\n]{0,40}(?:遵守|順守|守ら|守って|点検票|自己点検|監査|ルール(?:の)?点検|チェック(?:シート|リスト))|(?:遵守|順守|自己点検|内部監査)", r"遵守|順守|守ら|守って|点検|監査|チェック|違反"),
-    "3-1-2-1①": first(ledger(r"ネットワーク|LAN|回線|拠点|VLAN|セグメント|Wi-?Fi", {"net": r"ネットワーク|LAN|回線|セグメント|VLAN|名称|名前|なまえ|SSID|IP|アドレス|区画"}, never=_OSCOL), practice(r"ネットワーク", {"net": r"(?:ネットワーク|構成)(?:図|一覧|台帳)[^。\n]{0,40}(?:管理|作成|更新|把握|保管|記載|あり)"})),
-    "3-1-2-1②": ledger(r"ネットワーク|LAN|回線|拠点|VLAN|セグメント|Wi-?Fi", {"place": r"所在|場所|拠点|設置|フロア|事業所|階", "purpose": r"用途|目的|利用(?:者|内容|範囲)|使い(?:道|みち)|(?:何|なに)に使|役割|説明"}, full=True, never=_OSCOL),
-    "3-1-2-2①": ledger(r"ネットワーク|機器|資産|" + _DEV, {"device": r"機器|機種|名称|型番|モデル|製品|種別|種類"}, rows=_DEV),
-    "3-1-2-2②": ledger(r"ネットワーク|機器|資産|" + _DEV, {"maker": r"製造元|メーカー?", "model": r"モデル|型番|機種|型式|製品名", "support": r"保守(?!期限)|(?:こわれ|壊れ|故障)|ベンダー?|サポート(?:窓口|先|会社)|委託先|連絡先|業者"}, rows=_DEV, full=True),
-    "3-1-3-1①": rule(_CLOUD, {"rule": r"(?:選定|利用|契約|導入|委託|申し込|使いたい|使う前)[^。\n]{0,80}(?:見ます|見る|見て|基準|要件|条件|確認|評価|審査|満た|承認|チェック|認証|ISMAP|ISMS|SOC)|(?:要件|基準|条件|チェックリスト)"}),
-    "3-1-3-1②": first(ledger(_CLOUD, {"checked": r"(?<!つ目の)(?<!本人)(?<!本人の)確認|評価|審査|チェック|承認|適合|判定|要件|使う前"}, full=True), practice(_CLOUD, {"checked": r"(?:要件|基準|条件|チェック(?:シート|リスト)|安全性|セキュリティ)[^。\n]{0,60}(?:確認|評価|審査|満た|チェック|照ら)"})),
-    "3-1-3-2①": first(ledger(_CLOUD, {"agreed": r"契約(?:書|日|内容)|規約|取り?決め|情報の(?:取り?)?扱い|秘密保持|NDA|合意|機密(?:情報)?(?:の)?取扱|データ取扱|覚書"}, full=True), practice(_CLOUD, {"agreed": r"(?:規約|契約|秘密保持|NDA|覚書|合意|公開情報|ホワイトペーパー|データ(?:の)?取扱)[^。\n]{0,70}(?:締結|確認|結|交わ|取り交わ|保管|同意|済)"})),
-    "3-1-4-1①": rule(_SECRET, {"rule": r"(?:機密|秘密|情報(?:資産)?|極秘|社外秘)[^。\n]{0,60}(?:管理|区分|取扱|取り扱|分類|保管|扱)"}),
-    "3-1-4-1②": rule(_SECRET + r"|区分|エリア|区域|立入", {"identify": r"洗い出|見分け|(?:守るべき|情報のうち)[^。\n]{0,40}(?:特定|選び|判断)|(?:機密|秘密|重要)(?:な)?(?:情報|である)?[^。\n]{0,40}(?:とは|特定|洗い出|指定|定義|判断|該当)|(?:次|以下|下記)[^。\n]{0,20}(?:機密|秘密|情報)", "classify": r"極秘|社外秘|部外秘|(?:機密|秘密|秘)(?:区分|レベル|ランク)|(?:区分|レベル|ランク|分類)[^。\n]{0,30}(?:する|分け|定め|とおり)|[3３三4４四]\s*(?:段階|区分|つに)", "mark": r"表示|明示|明記|朱印|印(?:を|が|の)|押印|スタンプ|ラベル|ヘッダー?|記載する|朱書|マーク|赤字|冒頭に|ファイル名に",
-                      "handling": r"(?:持ち?出|複写|複製|コピー|写し|保管|廃棄|処分|送付|送信|施錠|印刷|閲覧|暗号|シュレッダ)", "area": r"エリア|区域|(?:場所|部屋|フロア)[^。\n]{0,20}(?:分け|入れ|だけ|まで)|執務室|立ち?入|入室|ゾーン|来訪者|来客|サーバ(?:ー)?室"}),
-    "3-1-4-2①": yearly(r"(?:機密|秘密|情報の区分|区分と取扱|情報管理|情報資産|情報の取扱|情報取扱|取扱(?:い)?(?:ルール|規程|基準)|情報分類|秘密区分)"),
-    "3-1-4-3①": ledger(_SECRET + r"|資産台帳|情報(?:管理)?台帳", {"info": r"情報(?:名|資産)?|名称|件名|資料|書類|データ", "manager": r"管理(?:者|責任者|担当)|責任者|担当者|オーナー", "dept": r"部署|部門|所管|課|所属", "place": r"保管(?:場所|先|方法)?|保存(?:場所|先)|場所|所在|格納", "until": r"期限|期間|保存年|廃棄(?:予定|時期)|まで", "to": r"開示|閲覧|共有(?:先|範囲)|提供先|アクセス|公開範囲|利用者", "contact": r"連絡先|内線|電話|メール|TEL"}, full=True),
-    # 4 攻撃等の防御
-    "4-1-1-1①": rule(_ID, {"give": r"付与|発行|新規|作成|登録|追加|開設|作る|作って", "change": r"変更|異動|修正", "remove": _DELETE + r"|退職", "ask": _ASK, "yes": _YES}, people=True, near=_ID + r"|申請|承認"),
-    "4-1-1-2①": rule(_ID + r"|共用|共有", {"shared": r"(?:共有|共用|貸し?借り|使い回|貸与|一人|1人|ひとり|個人(?:ごと|別|に)|他人|複数(?:人|名))[^。\n]{0,70}(?:禁|しない|ない|記録|管理簿|特定|台帳|日報|ログ|不可|一つ|1つ|ID|アカウント)"}, near=_ID, watch=r"(?:共通|共用|共有)(?:の|で)?[^。\n]{0,20}(?:ID|アカウント|使)|だれが使ったか|誰が使ったか"),
-    "4-1-1-3①": rule(_ID, {"unused": rf"(?:退職|不要|使用(?:し|され)な|使わ(?:な|れ)|未使用|利用(?:し|され)な|休眠|離任|契約(?:終了|満了)|辞め|長期|\d+\s*(?:日|か月|ヶ月|カ月)[^。\n]{{0,12}}(?:ログイン|利用|使用))[^。\n]{{0,90}}(?:{_DELETE})", "soon": _SOON}, near=_ID + "|退職|不要", skip=_ADMIN),
-    "4-1-1-4①": rule(r"権限|アクセス権|閲覧権", {"revoke": rf"(?:異動|担当(?:替え|変更|が変)|役割|職務|不要|変わ|変更|兼務|役職|退職)[^。\n]{{0,80}}(?:権限|アクセス)?[^。\n]{{0,30}}(?:{_DELETE}|見直|変更|改め|戻)", "soon": _SOON}, near=r"権限|アクセス"),
-    "4-1-2-1①": first(ledger(_SERVER + "|" + _DEV + r"|機器|システム", {"admin": r"(?:システム)?管理者|管理担当|運用担当|担当者?|見ている人|世話", "owner": r"責任者|オーナー|管理責任"}, rows=_SERVER + "|" + _DEV, full=True), rule(_SERVER + "|" + _DEV + r"|システム", {"admin": r"(?:システム|サーバ(?:ー)?|ネットワーク|機器)[^。\n]{0,20}(?:管理者|担当者)", "owner": r"責任者"}, near=r"サーバ|ネットワーク|機器|システム")),
-    "4-1-2-2①": rule(_ADMIN, {"limited": r"限(?:定|る|り|ら)|のみ|だけ|必要(?:な|最小限|最低限)|最小|\d+\s*(?:名|人)", "shared": r"共有|共用|個人(?:ごと|別|に)|一人|1人|各自|貸|使用簿|記録|作業日報|誰が"}, near=_ADMIN),
-    "4-1-2-3①": _least_rights,
-    "4-1-2-4①": practice(r"開発|テスト環境|検証環境|本番|ステージング|prod", {"apart": r"(?:prod|本番)[^。\n]{0,40}(?:見るだけ|読み取り|閲覧のみ|変えられない|さわれない)|本番[^。\n]{0,80}(?:分離|分け|別|できない|できません|不可|付与し(?:て|な)|禁|限|切り離|権限(?:は|を)?(?:ない|持た)|アクセス)|(?:開発|テスト|検証)[^。\n]{0,60}(?:本番)[^。\n]{0,60}(?:ない|別|分|不可|禁|限)"}),
-    "4-1-2-5①": first(ledger(_ADMIN, {"id": r"ID|アカウント|システム|対象|機器|サービス", "holder": r"だれ|誰|使う人|持っている人|保有|利用者|使用者|氏名|担当|付与(?:先|者)|所有|名前|社員|管理者名|保持"}), practice(_ADMIN, {"id": r"(?:台帳|一覧|リスト|管理表|IDaaS|ツール)[^。\n]{0,50}(?:管理|把握|記録|記載|登録)"}, near=_ADMIN)),
-    "4-1-2-6①": _admin_removed,
-    "4-1-2-7①": rule(_ADMIN, {"give": r"付与|発行|新規|作成|登録|追加", "change": r"変更|異動|修正", "remove": _DELETE, "ask": _ASK, "yes": _YES}, near=_ADMIN + r"|申請|承認"),
-    "4-1-2-8①": either(rule(_ADMIN, {"who": r"(?:付与|発行|作成|変更|削除|登録|設定)[^。\n]{0,60}(?:のみ|限|だけ|行う|担当)|(?:のみ|だけ|限)[^。\n]{0,40}(?:付与|発行|作成|変更|削除)"}, near=_ADMIN + r"|管理者(?:の)?権限(?:の)?付与")),
-    "4-1-2-8②": rule(_SERVER + "|" + _DEV + r"|設定変更|設定", {"who": r"(?:設定|構成)(?:内容)?(?:の|を)?(?:変更|作業)?[^。\n]{0,60}(?:のみ|限|だけ|以外[^。\n]{0,20}(?:ない|禁|不可)|権限)|(?:のみ|だけ|限)[^。\n]{0,40}(?:設定|変更)"}, near=_SERVER + "|" + _DEV + r"|設定"),
-    "4-1-3-1①": practice(_ID + r"|認証|ログイン|ログオン|サインイン", {"auth": r"(?:ID|アカウント|個人|一人|各自|ひとり|全(?:員|社員|システム|端末))[^。\n]{0,70}(?:パスワード|認証|PIN|生体|ログイン|サインイン)|(?:ログイン|ログオン|サインイン|起動)[^。\n]{0,40}(?:必要|必須|求め|要求|入力)"}, watch=r"サインイン|ログイン|ログオン|認証|共通(?:の)?(?:ID|アカウント)", calm=r"多要素|二段階|2段階|リモート|来客|Wi-?Fi|VPN"),
-    "4-1-3-2①": _mfa,
-    "4-1-3-3①": practice(r"多要素|二要素|2要素|MFA|二段階|2段階|認証", {"factor": _FACTOR}),
-    "4-1-3-4①": _mfa_length,
-    "4-1-4-1①": _lock,
-    "4-1-4-2①": _least,
-    "4-1-5-1①": _default_password,
-    "4-1-5-2①": rule(_PW, {"guess": r"(?:推測|類推|想像|容易|簡単|単純|辞書|氏名|名前|誕生日|生年月日|社名|会社名|連番|123|password|キーボード)[^。\n]{0,70}(?:禁|ない|避け|不可|使用し|用い|NG|ダメ|だめ|やめ)|(?:禁|ダメ|だめ|NG|使わない|いけない)[^。\n]{0,40}(?:名前|氏名|誕生日|生年月日|会社名|社名|推測|連番|1234|password|思いつく)"}, near=r"パスワード|PW|文字列|推測|類推"),
-    "4-1-5-3①": _password_rule,
-    "4-1-5-3②": _applied,
-    "4-1-5-4①": rule(_PW, {"reuse": r"使い?(?:回|まわ)|流用|(?:同じ|同一)(?:の)?(?:パスワード|PW|もの)|(?:他|ほか)の[^。\n]{0,30}(?:と同じ|同一)|共通(?:の)?(?:パスワード|化)|サービスごと|システムごと|それぞれ(?:異|別|違)"}, near=r"パスワード|PW|使い回|同じもの"),
-    "4-1-5-5①": _notice(_PW, r"文字|桁|推測|使い?回|設定(?:ルール|方法|の決まり)?|初期|変更|ルール|規程|細則|決まり"),
-    "4-1-6-1①": rule(_PW, {"keep": r"(?:パスワード)?(?:管理(?:アプリ|ツール|ソフト)|マネージャ|1Password|Bitwarden|KeePass|LastPass)|(?:付箋|ふせん|メモ|紙|手帳|ノート|貼)[^。\n]{0,60}(?:施錠|鍵|禁|ない|保管)|(?:保管|管理)[^。\n]{0,20}(?:施錠|安全|厳重)|平文"}, near=r"パスワード|PW|パスワード管理"),
-    "4-1-6-2①": rule(_PW + r"|漏", {"when": r"(?:漏え?い|漏洩|漏れ|もれ|流出|盗|知られ|見られ)[^。\n]{0,60}(?:疑|おそれ|恐れ|場合|とき|時|可能性|判明)|(?:通知|連絡|報道|ダークウェブ|不審なログイン|身に覚えのない)[^。\n]{0,50}(?:場合|とき|受けた|あった)"}, near=r"パスワード|PW|アカウント|認証情報|ID"),
-    "4-1-6-2②": rule(_PW + r"|漏", {"change": r"(?:漏え?い|漏洩|漏れ|もれ|流出|疑|おそれ|恐れ|知られ|不審)[^。\n]{0,110}(?:変更|変え|再設定|リセット|再発行|出しなお)", "soon": _SOON + r"|まず|ただち|至急|ほかのことより先"}, near=r"パスワード|PW"),
-    "4-1-6-3①": _both(_notice(_PW, r"保管|管理(?:アプリ|ツール|ルール)?|メモ|付箋|しまう|貼|覚え|マネージャ|漏|流出"), _notice(_PW, r"漏|もれ|流出|知られ|疑")),
-    "4-1-7-1①": rule(r"アクセス権|権限|入退室|入室|立ち?入|鍵|カードキー|セキュリティカード|フォルダ", {"system": r"(?:アクセス権|権限|フォルダ|ファイル|システム|ログオン|ログイン)[^。\n]{0,80}(?:付与|設定|管理|限|申請|承認|与え)", "room": r"(?:サーバ(?:ー)?室|入退?室|立ち?入|施錠|鍵|カードキー|部屋|執務室|書庫)[^。\n]{0,80}(?:許可|限|申請|承認|管理|禁|記録|者)"}),
-    "4-1-7-1②": rule(r"アクセス権|権限|入退室|入室|立ち?入|鍵|カードキー", {"ask": rf"(?:{_ASK})[^。\n]{{0,60}}(?:{_YES})|(?:{_YES})[^。\n]{{0,40}}(?:得|受け|要)", "least": r"必要(?:な|最小限|最低限)[^。\n]{0,30}(?:範囲|者|限|権限|人|情報)|最小限|業務上必要", "review": r"棚卸|見直|定期(?:的)?(?:に)?(?:確認|点検)|(?:年|半年|四半期|毎月)[^。\n]{0,20}(?:確認|点検|見直|棚卸)", "keep": r"台帳|管理簿|申請書[^。\n]{0,30}(?:保管|保存|管理)|記録[^。\n]{0,20}(?:保管|保存|残|管理)|一覧[^。\n]{0,20}(?:管理|記録|更新)"}, near=r"アクセス|権限|入退?室|立ち?入|鍵|カード|棚卸|申請|承認|台帳"),
-    "4-2-2-1①": _yearly_training,
-    "4-2-2-1②": _training_held,
-    "4-2-2-2①": ledger(_TRAIN + r"|受講", {"what": r"内容|テーマ|科目|研修名|教育名|名称|題名|項目|タイトル|中身", "how": r"方法|形式|形態|手段|区分|種別|場所|やり方|実施の仕方", "when": r"日|時期|年月", "who": r"受講|参加|出席|人数|修了|状況|対象|氏名"}, full=True),
-    "4-2-2-2②": _records_kept,
-    "4-2-2-3①": yearly(r"(?:セキュリティ|情報|事故|インシデント)[^。\n]{0,30}(?:教育|訓練|研修|教材|講習)|(?:教育|訓練|研修|講習|教材|eラーニング)(?:の)?(?:内容|計画|資料|中身|実施内容)", r"見直|内容[^。\n]{0,12}(?:点検|確認|更新|改)|点検|評価|改善|レビュー|計画(?:の)?(?:検討|見直)"),
-    "4-3-4-1①": rule(_BACKUP, {"what": r"対象|サーバ|データ|ファイル|システム|フォルダ|DB|データベース|メール", "often": r"毎(?:日|週|月|晩|時|朝)|日次|週次|月次|(?:1|一)\s*日\s*\d*\s*回|週\s*\d+\s*回|\d+\s*時間(?:ごと|毎)|夜間|頻度|周期|リアルタイム", "long": r"\d+\s*(?:世代|日(?:間|分)|週(?:間)?|か月|ヶ月|カ月|年)(?:間)?[^。\n]{0,15}(?:保管|保存|保持|残|分)|世代|保管期間|保存期間|残す期間"}, near=_BACKUP + r"|世代|周期|頻度"),
-    "4-3-4-1②": _backup_done,
-    "4-3-4-2①": practice(_BACKUP, {"far": r"遠隔|金庫|抜いて|別(?:の)?(?:拠点|場所|事業所|建物|サイト)|クラウド|オフサイト|オフライン|支店|支社|営業所|倉庫|データセンター|AWS|Azure|S3|取り外|外付け|テープ|貸金庫|物理的に"}, near=_BACKUP + r"|複製|同期"),
-    "4-3-4-3①": either(_title(r"リストア|復元|戻し方|戻すとき|復旧手順", r"戻|復元|リストア|手順|復旧"), rule(_BACKUP + r"|リストア|復元", {"paper": r"(?:リストア|復元|戻す|戻し方)[^。\n]{0,40}(?:手順|方法|とおり|次の|選|実行|クリック)|手順書[^。\n]{0,30}(?:リストア|復元)"})),
-    "4-4-1-1①": practice(r"ソフト|インストール|アプリ", {"locked": r"止める設定|(?:インストール|導入|追加|ソフト[^。\n]{0,10}入れ)[^。\n]{0,70}(?:制限|できない|できません|不可|禁|ブロック|権限|管理者|許可)|(?:許可|承認)[^。\n]{0,30}(?:していない|以外|外の)[^。\n]{0,40}(?:削除|無効|アンインストール|制限|ブロック)|ホワイトリスト|アプリ(?:ケーション)?制御|AppLocker|MDM|許可一覧"}, watch=r"(?:ソフト|アプリ|インストール)", calm=r"ウイルス|ライセンス|更新|保守|サポート|脆弱性"),
-    "4-4-1-2①": practice(r"自動(?:実行|再生)|auto-?run|auto-?play|USB|外部記[憶録]媒体|グループポリシー|設定", {"off": r"(?:自動(?:実行|再生)|auto-?run|auto-?play|オートラン|オートプレイ)[^。\n]{0,60}(?:無効|オフ|OFF|禁止|しない|停止|切)|USB[^。\n]{0,40}(?:使用不可|使えない|接続(?:を)?(?:禁止|ブロック|不可)|制限)"},
-                             extra=lambda m, r: _from_pcs(m, r, "off", lambda p: p.get("autorun_off") is True)),
-    "4-4-1-3①": rule(_SERVER + "|" + _DEV + r"|設定変更|変更管理|構成変更", {"ask": rf"(?:設定|構成|変更|ルール)[^。\n]{{0,80}}(?:{_ASK})", "yes": rf"(?:{_YES})"}, near=r"設定|変更|構成"),
-    "4-4-4-1①": _supported,
-    "4-4-4-2①": first(ledger(_PC + "|" + _SERVER + r"|資産|ソフト", {"os": _OSCOL, "version": r"バージョン|版|ビルド|ソフト|アプリ|ブラウザ|Office"}), practice(r"ソフト|機器|資産|端末", {"os": r"(?:資産管理|MDM|Intune|Jamf|台帳|ツール|一覧)[^。\n]{0,60}(?:把握|管理|収集|確認)", "version": r"OS|バージョン|ソフト"})),
-    "4-4-4-2②": practice(r"脆弱性|" + _PATCH + r"|JPCERT|IPA|JVN|注意喚起", {"news": r"(?:JPCERT|IPA|JVN|ベンダー?|メーカー?|製造元|Microsoft|マイクロソフト|公的機関|脆弱性情報|メールマガジン|メーリング|RSS)[^。\n]{0,120}(?:確認|収集|購読|受信|登録|把握|チェック|見|届|配信|入手|該当|適用|当て|\d{4}-\d)"}, where=("rule", "notice", "record")),
-    "4-4-4-2③": _within_14,
-    "4-4-4-2④": practice(_PATCH, {"instead": r"(?:適用でき(?:ない|なか)|間に合わ|遅れ|できない(?:場合|とき)|保留|見送|未適用|期限内)[^。\n]{0,100}(?:計画|代替|回避|無効|隔離|切り離|遮断|監視|記録|対策|制限)|対応計画|暫定(?:対策|対応|措置)|回避策|ワークアラウンド"}),
-    "4-4-5-1①": _protected,
-    "4-4-5-2①": rule(_AV + r"|スキャン", {"range": r"フル(?:スキャン)?|クイック|完全|全(?:ドライブ|ファイル|体|領域)|すべてのファイル|Cドライブ|スキャン(?:範囲|対象)|リアルタイム|常時", "often": r"毎(?:日|週|月|朝|晩)|週\s*(?:に)?\s*\d+\s*回|月\s*(?:に)?\s*\d+\s*回|日次|週次|月次|定時|\d+\s*時|昼休み|曜日|リアルタイム|常時"}, near=_AV + r"|スキャン"),
-    "4-4-5-2②": _scan,
-    "4-4-5-3①": practice(_AV + r"|パターン|定義ファイル|シグネチャ", {"fresh": r"(?:パターン(?:ファイル)?|定義(?:ファイル|ファイル)?|シグネチャ|エンジン)[^。\n]{0,70}(?:自動|最新|毎日|更新|1日|時間)|自動(?:更新|アップデート)[^。\n]{0,30}(?:パターン|定義)"}, extra=lambda m, r: _from_pcs(m, r, "fresh", lambda p: (999 if p.get("av_signature_age") is None else p["av_signature_age"]) <= 7)),
-    "4-5-1-1①": _all_rows(_FW + r"|機器|設定", r"(?:初期|デフォルト|管理(?:者)?)(?:の)?(?:パスワード|PW)|リモート(?:管理|アクセス)", r"変更(?:済|ずみ)?|済|無効|○|◯|はい|実施|完了|固有|強固", bad=r"未|初期(?:値)?のまま|×|いいえ|不明|デフォルト(?:の)?まま|有効$", rows="", words=practice(_FW, {"all": r"(?:初期|デフォルト|出荷時|工場|買ったとき|管理(?:者|用)?|機械)[^。\n]{0,30}(?:パスワード|PW|もの|値)[^。\n]{0,50}(?:変更|変え)|リモート(?:管理|アクセス|ログイン)[^。\n]{0,30}(?:無効|オフ|禁止|停止)|外部からの管理[^。\n]{0,20}(?:無効|不可)"}, watch=r"パスワード|PW|出荷時|初期", within_topic=True, calm=r"パソコン|スマート|携帯|クラウド")),
-    "4-5-1-2①": rule(_FW, {"how": r"(?:パスワード|PW)[^。\n]{0,60}(?:変更|変え|更新)[^。\n]{0,60}(?:手順|方法|次|する|画面|こと|以下|とき|\d[)）.])|(?:変更|更新)手順"}, near=r"パスワード|PW"),
-    "4-5-1-3①": practice(_FW, {"strong": r"(?:1[0-9]|2[0-9]|[89])\s*(?:文字|桁)|多要素|MFA|強固|ランダム"}, near=_FW + r"|パスワード", watch=r"(?:管理(?:者|用)?|初期|納入時)[^。\n]{0,20}(?:パスワード|PW)|続けて間違え|ロック", calm=r"パソコン|PC|スマート|携帯|クラウド", within_topic=True),
-    "4-5-1-4①": practice(_FW, {"deny": r"(?:通さない|閉じて)|(?:既定|デフォルト|原則|それ以外|その他|以外|全て|すべて|明示|暗黙|未許可|許可(?:していない|のない|されていない)|インバウンド|外部から|インターネットから|any)[^。\n]{0,70}(?:拒否|遮断|破棄|deny|ブロック|不許可|通さない|drop)"}),
-    "4-5-1-5①": _inbound_rules,
-    "4-5-1-6①": _fw_removed,
-    "4-5-1-7①": practice(_FW, {"guard": r"(?:インターネット|外部|WAN|リモート|社外|遠隔|クラウド)[^。\n]{0,80}(?:多要素|MFA|二段階|2段階|証明書|IPアドレス|固定IP|制限|許可しない|できない|不可|無効|VPN|禁)"}, near=r"管理|設定|変更|ログイン|アクセス|操作"),
-    # 5 攻撃等の検知
-    "5-1-1-1①": practice(r"検知|遮断|防御|UTM|IPS|IDS|EDR|プロキシ|フィルタ|不正アクセス|DNS", {"in": r"通さない|(?:外部|インターネット|社外|外)[^。\n]{0,20}から[^。\n]{0,60}(?:検知|遮断|防|ブロック|侵入)|侵入(?:検知|防止)|IPS|不正侵入|双方|両方向|内外", "out": r"(?:社内|内部|端末|中)[^。\n]{0,20}(?:から|より)[^。\n]{0,60}(?:検知|遮断|ブロック|防)|不正(?:な)?(?:サーバ|サイト|通信先)|C&C|C2|URLフィルタ|Webフィルタ|ウェブフィルタ|DNS(?:フィルタ|セキュリティ)|アウトバウンド|出口|双方|両方向|内外|EDR|振る舞い"}),
-    "5-1-1-2①": practice(r"ログ(?!イン|オン|アウト|オフ)|アラート|検知|警告|警報", {"looked": r"(?:ログ(?!イン|オン|アウト|オフ)|アラート|警告|警報|レポート)[^。\n]{0,70}(?:確認|分析|点検|見|チェック|レビュー|調)|(?:異常|不審)(?:な(?:通信|ログ|アクセス))?(?:は)?(?:なし|ありませんでした|見られ)"}, within=0),
-    "5-1-1-2②": rule(_INC, {"line": r"線引き|(?:次|以下|下記|いずれか|該当)[^。\n]{0,60}(?:インシデント|事故(?:とする|とみなす|として))|(?:該当|当たる|当てはまる)[^。\n]{0,30}(?:もの|とき|場合)[^。\n]{0,30}(?:インシデント|事故)|(?:インシデント|事故)[^。\n]{0,30}(?:とは|の定義|の基準|判断基準|判定|レベル|区分|に該当|とみなす|として扱)|判断基準|重大度|レベル\s*[1-4１-４]"}),
-    "5-1-1-2③": _judged,
-    "5-1-1-3①": practice(r"アラート|通知|検知|UTM|EDR|IPS|警告|レポート", {"alert": r"(?:アラート|警告|検知|異常)[^。\n]{0,70}(?:メール|通知|届|発報|自動|即時|すぐ|Slack|Teams|リアルタイム|連絡|入る)|(?:メール|通知)[^。\n]{0,30}(?:届|送信|飛)", "report": r"レポート|報告書|速報|サマリ|月報|日報"}),
-    # 6 インシデントへの対応
-    "6-1-1-1①": either(_title(r"(?:インシデント|事故|緊急|トラブル|情報漏え?い|セキュリティ事)[^\n]{0,20}(?:対応|対処|手順|マニュアル|フロー|時の|発生|起き|とき)"), rule(_INC, {"paper": r"(?:報告|連絡|初動|対応)[^。\n]{0,60}(?:する|行う|こと|ない|ください)"}, near=_INC)),
-    "6-1-1-1②": rule(_INC + r"|復旧|再発", {"found": r"(?:発見|気付|気づ|見つけ|検知|疑い|知った)[^。\n]{0,80}(?:報告|連絡|通報|知らせ|届|電話|書く)|第一発見|発見・?報告|一報|報告受付", "first": r"初動|初期対応|応急|すぐやる|切り離|Wi-?Fi\s*を切|ケーブル[^。\n]{0,10}抜|ネットワークから(?:外|切)|LANケーブル|遮断|隔離|停止|証拠保全|拡大(?:を)?防", "search": r"調査|調べ|原因(?:の)?(?:究明|特定|分析|を調)|影響範囲|解析|封じ込め|特定", "back": r"復旧|復元|再開|元に戻|戻す|リカバリ|再稼働|初期化", "last": r"最終報告|完了報告|結果(?:を)?(?:報告|まとめ)|報告書|再発防止|顛末|事後|終息|クローズ"}),
-    "6-1-1-2①": _contacts(_INC + r"|緊急|CSIRT", {"inside": r"情シス|情報システム|責任者|社長|役員|担当|部長|課長|内線|委員|総務|管理者|施設長|本部", "outside": r"ベンダー?|保守|委託|弁護士|保険|JPCERT|IPA|株式会社|有限会社|サポート|取引先|業者|専門|相談窓口|事業者", "office": r"警察|個人情報保護委員会|(?:経済産業|総務|厚生労働|国土交通|農林水産)省|監督官庁|所管|市役所|区役所|県(?!外)|都庁|保健所|労働基準|厚生局|自治体|市(?:の|担当)"}),
-    "6-1-1-2②": rule(_INC + r"|緊急", {"route": r"(?:報告|連絡|共有|通報|エスカレーション)[^。\n]{0,80}(?:ルート|経路|順|→|⇒|直ちに|速やか|まで|へ|に(?:報告|連絡)|こと|する)|(?:→|⇒)|連絡(?:ルート|体制|フロー|網)"}),
-    "6-1-1-3①": rule(_INC + r"|緊急|CSIRT|対策本部", {"officer_duty": rf"(?:{_OFFICER}|社長|本部長|役員|代表|理事|部長)[^。\n]{{0,100}}(?:承認|指揮|決定|判断|統括|責任|指示|公表|説明|任命|本部長)", "dept_duty": rf"(?:{_DEPT}|CSIRT|対応チーム|担当者)[^。\n]{{0,100}}(?:調査|受付|判断|原因|対応|復旧|切り分け|分析|報告|記録|連絡|窓口|とりまとめ)"}),
-    "6-1-1-4①": yearly(r"(?:インシデント|緊急|事故|CSIRT|対策本部|非常時|有事)[^。\n]{0,30}"),
-    "6-1-1-5①": either(_title(r"(?:インシデント|事故|事案|トラブル|ヒヤリ|セキュリティ)[^\n]{0,20}(?:報告書|報告票|報告フォーマット|報告フォーム|報告様式|報告シート|連絡票|記録票)|報告(?:書|票|シート|フォーム|フォーマット|様式|テンプレ|の(?:ひな形|型))"), rule(_INC, {"paper": r"(?:様式|フォーマット|書式|フォーム|所定の|別紙|報告書|報告票|テンプレート)[^。\n]{0,60}(?:報告|記入|提出|使|記載|作成)|(?:報告)[^。\n]{0,40}(?:様式|フォーマット|書式|フォーム|別紙|テンプレート)"})),
-    "6-1-1-6①": _shared_cases,
-    "6-1-1-6②": _serious_shared,
-    # 7 インシデントからの復旧
-    "7-1-1-1①": rule(_BCP, {"goal": r"いつまでに|目標復旧|RTO|RPO|(?:\d+|[一二三四五六七八九十]+)\s*(?:時間|日|営業日|週間)(?:以内)?[^。\n]{0,40}(?:復旧|再開|戻|回復|継続)|(?:復旧|再開|回復)[^。\n]{0,40}(?:\d+|[一二三四五六七八九十]+)\s*(?:時間|日|営業日)", "cyber": r"サイバー|ランサム|不正アクセス|ウイルス|マルウェア|攻撃|暗号化され|乗っ取"}),
-    "7-1-1-1②": rule(_BCP + r"|代替|手作業", {"means": r"代替|代わり|予備|テザリング|手作業|手書き|紙(?:の|で|伝票)|FAX|ファックス|待機系|クラウド(?:環境|側|に切)|バックアップ(?:から|データ)|復元|リストア|冗長|人手"}, near=_BCP + r"|代替|停止|使え|止ま|予備"),
+    # Govern
+    "responsible": _responsible,
+    "policy": _policy,
+    "it-supplier": _managed,
+    "cloud-terms": _promised,
+    "suppliers": _suppliers,
+    # Identify
+    "network-map": _map,
+    "devices": _computers,
+    "cloud-list": _clouds,
+    "own-devices": _own_devices,
+    "data": _data,
+    "disposal": shown(r"\b(?:dispos\w+|recycl\w+|old (?:computers?|laptops?|PCs?|disks?|drives?|phones?|equipment|kit)|wip(?:e|ed|ing)|shred\w*|destroy\w*|destruction|WEEE|scrap\w*)\b", {
+        "wiped": r"\b(?:wip(?:e|ed|es|ing)|shred\w*|destroy\w*|destruction|eras\w+|overwrit\w+|certificat\w+|drill\w*|factory reset|data (?:is |are |was )?removed)\b"}, skip=r"\b(?:tries|attempts|cardboard|pallets?)\b", watch=r"\b(?:clear\w*|wip(?:e|ed|ing)|dispos\w+|erased?|old (?:phones?|laptops?|computers?|disks?))\b"),
+    "lessons": dated(_INCIDENT + r"|\b(?:near miss|exercise|table-?top|drill|rehearsal|lessons?(?: learned)?|post-?mortem)\b", act=r"\b(?:lessons?|learned|learnt|changed|since then|as a result|exercise|table-?top|drill|rehears\w+|practised|walked through|reviewed|discussed|follow(?:ed)?[- ]up|improv\w+|post-?mortem|afterwards)\b", skip=r"\b(?:fire|evacuation|first aid|accident)\b"),
+    # Protect
+    "joiners": rule(r"\b(?:new (?:starters?|accounts?|users?|people|joiners?|staff|employees?|log-?ins?)|joiners?|starters?|accounts? (?:must|is|are|for|will)|user accounts?|requests? (?:an? )?(?:account|access|log-?in)|access requests?|onboarding)\b", {
+        "ask": r"\b(?:request\w*|ask\w*|appl(?:y|ies|ied)|forms?|tickets?|tell|emails?|fill\w* in|raised?|submit\w*|lets? \w+ know|notif\w+|sends?)\b", "yes": r"\b(?:approv\w*|authoris\w*|sign(?:s|ed)?[- ]?off|agree[sd]?|permission|says? yes|yes or no|confirm(?:s|ed)?|decides?|OKs?)\b"}),
+    "own-account": _unique,
+    "sign-in": _sign_in,
+    "leavers": _leavers,
+    "old-accounts": dated(r"\b(?:accounts?|users?|log-?ins?|guest|mailbox(?:es)?|licen[cs]es)\b", skip=r"\b(?:last (?:working )?day|leavers?|wi-?fi|firewall|ports?|software|programs?|admin rights|password)\b", watch=r"\b(?:guest|old|unused|test|former) (?:accounts?|users?|log-?ins?)\b"),
+    "mfa": _mfa,
+    "admin-separate": _separate,
+    "admin-review": dated(_ADMIN + r"|\b(?:privileges|(?:access |special )?rights|permissions)\b", act=r"\b(?:review\w*|check\w*|went through|gone through|remov\w*|taken away|took away|revoked|withdrawn|reduced|no longer (?:has|have)|downgraded|disabled|deleted|lost (?:his|her|their))\b", skip=r"\b(?:firewall|router|password|software|programs?|interface|page)\b"),
+    "supplier-accounts": _third,
+    "password-length": _length,
+    "guessing": _brute,
+    "password-help": _good_passwords,
+    "password-leak": _leaked,
+    "default-passwords": first(shown(r"\b(?:default|factory|initial|out[- ]of[- ]the[- ]box|from the box|supplied|preset|pre-set|sticker)\b", {"changed": r"\b(?:chang\w+|replac\w+|reset|new (?:one|password))\b"}, watch=r"\b(?:default|factory|initial|sticker|same as always)\b[^.]*|" + _PW, skip=r"\b(?:wi-?fi|expir\w+|month|rule)\b"), rule(_PW, {"changed": r"\b(?:default|factory|initial)\b[^.]*\bchang\w+"})),
+    "training": _training,
+    "firewall": _protected_by_firewall,
+    "inbound": _default_deny,
+    "port-approval": _approved,
+    "port-review": dated(_RULES_IN, also=_old_rules),
+    "router-password": shown(_FW, {"changed": r"\b(?:passwords?|passphrases?|credentials|log-?in)\b[^.]*\b(?:changed|replaced|reset|new|unique|random|set to|different)\b|\b(?:changed|replaced|reset|new|unique|random)\b[^.]*\b(?:passwords?|passphrases?|credentials)\b|\bno longer the default\b"},
+                             watch=rf"(?:{_FW}|\b(?:default|factory|sticker)\b)[^.]*{_PW}|{_PW}[^.]*(?:{_FW}|\b(?:default|factory|sticker)\b)", skip=r"\bwi-?fi\b", cell=r"\b(?:default|admin) password\b"),
+    "router-admin": shown(_FW + r"|\b(?:admin(?:istration)?|management|configuration|web) (?:page|interface|console|panel|access|portal)\b|\bremote (?:management|administration|admin)\b", {
+        "closed": r"\b(?:(?:admin\w*|management|web|remote|configuration|WAN)\b[^.]*\b(?:off|disabled|closed|blocked|only (?:from |answers? |on |reachable |works? |inside|available )|(?:not|n't|never) (?:be )?(?:reachable|available|accessible|open(?:ed)?|visible|reached|exposed|possible)|inside (?:only|the)|internal(?:ly)? only|LAN only|local(?:ly)? only|allow-?list|MFA|(?:our|the) (?:own )?IP)|(?:off|disabled|closed|turned (?:that )?off)\b[^.]*\b(?:remote (?:management|admin\w*)|WAN|from (?:the )?(?:outside|internet)))\b"},
+        watch=r"\b(?:admin\w*|management|remote (?:management|admin\w*)|web interface)\b[^.]*\b(?:internet|outside|WAN)\b", denied=True, skip=r"\b(?:Defender|Bitdefender|Google|Microsoft|server|user)\b"),
+    "firmware": _firmware,
+    "laptop-firewall": shown(r"\b(?:Windows (?:Defender )?Firewall|software firewall|(?:built-in|personal|host|own|laptop) firewall|firewall)\b", {"on": rf"\bfirewalls?\b[^.]*{_ON_WORDS}|\b(?:on|enabled|active|runs?|switched on|turned on)\b[^.]*\bfirewalls?\b"},
+                             pc=lambda p: p.get("firewall_on"), skip=r"\b(?:rules?|router|firmware|FortiGate|Firebox|SonicWall|DrayTek|office firewall|boundary|perimeter|site)\b", watch=r"\b(?:Windows|software|laptop|built-in|own) firewall\b", cell=r"\bfirewall\b"),
+    "remote": _remote,
+    "screen-lock": _locked,
+    "lockout": _tries,
+    "pin": _pin,
+    "encryption": _encrypted,
+    "supported": _supported,
+    "retire": _unsupported,
+    "auto-update": shown(_UPDATE, {"auto": rf"\bautomatic\w*\b[^.]*{_UPDATE}|{_UPDATE}[^.]*\b(?:automatic\w*|themselves|itself|on their own|by themselves|overnight|at night|switched on|turned on|enabled)\b|\bauto-?updates?\b"}, pc=lambda p: p.get("auto_update"),
+                         watch=r"\b(?:automatic|auto-?)\s*updates?\b", skip=r"\b(?:firmware|firewall|router|signatures?|definitions?|virus|anti-?virus|Defender|Bitdefender)\b", cell=r"\bauto\w*[- ]updates?\b"),
+    "patching": _fourteen,
+    "unused-software": dated(r"\b(?:software|programs?|apps?|applications?|bloatware|trial (?:versions?|software)|toolbars?|utilit(?:y|ies)|services)\b", act=r"\b(?:remov\w+|uninstall\w*|delet\w+|clean\w*|stripp?\w*|disabled|took off|taken off|standard (?:build|image|set-?up)|clean (?:build|image|install)|got rid)\b", skip=r"\b(?:accounts?|users?|malware|virus|threats?|suspicious|quarantin\w*|firewall|download\w*)\b"),
+    "apps": _apps,
+    "autorun": shown(r"\bauto-?(?:run|play)\b", {"off": r"\bauto-?(?:run|play)\b[^.]*\b(?:off|disabled|blocked|enabled, all drives|no|prevented|switched off|turned off|deactivated)\b|\b(?:turn(?:ed)? off|disabl\w+|switch(?:ed)? off|no|block\w*|prevent\w*)\b[^.]*\bauto-?(?:run|play)\b"}, pc=lambda p: p.get("autorun_off"), denied=True,
+                     watch=r"\bauto-?(?:run|play)\b|\b(?:USB|stick|drive)\b[^.]*\b(?:by itself|on its own|automatically)\b"),
+    "malware": _all_protected,
+    "malware-fresh": _signatures,
+    "malware-live": _stopped,
+    "bad-sites": _websites,
+    "backup": _backups,
+    "backup-apart": shown(_BACKUP, {"apart": r"\b(?:off-?line|off-?site|off-?premises|disconnected|unplugged|removed|taken home|different (?:building|site|place|location)|second (?:site|location|copy)|another (?:building|site|place|provider)|cloud|safe|rotat\w+|immutable|cannot be (?:changed|deleted|overwritten)|write-once|air-?gapped|tape|external (?:drive|disk)|kept (?:at|in)|not connected|go(?:es)? to the|in the safe)\b"},
+                          watch=_BACKUP + r"[^.]*\b(?:same (?:room|cupboard|network|server)|plugged in|connected)\b", skip=r"\brestor\w+ test\b", rule_ok=True),
+    "physical": shown(_PLACE, {"entry": r"\b(?:locked|key ?(?:card|fob|code)s?|fobs?|keys? (?:are|is|list|held)|badges?|alarm\w*|access control|code (?:lock|changed)|only [^.]{0,40}\b(?:key|enter|access|get in))\b", "visitors": r"\bvisitors?\b[^.]*\b(?:sign|book|badge|escort\w*|accompan\w*|met|collected|log)\b|\b(?:sign|escort\w*|accompan\w*)\b[^.]*\bvisitors?\b"},
+                      rule_ok=True, skip=r"\b(?:account|screen|password|PIN|log-?in|laptop locks|device|keyboard|encryption)\b", watch=r"\b(?:door|key|alarm|visitors?|server (?:room|cupboard))\b"),
+    # Detect, Respond, Recover
+    "logs": shown(_LOG, {
+        "kept": r"\b(?:logs?|audit (?:log|trail)|SIEM|sign-?in reports?)\b[^.]*\b(?:kept|stored|retained|saved|collected|recorded|on|enabled|days|months|year|sent to)\b|\b(?:keep|keeps|store|stores|retain|retains|record|records|collect|collects|logged)\b[^.]*\b(?:logs?|events?|sign-?ins?)\b",
+        "looked": rf"{_LOG}[^.]*\b(?:look\w* (?:at|through|over)|check\w*|review\w*|read|reads|monitor\w*|watch\w*|go(?:es)? through|went through|come to)\b|\b(?:look\w* (?:at|through|over)|check\w*|review\w*|reads?|monitor\w*|watch\w*|go(?:es)? through|went through)\b[^.]*{_LOG}"},
+        watch=r"\b(?:logs?|logging|alerts?)\b", skip=r"\b(?:log-?in to|catalogue|logs? (?:in|on|off|out)\b|fire|temperature|accident|visitor)"),
+    "incident-plan": rule(_INCIDENT + r"|\b(?:report(?:ing)? (?:a |an )?(?:problem|incident|loss)|lost or stolen)\b", {
+        "steps": r"\b(?:unplug|disconnect\w*|pull (?:the|out)|switch(?:ed)? off (?:the )?wi-?fi|isolat\w*|do not (?:switch|turn) (?:it )?off|don't (?:switch|turn) (?:it )?off|contain\w*|first (?:steps?|hour)|step \d|leave (?:it|the)|take (?:it|the \w+) off|block\w*|reset\w*|change (?:your|the|all) password\w*)\b",
+        "tell": r"\b(?:ring|call|phone|tell|report\w*|inform\w*|contact|notify|notif\w+|let \w+ know|extension)\b",
+        "decide": r"\b(?:decid\w+|responsible|in charge|leads?|coordinat\w+|records?|write (?:down|it)|logs?|informs? (?:the )?(?:customers?|ICO|authorit\w+|police|insurer)|ICO|authorit\w+|within (?:72|24|\d+) hours)\b"}, lists=True),
+    "incident-contacts": _contacts,
+    "restore-test": dated(r"\b(?:bring\w* (?:everything|it|them|a file) back|brought (?:everything|it|them|a file) back|restor(?:e|es|ed|ing)|recover(?:y|ed)? test|test(?:ed)? (?:of )?(?:the )?backups?|backup test\w*|got (?:the|a) \w+ back)\b", act=r"\b(?:restor(?:e|ed|ing)|test\w*|tried|recovered|brought back|opened)\b", skip=r"\b(?:unsuccessful|failed attempt)\b", watch=r"\brestor\w+\b"),
+    "recovery-order": _recovery,
+}
+# customers ask about these as well; they are no part of the self-check
+MORE: dict[str, Judge] = {
+    "insurance": _plain(r"\bcyber\b[^.]*(?:£|\bcover)|\b(?:cyber|liability|indemnity) (?:\w+ ){0,3}(?:insurance|cover|policy)\b|\binsur(?:ed|ance)\b[^.]*\bcyber\b", dated_=True),
+    "certificate": _certified,
+    "pentest": _plain(r"\b(?:penetration test\w*|pen-?test\w*|vulnerability (?:scan\w*|assessment|test\w*)|(?:external|independent|security) (?:audit|assessment|scan|test)\w*)\b", rule_ok=False, dated_=True),
+    "visitors": _plain(r"\b(?:visitors?|guests?|callers?)\b(?!'? (?:wi-?fi|network|account))"),
+    "keys": _plain(r"\b(?:keys?|fobs?|key ?cards?)\b(?! (?:contact|account|people|staff|point|data|in the))", skip=r"\b(?:security keys?|encryption|recovery key|licen[cs]e|keyboard|vans?|car|passkey)\b"),
+    "alarm": _plain(r"\b(?:burglar|intruder) alarms?\b|\balarms?\b", skip=r"\b(?:fire|smoke|call|company tests)\b"),
+    "cameras": _plain(r"\b(?:CCTV|cameras?|video surveillance)\b", skip=r"\b(?:phone|laptop|webcam|photos?|printer|log-?in)\b"),
+    "server-room": _plain(r"\b(?:server (?:room|cupboard|cabinet)|comms (?:room|cabinet))\b|\b(?:old|no|own) servers?\b"),
+    "phone-control": _plain(r"\b(?:Intune|MDM|mobile device management|company portal)\b|\b(?:phones?|tablets?)\b[^.]*\b(?:managed|enrol\w*|look\w* after|wipe)\b"),
+    "screening": _plain(r"\b(?:background checks?|DBS|references? (?:are|is|were|taken|checked)|right to work|screen(?:ed|ing) (?:of |before )|criminal record|identity (?:is |are )?check\w*|checks identity|ring \w+ people|passport)\b", rule_ok=False),
+    "secrecy": _plain(r"\b(?:confidentiality|non-?disclosure|NDAs?|(?:keep|kept|treat\w*)\b[^.]{0,40}\bconfidential|professional secrecy)\b"),
+    "privacy": _plain(r"\b(?:privacy@[\w.-]+|GDPR|data protection (?:officer|policy|lead|law|act)|DPO|privacy (?:notice|policy|statement)|ICO regist\w+|personal data (?:is|are|must)|subject access)\b"),
+    "data-place": _plain(r"\b(?:United Kingdom or|European Union)\b|\b(?:data (?:is|are|cent(?:re|er)s?)\b[^.]{0,50}\b(?:UK|EU|EEA|Europe\w*|Ireland|Germany|United Kingdom|USA?|Australia|region|London|Dublin|Frankfurt)|(?:stored|hosted|held|kept)\b[^.]{0,30}\b(?:in the (?:UK|EU|EEA|US)|within the|Europe\w*|Ireland|Germany|London|Dublin|Frankfurt))\b"),
+    "retention": _plain(r"\bkept (?:for|until): |\bhow long: |\b(?:retention|(?:kept|keep|retain\w*|stored|hold|delet\w+)\b[^.]{0,40}\b(?:for|after) (?:\d+|one|two|three|six|seven|ten) (?:years?|months?))\b", skip=r"\b(?:backups?|logs?|accounts?|CCTV)\b"),
+    "guest-wifi": _plain(r"\b(?:guest|visitor|customer|public)s?'? (?:wi-?fi|network|wireless|SSID)\b|\b(?:wi-?fi|wireless|network)\b[^.]*\b(?:separate|guest|visitors?|VLAN|segment\w*)\b"),
+    "removable": _plain(r"\b(?:USB|memory|flash) (?:sticks?|drives?|keys?|devices?|storage|media)\b|\bremovable media\b|\bexternal (?:drives?|disks?)\b", skip=r"\bbackup|\bauto"),
+    "email-guard": _plain(r"\b(?:SPF|DKIM|DMARC|spam filter\w*|(?:e-?mail|mail) (?:filter\w*|security|gateway|protection)|safe (?:links|attachments)|phishing (?:filter|button))\b"),
+    "changes": _plain(r"\b(?:change (?:control|management|request|log|process)|changes? (?:to (?:the )?(?:systems?|server|network))[^.]*\b(?:approv\w+|test\w+|record\w*))\b"),
+    "breach-history": _history,
+    "tell-customers": _plain(r"\b(?:customers?|clients?|partners?|people|persons)\b[^.]*\b(?:inform\w*|told|notif\w+|let know|rung|contacted)\b|\b(?:inform\w*|tell\w*|notif\w+|ring\w*|calls?|contact\w*|lets?)\b[^.]*\b(?:customers?|clients?|partners?|(?:people|persons) (?:concerned|affected))\b", skip=r"\b(?:sales|order|deliver\w*|quote|invoice|new customer|appointment|marketing)\b"),
+    "least-access": _plain(r"\b(?:need[- ]to[- ]know|least privilege|only (?:the )?(?:access|rights|permissions)\b[^.]*\bneed\w*|who may see it: |access (?:is |to [^.]{0,40} is )?(?:limited|restricted)|only [^.]{0,40}\b(?:has|have) access|permissions? (?:are|is) (?:set|given))\b"),
+    "clear-desk": _plain(r"\b(?:clear|clean) (?:desks?|screens?)\b|\b(?:papers?|documents?) (?:must|are to|should) [^.]{0,40}\b(?:locked|put away)\b"),
+    "development": _plain(r"\b(?:software development|develop\w* (?:our own |any )?software|source code|code review|own software|write (?:our own )?(?:software|code))\b"),
+    "cards": _plain(r"\b(?:card (?:payments?|data|details|numbers?|terminal|machine)|PCI|credit cards?|debit cards?)\b"),
+    "data-centre": _plain(r"\b(?:own data cent(?:re|er)|server room|data cent(?:re|er))\b"),
+    "continuity-test": _plain(r"\b(?:(?:continuity|recovery|BCP|DR|disaster)\b[^.]*\b(?:test\w*|exercise|rehears\w+|tried)|(?:test\w*|exercise|rehears\w+)\b[^.]*\b(?:continuity|recovery plan|BCP|DR plan|disaster))\b", rule_ok=False, dated_=True),
 }
 
 
-def judge(key: str, m: Material) -> dict:
-    spec = SPECS.get(key)
-    if spec is None:              # a check of a newer sheet that this program does not know yet
-        return {"status": NONE, "why": [["unknown_check", {}]], "need": {}, "evidence": [], "facts": {}}
-    return beside(m, spec(m))
+# what a topic is called when somebody says that it is not there
+_THINGS = {
+    "backup": r"(?:back-?ups?|backed[- ]up)", "malware": r"(?:anti-?virus|virus (?:protection|scanner)|anti-?malware|malware protection|Defender)", "patching": r"(?:updates?|patch(?:es|ed|ing)?)", "training": r"(?:training|trained|awareness)",
+    "incident-plan": r"(?:(?:incident|emergency) (?:response )?(?:plan|procedure|process)|(?:plan|procedure|process|instructions?) for (?:security )?(?:incidents?|emergenc\w+))", "logs": r"(?:logs?(?! ?(?:in|on|off|out|into)\b)|logging)", "password-help": r"password (?:manager|vault|safe)",
+    "recovery-order": r"(?:continuity|recovery|emergency) plan", "restore-test": r"(?:restore tests?|restored?|test(?:ed)? the backups?|backups? (?:has|have|was|were)[^.]*tested)", "cloud-list": r"list of (?:the )?cloud services", "devices": r"(?:asset|device|equipment|inventory) (?:list|register)", "suppliers": r"list of (?:the )?suppliers",
+}
+_NOT_THERE = r"\b(?:no|nobody|never|without(?: any| a)?|not any|not have(?: an?| any)?|not keep(?: any)?|not use(?: an?| any)?|n't (?:have|keep|use|got)(?: an?| any)?)\b(?: \w+){0,2} "
+_GONE = r"\b(?: \w+){0,4} (?:not|never|n't|switched off|turned off|disabled|missing)\b"
 
 
-__all__ = ["SPECS", "judge", "PARTLY"]
+def _nothing_there(key: str, m: Material, out: dict) -> dict:
+    """"There is no antivirus on the warehouse computers" is an answer as well, and never a proof."""
+    thing = _THINGS.get(key)
+    if not thing or out["status"] == NO:
+        return out
+    for u in m.units:
+        for s, k in () if u.draft or u.rows else lines(u):
+            line = norm(s)
+            if k == RULE and not re.search(r"\b(?:there (?:is|are|was|has been)|we|have|has) ", line, re.I) or not re.search(rf"{_NOT_THERE}{thing}\b|\b{thing}{_GONE}|n't (?:been |be )?{thing}\b", line, re.I) or re.search(r"\?|\b(?:problems?|failures?|errors?|no longer|not only|must|may|should)\b", line, re.I):
+                continue
+            if out["status"] == NONE or all(e["quote"] == quote(s) for e in out["evidence"]):
+                r = Result(["there"])
+                r.against(u, s, "says_no", day=u.day)
+                return r.close()
+    return out
+
+
+def judge(key: str, m: Material, hint: frozenset = frozenset()) -> dict:
+    """``hint``: the words of a customer's question. The items of the self-check are judged without one."""
+    return _nothing_there(key, m, SPECS[key](m) if key in SPECS else MORE[key](replace(m, hint=hint) if hint else m))
