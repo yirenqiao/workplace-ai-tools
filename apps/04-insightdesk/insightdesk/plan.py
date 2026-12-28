@@ -88,7 +88,7 @@ def ask_model(gateway, question: str, words: list[str], item: dict, tables: Tabl
     talk, targets = _TALK[lang], _targets(item, tables, words, have, lang)
     choices = [*targets, talk["nothing"], talk["absent"]]
     one = {"type": "string", "enum": choices}
-    if lang == "en":        # a small model finds "the chippy" among the customers when it has written down first what a chippy is
+    if lang == "en":        # a small model chooses better when it has written down first what the word means
         one = {"type": "object", "additionalProperties": False, "required": ["is", "choice"], "properties": {"is": {"type": "string", "maxLength": 60}, "choice": one}}
     schema = {"type": "object", "additionalProperties": False, "required": words, "properties": {w: one for w in words}}
     user = talk["user"].format(table=item["name"], choices="\n".join(f"- {c}" for c in choices), question=question, words=("; " if lang == "en" else "、").join(words))
