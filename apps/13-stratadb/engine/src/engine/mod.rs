@@ -1,7 +1,7 @@
-//! 存储引擎：LSM 树。
+//! The storage engine: an LSM tree.
 //!
-//! 写入先追加到 WAL，再进入内存表；内存表写满后冻结并刷成 L0 的 SSTable；
-//! 后台线程做分层合并（leveled compaction），丢弃被覆盖的旧版本、删除标记和过期的键。
+//! A write is appended to the WAL first and then goes into the memtable. A full memtable is frozen and flushed to an SSTable in L0;
+//! a background thread merges the levels (leveled compaction) and drops overwritten versions, tombstones and expired keys.
 
 pub mod backup;
 pub mod batch;

@@ -12,7 +12,7 @@ export function columns({ rows, series, label, height = 170 }) {
     ticks.map((v) => el(".grid", { style: `bottom:${(v / max) * 100}%` }, el("span", num(v)))),
     el(".cols", rows.map((r) => {
       const text = [r.label, ...series.map((s, i) => `${s}: ${num(r.values[i])}`)];
-      const show = () => { tip.replaceChildren(...text.map((x, i) => el(i ? "span" : "b", x))); tip.hidden = false; tip.style.left = `${Math.min(col.offsetLeft, plot.offsetWidth - 190)}px`; };
+      const show = () => { tip.replaceChildren(...text.map((x, i) => el(i ? "span" : "b", x))); tip.hidden = false; tip.style.left = `${Math.max(0, Math.min(col.offsetLeft, plot.offsetWidth - tip.offsetWidth))}px`; };
       const col = el(".col", { tabindex: 0, role: "img", "aria-label": text.join(", "), onmouseenter: show, onfocus: show, onmouseleave: () => { tip.hidden = true; }, onblur: () => { tip.hidden = true; } },
         el(".stackbar", r.values.map((v, i) => v ? el(`i.s${i + 1}`, { style: `height:${(v / max) * height}px` }) : null).reverse()));
       return col;

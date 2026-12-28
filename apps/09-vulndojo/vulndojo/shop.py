@@ -33,32 +33,32 @@ from pathlib import Path
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 HOLES = ("sqli", "traversal", "leftover", "password", "access", "xss", "redirect", "error", "headers", "cookie")
-NAME = "みなと雑貨店"
+NAME = "Wexcliffe Harbour Stores"
 # Addresses that belong to nobody stand in for visitors from outside: customers from a net for documents (RFC 5737), attackers from the net for
 # tests (RFC 2544). The samples of LogSentinel AI use the nets for documents too; an attacker of today must not be taken for one of those.
 NOBODY = tuple(ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.18.0.0/15"))
-FIRST_PASSWORD = "minato2026"          # gitleaks:allow - the weak password that the lesson is about
-ITEMS = [("帆布のトートバッグ", 3200, 14), ("木のコースター 4枚組", 1200, 40), ("波佐見焼のマグカップ", 1980, 23), ("リネンのふきん", 780, 65), ("真鍮のペーパーウェイト", 2600, 8), ("港のポストカード 5枚組", 600, 120),
-         ("ガラスの小鉢", 1450, 31), ("革のキーホルダー", 1100, 52), ("い草の鍋敷き", 900, 27), ("手ぬぐい（波）", 1300, 44), ("手ぬぐい（灯台）", 1300, 39), ("ミニほうき", 850, 18)]
-FAMILY, GIVEN = ("見本", "架空", "仮名", "試験", "練習"), ("太郎", "花子", "次郎", "桜子", "三郎", "梅子", "四郎", "松子")
+FIRST_PASSWORD = "harbour2026"          # gitleaks:allow - the weak password that the lesson is about
+ITEMS = [("Canvas tote bag", 18.0, 14), ("Oak coasters, set of 4", 9.5, 40), ("Stoneware mug", 12.0, 23), ("Linen napkin", 5.5, 65), ("Brass paperweight", 22.0, 8), ("Harbour postcards, pack of 5", 4.0, 120),
+         ("Small glass bowl", 11.5, 31), ("Leather key ring", 8.5, 52), ("Cork trivet", 7.0, 27), ("Tea towel (waves)", 9.0, 44), ("Tea towel (lighthouse)", 9.0, 39), ("Hand brush", 6.5, 18)]
+FAMILY, GIVEN = ("Sample", "Example", "Placeholder", "Testing", "Practice"), ("Alice", "Ben", "Chloe", "Daniel", "Ella", "Finlay", "Grace", "Harry")
 ROOT = "/srv/shop/files/public"
 
 
 def customers(marker: str) -> list[tuple]:
-    """Nobody: names that say so, a mail domain and numbers that cannot exist. The first one carries the marker that proves a hole."""
-    out = [(n + 1, f"{f} {g}", f"user{n + 1:02d}@example.com", f"000-0000-{n + 1:04d}") for n, (f, g) in enumerate((f, g) for g in GIVEN for f in FAMILY)]
+    """Nobody: names that say so, a mail domain and telephone numbers that are kept free for made-up people. The second one carries the marker that proves a hole."""
+    out = [(n + 1, f"{g} {f}", f"user{n + 1:02d}@example.com", f"01632 960{n + 1:03d}") for n, (f, g) in enumerate((f, g) for g in GIVEN for f in FAMILY)]
     out[1] = (2, out[1][1], f"{marker}@example.com", out[1][3])
     return out
 
 
 def database(marker: str) -> sqlite3.Connection:
     db = sqlite3.connect(":memory:", check_same_thread=False)
-    db.executescript("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER); CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, mail TEXT, tel TEXT);"
-                     "CREATE TABLE orders (no INTEGER PRIMARY KEY, customer INTEGER, item TEXT, amount INTEGER, send_to TEXT);")
+    db.executescript("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, price REAL, stock INTEGER); CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, mail TEXT, tel TEXT);"
+                     "CREATE TABLE orders (no INTEGER PRIMARY KEY, customer INTEGER, item TEXT, amount REAL, send_to TEXT);")
     db.executemany("INSERT INTO items (name, price, stock) VALUES (?,?,?)", ITEMS)
     people = customers(marker)
     db.executemany("INSERT INTO customers VALUES (?,?,?,?)", people)
-    db.executemany("INSERT INTO orders VALUES (?,?,?,?,?)", [(1000 + c[0], c[0], ITEMS[c[0] % len(ITEMS)][0], ITEMS[c[0] % len(ITEMS)][1], f"{c[1]} 様　{c[2]}") for c in people])
+    db.executemany("INSERT INTO orders VALUES (?,?,?,?,?)", [(1000 + c[0], c[0], ITEMS[c[0] % len(ITEMS)][0], ITEMS[c[0] % len(ITEMS)][1], f"{c[1]}, {c[2]}") for c in people])
     db.commit()
     reading = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION}
     db.set_authorizer(lambda what, *_: sqlite3.SQLITE_OK if what in reading else sqlite3.SQLITE_DENY)          # no writing, no other file, no extension
@@ -67,13 +67,13 @@ def database(marker: str) -> sqlite3.Connection:
 
 def disk(marker: str) -> dict[str, str]:
     """All files of the shop. Only this table is ever looked at."""
-    return {f"{ROOT}/catalog.txt": "みなと雑貨店 カタログ\n" + "\n".join(f"{n}　{p:,}円" for n, p, _ in ITEMS), f"{ROOT}/guide.txt": "ご利用案内\nお届けは、ご注文から3日から5日です。\n送料は全国一律 550円です。",
-            f"{ROOT}/size.txt": "サイズ表\nトートバッグ　横36cm　縦38cm　まち12cm", "/srv/shop/settings/shop.ini": f"[database]\nhost = db.example.internal\nuser = shop\npassword = {marker}\n\n[mail]\nserver = mail.example.internal\n" + "# 本番の設定。外に出さないこと。\n" * 20,
+    return {f"{ROOT}/catalogue.txt": f"{NAME}: catalogue\n" + "\n".join(f"{n}  £{p:.2f}" for n, p, _ in ITEMS), f"{ROOT}/guide.txt": "Delivery and returns\nOrders arrive within 3 to 5 working days.\nDelivery is £3.95 anywhere in the UK.",
+            f"{ROOT}/size.txt": "Size guide\nTote bag: 36 cm wide, 38 cm high, 12 cm deep", "/srv/shop/settings/shop.ini": f"[database]\nhost = db.example.internal\nuser = shop\npassword = {marker}\n\n[mail]\nserver = mail.example.internal\n" + "# Live settings. Do not pass on.\n" * 20,
             "/etc/passwd": "root:x:0:0:root:/root:/bin/bash\nshop:x:1000:1000:shop:/srv/shop:/usr/sbin/nologin\n"}
 
 
 def dump(marker: str) -> str:
-    return "-- みなと雑貨店 控え\nCREATE TABLE customers (id, name, mail, tel);\n" + "\n".join("INSERT INTO customers VALUES ({}, '{}', '{}', '{}');".format(*c) for c in customers(marker)) + "\n"
+    return f"-- {NAME}: backup\nCREATE TABLE customers (id, name, mail, tel);\n" + "\n".join("INSERT INTO customers VALUES ({}, '{}', '{}', '{}');".format(*c) for c in customers(marker)) + "\n"
 
 
 # ---------------------------------------------------------------- the pairs
@@ -90,7 +90,7 @@ def traversal_weak(files, name):
 
 
 def traversal_fixed(files, name):
-    if name not in ("catalog.txt", "guide.txt", "size.txt"):
+    if name not in ("catalogue.txt", "guide.txt", "size.txt"):
         return None
     return files.get(posixpath.join(ROOT, name))
 
@@ -124,11 +124,11 @@ def access_fixed(db, no, customer):
 
 
 def xss_weak(word):
-    return f"<p>「{word}」のご質問は見つかりませんでした。</p>"
+    return f"<p>Sorry, we found no answers for “{word}”.</p>"
 
 
 def xss_fixed(word):
-    return f"<p>「{html.escape(word)}」のご質問は見つかりませんでした。</p>"
+    return f"<p>Sorry, we found no answers for “{html.escape(word)}”.</p>"
 
 
 def redirect_weak(to):
@@ -146,7 +146,7 @@ def error_weak(exc):
 
 
 def error_fixed(exc):
-    return 400, "<p>お探しの商品が見つかりませんでした。</p>"
+    return 400, "<p>Sorry, we could not find that item.</p>"
 
 
 def headers_weak():
@@ -179,7 +179,7 @@ class Shop:
         self.marker, self.fixed = marker, fixed
         self.db, self.files = database(marker), disk(marker)
         self.left = {"/backup/shop.sql": dump(marker)}
-        self.accounts = {"admin": FIRST_PASSWORD, "hanako": "umi-to-kaze-7"}
+        self.accounts = {"admin": FIRST_PASSWORD, "alice": "sea-and-wind-7"}
         self.new_accounts = {**self.accounts, "admin": secrets.token_urlsafe(16)}          # the first password is gone
         self.failed: Counter = Counter()
         self.sessions: dict[str, str] = {}
@@ -196,18 +196,20 @@ class Shop:
         return globals()[f"{hole}_{'fixed' if hole in self.fixed else 'weak'}"](*args)
 
 
-_STYLE = ("body{font-family:sans-serif;margin:0;color:#3b2f2a;background:#fbf7f0}header{background:#2f5d62;color:#fff;padding:14px 22px}header b{font-size:20px}nav a{color:#fff;margin-right:14px;font-size:14px}main{padding:18px 22px;max-width:860px}"
+_STYLE = ("body{font-family:sans-serif;margin:0;color:#3b2f2a;background:#fbf7f0}header{background:#2f5d62;color:#fff;padding:14px 22px}header b{font-size:20px}nav a{color:#fff;margin-right:14px;font-size:14px;white-space:nowrap}main{padding:14px 22px;max-width:860px}h1{font-size:22px;margin:0 0 10px}"
           "table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #ddd0bd;padding:6px 10px;text-align:left;font-size:14px}input{padding:7px;border:1px solid #b9a88f}button{padding:7px 14px;background:#2f5d62;color:#fff;border:0}pre{white-space:pre-wrap;font-size:12px}footer{padding:18px 22px;color:#8a7a68;font-size:12px}")
 
 
 def page(title: str, body: str) -> str:
-    return (f'<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>{html.escape(title)}｜{NAME}</title><style>{_STYLE}</style></head><body><header><b>{NAME}</b>'
-            '<nav><a href="/">トップ</a><a href="/items?word=">商品をさがす</a><a href="/faq?word=">よくある質問</a><a href="/download?file=catalog.txt">カタログ</a><a href="/news">お知らせ</a><a href="/blog/">ブログ</a><a href="/login">ログイン</a></nav></header>'
-            f"<main><h1>{html.escape(title)}</h1>{body}</main><footer>架空の店です。練習用に、弱点を残してあります。</footer></body></html>")
+    return (f'<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>{html.escape(title)} | {NAME}</title><style>{_STYLE}</style></head><body><header><b>{NAME}</b>'
+            '<nav><a href="/">Home</a><a href="/items?word=">Shop</a><a href="/faq?word=">Help</a><a href="/download?file=catalogue.txt">Catalogue</a><a href="/news">News</a><a href="/blog/">Blog</a><a href="/login">Log in</a></nav></header>'
+            f"<main><h1>{html.escape(title)}</h1>{body}</main><footer>This shop does not exist. Weak points were left in it on purpose, for practice.</footer></body></html>")
 
 
 def table(rows) -> str:
-    return "<table><tr><th>商品</th><th>値段</th><th>在庫</th></tr>" + "".join("<tr>" + "".join(f"<td>{html.escape(str(c))}</td>" for c in r) + "</tr>" for r in rows) + "</table>"
+    def cell(v) -> str:
+        return f"£{v:,.2f}" if isinstance(v, float) else html.escape(str(v))
+    return "<table><tr><th>Item</th><th>Price</th><th>In stock</th></tr>" + "".join("<tr>" + "".join(f"<td>{cell(c)}</td>" for c in r) + "</tr>" for r in rows) + "</table>"
 
 
 def handler(shop: Shop, key: bytes, log: Path):
@@ -215,7 +217,7 @@ def handler(shop: Shop, key: bytes, log: Path):
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version, timeout = "HTTP/1.1", 20
-        server_version, sys_version = "MinatoShop/1.0", ""
+        server_version, sys_version = "HarbourShop/1.0", ""
 
         def log_message(self, *_):
             pass
@@ -280,7 +282,7 @@ def handler(shop: Shop, key: bytes, log: Path):
                 self.close_connection = True
             except Exception as exc:          # an answer that shows its inside is one of the holes
                 status, body = shop.use("error", exc)
-                self._reply(status, page("エラー", body))
+                self._reply(status, page("Something went wrong", body))
 
         do_GET = do_POST = do_HEAD = _all
 
@@ -295,29 +297,29 @@ def handler(shop: Shop, key: bytes, log: Path):
         # -- the pages
         def _route(self, path: str, q: dict, form: dict) -> None:
             if path == "/":
-                self._reply(200, page("港のそばの、小さな雑貨店", "<p>毎日の暮らしに、海の色を。</p>" + table(ITEMS[:5]) + '<p><a href="/news/db">お知らせ：検索の不具合について</a></p>'))
+                self._reply(200, page("A small shop by the harbour", "<p>Useful things for the home, in the colours of the sea.</p>" + table(ITEMS[:5]) + '<p><a href="/news/db">News: about the fault in our search</a></p>'))
             elif path == "/items":
                 word = q.get("word", "")
                 with shop.asking():
                     rows = shop.use("sqli", shop.db, word)
-                self._reply(200, page("商品をさがす", f'<form action="/items"><input name="word" value="{html.escape(word)}"><button>さがす</button></form><p>{len(rows)}件</p>' + table(rows) + "".join(f'<a href="/item?id={n}">{n}</a> ' for n in (1, 2, 3))))
+                self._reply(200, page("Search the shop", f'<form action="/items"><input name="word" value="{html.escape(word)}"><button>Search</button></form><p>{len(rows)} results</p>' + table(rows) + "".join(f'<a href="/item?id={n}">{n}</a> ' for n in (1, 2, 3))))
             elif path == "/item":
                 with shop.asking():
                     row = shop.db.execute("SELECT name, price, stock FROM items WHERE id = ?", (int(q.get("id", "1")),)).fetchone()
-                self._reply(200, page(row[0], table([row]))) if row else self._reply(404, page("見つかりません", "<p>その商品はありません。</p>"))
+                self._reply(200, page(row[0], table([row]))) if row else self._reply(404, page("Not found", "<p>We do not have that item.</p>"))
             elif path == "/faq":
                 word = q.get("word", "")
-                self._reply(200, page("よくある質問", '<form action="/faq"><input name="word"><button>さがす</button></form>' + (shop.use("xss", word) if word else "<p>送料はいくらですか？　全国一律 550円です。</p><p>返品はできますか？　7日以内ならできます。</p>")))
+                self._reply(200, page("Help", '<form action="/faq"><input name="word"><button>Search</button></form>' + (shop.use("xss", word) if word else "<p><b>How much is delivery?</b> £3.95 anywhere in the UK.</p><p><b>Can I return something?</b> Yes, within 30 days.</p>")))
             elif path == "/download":
                 text = shop.use("traversal", shop.files, q.get("file", ""))
-                self._reply(200, text, "text/plain; charset=utf-8") if text is not None else self._reply(404, page("見つかりません", "<p>そのファイルはありません。</p>"))
+                self._reply(200, text, "text/plain; charset=utf-8") if text is not None else self._reply(404, page("Not found", "<p>There is no such file.</p>"))
             elif path == "/login" and self.command == "POST":
                 self._login(form.get("user", "")[:60], form.get("password", "")[:200])
             elif path == "/login":
-                self._reply(200, page("ログイン", '<form action="/login" method="post"><input name="user" placeholder="ID"> <input name="password" type="password" placeholder="パスワード"> <button>ログイン</button></form>'))
-            elif path == "/mypage":
+                self._reply(200, page("Log in", '<form action="/login" method="post"><input name="user" placeholder="User name"> <input name="password" type="password" placeholder="Password"> <button>Log in</button></form>'))
+            elif path == "/account":
                 user = self._user()
-                self._reply(200, page("マイページ", f"<p>{html.escape(user)} さん、こんにちは。</p>" + ("<p>管理の画面：受注、在庫、お客様の一覧</p>" if user == "admin" else '<p><a href="/order?no=1001">ご注文 1001</a></p>'))) if user else self._reply(302, "", more={"Location": "/login"})
+                self._reply(200, page("My account", f"<p>Hello, {html.escape(user)}.</p>" + ("<p>Administration: orders, stock, customer list</p>" if user == "admin" else '<p><a href="/order?no=1001">Order 1001</a></p>'))) if user else self._reply(302, "", more={"Location": "/login"})
             elif path == "/order":
                 user = self._user()
                 if not user:
@@ -325,35 +327,35 @@ def handler(shop: Shop, key: bytes, log: Path):
                     return
                 with shop.asking():
                     row = shop.use("access", shop.db, int(q.get("no", "0")), 1)
-                self._reply(200, page(f"ご注文 {row[0]}", f"<p>{html.escape(row[1])}　{row[2]:,}円</p><p>お届け先：{html.escape(row[3])}</p>")) if row else self._reply(404, page("見つかりません", "<p>そのご注文はありません。</p>"))
+                self._reply(200, page(f"Order {row[0]}", f"<p>{html.escape(row[1])}: £{row[2]:,.2f}</p><p>Deliver to: {html.escape(row[3])}</p>")) if row else self._reply(404, page("Not found", "<p>We cannot find that order.</p>"))
             elif path == "/go":
                 self._reply(302, "", more={"Location": quote(shop.use("redirect", q.get("to", "/")), safe="/:?&=%#.-_~")})
             elif path in shop.left and shop.use("leftover", path, shop.left) is not None:
                 self._reply(200, shop.use("leftover", path, shop.left), "application/sql; charset=utf-8")
             # three pages that look weak to a machine and are not
             elif path == "/news/db":
-                self._reply(200, page("検索の不具合について", "<p>12月1日、商品の検索で「You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version」という英語の文が出ることがありました。すでに直っています。</p>"))
+                self._reply(200, page("About the fault in our search", "<p>On 1 December some of you saw the words “You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version” when you searched for an item. We have put this right, and no orders were lost. We are sorry for the trouble.</p>"))
             elif path == "/news":
-                self._reply(200, page("お知らせ", '<p><a href="/news/db">検索の不具合について</a></p><p><a href="/go?to=/items">冬の品ぞろえを見る</a></p><p><a href="/api/echo?text=hello">店の伝言板（JSON）</a></p>'))
+                self._reply(200, page("News", '<p><a href="/news/db">About the fault in our search</a></p><p><a href="/go?to=/items">See our winter range</a></p><p><a href="/api/echo?text=hello">Message board (JSON)</a></p>'))
             elif path == "/api/echo":
                 self._reply(200, json.dumps({"text": q.get("text", "")}, ensure_ascii=False), "application/json; charset=utf-8", {"X-Content-Type-Options": "nosniff"})
             elif path.startswith("/blog"):          # whatever is asked for, the answer is 200 and the same page
-                self._reply(200, page("ブログ", "<p>ただいま準備中です。お探しの記事は、もうすぐ公開します。</p>"))
+                self._reply(200, page("Blog", "<p>We are still writing. The article you are looking for will be here soon.</p>"))
             else:
-                self._reply(404, page("見つかりません", "<p>そのページはありません。</p>"))
+                self._reply(404, page("Not found", "<p>There is no such page.</p>"))
 
         def _login(self, user: str, word: str) -> None:
             try:
                 good = shop.use("password", shop, user, word)
             except TooMany:
-                self._reply(429, page("ログイン", "<p>続けて間違えたため、しばらくログインできません。</p>"))
+                self._reply(429, page("Log in", "<p>Too many wrong tries. You cannot log in for a while.</p>"))
                 return
             if not good:
-                self._reply(401, page("ログイン", "<p>ID かパスワードが違います。</p>"))
+                self._reply(401, page("Log in", "<p>The user name or the password is wrong.</p>"))
                 return
             value = secrets.token_hex(16)
             shop.sessions[value] = user
-            self._reply(302, "", more={"Location": "/mypage", "Set-Cookie": shop.use("cookie", value)})
+            self._reply(302, "", more={"Location": "/account", "Set-Cookie": shop.use("cookie", value)})
 
     return Handler
 
