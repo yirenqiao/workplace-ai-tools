@@ -4,6 +4,7 @@ The scheme asks for different things. A process needs a rule. "Within 14 days" n
 list that is really filled in. So every sentence and every table gets a kind here, before anything is judged:
 
 rule   an obligation:            "must be approved", "Do not share it", "may only be used", "Ask Liam first"
+ask    a question:               "Has everyone got it?", "The form asks if we ..."; never evidence
 done   something that happened:  "Two accounts were disabled", a row with a date in a record, a mail that was sent
 weak   not a rule yet:           "should", "we aim to", "to be agreed", "next year"
 is     a description:            "Windows Firewall is on"
@@ -18,7 +19,11 @@ from datetime import date
 from ai_core import dates, regulation
 from ai_core.words_en import MONTH
 
-RULE, DONE, WEAK, IS = "rule", "done", "weak", "is"
+RULE, DONE, WEAK, IS, ASK = "rule", "done", "weak", "is", "ask"
+
+# "has everyone got the two step thing?" - somebody wants to know, so nothing is shown by it. In a chat the question mark is often missing.
+_ASKS = re.compile(r"\?(?:[\s\"')\]]|$)|^(?:(?:hi|hey|hello|morning|and|so|also|but|ok|btw|sorry)\b[ ,]*)*(?:has|have|is|are|do|does|did|can|could|shall|was|were|would|who|what|when|where|why|how|which)(?:n't)? (?:everyone|everybody|anyone|anybody|somebody|someone|you|we|they|there|the|it|that|this|I|he|she|our|your|any|all|much|many|often|long)\b"
+                   r"|\b(?:asks?|asked|asking|wants? to know|wonder(?:s|ed|ing)?|not sure|no idea|don't know|to find out) (?:us |me |them |him |her )?(?:if|whether|who|what|how|when)\b", re.I)
 
 _WEAK = re.compile(r"\b(?:should(?:n't)?(?! (?:you|anyone|somebody|there|a |an |any )\b)|ought to|aims? to|(?:try|tries|trying|strive|hopes?|hoping|intends?|planning|plans?|planned|wants?|would like|(?:am|is|are|'re) going) to|endeavours?|wherever practical|recommend(?:s|ed)?|advis(?:es?|able)|ideally|"
                    r"to be (?:agreed|decided|confirmed|written|done|set up|arranged|discussed|completed)|TBC|TBD|to ?do\b|not (?:yet )?(?:finished|final|approved|decided)|still (?:to|need|have) (?:to )?|need to (?:ask|check|find|look|sort|get|decide|think|write|set)|"
@@ -33,7 +38,7 @@ _PAST = (r"went|took|gave|made|did|got|found|ran|sent|told|said|met|left|came|pu
 _DONE = re.compile(rf"\b(?:was|were|has been|have been|had been|(?:has|have|had|'ve|'s) (?:now |all |since |just |already |also )?(?:\w+ed|{_PAST}|done|gone|taken|given|written|run|put|set|cut|shut|reset|been))\b|(?<!is )(?<!are )(?<!be )(?<!being )(?<!not )(?<!get )(?<!gets )\b(?:{_PAST})\b"
                    r"|\b(?:I|we|he|she|they|it|IT|[A-Z][a-z]+)(?: and (?:I|[A-Z][a-z]+))? (?:\w+ly |also |then |now )?[a-z]+ed\b|^(?:(?!(?:is|are|be|being|not|must|gets?)\b)[\w-]+ ){0,5}(?:changed|removed|disabled|deleted|installed|checked|completed|reviewed|updated|replaced|enabled|approved|closed|done|patched|applied|tested|blocked|revoked|wiped)\b", re.S)
 _NOT = re.compile(r"\b(?:is|are|was|were|has|have|had|do|does|did|can|could|will|would)(?: not|n't)\b|\bcannot\b|\bnot (?:yet|on|enabled|installed|set|active|available|switched|turned|in place|configured|possible|known|sure|all|every|every(?:one|body)|recorded|written|done|used|tested)\b|\b(?:nobody|no[- ]one|none|nothing|neither|never)\b"
-                  r"|\b(?:there (?:is|are|was|were) no|(?:we|I) have no|has no|no [\w -]{2,40} (?:yet|so far|at (?:the|this) moment|in place|recorded|available))\b|\bwithout (?:a |any )", re.I)
+                  r"|\b(?:there (?:is|are|was|were) no|(?:we|I) have no|has no|no [\w -]{2,40} (?:yet|so far|at (?:the|this) moment|in place|recorded|available))\b|\bwithout (?:a |any )|\b(?:holds?|have|has|had|got|keeps?|uses?|gets?|with|say|says) (?:no|nothing|none)\b", re.I)
 _MAIL = re.compile(r"(?m)^\s*(?:>\s*)?[*_]*(?:Subject|Re|To|From|Cc|Bcc|Sent|Date|Received|Reply-To)[*_]*\s*:", re.I)
 _NOTICE = re.compile(r"\b(?:e-?mails?|memo|notice|newsletter|announcement|message|chat|slack|teams|whatsapp|noticeboard|intranet post|all[- ]staff|letter)\b", re.I)
 _RECORD = re.compile(r"\b(?:minutes|meetings?|reviews?|logs?|reports?|records?|audits?|checks?|history|results?|tickets?|stand-?up|catch-?up|diary|journal|visits?|stocktake|completed|leavers|starters|joiners)\b", re.I)
@@ -74,6 +79,8 @@ def days(text: str, year: int | None = None) -> list[date]:
 def kind_of(sentence: str, where: str = "") -> str:
     """rule / done / weak / is. ``where``: in a policy or a mail "always" and "within 14 days" are a rule, in a report or a list of settings they are a fact."""
     s = re.sub(r"^\s*(?:[-*•]|\(?\w{1,3}[.)])\s+", "", norm(sentence).strip())
+    if _ASKS.search(re.sub(r"^(?:\[[^\]]*\]\s*)?(?:[A-Z][\w.'-]*(?: [A-Z][\w.'-]*){0,2}|[A-Z]{2,3}): ", "", s)) and " / " not in s:          # the name of the speaker is no part of it
+        return ASK
     if _WEAK.search(s) and not re.search(r"\b(?:must|shall|is required|are required|may not|not allowed|not permitted)\b", s, re.I):
         return WEAK
     if _RULE.search(s) or where not in ("setting", "record", "ledger") and _ORDER.match(s):

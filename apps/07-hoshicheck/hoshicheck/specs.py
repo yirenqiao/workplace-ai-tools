@@ -1262,7 +1262,7 @@ def _plain(near: str, rule_ok: bool = True, skip: str = "", dated_: bool = False
 
 def _denies(u, s: str) -> bool:
     """"We have none of our own", or a line of a form whose answer begins with "no"."""
-    return negated(s) or bool(re.search(r"\b(?:none of (?:our|its|their) own|we have none|no such|not restricted|never had)\b", norm(s), re.I)) or bool(u.rows) and any(re.match(r"(?:no|none|not|never)\b", v.split(": ", 1)[-1], re.I) for v in norm(s).split(" / "))
+    return negated(s) or bool(re.search(r"\b(?:none of (?:our|its|their) own|we have none|no such|not restricted|never had)\b", norm(s), re.I)) or bool(u.rows) and any(re.match(r"[\"'(]*(?:no|none|not|never)\b", v.split(": ", 1)[-1], re.I) for v in norm(s).split(" / "))
 
 
 def _tells(m: Material) -> dict:
