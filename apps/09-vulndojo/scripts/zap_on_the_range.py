@@ -22,7 +22,7 @@ shop = Range(work / "range")
 shop.start(set())
 try:
     ordinary_day(shop)
-    plan = json.dumps(lab.plan(f"http://{HOST}:{shop._port}", key=shop._key.hex()))          # JSON is YAML
+    plan = json.dumps(lab.plan(f"http://{HOST}:{shop._port}", key=shop._key.hex(), minutes=60))          # JSON is YAML
     if here:
         (work / "plan.yaml").write_text(plan.replace('"/zap/wrk"', json.dumps(str(work))), encoding="utf-8")
         browser = {"rules.domxss.browserid": "chrome-headless", "selenium.chromeArgs.arg(0).argument": "--no-sandbox", "selenium.chromeArgs.arg(0).enabled": "true"}

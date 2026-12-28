@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vulndojo"
 version = "0.1.0"
-description = "A practice ground for finding weak points: a small shop with holes that only this program can reach, the watch that should notice the attack, the repair, and a report in Japanese"
+description = "A practice ground for finding weak points: a small shop with holes that only this program can reach, the monitoring that should notice the attack, the fix, and a report for the customer"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "mcp>=2.4"]
