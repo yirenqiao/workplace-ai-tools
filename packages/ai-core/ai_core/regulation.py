@@ -73,7 +73,10 @@ def base_title(title: str) -> str:
 
 
 def _depts(value: str) -> list[str] | None:
-    """None = everybody. 「営業部、工事部」 -> two departments."""
+    """None = everybody. 「営業部、工事部」 -> two departments. [] = nobody can tell: "All staff who drive a van" is no department, and it is not everybody either."""
+    value = re.sub(r"^\s*(?:all|every) (?:staff|employees|colleagues|members of staff) (?:in|of|from) (?:the )?", "", value, flags=re.I)
+    if re.match(r"\s*(?:all|every|any)?\s*(?:staff|employees|colleagues|people|anyone|everyone|those) (?:who|that|with|at|on)\b", value, re.I):
+        return []
     parts = [p.strip(" 　。") for p in re.split(r"[、,，/／・;；]|および|及び|と(?=[^、]{2,}部)|\s+(?:and|&)\s+(?:the )?", norm(value)) if p.strip(" 　。")]
     if not parts or any(re.fullmatch(r"全社(?:員|公開)?|社内(?:全体|公開)?|全員|全部署|全従業員|公開|社員(?:全員)?|制限なし|なし|(?:all|every)(?: (?:staff|employees?|departments|colleagues|members of staff))?|everyone|everybody|(?:the )?(?:whole|entire) company|company[- ]wide|public|unrestricted|no restrictions?|none", p, re.I) for p in parts):
         return None

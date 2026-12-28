@@ -178,6 +178,12 @@ def test_named_sections_and_who_may_read():
     assert d["clauses"][1]["text"].count("\n") == 1
 
 
+@pytest.mark.parametrize("said,scope", [("All staff", None), ("Everyone", None), ("Finance and IT only", ["Finance", "IT"]), ("All staff in the Sales department", ["Sales"]), ("All staff who drive a company van", []), ("Staff with customer contact", [])])
+def test_who_may_read_is_never_guessed(said, scope):
+    """"All staff who drive a van" must not become the name of a department (then nobody could read it), and not everybody either."""
+    assert regulation.parse(f"Van Policy\nOwner: Fleet\nEffective from: 1 April 2026\nAudience: {said}\n\n1. Purpose\n1.1 This policy is about vans.\n")["scope"] == scope
+
+
 def test_headings_that_are_questions_or_have_a_verb():
     """British guides head their sections "Who pays" and "If you cannot answer". They must not end up in the text of the clause before."""
     d = regulation.parse("Purchasing Guide\nOwner: Finance\nEffective from: 1 April 2026\n\n1. Purpose\n1.1 This guide is for all staff.\n2. Who can approve a purchase\n2.1 Your line manager can approve up to £500.\n"
