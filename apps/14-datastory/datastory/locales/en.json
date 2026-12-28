@@ -535,7 +535,7 @@
  "read.fix.section": "The table has parts that cannot be added up, such as income and spending. Only “{example}” is used.",
  "page.fixed.section": "only one part of the table used",
  "story.spike.after.far": "One step later, {on_next}, the figure was {v}.",
- "check.claim": "\\b(?:highest|lowest|best|worst|biggest|largest|smallest|strongest|weakest|busiest|quietest|fewest|(?:a|the|new|all-time) record|record (?:high|low|year|month|figure|level)|unprecedented|for the first time|first ever|ever|never|always|every (?:year|month|quarter|week|day)|only|sole|alone|nobody|none|all (?:other|the other)|steady|steadily|continuous(?:ly)?|consistently|most of)\\b",
+ "check.claim": "\\b(?:(?:highest|lowest|biggest|largest|smallest)(?: \\w+)? (?:recorded|ever|on record|of all time|in history)|highest|lowest|best|worst|biggest|largest|smallest|strongest|weakest|busiest|quietest|fewest|(?:a|the|new|all-time) record|record (?:high|low|year|month|figure|level)|unprecedented|for the first time|first ever|ever|never|always|every (?:year|month|quarter|week|day)|only|sole|alone|nobody|none|all (?:other|the other)|steady|steadily|continuous(?:ly)?|consistently|most of)\\b",
  "drop.claim": "It claims more than the program found (\"{text}\").",
  "story.quote": "“{text}”",
  "why.top": " is not right: in the table it is {whose}.",

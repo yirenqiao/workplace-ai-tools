@@ -645,6 +645,7 @@ def test_ai_never_touches_what_a_person_wrote(client, monkeypatch):
     (lambda n, x: "Over the years, the visitors came and went as they liked." if n == 1 else x, "It lost the number"),
     (lambda n, x: re.sub(r"\bfell\b", "rose", x), "direction"),
     (lambda n, x: x.rstrip(".") + ", the biggest change ever.", "claims more than the program found"),
+    (lambda n, x: x.replace("the highest of all", "the highest figure recorded"), "claims more than the program found"),
     (lambda n, x: x + " 数字です。", "another language"), (lambda n, x: re.sub(r"(\d,\d{3})\b", r"\1 orders", x), "what was counted"), (lambda n, x: x.replace("1.6 times that figure", "1.6 times higher"), "two ways"), (lambda n, x: x.replace("2025/26", "2024/25"), "another time"), (lambda n, x: x.rstrip(".") + ", also at Town Museum.", "which this passage is not about"), (lambda n, x: x.replace("visitors totalled", "visitors at Harbour Market totalled").replace("Visitors totalled", "Visitors at Harbour Market totalled"), "The table gives")])
 def test_what_the_ai_may_not_do(client, monkeypatch, make, why):
     story = start(client)
