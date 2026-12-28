@@ -1,0 +1,359 @@
+{
+ "conflicts": [
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "3.3"
+   },
+   "b": {
+    "doc": "Housekeeping Guide",
+    "clause": "2.1"
+   },
+   "topic": "time by which guests have to leave their unit on the last day",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "5.1"
+   },
+   "b": {
+    "doc": "Pool and Leisure Operating Procedure",
+    "clause": "3.5"
+   },
+   "topic": "how long and where things left behind in the pool building are kept",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Refunds, Discounts and Goodwill Policy",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Food and Bar Service Guide",
+    "clause": "3.4"
+   },
+   "topic": "who may take how much off a bill as goodwill without asking",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "2.1"
+   },
+   "b": {
+    "doc": "Food and Bar Service Guide",
+    "clause": "1.1"
+   },
+   "topic": "how long in advance the shifts of kitchen and bar staff are published",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Pool and Leisure Operating Procedure",
+    "clause": "2.1"
+   },
+   "b": {
+    "doc": "Site Maintenance and Contractors Policy",
+    "clause": "4.1"
+   },
+   "topic": "how often chlorine and pH of the pool water are measured by hand",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Safeguarding and Children's Activities Policy",
+    "clause": "2.5"
+   },
+   "b": {
+    "doc": "Data Protection, CCTV and Communications Policy",
+    "clause": "3.4"
+   },
+   "topic": "whether written consent is needed for photos of children at events",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Site Maintenance and Contractors Policy",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Safeguarding and Children's Activities Policy",
+    "clause": "3.1"
+   },
+   "topic": "whether contractors may move about the park without an escort",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Housekeeping Guide",
+    "clause": "1.2"
+   },
+   "b": {
+    "doc": "Site Maintenance and Contractors Policy",
+    "clause": "2.1"
+   },
+   "topic": "whether a master key may be kept overnight or goes back after each shift",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "Pool and Leisure Operating Procedure",
+    "clause": "3.2"
+   },
+   "topic": "whether the family of team members use the pool free of charge",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Refunds, Discounts and Goodwill Policy",
+    "clause": "4.1"
+   },
+   "topic": "whether guests receive a voucher or their money back for lost nights",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Housekeeping Guide",
+    "clause": "2.4"
+   },
+   "b": {
+    "doc": "Refunds, Discounts and Goodwill Policy",
+    "clause": "5.1"
+   },
+   "topic": "whether guests pay for broken crockery, glasses and lamps",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "5.3"
+   },
+   "b": {
+    "doc": "Data Protection, CCTV and Communications Policy",
+    "clause": "2.3"
+   },
+   "topic": "whether the duty manager and the person affected may look at camera recordings after a theft",
+   "number": false
+  }
+ ],
+ "near_misses": [
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "2.2"
+   },
+   "b": {
+    "doc": "Pool and Leisure Operating Procedure",
+    "clause": "1.3"
+   },
+   "why": "One is the unpaid break in a shift, the other the change of task for lifeguards, which is working time."
+  },
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Pool and Leisure Operating Procedure",
+    "clause": "1.2"
+   },
+   "why": "Badges are worn, except at the poolside, where the name is on the shirt; the handbook states this exception."
+  },
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Food and Bar Service Guide",
+    "clause": "2.3"
+   },
+   "why": "The staff meal is freshly cooked; what staff may not eat are the leftovers from the buffet."
+  },
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "4.3"
+   },
+   "b": {
+    "doc": "Refunds, Discounts and Goodwill Policy",
+    "clause": "3.1"
+   },
+   "why": "20% is the staff rate for employees' own holidays, 10% what reception may give to guests."
+  },
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "5.2"
+   },
+   "b": {
+    "doc": "Safeguarding and Children's Activities Policy",
+    "clause": "2.4"
+   },
+   "why": "The same rule in other words: no private phones while working."
+  },
+  {
+   "a": {
+    "doc": "Team Handbook",
+    "clause": "6.1"
+   },
+   "b": {
+    "doc": "Food and Bar Service Guide",
+    "clause": "1.3"
+   },
+   "why": "Two hours is the time for ringing in sick, 48 hours how long to stay away after a stomach illness."
+  },
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "1.2"
+   },
+   "b": {
+    "doc": "Data Protection, CCTV and Communications Policy",
+    "clause": "3.2"
+   },
+   "why": "24 hours is for e-mails about bookings, three working days for replies to online reviews."
+  },
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "2.2"
+   },
+   "b": {
+    "doc": "Food and Bar Service Guide",
+    "clause": "3.1"
+   },
+   "why": "21 is the minimum age for making a booking, 25 the apparent age below which proof of age is asked for."
+  },
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "2.3"
+   },
+   "b": {
+    "doc": "Food and Bar Service Guide",
+    "clause": "3.2"
+   },
+   "why": "Dogs are not allowed inside the restaurant in either document; the terrace is outside."
+  },
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Housekeeping Guide",
+    "clause": "2.6"
+   },
+   "why": "Units are released by 15:30 so that guests can move in from 16:00."
+  },
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Food and Bar Service Guide",
+    "clause": "3.5"
+   },
+   "why": "The quiet from 22:00 is for outdoors; the terrace closes then, and the bar is open until 23:00 indoors only."
+  },
+  {
+   "a": {
+    "doc": "Front Desk and Bookings Procedure",
+    "clause": "1.3"
+   },
+   "b": {
+    "doc": "Data Protection, CCTV and Communications Policy",
+    "clause": "1.3"
+   },
+   "why": "The same rule in other words: callers do not learn whether somebody is a guest."
+  },
+  {
+   "a": {
+    "doc": "Housekeeping Guide",
+    "clause": "3.3"
+   },
+   "b": {
+    "doc": "Food and Bar Service Guide",
+    "clause": "3.3"
+   },
+   "why": "Money left in a unit belongs to the cleaner; the shared pot is for tips in the restaurant and bar."
+  },
+  {
+   "a": {
+    "doc": "Housekeeping Guide",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "Site Maintenance and Contractors Policy",
+    "clause": "1.1"
+   },
+   "why": "The same rule in other words: faults through the app, a phone call only in case of danger."
+  },
+  {
+   "a": {
+    "doc": "Housekeeping Guide",
+    "clause": "2.5"
+   },
+   "b": {
+    "doc": "Site Maintenance and Contractors Policy",
+    "clause": "5.3"
+   },
+   "why": "A quick look at each changeover by Housekeeping and the monthly check by Estates exist side by side."
+  },
+  {
+   "a": {
+    "doc": "Housekeeping Guide",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Site Maintenance and Contractors Policy",
+    "clause": "2.2"
+   },
+   "why": "One is about cleaners during a stay, the other about repairs arranged with the guest beforehand."
+  },
+  {
+   "a": {
+    "doc": "Pool and Leisure Operating Procedure",
+    "clause": "5.1"
+   },
+   "b": {
+    "doc": "Site Maintenance and Contractors Policy",
+    "clause": "5.1"
+   },
+   "why": "The pool showers are run every morning, the taps in empty units once a week."
+  },
+  {
+   "a": {
+    "doc": "Pool and Leisure Operating Procedure",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Safeguarding and Children's Activities Policy",
+    "clause": "2.3"
+   },
+   "why": "Under-8s need someone with them in the water; the children's club takes children from five without parents."
+  },
+  {
+   "a": {
+    "doc": "Safeguarding and Children's Activities Policy",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Data Protection, CCTV and Communications Policy",
+    "clause": "1.2"
+   },
+   "why": "Safeguarding notes are kept much longer, and the data protection policy excepts them from its periods."
+  }
+ ]
+}
