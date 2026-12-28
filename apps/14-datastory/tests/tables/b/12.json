@@ -1,0 +1,191 @@
+{
+ "file": "12.xlsx",
+ "lang": "zh",
+ "sheet": "客流",
+ "stories": [
+  {
+   "type": "driver",
+   "subject": "湿地公园",
+   "other": null,
+   "measure": "入园人数（人次）",
+   "period": "2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "The wetland park's growth explains the whole increase of the total."
+  },
+  {
+   "type": "overtake",
+   "subject": "湿地公园",
+   "other": "动物园",
+   "measure": "入园人数（人次）",
+   "period": "2024-01",
+   "direction": "up",
+   "importance": 1,
+   "note": "The wetland park passed the zoo in January 2024 and became first."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "梅园",
+   "other": null,
+   "measure": "入园人数（人次）",
+   "period": "2024-02",
+   "direction": "up",
+   "importance": 1,
+   "note": "The plum garden tripled in February 2024 only."
+  },
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": "入园人数（人次）",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "April and October are the high months in both years."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "2024年五座公园共接待游客254.3万人次，比2023年增长7.9%。",
+   "numbers": [
+    {
+     "written": "254.3万人次",
+     "ok": true
+    },
+    {
+     "written": "7.9%",
+     "ok": true
+    }
+   ],
+   "note": "year sums"
+  },
+  {
+   "text": "2024年湿地公园的入园人数为554,913人次。",
+   "numbers": [
+    {
+     "written": "554,913人次",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2023; '554,913人次' is wrong (period); correct: 807,188人次"
+  },
+  {
+   "text": "动物园的入园人数从2023年的72.6万人次降至2024年的61.5万人次。",
+   "numbers": [
+    {
+     "written": "72.6万人次",
+     "ok": true
+    },
+    {
+     "written": "61.5万人次",
+     "ok": true
+    }
+   ],
+   "note": "sums"
+  },
+  {
+   "text": "2024年动物园的入园人数比上年增长了15.3%。",
+   "numbers": [
+    {
+     "written": "15.3%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '15.3%' is wrong (direction); correct: 15.3% decrease"
+  },
+  {
+   "text": "梅园2024年2月的入园人数为47,735人次，是2023年2月的3.1倍。",
+   "numbers": [
+    {
+     "written": "47,735人次",
+     "ok": true
+    },
+    {
+     "written": "3.1倍",
+     "ok": true
+    }
+   ],
+   "note": "same month last year"
+  },
+  {
+   "text": "2024年植物园的入园人数为354,079人次。",
+   "numbers": [
+    {
+     "written": "354,079人次",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 体育公园; '354,079人次' is wrong (subject); correct: 537,344人次"
+  },
+  {
+   "text": "2024年10月五座公园的入园人数合计为319,794人次，占全年的17.4%。",
+   "numbers": [
+    {
+     "written": "319,794人次",
+     "ok": true
+    },
+    {
+     "written": "17.4%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of the year; '17.4%' is wrong (value); correct: 12.6%"
+  },
+  {
+   "text": "湿地公园占2024年入园总人数的约3成。",
+   "numbers": [
+    {
+     "written": "3成",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "2024年五座公园的停车收入合计为10,052.1万元。",
+   "numbers": [
+    {
+     "written": "10,052.1万元",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '10,052.1万元' is wrong (unit); correct: 1,005.2万元"
+  },
+  {
+   "text": "2024年体育公园平均每月接待29,507人次。",
+   "numbers": [
+    {
+     "written": "29,507人次",
+     "ok": true
+    }
+   ],
+   "note": "/12"
+  },
+  {
+   "text": "2024年湿地公园的入园人数比动物园多192,028人次。",
+   "numbers": [
+    {
+     "written": "192,028人次",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "2023年10月五座公园的入园人数合计为302,643人次。",
+   "numbers": [
+    {
+     "written": "302,643人次",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '302,643人次' is wrong (value); correct: 302,634人次"
+  }
+ ]
+}

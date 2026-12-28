@@ -1,0 +1,195 @@
+{
+ "file": "04.xlsx",
+ "lang": "ja",
+ "sheet": "収穫量",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "収穫量",
+   "period": "2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "The total harvest fell between 2014 and 2024."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "りんご",
+   "other": null,
+   "measure": "収穫量",
+   "period": "2021",
+   "direction": "down",
+   "importance": 1,
+   "note": "The apple harvest halved in 2021 only (one-off dip)."
+  },
+  {
+   "type": "opposite",
+   "subject": "ぶどう",
+   "other": null,
+   "measure": "収穫量",
+   "period": "2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Grapes nearly doubled while every larger fruit fell."
+  },
+  {
+   "type": "overtake",
+   "subject": "ぶどう",
+   "other": "桃",
+   "measure": "収穫量",
+   "period": "2020",
+   "direction": "up",
+   "importance": 2,
+   "note": "Grapes passed peaches in 2020."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "りんごの収穫量は令和3年産で2,405トンと、前年産より49.3%少なかった。",
+   "numbers": [
+    {
+     "written": "2,405トン",
+     "ok": true
+    },
+    {
+     "written": "49.3%",
+     "ok": true
+    }
+   ],
+   "note": "yoy"
+  },
+  {
+   "text": "令和6年産の収穫量は、全品目の合計で8,173トンだった。平成26年産からは11.6%減っている。",
+   "numbers": [
+    {
+     "written": "8,173トン",
+     "ok": true
+    },
+    {
+     "written": "11.6%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "totals; '11.6%' is wrong (value); correct: 20.6%"
+  },
+  {
+   "text": "ぶどうは平成26年産の1,013トンから、令和6年産には1,882トンまで増えた。",
+   "numbers": [
+    {
+     "written": "1,013トン",
+     "ok": true
+    },
+    {
+     "written": "1,882トン",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "桃の令和6年産の収穫量は741トンで、ぶどうより少ない。",
+   "numbers": [
+    {
+     "written": "741トン",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 梨; '741トン' is wrong (subject); correct: 1,359トン"
+  },
+  {
+   "text": "令和4年産のりんごの収穫量は2,405トンだった。",
+   "numbers": [
+    {
+     "written": "2,405トン",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2021; '2,405トン' is wrong (period); correct: 4,491トン"
+  },
+  {
+   "text": "令和6年産でりんごは合計の48.4%を占め、品目別で1位である。",
+   "numbers": [
+    {
+     "written": "48.4%",
+     "ok": true
+    },
+    {
+     "written": "1位",
+     "ok": true
+    }
+   ],
+   "note": "share and rank"
+  },
+  {
+   "text": "梨の収穫量は平成26年産から令和6年産までに44.3%増えた。",
+   "numbers": [
+    {
+     "written": "44.3%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '44.3%' is wrong (direction); correct: 44.3% decrease"
+  },
+  {
+   "text": "令和6年産のぶどうの収穫量は、桃の1.4倍に当たる。",
+   "numbers": [
+    {
+     "written": "1.4倍",
+     "ok": true
+    }
+   ],
+   "note": "ratio"
+  },
+  {
+   "text": "令和6年産のさくらんぼの収穫量は236トンで、令和5年産との差は35トンだった。",
+   "numbers": [
+    {
+     "written": "236トン",
+     "ok": true
+    },
+    {
+     "written": "35トン",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "difference; '35トン' is wrong (value); correct: 4トン"
+  },
+  {
+   "text": "平成26年産の合計は約10万トンだった。",
+   "numbers": [
+    {
+     "written": "10万トン",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "千 and 万 mixed up; '10万トン' is wrong (unit); correct: 1.0万トン"
+  },
+  {
+   "text": "桃の収穫量は平成26年産から令和6年産までに365トン減った。",
+   "numbers": [
+    {
+     "written": "365トン",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "平成26年産から令和6年産までのさくらんぼの収穫量は、平均すると238トンである。",
+   "numbers": [
+    {
+     "written": "238トン",
+     "ok": true
+    }
+   ],
+   "note": "mean over 11 years"
+  }
+ ]
+}

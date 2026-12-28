@@ -1,0 +1,30 @@
+product,edition,version,end,source
+Windows 11,Pro,26H2,2028-10-10,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 11,Enterprise,26H2,2029-10-09,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 11,Pro,26H1,2028-03-14,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 11,Enterprise,26H1,2029-03-13,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 11,Pro,25H2,2027-10-12,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 11,Enterprise,25H2,2028-10-10,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 11,Pro,24H2,2026-10-13,https://learn.microsoft.com/lifecycle/products/windows-11-home-and-pro
+Windows 11,Enterprise,24H2,2027-10-12,https://learn.microsoft.com/lifecycle/products/windows-11-enterprise-and-education
+Windows 11,Pro,23H2,2025-11-11,https://learn.microsoft.com/lifecycle/products/windows-11-home-and-pro
+Windows 11,Enterprise,23H2,2026-11-10,https://learn.microsoft.com/lifecycle/products/windows-11-enterprise-and-education
+Windows 11,Pro,22H2,2024-10-08,https://learn.microsoft.com/lifecycle/products/windows-11-home-and-pro
+Windows 11,Enterprise,22H2,2025-10-14,https://learn.microsoft.com/lifecycle/products/windows-11-enterprise-and-education
+Windows 11,Pro,21H2,2023-10-10,https://learn.microsoft.com/lifecycle/products/windows-11-home-and-pro
+Windows 11,Enterprise,21H2,2024-10-08,https://learn.microsoft.com/lifecycle/products/windows-11-enterprise-and-education
+Windows 11,,LTSC 2024,2029-10-09,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 10,,22H2,2025-10-14,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 10,,LTSC 2021,2027-01-12,https://learn.microsoft.com/lifecycle/products/windows-10-enterprise-ltsc-2021
+Windows 10,,LTSC 2019,2029-01-09,https://learn.microsoft.com/windows/release-health/supported-versions-windows-client
+Windows 8.1,,,2023-01-10,https://learn.microsoft.com/lifecycle/products/windows-81
+Windows Server 2012 R2,,,2023-10-10,https://learn.microsoft.com/lifecycle/products/windows-server-2012-r2
+Windows Server 2012,,,2023-10-10,https://learn.microsoft.com/lifecycle/products/windows-server-2012
+Windows Server 2016,,,2027-01-12,https://learn.microsoft.com/lifecycle/products/windows-server-2016
+Windows Server 2019,,,2029-01-09,https://learn.microsoft.com/lifecycle/products/windows-server-2019
+Windows Server 2022,,,2031-10-14,https://learn.microsoft.com/lifecycle/products/windows-server-2022
+Windows Server 2025,,,2034-11-14,https://learn.microsoft.com/lifecycle/products/windows-server-2025
+Office 2016,,,2025-10-14,https://learn.microsoft.com/lifecycle/products/microsoft-office-2016
+Office 2019,,,2025-10-14,https://learn.microsoft.com/lifecycle/products/microsoft-office-2019
+Office 2021,,,2026-10-13,https://learn.microsoft.com/lifecycle/products/office-ltsc-2021
+Office 2024,,,2029-10-09,https://learn.microsoft.com/lifecycle/products/office-ltsc-2024

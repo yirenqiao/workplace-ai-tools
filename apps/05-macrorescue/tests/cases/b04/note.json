@@ -1,0 +1,14 @@
+{
+  "entry": "BangoFuri",
+  "topic": "連番（月ごと）",
+  "lines": 16,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "type-declaration characters",
+    "ActiveCell/Offset/Activate",
+    "Do While",
+    "Format to string written into General and Text cells"
+  ]
+}

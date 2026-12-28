@@ -1,0 +1,16 @@
+{
+  "entry": "経費仕分け",
+  "topic": "経費の仕分け",
+  "lines": 54,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "2-D array from range",
+    "InStr",
+    "StrConv vbWide",
+    "Exit For",
+    "ElseIf",
+    "Interior.Color"
+  ]
+}

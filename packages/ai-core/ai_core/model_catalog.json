@@ -1,0 +1,187 @@
+{
+ "checked": "2026-12-22",
+ "models": [
+  {
+   "id": "qwen3.5-2b",
+   "label": "Qwen3.5 2B",
+   "repo": "unsloth/Qwen3.5-2B-GGUF",
+   "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+   "base": "Qwen/Qwen3.5-2B",
+   "license": "apache-2.0",
+   "license_base": "apache-2.0",
+   "license_url": "https://huggingface.co/Qwen/Qwen3.5-2B",
+   "files": [
+    {
+     "name": "Qwen3.5-2B-Q4_K_M.gguf",
+     "size": 1280835840,
+     "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+    }
+   ],
+   "size": 1280835840,
+   "active_share": 1.0,
+   "rank": 1,
+   "use": "fast"
+  },
+  {
+   "id": "qwen3.5-4b",
+   "label": "Qwen3.5 4B",
+   "repo": "unsloth/Qwen3.5-4B-GGUF",
+   "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+   "base": "Qwen/Qwen3.5-4B",
+   "license": "apache-2.0",
+   "license_base": "apache-2.0",
+   "license_url": "https://huggingface.co/Qwen/Qwen3.5-4B",
+   "files": [
+    {
+     "name": "Qwen3.5-4B-Q4_K_M.gguf",
+     "size": 2740937888,
+     "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    }
+   ],
+   "size": 2740937888,
+   "active_share": 1.0,
+   "rank": 2,
+   "use": "fast"
+  },
+  {
+   "id": "qwen3.5-9b",
+   "label": "Qwen3.5 9B",
+   "repo": "unsloth/Qwen3.5-9B-GGUF",
+   "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+   "base": "Qwen/Qwen3.5-9B",
+   "license": "apache-2.0",
+   "license_base": "apache-2.0",
+   "license_url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+   "files": [
+    {
+     "name": "Qwen3.5-9B-Q4_K_M.gguf",
+     "size": 5680522464,
+     "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    }
+   ],
+   "size": 5680522464,
+   "active_share": 1.0,
+   "rank": 3,
+   "use": "fast"
+  },
+  {
+   "id": "gemma-4-12b",
+   "label": "Gemma 4 12B",
+   "repo": "unsloth/gemma-4-12b-it-GGUF",
+   "revision": "fc034cfff751157913579611efad8462ac1be606",
+   "base": "google/gemma-4-12B-it",
+   "license": "apache-2.0",
+   "license_base": "apache-2.0",
+   "license_url": "https://huggingface.co/google/gemma-4-12B-it",
+   "files": [
+    {
+     "name": "gemma-4-12b-it-Q4_K_M.gguf",
+     "size": 7121861440,
+     "sha256": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42"
+    }
+   ],
+   "size": 7121861440,
+   "active_share": 1.0,
+   "rank": 4,
+   "use": "fast"
+  },
+  {
+   "id": "gemma-4-26b-a4b",
+   "label": "Gemma 4 26B (MoE)",
+   "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+   "base": "google/gemma-4-26B-A4B-it",
+   "license": "apache-2.0",
+   "license_base": "apache-2.0",
+   "license_url": "https://huggingface.co/google/gemma-4-26B-A4B-it",
+   "files": [
+    {
+     "name": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+     "size": 16947541728,
+     "sha256": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
+    }
+   ],
+   "size": 16947541728,
+   "active_share": 0.2,
+   "rank": 5,
+   "use": "both"
+  },
+  {
+   "id": "qwen3.8-27b",
+   "label": "Qwen3.8 27B",
+   "repo": "unsloth/Qwen3.8-27B-GGUF",
+   "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+   "base": "Qwen/Qwen3.8-27B",
+   "license": "apache-2.0",
+   "license_base": "apache-2.0",
+   "license_url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+   "files": [
+    {
+     "name": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+     "size": 16564259744,
+     "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+    }
+   ],
+   "size": 16564259744,
+   "active_share": 1.0,
+   "rank": 6,
+   "use": "fast"
+  },
+  {
+   "id": "qwen4-35b-a3b",
+   "label": "Qwen4 35B (MoE)",
+   "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+   "revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+   "base": "Qwen/Qwen4-35B-A3B",
+   "license": "apache-2.0",
+   "license_base": "apache-2.0",
+   "license_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+   "files": [
+    {
+     "name": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "size": 10948032,
+     "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+     "name": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+     "size": 27989660224,
+     "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+     "name": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+     "size": 4897230240,
+     "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    }
+   ],
+   "size": 32897838496,
+   "active_share": 0.12,
+   "rank": 7,
+   "use": "both"
+  }
+ ],
+ "search_models": [
+  {
+   "id": "embeddinggemma-2",
+   "label": "EmbeddingGemma 2",
+   "repo": "ggml-org/embeddinggemma-2-GGUF",
+   "revision": "6ea3e3a309d12a4779cfda98b8c19800d2d5da71",
+   "base": "google/embeddinggemma-2",
+   "license": "apache-2.0",
+   "license_base": "apache-2.0",
+   "license_url": "https://huggingface.co/google/embeddinggemma-2",
+   "files": [
+    {
+     "name": "embeddinggemma-2-Q8_0.gguf",
+     "size": 309855456,
+     "sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135"
+    }
+   ],
+   "size": 309855456,
+   "use": "search",
+   "query": "task: search result | query: {text}",
+   "document": "title: {title} | text: {text}",
+   "pair": "task: sentence similarity | query: {text}",
+   "dims": 256
+  }
+ ]
+}

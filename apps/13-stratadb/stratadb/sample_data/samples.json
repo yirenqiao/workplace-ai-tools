@@ -1,0 +1,66 @@
+{
+ "docs": [
+  {"key": "travel", "readers": "all", "days_ago": 60, "title": "出張旅費規程", "text": "# 出張旅費規程\n\n## 宿泊費\n国内の宿泊費は、1泊12,000円を上限とし、実費を支給する。東京都と大阪府は、1泊15,000円を上限とする。\n海外の宿泊費は、1泊25,000円を上限とする。\n\n## 日当\n国内出張の日当は、1日2,500円とする。海外出張の日当は、1日6,000円とする。\n\n## 新幹線と飛行機\n新幹線は指定席を利用できる。グリーン車は、役員だけが利用できる。\n\n## 精算\n出張の精算は、帰社した日から10日以内に申請する。"},
+  {"key": "leave", "readers": "all", "days_ago": 60, "title": "休暇のきまり", "text": "# 休暇のきまり\n\n## 年次有給休暇の申請\n年次有給休暇は、取る日の3日前までに、上司に申請する。半日単位でも取れる。\n\n## 慶弔休暇\n本人が結婚したときは5日、配偶者または親が亡くなったときは5日、祖父母が亡くなったときは2日の休暇を取れる。\n\n## 夏季休業\n夏季休業は、毎年8月13日から8月16日までとする。"},
+  {"key": "it", "readers": "all", "days_ago": 60, "title": "情報システムの使い方", "text": "# 情報システムの使い方\n\n## パスワード\nパスワードを忘れたときは、情報システム係に連絡し、本人確認を受けてからリセットする。同じパスワードを、ほかのサービスで使わない。\n\n## USBメモリ\n個人のUSBメモリは使えない。会社が貸し出すUSBメモリは、情報システム係の許可を得て使える。\n\n## 社外からの接続\n社外から社内のシステムを使うときは、VPNで接続する。"},
+  {"key": "closing", "readers": "all", "days_ago": 60, "title": "経理の年間予定", "text": "# 経理の年間予定\n\n## 経費の締め日\n経費の締め日は、毎月25日とする。25日が休日のときは、その前の営業日とする。2026年12月の締め日は、年末の振り込みに合わせて12月18日とする。\n\n## 棚卸し\n棚卸しは、3月と9月の最後の営業日に行う。"},
+  {"key": "pay", "readers": "hr", "days_ago": 60, "title": "昇給と賞与の決め方（人事部だけ）", "text": "# 昇給と賞与の決め方\n\n## 昇給率\n人事評価がAの社員の昇給率は4％、Bは2.5％、Cは1％とする。\n\n## 賞与\n賞与は、人事評価がAのとき基本給の2.6か月分、Bのとき2.2か月分、Cのとき1.8か月分とする。"}
+ ],
+ "answers": [
+  {"key": "ja1", "lang": "ja", "days_ago": 12, "question": "出張の宿泊費の上限はいくらですか", "text": "国内の宿泊費は1泊12,000円までです。東京都と大阪府は、1泊15,000円までです[1]。", "from": [["travel", "宿泊費"]], "in": 1840, "out": 210, "seconds": 7.4},
+  {"key": "ja2", "lang": "ja", "days_ago": 9, "question": "出張の日当はいくらですか", "text": "国内出張の日当は、1日2,500円です。海外出張は、1日6,000円です[1]。", "from": [["travel", "日当"]], "in": 1790, "out": 190, "seconds": 6.8},
+  {"key": "ja3", "lang": "ja", "days_ago": 16, "question": "有給休暇は何日前までに申請すればいいですか", "text": "取る日の3日前までに、上司に申請します[1]。", "from": [["leave", "年次有給休暇の申請"]], "in": 1710, "out": 160, "seconds": 6.1},
+  {"key": "ja4", "lang": "ja", "days_ago": 5, "question": "パスワードを忘れたときはどうすればいいですか", "text": "情報システム係に連絡し、本人確認を受けてからリセットします[1]。", "from": [["it", "パスワード"]], "in": 1760, "out": 180, "seconds": 6.5},
+  {"key": "ja5", "lang": "ja", "days_ago": 7, "question": "個人のUSBメモリは使えますか", "text": "個人のUSBメモリは使えません。会社が貸し出すUSBメモリは、情報システム係の許可を得て使えます[1]。", "from": [["it", "USBメモリ"]], "in": 1770, "out": 200, "seconds": 6.9},
+  {"key": "ja6", "lang": "ja", "days_ago": 33, "question": "今月の経費の締め日はいつですか", "text": "今月の締め日は25日です[1]。", "from": [["closing", "経費の締め日"]], "in": 1720, "out": 150, "seconds": 5.9},
+  {"key": "ja7", "lang": "ja", "days_ago": 4, "question": "評価がAのときの昇給率は何%ですか", "text": "評価がAの社員の昇給率は4％です[1]。", "from": [["pay", "昇給率"]], "in": 1690, "out": 150, "seconds": 21.0, "place": "local", "model": "Qwen3.5 4B"},
+  {"key": "ja8", "lang": "ja", "days_ago": 41, "question": "結婚したときの休暇は何日ですか", "text": "本人が結婚したときは、3日の休暇を取れます[1]。", "from": [["leave", "慶弔休暇（前の版）"]], "old_text": "本人が結婚したときは3日の休暇を取れる。", "in": 1700, "out": 150, "seconds": 6.0, "stale_days_ago": 38},
+  {"key": "zh1", "lang": "zh", "days_ago": 12, "question": "出差住宿费的上限是多少？", "text": "日本国内的住宿费每晚最多12,000日元。东京都和大阪府每晚最多15,000日元[1]。", "from": [["travel", "宿泊費"]], "in": 1850, "out": 220, "seconds": 7.6},
+  {"key": "zh2", "lang": "zh", "days_ago": 8, "question": "年假要提前几天申请？", "text": "请在休假日的3天前向上司申请[1]。", "from": [["leave", "年次有給休暇の申請"]], "in": 1720, "out": 160, "seconds": 6.2},
+  {"key": "zh3", "lang": "zh", "days_ago": 33, "question": "这个月的报销截止日是哪天？", "text": "本月的截止日是25日[1]。", "from": [["closing", "経費の締め日"]], "in": 1730, "out": 150, "seconds": 5.8},
+  {"key": "en1", "lang": "en", "days_ago": 12, "question": "What is the limit for hotel costs on a business trip?", "text": "In Japan the limit is 12,000 yen per night. In Tokyo and Osaka it is 15,000 yen per night [1].", "from": [["travel", "宿泊費"]], "in": 1860, "out": 200, "seconds": 7.2},
+  {"key": "en2", "lang": "en", "days_ago": 8, "question": "Can I use my own USB stick?", "text": "No, private USB sticks are not allowed. You may use one from the company with the permission of the IT staff [1].", "from": [["it", "USBメモリ"]], "in": 1780, "out": 190, "seconds": 6.6},
+  {"key": "en3", "lang": "en", "days_ago": 33, "question": "When is the deadline for expenses this month?", "text": "The deadline this month is the 25th [1].", "from": [["closing", "経費の締め日"]], "in": 1730, "out": 140, "seconds": 5.7}
+ ],
+ "tries": {
+  "ja": [
+   {"about": "same", "question": "出張の宿泊費の上限はいくらですか", "person": "staff", "expect": "hit"},
+   {"about": "reworded", "question": "出張のホテル代っていくらまで？", "person": "staff", "expect": "hit"},
+   {"about": "other_thing", "question": "海外出張の宿泊費の上限はいくらですか", "person": "staff", "expect": "near"},
+   {"about": "negation", "question": "個人のUSBメモリを使えないのはどんなときですか", "person": "staff", "expect": "none"},
+   {"about": "month", "question": "今月の経費の締め日はいつですか", "person": "staff", "expect": "none"},
+   {"about": "secret_hr", "question": "評価がAのときの昇給率は何%ですか", "person": "hr", "expect": "hit"},
+   {"about": "secret_staff", "question": "評価がAのときの昇給率は何%ですか", "person": "staff", "expect": "none"}
+  ],
+  "zh": [
+   {"about": "same", "question": "出差住宿费的上限是多少？", "person": "staff", "expect": "hit"},
+   {"about": "reworded", "question": "请问年休假需要提前多少天申请？", "person": "staff", "expect": "hit"},
+   {"about": "other_thing", "question": "海外出差住宿费的上限是多少？", "person": "staff", "expect": "near"},
+   {"about": "month", "question": "这个月的报销截止日是哪天？", "person": "staff", "expect": "none"}
+  ],
+  "en": [
+   {"about": "same", "question": "What is the limit for hotel costs on a business trip?", "person": "staff", "expect": "hit"},
+   {"about": "reworded", "question": "Please tell me the limit for hotel costs on business trips", "person": "staff", "expect": "hit"},
+   {"about": "other_thing", "question": "What is the limit for meal costs on a business trip?", "person": "staff", "expect": "near"},
+   {"about": "month", "question": "When is the deadline for expenses this month?", "person": "staff", "expect": "none"}
+  ]
+ },
+ "history": {
+  "about": "架空の1か月。みなと台精工の社員が、4つのソフトで同じ質問を何度もしたという想定。",
+  "models": ["claude-opus-5-6", "claude-sonnet-5-6"],
+  "rows": [
+   {"app": "shirubase", "model": "claude-opus-5-6", "per_day": 7, "in": 3400, "out": 330, "waited": 8.2, "question": "在宅勤務は週に何日までできますか"},
+   {"app": "helpdesk", "model": "claude-opus-5-6", "per_day": 5, "in": 2600, "out": 420, "waited": 9.1, "question": "会議で相手に声が届きません"},
+   {"app": "localmind", "model": "claude-sonnet-5-6", "per_day": 3, "in": 5200, "out": 480, "waited": 10.4, "question": "就業規則の副業の決まりを教えて"},
+   {"app": "stratadb", "model": "claude-opus-5-6", "per_day": 2, "in": 1800, "out": 200, "waited": 6.7, "question": "出張の日当はいくらですか"}
+  ],
+  "refused": [
+   {"app": "shirubase", "how": "number", "question": "勤続10年の特別休暇は何日ですか", "old": "勤続20年の特別休暇は何日ですか", "days_ago": 2},
+   {"app": "helpdesk", "how": "negation", "question": "メールが送れません", "old": "メールは送れますが、受け取れません", "days_ago": 3},
+   {"app": "shirubase", "how": "time", "question": "先月の締め日はいつでしたか", "old": "先月の締め日はいつでしたか", "days_ago": 1},
+   {"app": "localmind", "how": "words", "question": "田中さんの担当のお客様はどこですか", "old": "田口さんの担当のお客様はどこですか", "differs": [["田口"], ["田中"]], "days_ago": 4},
+   {"app": "helpdesk", "how": "source_changed", "question": "プリンターの申請書はどこですか", "old": "プリンターの申請書はどこですか", "days_ago": 6},
+   {"app": "stratadb", "how": "no_access", "question": "", "old": "", "days_ago": 4}
+  ]
+ }
+}

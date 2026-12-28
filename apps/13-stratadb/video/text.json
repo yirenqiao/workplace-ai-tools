@@ -1,0 +1,20 @@
+{
+ "ja": {"p1": "同じ質問に、<br>毎回お金", "p2": "使うほど、API 代が増える。", "q1": "宿泊費はいくらまで？", "q2": "ホテル代の上限は？", "q3": "宿泊費の上限を教えて", "q4": "ホテル代、いくら出る？", "q5": "答えは、どれも同じ", "tag": "同じ質問に、二度お金を払わない",
+  "h3": "言い方が違っても、同じ質問なら返す", "h4": "似ているだけなら、答えない", "h5": "古くなった答えは、使わない", "fict": "画面の会社・記録は架空です",
+  "n0": "いつの答えか、もとの質問は何か", "n1": "「海外」が違う → 答えは出さず、人に聞く", "n2": "違う言葉・資料の更新・権限も確かめる", "n3": "先月の答え：25日", "n4": "今月の答え：18日（AIが資料を読み直した）",
+  "h6": "節約した料金を、式まで見せる", "est": "試算", "f1": "トークン", "f1n": "AIが読んだ量と書いた量", "f2": "単価", "f2n": "各社の公式の料金表", "f3": "為替", "f3n": "1ドル150円（仮）", "fs": "954円", "fsn": "架空の1か月、362回分", "f5": "社内のモデルの答えは0円で数えます。「聞き直す」を押した分は引きます。",
+  "c1": "記憶庫はPCの中", "c1n": "Rust で書いた自作のデータベース", "c2": "3つの言語", "c2n": "言語ファイルを足せば、ほかの言語も", "c3": "ほかのソフトとも", "c3n": "最初はすべて切ってあります",
+  "by": "実測：答えが違う質問 600のうち3つ（0.5%）に、古い答えを出しました。誤りは0ではありません。<br>個人開発（生成AIを使用）　音声 VOICEVOX:九州そら"},
+ "zh": {"p1": "同样的问题<br>每次都付钱", "p2": "用得越多，API 费用越高。", "q1": "住宿费最多多少？", "q2": "酒店费的上限是？", "q3": "请告诉我住宿费上限", "q4": "酒店能报多少钱？", "q5": "答案其实都一样", "tag": "同样的问题，不付两次钱",
+  "h3": "说法不同，同一个问题就直接给出", "h4": "只是相似，就不回答", "h5": "过时的回答不再使用", "fict": "画面中的公司与记录均为虚构",
+  "n0": "哪天的回答，原来的问题是什么", "n1": "「海外」不同 → 不给回答，请人确认", "n2": "还会核对词语、资料更新和权限", "n3": "上个月的回答：25日", "n4": "这个月的回答：18日（AI 重新阅读资料）",
+  "h6": "省下的费用，连公式都能看", "est": "估算", "f1": "token", "f1n": "AI 读取和写出的量", "f2": "单价", "f2n": "各公司官方价目表", "f3": "汇率", "f3n": "1美元150日元（假设）", "fs": "954日元", "fsn": "虚构的一个月，362次", "f5": "公司内部模型的回答按0计算。点击「重新提问」的次数会扣除。",
+  "c1": "记忆库在电脑里", "c1n": "用 Rust 自制的数据库", "c2": "三种语言", "c2n": "增加语言文件即可支持更多语言", "c3": "也能连接其他软件", "c3n": "默认全部关闭",
+  "by": "实测：600个答案不同的问题中，有3个（0.5%）给出了旧回答。错误不是0。<br>个人开发（使用生成式 AI）　语音 VOICEVOX:九州そら"},
+ "en": {"p1": "Same question,<br>paid every time", "p2": "More use, higher API bills.", "q1": "Hotel limit?", "q2": "How much for a hotel?", "q3": "Tell me the hotel limit", "q4": "What do we get for hotels?", "q5": "One answer fits them all", "tag": "Never pay twice for the same question",
+  "h3": "Same question in other words", "h4": "Only alike: no old answer", "h5": "Outdated answers are not used", "fict": "Company and records are fictional",
+  "n0": "When it was answered, and what was asked", "n1": "“Overseas” differs: no answer, a person decides", "n2": "Changed texts and rights are checked too", "n3": "Last month's answer: the 25th", "n4": "This month: the 18th (the AI read again)",
+  "h6": "Money saved, with its formula", "est": "Estimate", "f1": "Tokens", "f1n": "read and written by the AI", "f2": "Price", "f2n": "official price lists", "f3": "Rate", "f3n": "¥150 per dollar (assumed)", "fs": "¥954", "fsn": "an invented month, 362 uses", "f5": "Answers of the local model count as 0. Uses after which someone asked again are taken out.",
+  "c1": "Kept on this PC", "c1n": "My own database, written in Rust", "c2": "Three languages", "c2n": "One file adds another language", "c3": "Other apps too", "c3n": "All of them are off at first",
+  "by": "Measured: 3 of 600 questions that needed another answer (0.5%) got an old one. It is not zero.<br>A personal project made with generative AI.　Voice: VOICEVOX:九州そら"}
+}

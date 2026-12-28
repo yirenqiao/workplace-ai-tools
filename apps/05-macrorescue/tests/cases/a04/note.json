@@ -1,0 +1,14 @@
+{
+  "entry": "重複チェック",
+  "topic": "重複の色付け",
+  "lines": 14,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "For Each over range",
+    "WorksheetFunction.CountIf",
+    "RGB",
+    "Japanese variable names"
+  ]
+}

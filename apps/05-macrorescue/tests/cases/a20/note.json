@@ -1,0 +1,16 @@
+{
+  "entry": "支店売上取込",
+  "topic": "支店ブックの取り込み",
+  "lines": 89,
+  "today": "2026-12-22",
+  "external": true,
+  "dialogs": [],
+  "features": [
+    "Workbooks.Open from a network path",
+    "Dir",
+    "Function returning a count",
+    "On Error GoTo",
+    "block copy by .Value",
+    "Now"
+  ]
+}

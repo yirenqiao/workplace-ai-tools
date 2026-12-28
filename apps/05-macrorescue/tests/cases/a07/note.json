@@ -1,0 +1,19 @@
+{
+  "entry": "CSV出力",
+  "topic": "振込データのCSV保存",
+  "lines": 10,
+  "today": "2026-12-22",
+  "external": true,
+  "dialogs": [
+    {
+      "kind": "MsgBox",
+      "text": "保存しました\r\nC:\\keiri\\振込データ_20261222.csv"
+    }
+  ],
+  "features": [
+    "Sheet.Copy to new workbook",
+    "SaveAs xlCSV",
+    "DisplayAlerts",
+    "Format(Date)"
+  ]
+}

@@ -1,0 +1,4155 @@
+{
+"dev": {
+"d01": {
+"name": "PDFを契約書フォルダに移す",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "受信フォルダに入ってるPDFを全部「契約書」フォルダに移してください",
+"do": "move",
+"if": "always",
+"to": "契約書",
+"new_name": ""
+},
+{
+"q": "PDFじゃないものはそのままでお願いします",
+"do": "find",
+"if": "always",
+"folder": "受信",
+"names": "*.pdf",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "PDFじゃないものはそのままで",
+"do": "note",
+"if": "always",
+"text": "PDF以外のファイルは移動しませんでした。",
+"file": ""
+}
+],
+"cannot": []
+},
+"d02": {
+"name": "画像の更新済みをコピー",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "「画像」フォルダのjpgのうち、この14日以内に更新したやつ",
+"do": "find",
+"if": "always",
+"folder": "画像",
+"names": "*.jpg",
+"subfolders": false,
+"age": "newer",
+"age_n": 14,
+"age_unit": "day"
+},
+{
+"q": "pngはいらない",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "「店頭用」フォルダにコピーしといて。元は残す",
+"do": "copy",
+"if": "always",
+"to": "店頭用",
+"new_name": ""
+}
+],
+"cannot": []
+},
+"d03": {
+"name": "2025年分の申告をまとめます",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "申告フォルダの中で、名前に「2025」が入っているファイルを",
+"do": "find",
+"if": "always",
+"folder": "申告",
+"names": "*2025*",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "申告フォルダの中に「2025年分.zip」としてまとめてください",
+"do": "zip",
+"if": "always",
+"name": "2025年分.zip",
+"remove_originals": true
+},
+{
+"q": "まとめ終わったら元のファイルはごみ箱へ",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "2026のものは触らないでください",
+"do": "find",
+"if": "always",
+"folder": "申告",
+"names": "*2026*",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+}
+],
+"cannot": []
+},
+"d04": {
+"name": "商品別個数合計",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "販売.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "販売.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "販売.csvの個数を商品ごとに合計して",
+"do": "read",
+"if": "always"
+},
+{
+"q": "商品ごとに合計",
+"do": "sum",
+"if": "always",
+"by": [
+"商品"
+],
+"how": "count",
+"columns": [
+"個数"
+],
+"label": "",
+"total_row": false
+},
+{
+"q": "商品別個数.xlsxって名前で保存しといて",
+"do": "save",
+"if": "always",
+"name": "商品別個数.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"d05": {
+"name": "作業まとめを作成",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "作業フォルダに班ごとのCSVが3つあります",
+"do": "find",
+"if": "always",
+"folder": "作業",
+"names": "*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "1つの表につなげて",
+"do": "read",
+"if": "always"
+},
+{
+"q": "まったく同じ行がだぶっていたら1行だけにして",
+"do": "dedupe",
+"if": "always",
+"columns": []
+},
+{
+"q": "一番上の階層に「作業まとめ.xlsx」で保存してほしいです",
+"do": "save",
+"if": "always",
+"name": "作業まとめ.xlsx",
+"one_file_per": ""
+},
+{
+"q": "元のCSVは残しておいてください",
+"do": "note",
+"if": "always",
+"text": "元のCSVファイルは削除せず残しました。",
+"file": ""
+}
+],
+"cannot": []
+},
+"d06": {
+"name": "売れ残り注意リスト",
+"when": {
+"every": "week",
+"days": [
+"sun"
+],
+"day": 0,
+"time": "17:00"
+},
+"steps": [
+{
+"q": "直売所.xlsx を読む",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "直売所.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "区分が「店頭」の行だけにする",
+"do": "read",
+"if": "always"
+},
+{
+"q": "区分が「店頭」の行だけにする",
+"do": "keep",
+"if": "always",
+"column": "区分",
+"op": "=",
+"value": "店頭"
+},
+{
+"q": "売上の小さい順に並べる",
+"do": "sort",
+"if": "always",
+"column": "売上",
+"order": "small_first",
+"top": 0
+},
+{
+"q": "上から5行だけ残す",
+"do": "sort",
+"if": "always",
+"column": "売上",
+"order": "small_first",
+"top": 5
+},
+{
+"q": "売れ残り注意.xlsx に保存",
+"do": "save",
+"if": "always",
+"name": "売れ残り注意.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"d07": {
+"name": "団体予約の件数確認と処理",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "団体予約.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "団体予約.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "予約の件数（見出しを除いた行数）を確認",
+"do": "read",
+"if": "always"
+},
+{
+"q": "12件以下なら「まだ受付できます」",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": "<=",
+"n": 12
+},
+{
+"q": "「まだ受付できます」を空き状況.txt に書く",
+"do": "note",
+"if": "yes",
+"text": "まだ受付できます",
+"file": "空き状況.txt"
+},
+{
+"q": "12件を超えて「受付を締め切りました」",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 13
+},
+{
+"q": "「受付を締め切りました」を空き状況.txt に書く",
+"do": "note",
+"if": "yes",
+"text": "受付を締め切りました",
+"file": "空き状況.txt"
+},
+{
+"q": "団体予約.csvを「締切」フォルダにコピー",
+"do": "copy",
+"if": "yes",
+"to": "締切",
+"new_name": ""
+},
+{
+"q": "12件以下なら何もしない",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": "<=",
+"n": 12
+},
+{
+"q": "12件を超えて何もしない",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 13
+}
+],
+"cannot": []
+},
+"d08": {
+"name": "返却遅れ処理",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "貸出台帳.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "貸出台帳.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "状態が「貸出中」で返却予定日が2026-12-14より前のやつ",
+"do": "read",
+"if": "always"
+},
+{
+"q": "それを返却遅れ.xlsxに出して",
+"do": "keep",
+"if": "always",
+"column": "状態",
+"op": "month",
+"value": "{last_month}"
+}
+],
+"cannot": [
+"FAXで本社に流しといて"
+]
+},
+"d09": {
+"name": "备份设计稿",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "把“设计稿”文件夹里的 psd 文件",
+"do": "find",
+"if": "always",
+"folder": "设计稿",
+"names": "*.psd",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "复制一份到“源文件备份”文件夹",
+"do": "copy",
+"if": "always",
+"to": "源文件备份",
+"new_name": ""
+},
+{
+"q": "原来的不要动",
+"do": "note",
+"if": "always",
+"text": "已将设计稿文件夹中的 PSD 文件复制到源文件备份文件夹，原文件未移动。",
+"file": ""
+}
+],
+"cannot": []
+},
+"d10": {
+"name": "门店平均次数统计",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "用会员.xlsx",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "会员.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "算一下每个门店“本月次数”的平均值",
+"do": "read",
+"if": "always"
+},
+{
+"q": "表头就写“门店”和“平均次数”",
+"do": "sum",
+"if": "always",
+"by": [
+"门店"
+],
+"how": "avg",
+"columns": [
+"本月次数"
+],
+"label": "平均次数",
+"total_row": false
+},
+{
+"q": "从高到低排",
+"do": "sort",
+"if": "always",
+"column": "平均次数",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "存成 门店平均.csv",
+"do": "save",
+"if": "always",
+"name": "门店平均.csv",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"d11": {
+"name": "Rename and move Scans PDFs",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "every PDF in the Scans folder",
+"do": "find",
+"if": "always",
+"folder": "Scans",
+"names": "*.pdf",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "put today's date in front of the name",
+"do": "rename",
+"if": "always",
+"name": "date"
+},
+{
+"q": "move them to Filed",
+"do": "move",
+"if": "always",
+"to": "Filed",
+"new_name": ""
+},
+{
+"q": "The other file types stay where they are",
+"do": "note",
+"if": "always",
+"text": "Non-PDF files in Scans were left unchanged.",
+"file": ""
+}
+],
+"cannot": []
+},
+"d12": {
+"name": "Daily quiet shows check",
+"when": {
+"every": "day",
+"days": [],
+"day": 0,
+"time": "23:45"
+},
+"steps": [
+{
+"q": "open today.csv in Tickets",
+"do": "find",
+"if": "always",
+"folder": "Tickets",
+"names": "today.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "keep the shows with fewer than 50 tickets",
+"do": "read",
+"if": "always"
+},
+{
+"q": "save them as quiet_shows.xlsx in the top folder",
+"do": "keep",
+"if": "always",
+"column": "tickets",
+"op": "<",
+"value": "}, {"
+},
+{
+"q": "save them as quiet_shows.xlsx in the top folder",
+"do": "save",
+"if": "always",
+"name": "quiet_shows.xlsx",
+"one_file_per": ""
+},
+{
+"q": "if there are 3 or more of those write notice.txt",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 3
+},
+{
+"q": "if fewer than 3, notice.txt should just say \"Programme is fine\"",
+"do": "note",
+"if": "no",
+"text": "Programme is fine",
+"file": "notice.txt"
+},
+{
+"q": "if there are 3 or more of those write notice.txt ... saying \"Too many quiet shows, review the programme\"",
+"do": "note",
+"if": "yes",
+"text": "Too many quiet shows, review the programme",
+"file": "notice.txt"
+},
+{
+"q": "file a copy of today.csv in the History folder as tickets_20261214.csv",
+"do": "copy",
+"if": "always",
+"to": "History",
+"new_name": "tickets_{yyyymmdd}.csv"
+}
+],
+"cannot": []
+}
+},
+"test": {
+"t01": {
+"name": "PDFを移動",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "「スキャン」の中のPDFだけ",
+"do": "find",
+"if": "always",
+"folder": "スキャン",
+"names": "*.pdf",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "「検査結果」フォルダに移しておいて",
+"do": "move",
+"if": "always",
+"to": "検査結果",
+"new_name": ""
+},
+{
+"q": "レントゲンの画像などは今の場所のままで大丈夫です",
+"do": "note",
+"if": "always",
+"text": "レントゲン画像などは移動しませんでした。",
+"file": ""
+}
+],
+"cannot": []
+},
+"t02": {
+"name": "古いログを削除",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "logsフォルダの.log、更新から30日過ぎたのは削除",
+"do": "find",
+"if": "always",
+"folder": "logs",
+"names": "*.log",
+"subfolders": false,
+"age": "older",
+"age_n": 30,
+"age_unit": "day"
+},
+{
+"q": "サブフォルダの中は触るな。ほかの拡張子もいじらないこと",
+"do": "trash",
+"if": "always"
+}
+],
+"cannot": [
+"サブフォルダの中は触るな",
+"ほかの拡張子もいじらないこと"
+]
+},
+"t03": {
+"name": "運動会写真を番号付きでコピー",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "運動会フォルダのjpg",
+"do": "find",
+"if": "always",
+"folder": "運動会",
+"names": "*.jpg",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "動画はいりません",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "配布用フォルダにコピーしたいんですが",
+"do": "copy",
+"if": "always",
+"to": "配布用",
+"new_name": ""
+},
+{
+"q": "IMG_なんとかだと保護者がわかりにくいので、コピーの方は 運動会_01.jpg、運動会_02.jpg … と番号を振ってもらえると助かります。番号は元のファイル名の順で。",
+"do": "rename",
+"if": "always",
+"name": "運動会"
+},
+{
+"q": "元の写真は名前も場所もそのまま残してください",
+"do": "note",
+"if": "always",
+"text": "元のファイルは名前の通り、元の場所（運動会フォルダ）にそのまま残しました。",
+"file": ""
+}
+],
+"cannot": []
+},
+"t04": {
+"name": "古い現場写真をアーカイブ",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "現場写真フォルダが重くて困ってる。中のサブフォルダも含めて",
+"do": "find",
+"if": "always",
+"folder": "現場写真",
+"names": "*",
+"subfolders": true,
+"age": "older",
+"age_n": 90,
+"age_unit": "day"
+},
+{
+"q": "jpgを「保管」フォルダの 古い現場写真.zip にまとめて",
+"do": "zip",
+"if": "always",
+"name": "保管/古い現場写真.zip",
+"remove_originals": true
+},
+{
+"q": "図面(dwg)と新しい写真は残しといて",
+"do": "note",
+"if": "always",
+"text": "図面(dwg)と新しい写真は残しました。",
+"file": ""
+}
+],
+"cannot": []
+},
+"t05": {
+"name": "宿泊名簿の日付付与とコピー",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "宿泊名簿フォルダにあるExcelの名前の頭に、今日の日付を付けてください",
+"do": "find",
+"if": "always",
+"folder": "宿泊名簿",
+"names": "*.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "名前を変えたファイルを「控え」フォルダにもコピーしておいてください",
+"do": "copy",
+"if": "always",
+"to": "控え",
+"new_name": "{yyyymmdd}_{name}"
+},
+{
+"q": "名前を変えたファイル",
+"do": "rename",
+"if": "always",
+"name": "{yyyymmdd}_{name}"
+},
+{
+"q": "今日の日付を付けてください",
+"do": "rename",
+"if": "always",
+"name": "{yyyymmdd}_{name}"
+},
+{
+"q": "そのあと",
+"do": "rename",
+"if": "always",
+"name": "{yyyymmdd}_{name}"
+}
+],
+"cannot": []
+},
+"t06": {
+"name": "ファイル整理と古い日報のまとめ",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": "18:00"
+},
+"steps": [
+{
+"q": "この階層にある、名前が「運行日報」で始まるExcel → 日報フォルダへ移動",
+"do": "move",
+"if": "always",
+"to": "日報",
+"new_name": ""
+},
+{
+"q": "この階層のPDF → 伝票フォルダへ移動",
+"do": "move",
+"if": "always",
+"to": "伝票",
+"new_name": ""
+},
+{
+"q": "この階層の .tmp → ごみ箱",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "日報フォルダのExcelで更新が180日より古いもの → 保管フォルダに 日報_旧.zip としてまとめる",
+"do": "find",
+"if": "always",
+"folder": "日報",
+"names": "*.xlsx",
+"subfolders": false,
+"age": "older",
+"age_n": 180,
+"age_unit": "day"
+},
+{
+"q": "zipにした元のExcelはごみ箱",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "zip としてまとめる",
+"do": "zip",
+"if": "always",
+"name": "保管/日報_旧.zip",
+"remove_originals": true
+}
+],
+"cannot": []
+},
+"t07": {
+"name": "店舗別売上合計",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "11月売上.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "11月売上.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "店舗ごとの合計を出して",
+"do": "sum",
+"if": "always",
+"by": [
+"店舗"
+],
+"how": "sum",
+"columns": [
+"金額"
+],
+"label": "店舗別合計",
+"total_row": true
+},
+{
+"q": "店舗別合計.xlsx にしてくれる",
+"do": "save",
+"if": "always",
+"name": "店舗別合計.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"t08": {
+"name": "キャンセル行を抽出",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "予約.csvから",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "予約.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "状態が「キャンセル」になっている行だけを抜き出して",
+"do": "read",
+"if": "always"
+},
+{
+"q": "「キャンセル」",
+"do": "keep",
+"if": "always",
+"column": "状態",
+"op": "=",
+"value": "キャンセル"
+},
+{
+"q": "キャンセル一覧.csv という名前で保存してください",
+"do": "save",
+"if": "always",
+"name": "キャンセル一覧.csv",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"t09": {
+"name": "ライン別不良数平均",
+"when": {
+"every": "week",
+"days": [
+"mon",
+"thu"
+],
+"day": 0,
+"time": "08:00"
+},
+"steps": [
+{
+"q": "検査記録.xlsx",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "検査記録.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "ラインごとの不良数の平均を出してほしい",
+"do": "read",
+"if": "always"
+},
+{
+"q": "見出しは「ライン」と「平均不良数」",
+"do": "sum",
+"if": "always",
+"by": [
+"ライン"
+],
+"how": "avg",
+"columns": [
+"不良数"
+],
+"label": "平均不良数",
+"total_row": false
+},
+{
+"q": "多いラインが上",
+"do": "sort",
+"if": "always",
+"column": "平均不良数",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "保存先は ライン別不良.xlsx",
+"do": "save",
+"if": "always",
+"name": "ライン別不良.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"t10": {
+"name": "学年別貸出数",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "貸出フォルダの、名前が「貸出_」で始まるCSVを全部合わせて",
+"do": "find",
+"if": "always",
+"folder": "貸出",
+"names": "貸出_*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "学年ごとに何件借りられたか（行の数）を数えたいです",
+"do": "read",
+"if": "always"
+},
+{
+"q": "結果は一番上のフォルダに 学年別貸出.xlsx で",
+"do": "save",
+"if": "always",
+"name": "学年別貸出.xlsx",
+"one_file_per": "学年"
+}
+],
+"cannot": [
+"返却のほうのCSVは混ぜないようにお願いします"
+]
+},
+"t11": {
+"name": "宿泊実績の整理と集計",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "宿泊実績.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "宿泊実績.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "同じ予約番号の行が二重に入ってるのを1行だけにする",
+"do": "dedupe",
+"if": "always",
+"columns": [
+"予約番号"
+]
+},
+{
+"q": "宿泊日が2026年11月の分だけ",
+"do": "keep",
+"if": "always",
+"column": "宿泊日",
+"op": "month",
+"value": "{last_month}"
+},
+{
+"q": "人数が2人以上のだけ",
+"do": "keep",
+"if": "always",
+"column": "人数",
+"op": ">=",
+"value": "}, {"
+},
+{
+"q": "プランごとの料金の合計を出す",
+"do": "sum",
+"if": "always",
+"by": [
+"プラン"
+],
+"how": "count",
+"columns": [
+"料金"
+],
+"label": "料金合計",
+"total_row": true
+},
+{
+"q": "高い順に上から3つだけでいいです",
+"do": "sort",
+"if": "always",
+"column": "料金合計",
+"order": "large_first",
+"top": 3
+},
+{
+"q": "見出しは「プラン」「料金合計」にして",
+"do": "rename",
+"if": "always",
+"name": "プラン,料金合計"
+},
+{
+"q": "人気プラン.xlsx で保存",
+"do": "save",
+"if": "always",
+"name": "人気プラン.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"t12": {
+"name": "給油データ処理",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "給油フォルダのCSV（2か月分）",
+"do": "find",
+"if": "always",
+"folder": "給油",
+"names": "給油_*.csv",
+"subfolders": false,
+"age": "older",
+"age_n": 2,
+"age_unit": "month"
+},
+{
+"q": "全部つなげた表：給油まとめ.xlsx",
+"do": "read",
+"if": "always"
+},
+{
+"q": "車両と油種の組み合わせごとの金額の合計",
+"do": "sum",
+"if": "always",
+"by": [
+"車両",
+"油種"
+],
+"how": "sum",
+"columns": [
+"金額"
+],
+"label": "金額合計",
+"total_row": true
+},
+{
+"q": "つなげた表を車両ごとに分けたファイル",
+"do": "save",
+"if": "always",
+"name": "車両別",
+"one_file_per": "車両"
+},
+{
+"q": "元のCSVはそのまま残すこと",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "車両油種別.xlsx",
+"do": "save",
+"if": "always",
+"name": "車両油種別",
+"one_file_per": ""
+},
+{
+"q": "給油まとめ.xlsx",
+"do": "save",
+"if": "always",
+"name": "給油まとめ",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"t13": {
+"name": "提出確認と移動",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": "08:30"
+},
+"steps": [
+{
+"q": "「提出」フォルダを見てほしいです。Excelが8つ以上そろっていたら",
+"do": "find",
+"if": "always",
+"folder": "提出",
+"names": "*.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "そのExcelを「集計待ち」へ移動",
+"do": "move",
+"if": "always",
+"to": "集計待ち",
+"new_name": ""
+},
+{
+"q": "まだ8つに足りなければ動かさないで",
+"do": "check",
+"if": "always",
+"what": "files",
+"column": "",
+"op": ">=",
+"n": 8
+},
+{
+"q": "一番上に 不足のお知らせ.txt を作って「介護記録の提出が足りません」と書いてください",
+"do": "note",
+"if": "no",
+"text": "介護記録の提出が足りません",
+"file": "不足のお知らせ.txt"
+}
+],
+"cannot": []
+},
+"t14": {
+"name": "発注候補作成",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "在庫.xlsx で在庫数が20以下の商品を",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "在庫.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "少ない順に並べて",
+"do": "read",
+"if": "always"
+},
+{
+"q": "発注候補.xlsx に保存",
+"do": "save",
+"if": "always",
+"name": "発注候補.xlsx",
+"one_file_per": ""
+},
+{
+"q": "発注係へのメールの下書きを 発注メール.txt に",
+"do": "note",
+"if": "always",
+"text": "在庫が20以下の商品が{count}件あります。",
+"file": "発注メール.txt"
+},
+{
+"q": "宛先 hacchu@example.com、件名「発注のお願い」、本文は「在庫が20以下の商品が○件あります。」で",
+"do": "mail",
+"if": "always",
+"to": "hacchu@example.com",
+"subject": "発注のお願い",
+"text": "在庫が20以下の商品が{count}件あります。",
+"name": "発注メール.eml",
+"attach": false
+}
+],
+"cannot": [
+"送信はこっちでやるから下書きだけでいい"
+]
+},
+"t15": {
+"name": "未入金リスト作成",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "請求一覧.csvのうち",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "請求一覧.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "入金日が空欄で",
+"do": "read",
+"if": "always"
+},
+{
+"q": "請求額が10万円以上のもの",
+"do": "keep",
+"if": "always",
+"column": "請求額",
+"op": ">=",
+"value": "{year}-{month}-{last_month} 100000"
+},
+{
+"q": "未入金.xlsx にまとめていただけますか",
+"do": "save",
+"if": "always",
+"name": "未入金.xlsx",
+"one_file_per": ""
+},
+{
+"q": "もし1件でもあれば",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 1
+},
+{
+"q": "経理メモ.txt に「未入金があります。確認をお願いします。」",
+"do": "note",
+"if": "yes",
+"text": "未入金があります。確認をお願いします。",
+"file": "経理メモ.txt"
+},
+{
+"q": "1件もなければ「未入金はありません。」と書いておいてください",
+"do": "note",
+"if": "no",
+"text": "未入金はありません。",
+"file": "経理メモ.txt"
+}
+],
+"cannot": []
+},
+"t16": {
+"name": "NG行を抽出し、警告を作成し、CSVを移動",
+"when": {
+"every": "week",
+"days": [
+"fri"
+],
+"day": 0,
+"time": "16:30"
+},
+"steps": [
+{
+"q": "検品フォルダ直下のCSVを全部つないで",
+"do": "find",
+"if": "always",
+"folder": "検品",
+"names": "*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "判定がNGの行だけを 不良一覧.xlsx にする",
+"do": "read",
+"if": "always"
+},
+{
+"q": "判定がNGの行だけを",
+"do": "keep",
+"if": "always",
+"column": "判定",
+"op": "empty",
+"value": ""
+},
+{
+"q": "不良一覧.xlsx にする（場所は一番上の階層）",
+"do": "save",
+"if": "always",
+"name": "不良一覧.xlsx",
+"one_file_per": ""
+},
+{
+"q": "NGが10行以上あった週は 警告.txt を同じ階層に作って「不良が多い週です。製造ラインを確認してください。」と書く",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 10
+},
+{
+"q": "警告.txt を同じ階層に作って「不良が多い週です。製造ラインを確認してください。」と書く",
+"do": "note",
+"if": "yes",
+"text": "不良が多い週です。製造ラインを確認してください。",
+"file": "警告.txt"
+},
+{
+"q": "10行未満なら警告.txtはなし",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": "<=",
+"n": 10
+},
+{
+"q": "警告.txt はなし",
+"do": "note",
+"if": "no",
+"text": "警告なし",
+"file": ""
+},
+{
+"q": "使ったCSVは「検品/済」フォルダへ移動",
+"do": "move",
+"if": "always",
+"to": "検品/済",
+"new_name": ""
+}
+],
+"cannot": []
+},
+"t17": {
+"name": "2026-12-11欠席抽出と通知",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "欠席.csvから日付が2026-12-11の行だけ取り出して",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "欠席.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "日付が2026-12-11の行だけ取り出して",
+"do": "read",
+"if": "always"
+},
+{
+"q": "日付が2026-12-11の行だけ取り出して",
+"do": "keep",
+"if": "always",
+"column": "日付",
+"op": "=",
+"value": "2026-12-11"
+},
+{
+"q": "人数（行数）も数えて",
+"do": "sum",
+"if": "always",
+"by": [],
+"how": "count",
+"columns": [
+"日付"
+],
+"label": "欠席数",
+"total_row": true
+},
+{
+"q": "欠席_20261211.xlsx にしてください",
+"do": "save",
+"if": "always",
+"name": "欠席_{yyyymmdd}.xlsx",
+"one_file_per": ""
+},
+{
+"q": "欠席連絡.txt に「12月11日の欠席は○名です」（○に人数）と書いてほしいです",
+"do": "note",
+"if": "always",
+"text": "12月11日の欠席は{sum:欠席数}名です",
+"file": "欠席連絡.txt"
+},
+{
+"q": "あと、その文章をSlackの職員チャンネルにも投稿しておいてください",
+"do": "note",
+"if": "always",
+"text": "Slackの職員チャンネルへの投稿はシステムが実行できません。",
+"file": ""
+}
+],
+"cannot": [
+"Slackの職員チャンネルにも投稿"
+]
+},
+"t18": {
+"name": "はがき対象リスト作成",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "顧客.xlsxから、まず丸ごと同じ行のだぶりを消して",
+"do": "read",
+"if": "always"
+},
+{
+"q": "顧客.xlsx",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "顧客.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "最終来店日が2026-06-30以前の人だけにして",
+"do": "keep",
+"if": "always",
+"column": "最終来店日",
+"op": "<",
+"value": "2026-06-30"
+},
+{
+"q": "来店日の古い順に並べて",
+"do": "sort",
+"if": "always",
+"column": "最終来店日",
+"order": "small_first",
+"top": 0
+},
+{
+"q": "はがき対象.xlsx に保存",
+"do": "save",
+"if": "always",
+"name": "はがき対象.xlsx",
+"one_file_per": ""
+},
+{
+"q": "5人以上いたら はがきメモ.txt に「はがき対象は○名です」って人数入りで書いて",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 5
+},
+{
+"q": "5人いなかったら「今回は見送り」って書いといて",
+"do": "note",
+"if": "no",
+"text": "今回は見送り",
+"file": "はがきメモ.txt"
+},
+{
+"q": "5人以上いたら はがきメモ.txt に「はがき対象は○名です」って人数入りで書いて",
+"do": "note",
+"if": "yes",
+"text": "{count}名",
+"file": "はがきメモ.txt"
+},
+{
+"q": "はがき.docxを人数分プリンターで印刷しといてくれる？",
+"do": "note",
+"if": "always",
+"text": "はがき.docxの印刷は、このシステムでは実行できません。",
+"file": ""
+}
+],
+"cannot": [
+"プリンターで印刷"
+]
+},
+"t19": {
+"name": "移走旧收据",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "收据文件夹里超过90天没改过的png",
+"do": "find",
+"if": "always",
+"folder": "收据",
+"names": "*.png",
+"subfolders": false,
+"age": "older",
+"age_n": 90,
+"age_unit": "day"
+},
+{
+"q": "都挪到“旧收据”文件夹去",
+"do": "move",
+"if": "always",
+"to": "旧收据",
+"new_name": ""
+}
+],
+"cannot": [
+"别的不用管"
+]
+},
+"t20": {
+"name": "定期整理签收单与报表",
+"when": {
+"every": "week",
+"days": [
+"mon"
+],
+"day": 0,
+"time": "20:00"
+},
+"steps": [
+{
+"q": "签收单文件夹（包括子文件夹）中最近7天内修改过的 pdf",
+"do": "find",
+"if": "always",
+"folder": "签收单",
+"names": "*.pdf",
+"subfolders": true,
+"age": "newer",
+"age_n": 7,
+"age_unit": "day"
+},
+{
+"q": "复制到“近期签收”文件夹，全部直接放在里面，不用再分子文件夹；原件保留",
+"do": "move",
+"if": "always",
+"to": "近期签收",
+"new_name": ""
+},
+{
+"q": "报表文件夹里超过365天的 xlsx",
+"do": "find",
+"if": "always",
+"folder": "报表",
+"names": "*.xlsx",
+"subfolders": false,
+"age": "older",
+"age_n": 365,
+"age_unit": "day"
+},
+{
+"q": "打包成“归档”文件夹下的 旧报表.zip，打包后把原来的 xlsx 扔进回收站",
+"do": "zip",
+"if": "always",
+"name": "归档/旧报表.zip",
+"remove_originals": true
+},
+{
+"q": "其他文件一律不动",
+"do": "trash",
+"if": "always"
+}
+],
+"cannot": []
+},
+"t21": {
+"name": "大单.xlsx",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "订单.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "订单.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "按金额从大到小排一下",
+"do": "read",
+"if": "always"
+},
+{
+"q": "只要前5行",
+"do": "sort",
+"if": "always",
+"column": "金额",
+"order": "large_first",
+"top": 5
+},
+{
+"q": "存成 大单.xlsx",
+"do": "save",
+"if": "always",
+"name": "大单.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"t22": {
+"name": "报名数据统计",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "“报名”文件夹里有两个csv",
+"do": "find",
+"if": "always",
+"folder": "报名",
+"names": "*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "先合成一张表",
+"do": "read",
+"if": "always"
+},
+{
+"q": "有些人线上和现场登记了两次，整行一模一样的只留一行",
+"do": "dedupe",
+"if": "always",
+"columns": [
+"报名号",
+"校区",
+"课程",
+"学费",
+"状态"
+]
+},
+{
+"q": "然后只看状态是“已缴费”的",
+"do": "keep",
+"if": "always",
+"column": "状态",
+"op": "contains",
+"value": "已缴费"
+},
+{
+"q": "用这些数据做两样东西",
+"do": "sum",
+"if": "always",
+"by": [
+"校区",
+"课程"
+],
+"how": "sum",
+"columns": [
+"学费"
+],
+"label": "学费合计",
+"total_row": true
+},
+{
+"q": "表头写 校区、课程、学费合计，金额高的排前面",
+"do": "sort",
+"if": "always",
+"column": "学费合计",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "在最外层存成 学费汇总.xlsx",
+"do": "save",
+"if": "always",
+"name": "学费汇总.xlsx",
+"one_file_per": ""
+},
+{
+"q": "另一个是按校区拆开，每个校区一个文件",
+"do": "save",
+"if": "always",
+"name": "",
+"one_file_per": "校区"
+},
+{
+"q": "放“各校区”文件夹",
+"do": "move",
+"if": "always",
+"to": "各校区",
+"new_name": ""
+},
+{
+"q": "文件名就用校区名",
+"do": "rename",
+"if": "always",
+"name": "校区"
+},
+{
+"q": "原来的csv别删",
+"do": "trash",
+"if": "no"
+}
+],
+"cannot": []
+},
+"t23": {
+"name": "考勤文件检查与打包",
+"when": {
+"every": "week",
+"days": [
+"mon",
+"tue",
+"wed",
+"thu",
+"fri"
+],
+"day": 0,
+"time": "18:00"
+},
+"steps": [
+{
+"q": "检查“考勤”文件夹：csv 达到6个或以上",
+"do": "find",
+"if": "always",
+"folder": "考勤",
+"names": "*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "就把这些 csv 打包成一个 zip 放在最外层，名字带当天日期",
+"do": "zip",
+"if": "always",
+"name": "考勤_{yyyymmdd}.zip",
+"remove_originals": false
+},
+{
+"q": "原文件留着",
+"do": "trash",
+"if": "no"
+},
+{
+"q": "不到6个就不打包，在最外层写一个 催交.txt",
+"do": "note",
+"if": "no",
+"text": "还有部门没交考勤",
+"file": "催交.txt"
+}
+],
+"cannot": []
+},
+"t24": {
+"name": "筛选并处理急修工单",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "维修单.xlsx 里状态还是“未完成”、停机小时在4小时以上（含4）的",
+"do": "find",
+"if": "always",
+"folder": "top",
+"names": "维修单.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "挑出来",
+"do": "read",
+"if": "always"
+},
+{
+"q": "状态还是“未完成”",
+"do": "keep",
+"if": "always",
+"column": "状态",
+"op": "contains",
+"value": "未完成"
+},
+{
+"q": "停机小时在4小时以上（含4）",
+"do": "keep",
+"if": "always",
+"column": "停机小时",
+"op": ">=",
+"value": "}, {"
+},
+{
+"q": "按停机小时从长到短排",
+"do": "sort",
+"if": "always",
+"column": "停机小时",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "存 急修.xlsx",
+"do": "save",
+"if": "always",
+"name": "急修.xlsx",
+"one_file_per": ""
+},
+{
+"q": "如果有3条或更多",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 3
+},
+{
+"q": "再写个邮件草稿 急修邮件.txt",
+"do": "note",
+"if": "yes",
+"text": "目前有{count}条急修工单",
+"file": "急修邮件.txt"
+},
+{
+"q": "收件人 weixiu@example.com，主题“急修提醒”，正文写“目前有N条急修工单”",
+"do": "mail",
+"if": "yes",
+"to": "weixiu@example.com",
+"subject": "急修提醒",
+"text": "目前有{count}条急修工单",
+"name": "",
+"attach": false
+},
+{
+"q": "写完顺便在微信群里通知一下维修班",
+"do": "note",
+"if": "yes",
+"text": "已通知维修班",
+"file": ""
+},
+{
+"q": "少于3条就不用写邮件",
+"do": "note",
+"if": "no",
+"text": "急修工单不足3条，未发送邮件。",
+"file": ""
+}
+],
+"cannot": [
+"微信群里通知"
+]
+},
+"t25": {
+"name": "Move invoice PDFs to Invoices",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "PDFs whose names start with invoice_ from Inbox",
+"do": "find",
+"if": "always",
+"folder": "Inbox",
+"names": "invoice_*.pdf",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "from Inbox to the Invoices folder",
+"do": "move",
+"if": "always",
+"to": "Invoices",
+"new_name": ""
+}
+],
+"cannot": []
+},
+"t26": {
+"name": "Roster backup and cleanup",
+"when": {
+"every": "week",
+"days": [
+"tue",
+"fri"
+],
+"day": 0,
+"time": "18:00"
+},
+"steps": [
+{
+"q": "copy every xlsx in Rosters into Backup with the day's date on the end of the name",
+"do": "copy",
+"if": "always",
+"to": "Backup",
+"new_name": "{name}_{yyyymmdd}{ext}"
+},
+{
+"q": "bin any xlsx in Backup that hasn't been changed for more than 60 days",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "Originals in Rosters stay put, and don't touch anything that isn't xlsx",
+"do": "find",
+"if": "always",
+"folder": "Backup",
+"names": "*.xlsx",
+"subfolders": false,
+"age": "older",
+"age_n": 60,
+"age_unit": "day"
+}
+],
+"cannot": []
+},
+"t27": {
+"name": "Top quotes by supplier",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "from quotes.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "quotes.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "i need the highest quote for each supplier",
+"do": "read",
+"if": "always"
+},
+{
+"q": "save as top_quotes.csv, two columns: supplier and highest_quote",
+"do": "sum",
+"if": "always",
+"by": [
+"supplier"
+],
+"how": "max",
+"columns": [
+"quote"
+],
+"label": "highest_quote",
+"total_row": false
+},
+{
+"q": "save as top_quotes.csv",
+"do": "save",
+"if": "always",
+"name": "top_quotes.csv",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"t28": {
+"name": " busiest_routes.xlsx generation and archive",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "Take trips.xlsx",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "trips.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "ignore the rows where status is cancelled",
+"do": "keep",
+"if": "always",
+"column": "status",
+"op": "not_contains",
+"value": "cancelled"
+},
+{
+"q": "add up the passengers for each route",
+"do": "sum",
+"if": "always",
+"by": [
+"route"
+],
+"how": "count",
+"columns": [
+"passengers"
+],
+"label": "total_passengers",
+"total_row": true
+},
+{
+"q": "sort with the busiest route first",
+"do": "sort",
+"if": "always",
+"column": "total_passengers",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "keep only the first three",
+"do": "keep",
+"if": "always",
+"column": "route",
+"op": "not_contains",
+"value": "duplicate"
+},
+{
+"q": "Save that as busiest_routes.xlsx",
+"do": "save",
+"if": "always",
+"name": "busiest_routes.xlsx",
+"one_file_per": ""
+},
+{
+"q": "put a copy of trips.xlsx into the Archive folder with today's date in the name",
+"do": "copy",
+"if": "always",
+"to": "Archive",
+"new_name": "trips_{today}.xlsx"
+}
+],
+"cannot": [
+"No timer please"
+]
+},
+"t29": {
+"name": "Delivery list and note",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "Pull the rows for delivery 2026-12-15 out of orders.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "orders.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "write driver_note.txt",
+"do": "note",
+"if": "always",
+"text": "You have {count} deliveries on Tuesday. Weather: Cannot check forecast website.",
+"file": "driver_note.txt"
+},
+{
+"q": "Cannot check weather",
+"do": "note",
+"if": "always",
+"text": "Cannot check weather: Cannot access external websites.",
+"file": ""
+}
+],
+"cannot": [
+"add it to the note",
+"look up the weather for Tuesday on the forecast website"
+]
+},
+"t30": {
+"name": "Weekly Returns Processing",
+"when": {
+"every": "week",
+"days": [
+"mon"
+],
+"day": 0,
+"time": "09:15"
+},
+"steps": [
+{
+"q": "join all the CSV files in Returns",
+"do": "find",
+"if": "always",
+"folder": "Returns",
+"names": "*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "some returns are logged twice (identical rows), keep one of each",
+"do": "read",
+"if": "always"
+},
+{
+"q": "keep only reason = damaged",
+"do": "keep",
+"if": "always",
+"column": "reason",
+"op": "=",
+"value": "damaged"
+},
+{
+"q": "save as damaged.xlsx in the main folder",
+"do": "save",
+"if": "always",
+"name": "damaged.xlsx",
+"one_file_per": ""
+},
+{
+"q": "15 rows or more: write a draft mail claim_draft.txt to claims@example.com, subject 'Damage claim'",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 15
+},
+{
+"q": "write a draft mail claim_draft.txt to claims@example.com, subject 'Damage claim'",
+"do": "mail",
+"if": "yes",
+"to": "claims@example.com",
+"subject": "Damage claim",
+"text": "{count} damaged returns found. Claim draft prepared.",
+"name": "claim_draft.eml",
+"attach": true
+},
+{
+"q": "under 15 rows: no mail, just note.txt with the text 'Only N damaged returns, no claim' (N = number of rows)",
+"do": "note",
+"if": "no",
+"text": "Only {count} damaged returns, no claim",
+"file": "note.txt"
+},
+{
+"q": "zip the CSVs from Returns as returns_20261214.zip (today's date) in the main folder",
+"do": "zip",
+"if": "always",
+"name": "returns_{yyyymmdd}.zip",
+"remove_originals": true
+},
+{
+"q": "then put the CSVs themselves in the trash",
+"do": "trash",
+"if": "always"
+}
+],
+"cannot": []
+}
+},
+"test2": {
+"u01": {
+"name": "校了データを移動",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "入稿フォルダで名前が「校了_」から始まっているデータを",
+"do": "find",
+"if": "always",
+"folder": "入稿",
+"names": "校了_*",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "拡張子に関係なく全部「刷版待ち」フォルダへ移動してもらえますか",
+"do": "move",
+"if": "always",
+"to": "刷版待ち",
+"new_name": ""
+},
+{
+"q": "初校と再校はまだなので入稿に置いたままで",
+"do": "note",
+"if": "always",
+"text": "初校と再校は入稿フォルダに残しました。",
+"file": ""
+}
+],
+"cannot": []
+},
+"u02": {
+"name": "不要な.bakファイルを削除",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "発酵記録フォルダの .bak は全部いらん",
+"do": "find",
+"if": "always",
+"folder": "発酵記録",
+"names": "*.bak",
+"subfolders": true,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "中のサブフォルダにあるのも一緒に",
+"do": "move",
+"if": "always",
+"to": "trash",
+"new_name": ""
+},
+{
+"q": "csvは絶対に消さないで",
+"do": "find",
+"if": "always",
+"folder": "発酵記録",
+"names": "*.csv",
+"subfolders": true,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "発酵記録の外は関係なし",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "*.bak",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "発酵記録の外は関係なし",
+"do": "move",
+"if": "always",
+"to": "trash",
+"new_name": ""
+}
+],
+"cannot": []
+},
+"u03": {
+"name": "台本のコピーと命名",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "台本フォルダのWordファイル（docx）",
+"do": "find",
+"if": "always",
+"folder": "台本",
+"names": "*.docx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "PDFは今回は不要です",
+"do": "find",
+"if": "always",
+"folder": "台本",
+"names": "*.pdf",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "稽古場フォルダにコピーしたいです",
+"do": "copy",
+"if": "always",
+"to": "稽古場",
+"new_name": ""
+},
+{
+"q": "コピーした方の名前の終わりに「_稽古用」を足してください",
+"do": "rename",
+"if": "always",
+"name": "docx"
+},
+{
+"q": "原本は台本フォルダに元の名前で残します",
+"do": "keep",
+"if": "always",
+"column": "",
+"op": "empty",
+"value": ""
+}
+],
+"cannot": []
+},
+"u04": {
+"name": "直近7日の出荷伝票をまとめ直す",
+"when": {
+"every": "week",
+"days": [
+"sat"
+],
+"day": 0,
+"time": "15:00"
+},
+"steps": [
+{
+"q": "出荷伝票フォルダのPDFで",
+"do": "find",
+"if": "always",
+"folder": "出荷伝票",
+"names": "*.pdf",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "直近7日以内に更新されたものだけを",
+"do": "find",
+"if": "always",
+"folder": "出荷伝票",
+"names": "*.pdf",
+"subfolders": false,
+"age": "older",
+"age_n": 7,
+"age_unit": "day"
+},
+{
+"q": "1つのzipにまとめて",
+"do": "zip",
+"if": "always",
+"name": "出荷伝票_{today}.zip",
+"remove_originals": false
+},
+{
+"q": "「本社送り」フォルダに置く",
+"do": "move",
+"if": "always",
+"to": "本社送り",
+"new_name": ""
+},
+{
+"q": "伝票そのものは消さずに残しておいてください",
+"do": "note",
+"if": "always",
+"text": "直近7日以内の伝票をまとめ、zipファイルに保存しました。元のファイルは残しています。",
+"file": ""
+}
+],
+"cannot": []
+},
+"u05": {
+"name": "庭園工事フォルダの片付け",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "庭園工事フォルダの片付け",
+"do": "find",
+"if": "always",
+"folder": "庭園工事",
+"names": "*.dxf;*.heic;*.txt",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "dxfの図面は「図面置き場」フォルダに移す",
+"do": "move",
+"if": "always",
+"to": "図面置き場",
+"new_name": ""
+},
+{
+"q": "写真（heic）は更新から120日を超えたやつだけ捨てる",
+"do": "find",
+"if": "always",
+"folder": "庭園工事",
+"names": "*.heic",
+"subfolders": false,
+"age": "older",
+"age_n": 120,
+"age_unit": "day"
+},
+{
+"q": "捨てる",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "最近の写真とその他のファイルはそのまんまで",
+"do": "note",
+"if": "always",
+"text": "更新から120日以内の.heicファイルと他のファイルはそのまま残しました。",
+"file": ""
+}
+],
+"cannot": []
+},
+"u06": {
+"name": "自動整理スクリプト",
+"when": {
+"every": "week",
+"days": [
+"mon"
+],
+"day": 0,
+"time": "07:00"
+},
+"steps": [
+{
+"q": "巡回フォルダのExcelのうち、更新が90日より前のもの",
+"do": "find",
+"if": "always",
+"folder": "巡回",
+"names": "巡回報告*.xlsx",
+"subfolders": false,
+"age": "older",
+"age_n": 90,
+"age_unit": "day"
+},
+{
+"q": "「過去分」フォルダへ移動",
+"do": "move",
+"if": "always",
+"to": "過去分",
+"new_name": ""
+},
+{
+"q": "録画フォルダのmp4で30日より古いもの",
+"do": "find",
+"if": "always",
+"folder": "録画",
+"names": "*.mp4",
+"subfolders": false,
+"age": "older",
+"age_n": 30,
+"age_unit": "day"
+},
+{
+"q": "ごみ箱へ",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "鍵貸出フォルダのCSV",
+"do": "find",
+"if": "always",
+"folder": "鍵貸出",
+"names": "*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "過去分フォルダの中に 鍵貸出_20261214.zip という形でまとめ",
+"do": "zip",
+"if": "always",
+"name": "鍵貸出_{yyyymmdd}.zip",
+"remove_originals": true
+},
+{
+"q": "まとめたCSVはごみ箱へ",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "一番上の階層にある、名前が「始末書」で始まるWord（docx）",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "始末書*.docx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "「総務」フォルダへ移動",
+"do": "move",
+"if": "always",
+"to": "総務",
+"new_name": ""
+}
+],
+"cannot": [
+"上に書いていないファイルには触れないでください。"
+]
+},
+"u07": {
+"name": "年代別人数集計",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "来園アンケート.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "来園アンケート.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "年代ごとに何人答えてくれたか数えて",
+"do": "sum",
+"if": "always",
+"by": [
+"年代"
+],
+"how": "count",
+"columns": [
+"回答番号"
+],
+"label": "",
+"total_row": false
+},
+{
+"q": "年代別人数.xlsx に入れといて",
+"do": "save",
+"if": "always",
+"name": "年代別人数.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"u08": {
+"name": "高額レンタルのリスト",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "レンタル楽器.xlsxの中から月額料が3000円以上のものだけを選んで",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "レンタル楽器.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "月額料が3000円以上のものだけを選んで",
+"do": "keep",
+"if": "always",
+"column": "月額料",
+"op": ">=",
+"value": "}, {"
+}
+],
+"cannot": []
+},
+"u09": {
+"name": "コース別平均待ち時間",
+"when": {
+"every": "day",
+"days": [],
+"day": 0,
+"time": "21:15"
+},
+"steps": [
+{
+"q": "リフト待ち.csv を使って",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "リフト待ち.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "コースごとに待ち分の平均を出す",
+"do": "read",
+"if": "always"
+},
+{
+"q": "すいてる順、つまり平均が小さいコースから並べる",
+"do": "sum",
+"if": "always",
+"by": [
+"コース"
+],
+"how": "avg",
+"columns": [
+"待ち分"
+],
+"label": "平均待ち",
+"total_row": false
+},
+{
+"q": "列の見出しは「コース」「平均待ち」で",
+"do": "rename",
+"if": "always",
+"name": "コース,平均待ち"
+},
+{
+"q": "コース別待ち時間.xlsx に保存",
+"do": "save",
+"if": "always",
+"name": "コース別待ち時間.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"u10": {
+"name": "補習対象リスト作成",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "模試フォルダに学年別の結果（名前が「結果_」で始まるExcel）が3つあるので",
+"do": "find",
+"if": "always",
+"folder": "模試",
+"names": "結果_*.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "1つにつなげたうえで",
+"do": "read",
+"if": "always"
+},
+{
+"q": "得点が50点未満の行だけ残して",
+"do": "keep",
+"if": "always",
+"column": "得点",
+"op": "<",
+"value": "}, {"
+},
+{
+"q": "補習対象.xlsx にしたいです。置き場所は模試フォルダの中ではなく一番上でお願いします。配点のファイルは結果じゃないので使わないでください。",
+"do": "save",
+"if": "always",
+"name": "補習対象.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"u11": {
+"name": "検針データ集計",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "検針.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "検針.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "検針のしかた.docx",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "検針のしかた.docx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "検針.csvの集計",
+"do": "read",
+"if": "always"
+},
+{
+"q": "まるっきり同じ行が2回出てることがあるので、そこは1回分にして",
+"do": "dedupe",
+"if": "always",
+"columns": [
+"検針票",
+"地区",
+"契約",
+"使用量",
+"備考"
+]
+},
+{
+"q": "あと備考が「休止」の行は外してください",
+"do": "keep",
+"if": "always",
+"column": "備考",
+"op": "not_contains",
+"value": "休止"
+},
+{
+"q": "地区と契約の組み合わせごとに使用量を足して",
+"do": "sum",
+"if": "always",
+"by": [
+"地区",
+"契約"
+],
+"how": "sum",
+"columns": [
+"使用量"
+],
+"label": "使用量計",
+"total_row": false
+},
+{
+"q": "大きい順に並べて",
+"do": "sort",
+"if": "always",
+"column": "使用量計",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "上位4つまで",
+"do": "sort",
+"if": "always",
+"column": "使用量計",
+"order": "large_first",
+"top": 4
+},
+{
+"q": "見出しは 地区、契約、使用量計 の3つ",
+"do": "keep",
+"if": "always",
+"column": "",
+"op": "contains",
+"value": "地区"
+},
+{
+"q": "ファイル名は 使用量上位.xlsx でいきましょう",
+"do": "save",
+"if": "always",
+"name": "使用量上位.xlsx",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"u12": {
+"name": "水揚げデータ処理",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "水揚げフォルダの午前と午後のCSVを合わせて使います",
+"do": "find",
+"if": "always",
+"folder": "水揚げ",
+"names": "午前.csv;午後.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "合わせた表を港で分けて、港ごとに1つずつCSVにする。入れ物は「港ごと」フォルダ、名前は港の名前（北浜.csv など）",
+"do": "sum",
+"if": "always",
+"by": [
+"港"
+],
+"how": "count",
+"columns": [
+"魚種",
+"重さkg",
+"単価"
+],
+"label": "港",
+"total_row": false
+},
+{
+"q": "港ごとに1つずつCSVにする。入れ物は「港ごと」フォルダ、名前は港の名前（北浜.csv など）",
+"do": "save",
+"if": "always",
+"name": "港ごと/{label}.csv",
+"one_file_per": "label"
+},
+{
+"q": "合わせた表から、魚種ごとに一番高い単価を出す。見出しは 魚種 と 最高単価。高い魚から順に。最高単価.xlsx として一番外の階層に",
+"do": "sum",
+"if": "always",
+"by": [
+"魚種"
+],
+"how": "max",
+"columns": [
+"単価"
+],
+"label": "",
+"total_row": false
+},
+{
+"q": "最高単価.xlsx として一番外の階層に",
+"do": "save",
+"if": "always",
+"name": "最高単価.xlsx",
+"one_file_per": ""
+},
+{
+"q": "もとの午前・午後のCSVは動かさない、消さない",
+"do": "trash",
+"if": "always"
+}
+],
+"cannot": []
+},
+"u13": {
+"name": "年内満期リスト作成",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "満期一覧.xlsxから",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "満期一覧.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "満期日が2026-12-14から2026-12-31まで（両端の日も含む）の契約を抜いて",
+"do": "read",
+"if": "always"
+},
+{
+"q": "年内満期.xlsx を作ってください",
+"do": "save",
+"if": "always",
+"name": "年内満期.xlsx",
+"one_file_per": ""
+},
+{
+"q": "その件数が4件以下だったら",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": "<=",
+"n": 4
+},
+{
+"q": "段取り.txt に「通常の人数で対応します」",
+"do": "note",
+"if": "yes",
+"text": "通常の人数で対応します",
+"file": "段取り.txt"
+},
+{
+"q": "5件以上だったら「応援を1名お願いします」と書いてもらえると助かります",
+"do": "note",
+"if": "no",
+"text": "応援を1名お願いします",
+"file": "段取り.txt"
+}
+],
+"cannot": []
+},
+"u14": {
+"name": "高温記録とメール作成",
+"when": {
+"every": "week",
+"days": [
+"mon",
+"tue",
+"wed",
+"thu",
+"fri"
+],
+"day": 0,
+"time": "17:45"
+},
+"steps": [
+{
+"q": "温室.csv で気温が30を超えている行",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "温室.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "高温記録.xlsx に書き出し",
+"do": "read",
+"if": "always"
+},
+{
+"q": "気温が30を超えている行",
+"do": "keep",
+"if": "always",
+"column": "気温",
+"op": ">",
+"value": "}, {"
+}
+],
+"cannot": [
+"送らなくてよい"
+]
+},
+"u15": {
+"name": "現像待ちのtifを移動・通知",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "現像待ちフォルダにtifが何枚あるか見て",
+"do": "find",
+"if": "always",
+"folder": "現像待ち",
+"names": "*.tif",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "6枚以下なら全部「本日分」フォルダに移して",
+"do": "move",
+"if": "always",
+"to": "本日分",
+"new_name": ""
+},
+{
+"q": "一番上の階層の 作業予定.txt に「今日中に仕上げます」と書いて",
+"do": "note",
+"if": "yes",
+"text": "今日中に仕上げます",
+"file": "作業予定.txt"
+},
+{
+"q": "7枚以上あるときは移さずに",
+"do": "check",
+"if": "always",
+"what": "files",
+"column": "",
+"op": ">=",
+"n": 7
+},
+{
+"q": "同じ 作業予定.txt に「2日に分けて仕上げます」って書いといて",
+"do": "note",
+"if": "no",
+"text": "2日に分けて仕上げます",
+"file": "作業予定.txt"
+},
+{
+"q": "tif以外は放っといていいよ",
+"do": "trash",
+"if": "always"
+}
+],
+"cannot": []
+},
+"u16": {
+"name": "未払い供花の処理",
+"when": {
+"every": "week",
+"days": [
+"thu"
+],
+"day": 0,
+"time": "13:00"
+},
+"steps": [
+{
+"q": "供花.xlsx",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "供花.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "供花.xlsxの支払が「未」の行を 未払い供花.xlsx に保存",
+"do": "read",
+"if": "always"
+},
+{
+"q": "供花.xlsxの支払が「未」の行を 未払い供花.xlsx に保存",
+"do": "keep",
+"if": "always",
+"column": "支払",
+"op": "contains",
+"value": "未"
+},
+{
+"q": "未払い供花.xlsx",
+"do": "save",
+"if": "always",
+"name": "未払い供花.xlsx",
+"one_file_per": ""
+},
+{
+"q": "さらにその未払い分について花店ごとの代金の合計を、金額の大きい順で 花店別未払い.xlsx に保存",
+"do": "sum",
+"if": "always",
+"by": [
+"花店"
+],
+"how": "sum",
+"columns": [
+"代金"
+],
+"label": "未払い額",
+"total_row": true
+},
+{
+"q": "花店別未払い.xlsx",
+"do": "save",
+"if": "always",
+"name": "花店別未払い.xlsx",
+"one_file_per": ""
+},
+{
+"q": "未払いが12件以上のときは",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 12
+},
+{
+"q": "12件以上のときは、keiri@example.com 宛て、件名「供花の未払いについて」のメール下書きを 支払依頼.txt に作成",
+"do": "mail",
+"if": "yes",
+"to": "keiri@example.com",
+"subject": "供花の未払いについて",
+"text": "未払い供花の件数：{count}件\n詳細は「未払い供花.xlsx」と「花店別未払い.xlsx」を参照してください。",
+"name": "支払依頼.txt",
+"attach": true
+},
+{
+"q": "12件に届かないときはメールは作らず",
+"do": "check",
+"if": "no",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 12
+},
+{
+"q": "支払メモ.txt に「未払いは○件、来週まとめて処理」と書く",
+"do": "note",
+"if": "no",
+"text": "未払いは{count}件、来週まとめて処理",
+"file": "支払メモ.txt"
+}
+],
+"cannot": []
+},
+"u17": {
+"name": "牛の要観察リスト作成",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "搾乳.csvで乳量が15に届いてない牛を",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "搾乳.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "少ない牛から順に並べて",
+"do": "read",
+"if": "always"
+},
+{
+"q": "要観察.xlsx へ",
+"do": "keep",
+"if": "always",
+"column": "乳量",
+"op": "<=",
+"value": "}, {"
+}
+],
+"cannot": [
+"獣医の所見.pdf を読んで、書いてある注意点を牛舎メモに書き足しといてくれるかな。"
+]
+},
+"u18": {
+"name": "招待客の整理",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "招待客.csv の整理",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "招待客.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "まったく同じ内容の行が重なっていますので、1行にしてください",
+"do": "read",
+"if": "always"
+},
+{
+"q": "1行にしてください",
+"do": "dedupe",
+"if": "always",
+"columns": [
+"招待番号",
+"卓",
+"返信",
+"食事制限"
+]
+},
+{
+"q": "返信が「出席」の方だけを 出席者.xlsx に保存してください",
+"do": "keep",
+"if": "always",
+"column": "返信",
+"op": "=",
+"value": "出席"
+},
+{
+"q": "出席の方を卓ごとに分け、「卓ごと」フォルダに 松.xlsx のように卓の名前で保存してください",
+"do": "save",
+"if": "always",
+"name": "卓ごと/{卓}/出席者.xlsx",
+"one_file_per": "卓"
+},
+{
+"q": "出席の方が10名以上でしたら 厨房連絡.txt に「お料理は○名分です」（○は人数）、10名未満でしたら「小宴会場に変更します」とお書きください",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 10
+},
+{
+"q": "厨房連絡.txt に「お料理は○名分です」",
+"do": "note",
+"if": "yes",
+"text": "お料理は{count}名分です",
+"file": "厨房連絡.txt"
+},
+{
+"q": "小宴会場に変更します",
+"do": "note",
+"if": "no",
+"text": "小宴会場に変更します",
+"file": "厨房連絡.txt"
+},
+{
+"q": "予約管理システムにログインして出席人数を登録してください",
+"do": "note",
+"if": "always",
+"text": "予約管理システムへのログインと登録は、このプログラムでは実行できません。",
+"file": ""
+}
+],
+"cannot": [
+"予約管理システムにログインして出席人数を登録してください"
+]
+},
+"u19": {
+"name": "清理草稿文件",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "“方案”文件夹里名字以“草稿”开头的 docx",
+"do": "find",
+"if": "always",
+"folder": "方案",
+"names": "草稿*.docx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "丢进回收站了",
+"do": "trash",
+"if": "always"
+}
+],
+"cannot": []
+},
+"u20": {
+"name": "处理航拍、计算和成果文件",
+"when": {
+"every": "week",
+"days": [
+"wed"
+],
+"day": 0,
+"time": "06:30"
+},
+"steps": [
+{
+"q": "“航拍”里的 jpeg",
+"do": "find",
+"if": "always",
+"folder": "航拍",
+"names": "*.jpeg",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "按原文件名顺序编号，复制到“交付”文件夹，名字改成 航片_001.jpeg 这样往下排",
+"do": "copy",
+"if": "always",
+"to": "交付",
+"new_name": "航片_{n}.jpeg"
+},
+{
+"q": "“计算”里后缀是 .old 的临时文件扔到回收站",
+"do": "find",
+"if": "always",
+"folder": "计算",
+"names": "*.old",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "扔到回收站",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "“成果”里超过200天没更新的 pptx 打成一个包，放到“封存”文件夹，叫 早期成果.zip",
+"do": "find",
+"if": "always",
+"folder": "成果",
+"names": "*.pptx",
+"subfolders": false,
+"age": "older",
+"age_n": 200,
+"age_unit": "day"
+},
+{
+"q": "打成一个包，放到“封存”文件夹，叫 早期成果.zip",
+"do": "zip",
+"if": "always",
+"name": "封存/早期成果.zip",
+"remove_originals": true
+},
+{
+"q": "打包过的 pptx 原件也扔到回收站",
+"do": "trash",
+"if": "always"
+}
+],
+"cannot": [
+"没提到的文件都别碰"
+]
+},
+"u21": {
+"name": "客户箱数统计",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "发货.xlsx",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "发货.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "每个客户一共发了多少箱（把箱数加起来）",
+"do": "read",
+"if": "always"
+},
+{
+"q": "结果存到 客户箱数.csv",
+"do": "sum",
+"if": "always",
+"by": [
+"客户"
+],
+"how": "sum",
+"columns": [
+"箱数"
+],
+"label": "箱数",
+"total_row": false
+},
+{
+"q": "就行",
+"do": "save",
+"if": "always",
+"name": "客户箱数.csv",
+"one_file_per": ""
+}
+],
+"cannot": []
+},
+"u22": {
+"name": "统计稿费",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "“稿件”文件夹下面编辑一组和二组各有一个 csv",
+"do": "find",
+"if": "always",
+"folder": "稿件",
+"names": "编辑*组.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "先接在一起",
+"do": "read",
+"if": "always"
+},
+{
+"q": "只要刊期是“11月号”的",
+"do": "keep",
+"if": "always",
+"column": "刊期",
+"op": "=",
+"value": "11月号"
+},
+{
+"q": "这部分先原样存一份 11月号稿件.xlsx",
+"do": "save",
+"if": "always",
+"name": "11月号稿件.xlsx",
+"one_file_per": ""
+},
+{
+"q": "用它算每个栏目稿费的平均数",
+"do": "sum",
+"if": "always",
+"by": [
+"栏目"
+],
+"how": "avg",
+"columns": [
+"稿费"
+],
+"label": "平均稿费",
+"total_row": true
+},
+{
+"q": "平均数高的在前",
+"do": "sort",
+"if": "always",
+"column": "平均稿费",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "只保留前三个栏目",
+"do": "keep",
+"if": "always",
+"column": "栏目",
+"op": ">",
+"value": "0"
+},
+{
+"q": "存 栏目平均稿费.xlsx",
+"do": "save",
+"if": "always",
+"name": "栏目平均稿费.xlsx",
+"one_file_per": ""
+},
+{
+"q": "组里的 csv 保持原状",
+"do": "trash",
+"if": "always"
+}
+],
+"cannot": []
+},
+"u23": {
+"name": "待补布草清单",
+"when": {
+"every": "month",
+"days": [],
+"day": 0,
+"time": "10:00"
+},
+"steps": [
+{
+"q": "把 布草.csv 里剩余不足12的挑出来",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "布草.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "存成 待补布草.xlsx",
+"do": "read",
+"if": "always"
+},
+{
+"q": "剩余不足12的",
+"do": "keep",
+"if": "always",
+"column": "剩余",
+"op": "<",
+"value": "}, {"
+},
+{
+"q": "要是有6种或更多",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 6
+},
+{
+"q": "就在 采购说明.txt 里写“请尽快安排采购”",
+"do": "note",
+"if": "yes",
+"text": "请尽快安排采购",
+"file": "采购说明.txt"
+},
+{
+"q": "没到6种的话",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": "<=",
+"n": 6
+},
+{
+"q": "采购说明.txt 里写“暂缓采购，目前缺N种”，N是实际的行数",
+"do": "note",
+"if": "no",
+"text": "暂缓采购，目前缺{count}种",
+"file": "采购说明.txt"
+}
+],
+"cannot": []
+},
+"u24": {
+"name": "处理供暖欠费数据",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "供暖户.xlsx 里有几行是重复录入的，内容完全一样",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "供暖户.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "先去掉多余的",
+"do": "read",
+"if": "always"
+},
+{
+"q": "再挑出供暖“已开通”并且欠费在300元及以上的户",
+"do": "keep",
+"if": "always",
+"column": "供暖",
+"op": "contains",
+"value": "已开通"
+},
+{
+"q": "欠费在300元及以上",
+"do": "keep",
+"if": "always",
+"column": "欠费",
+"op": ">=",
+"value": "}, {"
+},
+{
+"q": "欠得多的排前面",
+"do": "sort",
+"if": "always",
+"column": "欠费",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "存为 欠费户.xlsx",
+"do": "save",
+"if": "always",
+"name": "欠费户.xlsx",
+"one_file_per": ""
+},
+{
+"q": "假如够5户",
+"do": "check",
+"if": "always",
+"what": "rows",
+"column": "",
+"op": ">=",
+"n": 5
+},
+{
+"q": "就起草一封邮件放在 催缴邮件.txt",
+"do": "note",
+"if": "yes",
+"text": "本次需催缴{count}户",
+"file": "催缴邮件.txt"
+},
+{
+"q": "邮件起草好以后，请直接替我发送出去",
+"do": "mail",
+"if": "yes",
+"to": "kefu@example.com",
+"subject": "供暖欠费催缴",
+"text": "本次需催缴{count}户",
+"name": "催缴邮件.eml",
+"attach": true
+},
+{
+"q": "不够5户就不用起草",
+"do": "note",
+"if": "no",
+"text": "欠费户数不足5户，未起草邮件。",
+"file": ""
+}
+],
+"cannot": [
+"直接替我发送出去"
+]
+},
+"u25": {
+"name": "Copy GPX files to Guest Handout",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "all the .gpx files from Trails, including the ones in folders inside it",
+"do": "find",
+"if": "always",
+"folder": "Trails",
+"names": "*.gpx",
+"subfolders": true,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "put straight into a folder called Guest Handout",
+"do": "move",
+"if": "always",
+"to": "Guest Handout",
+"new_name": ""
+},
+{
+"q": "leave the originals",
+"do": "note",
+"if": "always",
+"text": "Originals left in place.",
+"file": ""
+}
+],
+"cannot": []
+},
+"u26": {
+"name": "Audio file management",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "Any mp3 in Studio whose name begins with jingle_",
+"do": "find",
+"if": "always",
+"folder": "Studio",
+"names": "jingle_*.mp3",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "should be moved to On Air",
+"do": "move",
+"if": "always",
+"to": "On Air",
+"new_name": ""
+},
+{
+"q": "the wav files in Studio that are older than 21 days",
+"do": "find",
+"if": "always",
+"folder": "Studio",
+"names": "*.wav",
+"subfolders": false,
+"age": "older",
+"age_n": 21,
+"age_unit": "day"
+},
+{
+"q": "should go into a zip called old_raw.zip inside the Vault folder",
+"do": "zip",
+"if": "always",
+"name": "Vault/old_raw.zip",
+"remove_originals": true
+},
+{
+"q": "after which those wavs can go in the trash",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "Newer wavs are still being edited, so please leave them",
+"do": "note",
+"if": "always",
+"text": "Newer wav files were left untouched as they are still being edited.",
+"file": ""
+}
+],
+"cannot": []
+},
+"u27": {
+"name": "Sort kegs by filled date",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "Sort kegs.xlsx by the filled date, earliest first",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "kegs.xlsx",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "give me just the first 6 rows",
+"do": "read",
+"if": "always"
+},
+{
+"q": "Sort kegs.xlsx by the filled date, earliest first",
+"do": "sort",
+"if": "always",
+"column": "filled",
+"order": "small_first",
+"top": 6
+},
+{
+"q": "in a file called drink_first.xlsx",
+"do": "save",
+"if": "always",
+"name": "drink_first.xlsx",
+"one_file_per": ""
+},
+{
+"q": "Keep all the columns",
+"do": "keep",
+"if": "always",
+"column": "",
+"op": "empty",
+"value": ""
+}
+],
+"cannot": []
+},
+"u28": {
+"name": "Donation Stock Analysis",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "Put them together",
+"do": "find",
+"if": "always",
+"folder": "Donations",
+"names": "*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "drop everything with a best_before earlier than 2026-12-14",
+"do": "read",
+"if": "always"
+},
+{
+"q": "From what is left I want two things",
+"do": "keep",
+"if": "always",
+"column": "best_before",
+"op": "<",
+"value": "{today}"
+},
+{
+"q": "heaviest at the top",
+"do": "sort",
+"if": "always",
+"column": "total_kilos",
+"order": "large_first",
+"top": 0
+},
+{
+"q": "saved as stock_by_depot.xlsx in the main folder",
+"do": "sum",
+"if": "always",
+"by": [
+"depot",
+"category"
+],
+"how": "sum",
+"columns": [
+"kilos"
+],
+"label": "total_kilos",
+"total_row": true
+},
+{
+"q": "saved as stock_by_depot.xlsx",
+"do": "save",
+"if": "yes",
+"name": "stock_by_depot.xlsx",
+"one_file_per": ""
+},
+{
+"q": "one Excel file for each depot in a folder called Depots",
+"do": "save",
+"if": "yes",
+"name": "Depots/{depot}.xlsx",
+"one_file_per": "depot"
+},
+{
+"q": "with all the columns",
+"do": "save",
+"if": "yes",
+"name": "Depots/{depot}.xlsx",
+"one_file_per": "depot"
+},
+{
+"q": "Don't change the two CSVs",
+"do": "trash",
+"if": "always"
+},
+{
+"q": "It shouldn't run on its own",
+"do": "note",
+"if": "always",
+"text": "This script requires manual execution.",
+"file": ""
+}
+],
+"cannot": []
+},
+"u29": {
+"name": "Engine jobs extraction and notification",
+"when": {
+"every": "none",
+"days": [],
+"day": 0,
+"time": ""
+},
+"steps": [
+{
+"q": "Get me the engine jobs (service = engine) from winter_jobs.csv",
+"do": "find",
+"if": "always",
+"folder": "",
+"names": "winter_jobs.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "save them as engine_jobs.xlsx",
+"do": "save",
+"if": "always",
+"name": "engine_jobs.xlsx",
+"one_file_per": ""
+},
+{
+"q": "Make a short text file too, workshop.txt, reading 'Engine jobs waiting: N'",
+"do": "note",
+"if": "always",
+"text": "Engine jobs waiting: {count}",
+"file": "workshop.txt"
+},
+{
+"q": "Then print engine_jobs.xlsx twice and leave it on the workshop printer",
+"do": "note",
+"if": "always",
+"text": "Action requested: Print engine_jobs.xlsx twice and leave on workshop printer.",
+"file": ""
+}
+],
+"cannot": [
+"print"
+]
+},
+"u30": {
+"name": "Weekly late sailing report",
+"when": {
+"every": "week",
+"days": [
+"sun"
+],
+"day": 0,
+"time": "20:30"
+},
+"steps": [
+{
+"q": "look in Crossings - there should be 7 CSV files or more",
+"do": "find",
+"if": "always",
+"folder": "Crossings",
+"names": "*.csv",
+"subfolders": false,
+"age": "any",
+"age_n": 0,
+"age_unit": "day"
+},
+{
+"q": "if so, combine them",
+"do": "read",
+"if": "always"
+},
+{
+"q": "if there are not 7 yet, do none of that",
+"do": "check",
+"if": "always",
+"what": "files",
+"column": "",
+"op": "<=",
+"n": 7
+},
+{
+"q": "only write missing_days.txt in the top folder with 'Some daily files are missing'",
+"do": "note",
+"if": "no",
+"text": "Some daily files are missing",
+"file": "missing_days.txt"
+},
+{
+"q": "keep only the sailings with minutes_late of 25 or more",
+"do": "keep",
+"if": "always",
+"column": "minutes_late",
+"op": ">=",
+"value": "{today}"
+},
+{
+"q": "save those as late_sailings.xlsx in the top folder",
+"do": "save",
+"if": "yes",
+"name": "late_sailings.xlsx",
+"one_file_per": ""
+},
+{
+"q": "write late_note.txt in the top folder: 'N sailings were 25 minutes late or more' (N = the row count)",
+"do": "note",
+"if": "yes",
+"text": "{count} sailings were 25 minutes late or more",
+"file": "late_note.txt"
+},
+{
+"q": "then move the CSVs to the folder Filed Crossings",
+"do": "move",
+"if": "yes",
+"to": "Filed Crossings",
+"new_name": ""
+}
+],
+"cannot": []
+}
+}
+}

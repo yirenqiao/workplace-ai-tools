@@ -1,0 +1,16 @@
+{
+  "entry": "kintai_keisan",
+  "topic": "勤怠の時間計算",
+  "lines": 45,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "Function called from Sub",
+    "Do Until",
+    "DateDiff minutes",
+    "integer division",
+    "Format aaa",
+    "module constant"
+  ]
+}

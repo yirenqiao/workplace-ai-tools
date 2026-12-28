@@ -1,0 +1,15 @@
+{
+  "entry": "月別振分",
+  "topic": "月別シートへの振り分け",
+  "lines": 35,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "Worksheets.Add After",
+    "For Each over sheets",
+    "Range.Copy with formulas",
+    "GoTo",
+    "colon-separated statements"
+  ]
+}

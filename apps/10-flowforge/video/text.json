@@ -1,0 +1,20 @@
+{
+ "ja": {"p1": "毎日の<br>手作業", "p2": "自動化は、何が起きるか分からない。", "q1": "請求書を、月ごとに分ける", "q2": "支店の表を、1つに集計", "q3": "古い日報を、片づける", "q4": "足りない品物を、発注", "q5": "消えたら？　上書きしたら？", "tag": "見せてから動かす、事務の自動化",
+  "h3": "ことばで頼む", "h4": "作りもので練習する", "h5": "見て、承認して、取り消せる", "fict": "画面の会社・人・品物は架空です", "wait": "待ち時間は早送り",
+  "n0": "どの言葉から作ったか", "n1": "動かす前と、動かしたあと", "n2": "うまくいかない日も、先に試す", "n3": "まだ何も動いていない", "n4": "30日の間、取り消せる",
+  "h6": "どれだけ減るか", "est": "試算", "f1": "15分", "f1n": "手でやると1回（仮定）", "f2": "4回", "f2n": "週に1回、ひと月", "fs": "60分", "fsn": "時給2,500円なら2,500円", "f5": "分数と時給は、会社に合わせて変えられます。一覧を見て承認する時間は、別にかかります。",
+  "c1": "選んだ場所の中だけ", "c1n": "命令の実行も、送信もしない", "c2": "3つの言語", "c2n": "言語ファイルを足せば、ほかの言語も", "c3": "AIなしでも使える", "c3n": "ひな形と画面での編集で",
+  "by": "AIの下書きは、間違うことがあります。必ず一覧を見てから承認してください。<br>個人開発（生成AIを使用）　音声 VOICEVOX:九州そら"},
+ "zh": {"p1": "每天的<br>手工活", "p2": "自动化了，却不知道会发生什么。", "q1": "把发票按月分开", "q2": "把门店的表合成一张", "q3": "清理旧日报", "q4": "订购不足的物品", "q5": "弄丢了怎么办？覆盖了怎么办？", "tag": "先给你看，再动手的办公自动化",
+  "h3": "用文字交代", "h4": "用虚构文件演练", "h5": "看过、批准、还能撤销", "fict": "画面中的公司、人员、物品均为虚构", "wait": "等待时间已快进",
+  "n0": "来自哪句话", "n1": "执行前和执行后", "n2": "不顺利的日子也先试一遍", "n3": "还没有任何变动", "n4": "30天内可以撤销",
+  "h6": "能省多少", "est": "估算", "f1": "15分", "f1n": "手工做一次（假设）", "f2": "4次", "f2n": "每周一次，一个月", "fs": "60分", "fsn": "时薪2,500日元时为2,500日元", "f5": "分钟数和时薪可按公司情况修改。查看清单并批准所需的时间另计。",
+  "c1": "只在选定的文件夹里", "c1n": "不执行命令，也不发送", "c2": "三种语言", "c2n": "增加语言文件即可支持更多语言", "c3": "没有 AI 也能用", "c3n": "用模板和画面编辑",
+  "by": "AI 的草稿可能出错，请务必看过清单再批准。<br>个人开发（使用生成式 AI）　语音 VOICEVOX:九州そら"},
+ "en": {"p1": "Chores,<br>every day", "p2": "Automate it, and who knows what happens?", "q1": "Sort invoices by month", "q2": "Join the tables of the shops", "q3": "Clear away old reports", "q4": "Order what runs low", "q5": "What if a file is lost?", "tag": "Office automation that shows you first",
+  "h3": "Ask in your own words", "h4": "Rehearse on made-up files", "h5": "Look, agree, and undo", "fict": "Company, people and goods are fictional", "wait": "Waiting time is sped up",
+  "n0": "The words this step came from", "n1": "Before and after", "n2": "Bad days are tried in advance", "n3": "Nothing has changed yet", "n4": "Can be undone for 30 days",
+  "h6": "How much it saves", "est": "Estimate", "f1": "15 min", "f1n": "once by hand (assumed)", "f2": "4 times", "f2n": "weekly, for a month", "fs": "60 min", "fsn": "¥2,500 at ¥2,500/h", "f5": "All assumptions can be set for your company. Reading the list and agreeing takes time of its own.",
+  "c1": "Only in your folder", "c1n": "Runs no commands, sends nothing", "c2": "Three languages", "c2n": "One file adds another language", "c3": "Works without AI", "c3n": "With templates, edited on screen",
+  "by": "The AI does make mistakes. Always read the list before you agree.<br>A personal project made with generative AI.　Voice: VOICEVOX:九州そら"}
+}

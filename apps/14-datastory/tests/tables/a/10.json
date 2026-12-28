@@ -1,0 +1,181 @@
+{
+ "file": "10.xlsx",
+ "lang": "en",
+ "sheet": "Members",
+ "stories": [
+  {
+   "type": "peak",
+   "subject": null,
+   "other": null,
+   "measure": "Active members",
+   "period": "2024-06",
+   "direction": "down",
+   "importance": 1,
+   "note": "Total membership peaked around June 2024 and has been lower since."
+  },
+  {
+   "type": "overtake",
+   "subject": "Plus",
+   "other": "Basic",
+   "measure": "Active members",
+   "period": "2023-12",
+   "direction": "up",
+   "importance": 1,
+   "note": "Plus passed Basic in December 2023."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Student",
+   "other": null,
+   "measure": "Active members",
+   "period": "2024-07",
+   "direction": "down",
+   "importance": 1,
+   "note": "Student membership lost over 40% in a single month."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The club had 2,944 active members in June 2025, down from 3,424 a year earlier.",
+   "numbers": [
+    {
+     "written": "2,944",
+     "ok": true
+    },
+    {
+     "written": "3,424",
+     "ok": true
+    }
+   ],
+   "note": "sum of four plans in the month"
+  },
+  {
+   "text": "Total membership grew by 13.7% between January 2023 and June 2024.",
+   "numbers": [
+    {
+     "written": "13.7%",
+     "ok": true
+    }
+   ],
+   "note": "sum of plans, two months"
+  },
+  {
+   "text": "The Student plan fell from 607 members in June 2024 to 343 in July 2024.",
+   "numbers": [
+    {
+     "written": "607",
+     "ok": true
+    },
+    {
+     "written": "343",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "Student membership rose 43.5% in July 2024 compared with the month before.",
+   "numbers": [
+    {
+     "written": "43.5%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '43.5%' is wrong (direction); correct: 43.5% decrease"
+  },
+  {
+   "text": "Plus had 771 members in June 2025, making it the largest plan.",
+   "numbers": [
+    {
+     "written": "771",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Basic; '771' is wrong (subject); correct: 1,264"
+  },
+  {
+   "text": "Basic membership stood at 771 in June 2025, 470 fewer than in January 2023.",
+   "numbers": [
+    {
+     "written": "771",
+     "ok": true
+    },
+    {
+     "written": "470",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "The Family plan counted 527 members in June 2025.",
+   "numbers": [
+    {
+     "written": "527",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is June 2023; '527' is wrong (period); correct: 567"
+  },
+  {
+   "text": "Members cancelled 1,321 times across all plans in 2024.",
+   "numbers": [
+    {
+     "written": "1,321",
+     "ok": true
+    }
+   ],
+   "note": "sum of Cancellations in 2024"
+  },
+  {
+   "text": "Plus accounted for 42.9% of all members in June 2025, up from 29.4% in January 2023.",
+   "numbers": [
+    {
+     "written": "42.9%",
+     "ok": true
+    },
+    {
+     "written": "29.4%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "shares of the month total; '29.4%' is wrong (value); correct: 23.1%"
+  },
+  {
+   "text": "The Plus plan had 1.8 times as many members in June 2025 as in January 2023.",
+   "numbers": [
+    {
+     "written": "1.8 times",
+     "ok": true
+    }
+   ],
+   "note": "ratio"
+  },
+  {
+   "text": "There were 1,186 cancellations in 2023 across the four plans.",
+   "numbers": [
+    {
+     "written": "1,186",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '1,186' is wrong (value); correct: 1,168"
+  },
+  {
+   "text": "With 3,420 members, Student was the smallest plan in June 2025.",
+   "numbers": [
+    {
+     "written": "3,420",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '3,420' is wrong (unit); correct: 342"
+  }
+ ]
+}

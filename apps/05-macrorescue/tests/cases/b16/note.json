@@ -1,0 +1,22 @@
+{
+  "entry": "請求書発行",
+  "topic": "請求書の転記（雛形コピー）",
+  "lines": 37,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [
+    {
+      "kind": "InputBox",
+      "text": "請求番号を入力してください（例 S-1101）",
+      "answer": "S-1103"
+    }
+  ],
+  "features": [
+    "InputBox",
+    "Find/FindNext loop",
+    "template sheet copy",
+    "Offset",
+    "Do Loop While",
+    "Date"
+  ]
+}

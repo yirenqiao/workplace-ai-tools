@@ -1,0 +1,44 @@
+{
+ "system": {"ja": "みどり商店", "zh": "绿叶商店", "en": "Midori Store"},
+ "monitors": [
+  {"demo": "db", "kind": "tcp", "every": 2, "timeout": 3, "slow_ms": 500, "usual": 1, "needs": [], "name": {"ja": "商品データベース", "zh": "商品数据库", "en": "Product database"}},
+  {"demo": "stock", "kind": "http", "every": 2, "timeout": 3, "slow_ms": 700, "usual": 2, "needs": [], "name": {"ja": "在庫API", "zh": "库存API", "en": "Stock API"}},
+  {"demo": "web", "kind": "http", "every": 2, "timeout": 8, "slow_ms": 700, "usual": 95, "needs": ["db", "stock"], "name": {"ja": "受注サイト", "zh": "下单网站", "en": "Order site"}},
+  {"demo": "job", "kind": "beat", "every": 10, "timeout": 8, "slow_ms": 0, "usual": 0, "needs": ["db"], "name": {"ja": "売上の集計", "zh": "销售汇总", "en": "Sales totals"}}
+ ],
+ "past": [
+  {"demo": "web", "days": 12, "hour": 14, "minute": 8, "minutes": 37, "symptom": "http_5xx", "kind": "deploy", "error": "KeyError: 'point_rate' (cart.py)",
+   "cause": {"ja": "新しい版 2.3.0 が使う設定項目 point_rate を、本番の設定に足し忘れた。", "zh": "新版本 2.3.0 需要的设置项 point_rate 忘了加到正式环境。", "en": "Version 2.3.0 needed the setting point_rate, and nobody had added it in production."},
+   "fix": {"ja": "前の版 2.2.4 に戻して復旧。設定を足してから、翌日に出し直した。", "zh": "退回旧版本 2.2.4 后恢复。补上设置后第二天重新发布。", "en": "Went back to version 2.2.4. Added the setting and released again the next day."},
+   "prevent": {"ja": "版を出す前の確認表に「新しい設定項目」を加えた。", "zh": "在发布前的检查表中增加了“新设置项”。", "en": "Added “new settings” to the checklist before a release."}},
+  {"demo": "web", "days": 26, "hour": 9, "minute": 41, "minutes": 52, "symptom": "http_5xx", "kind": "disk", "error": "OSError: [Errno 28] No space left on device",
+   "cause": {"ja": "調査用に細かくした記録（ログ）を戻し忘れ、ディスクがいっぱいになった。", "zh": "为排查问题而调细的日志忘了调回，磁盘被写满。", "en": "Detailed logging for an investigation was left on and filled the disk."},
+   "fix": {"ja": "古いログを別の場所へ移して空きを作り、ログの細かさを元に戻した。", "zh": "把旧日志移到别处腾出空间，并把日志级别调回。", "en": "Moved old logs elsewhere to make room and set the logging back to normal."},
+   "prevent": {"ja": "ログを7日で消す設定にした。", "zh": "设置为日志保留7天后删除。", "en": "Logs are now deleted after 7 days."}},
+  {"demo": "web", "days": 41, "hour": 0, "minute": 3, "minutes": 466, "symptom": "tls_error", "kind": "cert", "error": "certificate has expired",
+   "cause": {"ja": "証明書の自動更新が、2か月前から失敗していた。だれも知らせを見ていなかった。", "zh": "证书自动更新从两个月前就一直失败，没有人看到通知。", "en": "The automatic renewal of the certificate had failed for two months and nobody read the messages."},
+   "fix": {"ja": "証明書を手で更新し、Webサーバーに読み込み直させた。", "zh": "手动更新证书，并让 Web 服务器重新加载。", "en": "Renewed the certificate by hand and made the web server load it again."},
+   "prevent": {"ja": "期限の14日前から、毎日知らせが出るようにした。", "zh": "改为到期前14天起每天提醒。", "en": "A reminder now comes every day from 14 days before the end."}},
+  {"demo": "web", "days": 58, "hour": 20, "minute": 2, "minutes": 74, "symptom": "slow", "kind": "traffic", "error": "",
+   "cause": {"ja": "秋のセールの開始と同時に、アクセスがいつもの12倍になった。", "zh": "秋季促销开始的同时，访问量达到平时的12倍。", "en": "Visits rose to 12 times the usual number the moment the autumn sale began."},
+   "fix": {"ja": "画像の多い特集ページを一時的に止め、サーバーの処理数を4から8に増やした。", "zh": "暂时关闭图片多的专题页，并把服务器处理数从4增加到8。", "en": "Took the picture-heavy sale page offline for a while and raised the number of workers from 4 to 8."},
+   "prevent": {"ja": "セールの前に、必要な台数を見積もることにした。", "zh": "今后在促销前先估算所需台数。", "en": "Capacity is now estimated before every sale."}},
+  {"demo": "web", "days": 73, "hour": 11, "minute": 26, "minutes": 18, "symptom": "http_5xx", "kind": "config", "error": "database connection failed",
+   "cause": {"ja": "データベースの接続先を書き換えたときに、ポート番号を打ち間違えた。", "zh": "修改数据库连接地址时，端口号输错了。", "en": "The port number was mistyped when the address of the database was changed."},
+   "fix": {"ja": "設定ファイルを前の内容に戻した。", "zh": "把设置文件恢复为之前的内容。", "en": "Put the settings file back as it was."},
+   "prevent": {"ja": "設定は2人で確かめてから変えることにした。", "zh": "改为两人确认后再修改设置。", "en": "Settings are now changed only after a second person has looked."}},
+  {"demo": "stock", "days": 35, "hour": 16, "minute": 50, "minutes": 95, "symptom": "connect_failed", "kind": "other", "error": "connection refused",
+   "cause": {"ja": "在庫APIのサーバーで、電源の部品が壊れた。変更はなかった。", "zh": "库存API服务器的电源部件损坏，之前没有任何变更。", "en": "A part of the power supply of the stock API server broke. Nothing had been changed."},
+   "fix": {"ja": "予備のサーバーに切り替え、保守会社に部品の交換を頼んだ。", "zh": "切换到备用服务器，并请维保公司更换部件。", "en": "Switched to the spare server and asked the maintenance company to replace the part."},
+   "prevent": {"ja": "予備への切り替えを、年に2回練習することにした。", "zh": "决定每年演练两次切换到备用机。", "en": "Switching to the spare server is now practised twice a year."}},
+  {"demo": "job", "days": 19, "hour": 3, "minute": 10, "minutes": 330, "symptom": "beat_missing", "kind": "access", "error": "",
+   "cause": {"ja": "データベースのパスワードを変えたとき、集計の設定だけ直し忘れた。", "zh": "修改数据库密码时，只有汇总任务的设置忘了改。", "en": "When the password of the database was changed, the settings of the totals job were forgotten."},
+   "fix": {"ja": "集計の設定に新しいパスワードを入れ、手で1回動かした。", "zh": "在汇总任务的设置中填入新密码，并手动运行了一次。", "en": "Put the new password into the settings of the job and ran it once by hand."},
+   "prevent": {"ja": "パスワードを使っている場所の一覧を作った。", "zh": "制作了使用该密码的地方的清单。", "en": "Made a list of all places that use the password."}}
+ ],
+ "changes": [
+  {"demo": "web", "kind": "other", "days": 5, "hour": 11, "minute": 20, "text": {"ja": "年末の営業時間のお知らせを載せた", "zh": "发布了年末营业时间的通知", "en": "Put up a notice with the opening hours at the end of the year"}},
+  {"demo": "db", "kind": "job", "days": 3, "hour": 2, "minute": 0, "text": {"ja": "週に1回のバックアップが正常に終了", "zh": "每周一次的备份正常完成", "en": "The weekly backup finished without errors"}},
+  {"demo": "stock", "kind": "access", "days": 1, "hour": 16, "minute": 5, "text": {"ja": "新しいアルバイトの方に、在庫を見る権限を追加", "zh": "为新来的兼职人员增加了查看库存的权限", "en": "Gave a new part-timer the right to look at the stock"}}
+ ]
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<link rel="icon" href="{{root}}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}tokens.css">
+<link rel="stylesheet" href="{{root}}site.css">
+{{alternates}}
+</head>
+<body>
+<a class="skip" href="#works">{{skip}}</a>
+<header class="bar"><a class="brand" href="{{root}}{{here}}">{{brand}}</a>
+  <nav aria-label="{{nav_label}}"><a href="#works">{{nav_works}}</a><a href="#measured">{{nav_measured}}</a><a href="#how">{{nav_how}}</a><a href="{{repo}}">GitHub</a></nav>
+  <nav class="langs" aria-label="{{language_label}}">{{languages}}</nav></header>
+<main>
+  <section class="lead">
+    <h1>{{headline}}</h1>
+    <p>{{intro}}</p>
+    <ol class="index" aria-label="{{index_label}}">{{index}}</ol>
+  </section>
+  <div id="works">{{works}}</div>
+  <section class="plain" id="promises"><h2>{{promises_title}}</h2><dl class="promises">{{promises}}</dl></section>
+  <section class="plain" id="measured"><h2>{{measured_title}}</h2><p class="lede">{{measured_text}}</p>
+    <div class="scroll"><table><thead><tr>{{measured_head}}</tr></thead><tbody>{{measured_rows}}</tbody></table></div></section>
+  <section class="plain" id="how"><h2>{{how_title}}</h2>{{how}}</section>
+</main>
+<footer><p>{{footer}}</p><p><a href="{{repo}}/blob/main/LICENSE">Apache-2.0</a>　<a href="{{repo}}/blob/main/THIRD_PARTY_NOTICES.md">{{notices}}</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+ "checked": "2026-12-27",
+ "note": "USD per 1,000,000 tokens (input, output), standard tier, short prompts. A model counts when its name begins with the id; the longest id wins.",
+ "sources": {"anthropic": "https://platform.claude.com/docs/en/about-claude/pricing", "openai": "https://developers.openai.com/api/docs/pricing", "gemini": "https://aistudio.google.com/docs/pricing"},
+ "models": [
+  {"id": "claude-fable-5-2", "from": "anthropic", "in": 8, "out": 40},
+  {"id": "claude-opus-5-6", "from": "anthropic", "in": 4, "out": 20},
+  {"id": "claude-opus-5-5", "from": "anthropic", "in": 4, "out": 20},
+  {"id": "claude-sonnet-5-6", "from": "anthropic", "in": 2, "out": 10},
+  {"id": "claude-sonnet-5-5", "from": "anthropic", "in": 2, "out": 10},
+  {"id": "claude-haiku-5-5", "from": "anthropic", "in": 0.1, "out": 0.5},
+  {"id": "claude-haiku-4-5", "from": "anthropic", "in": 1, "out": 5},
+  {"id": "gpt-6.3-astra", "from": "openai", "in": 8, "out": 40},
+  {"id": "gpt-6.2-sol", "from": "openai", "in": 2, "out": 10},
+  {"id": "gpt-6.1-terra", "from": "openai", "in": 1, "out": 5},
+  {"id": "gpt-6-luna", "from": "openai", "in": 0.1, "out": 0.5},
+  {"id": "gemini-3.1-pro", "from": "gemini", "in": 2, "out": 12},
+  {"id": "gemini-3.8-flash", "from": "gemini", "in": 0.75, "out": 3.75, "later": {"day": "2027-01-01", "in": 1.5, "out": 7.5}},
+  {"id": "gemini-3.5-flash-lite", "from": "gemini", "in": 0.3, "out": 2.5}
+ ]
+}

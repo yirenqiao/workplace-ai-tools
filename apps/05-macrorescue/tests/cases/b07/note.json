@@ -1,0 +1,22 @@
+{
+  "entry": "仕入先照合",
+  "topic": "仕入先の突き合わせ（名称）",
+  "lines": 92,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [
+    {
+      "kind": "MsgBox",
+      "text": "照合が終わりました。\r\n一致 9件 / 候補 2件 / 新規 4件"
+    }
+  ],
+  "features": [
+    "Function returning a Range",
+    "Find xlWhole/xlPart",
+    "module-level counters",
+    "helper column",
+    "StrConv vbWide",
+    "For Each over Array",
+    "WorksheetFunction.Max"
+  ]
+}

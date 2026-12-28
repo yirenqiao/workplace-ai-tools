@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shirubase"
+version = "0.1.0"
+description = "Ask the company regulations: answers by clause from the version that is valid, and finds rules that contradict each other"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "pypdf>=5", "openpyxl>=3.1", "mcp>=2.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+shirubase = "shirubase.__main__:main"
+
+[tool.setuptools]
+packages = ["shirubase"]
+
+[tool.setuptools.package-data]
+shirubase = ["static/*", "locales/*.json", "sample_data/*/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

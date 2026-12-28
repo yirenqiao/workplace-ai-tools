@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stratadb"
+version = "0.1.0"
+description = "Remembers the answers of AI for all apps on this PC, and gives an old one only when the question is certainly the same"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "mcp>=2.4", "sudachipy>=0.6.10", "sudachidict-core"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+stratadb = "stratadb.__main__:main"
+
+[tool.setuptools]
+packages = ["stratadb"]
+
+[tool.setuptools.package-data]
+stratadb = ["static/*", "locales/*.json", "sample_data/*", "words/*", "native/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

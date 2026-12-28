@@ -1,0 +1,20 @@
+{
+ "ja": {"p1": "AIが、自分で<br>操作する時代", "p2": "では、だれが止めるのか。", "q1": "AI：メールを送りました", "q2": "AI：値段を変えました", "q3": "AI：10箱、注文しました", "q4": "AI：ファイルを消しました", "q5": "AI：取引先の一覧を社外へ", "tag": "AIの操作を見せて、止めて、残す関所",
+  "h3": "人が承認するまで、動かない", "h4": "偽の命令に、だまされても止まる", "h5": "すり替えも、書きかえも、見のがさない", "fict": "画面の会社・人・メールは架空です",
+  "n0": "待ち時間は早送り", "n1": "メールの中の、AIへの偽の命令", "n2": "承認でも通らない", "n3": "見ている間に、1行足された", "n4": "1行だけ書きかえた写しを検査",
+  "h6": "どれだけ減るか", "est": "試算", "f1": "100回×2分", "f1n": "別のソフトで調べる（仮定）", "f2": "100回×4分", "f2n": "別のソフトで変更・送信（仮定）", "fs": "600分", "fsn": "時給2,500円なら25,000円", "f5": "回数、分数、時給は、会社に合わせて変えられます。下の画面は、撮影のときに実際に数えた分です。",
+  "c1": "自動で見つける", "c1n": "動いている作品を、MCPで見つける。初めての道具は「未確認」", "c2": "3つの言語", "c2n": "言語ファイルを足せば、ほかの言語も", "c3": "AIなしでも使える", "c3n": "一覧から選んでも、同じ関所を通る",
+  "by": "関所を通らない操作は、止められません。機密の判定には、見落としがあります。<br>個人開発（生成AIを使用）　音声 VOICEVOX:九州そら"},
+ "zh": {"p1": "AI已经能<br>自己动手", "p2": "那么，由谁来拦住它？", "q1": "AI：邮件已发送", "q2": "AI：价格已修改", "q3": "AI：已订购10箱", "q4": "AI：文件已删除", "q5": "AI：客户名单已发往外部", "tag": "让AI的操作看得见、拦得住、有记录的关卡",
+  "h3": "人批准之前，不会执行", "h4": "即使被假命令欺骗，也拦得住", "h5": "调包和改写，都不会漏过", "fict": "画面中的公司、人员、邮件均为虚构",
+  "n0": "等待时间已快进", "n1": "邮件里给AI的假命令", "n2": "盖章也不放行", "n3": "查看期间，被加了一行", "n4": "检查只改写了一行的副本",
+  "h6": "能省多少", "est": "估算", "f1": "100次×2分", "f1n": "在其他软件中查询（假设）", "f2": "100次×4分", "f2n": "在其他软件中修改・发送（假设）", "fs": "600分", "fsn": "时薪2,500日元时为25,000日元", "f5": "次数、分钟数和时薪可按公司情况修改。下方画面是拍摄时实际计数的部分。",
+  "c1": "自动发现", "c1n": "通过 MCP 找到运行中的作品。初次出现的工具为“未确认”", "c2": "三种语言", "c2n": "增加语言文件即可支持更多语言", "c3": "没有 AI 也能用", "c3n": "从一览中选择，也要经过同样的关卡",
+  "by": "不经过关卡的操作拦不住。机密的判断会有遗漏。<br>个人开发（使用生成式 AI）　语音 VOICEVOX:九州そら"},
+ "en": {"p1": "AIs now act<br>by themselves", "p2": "Who stops them?", "q1": "AI: mail sent", "q2": "AI: price changed", "q3": "AI: 10 boxes ordered", "q4": "AI: file deleted", "q5": "AI: customer list sent out", "tag": "Shows, stops and records what an AI does",
+  "h3": "Nothing runs without a stamp", "h4": "Fooled by a mail, still stopped", "h5": "Swaps and forgeries show", "fict": "Company, people and mails are fictional",
+  "n0": "Waiting time is sped up", "n1": "A false order to the AI, inside a mail", "n2": "Not even a stamp lets it pass", "n3": "One line was added meanwhile", "n4": "A copy with one line rewritten",
+  "h6": "How much it saves", "est": "Estimate", "f1": "100 × 2 min", "f1n": "looking things up (assumed)", "f2": "100 × 4 min", "f2n": "changing or sending (assumed)", "fs": "600 min", "fsn": "¥25,000 at ¥2,500/h", "f5": "All assumptions can be set for your company. The screen below shows what was really counted while filming.",
+  "c1": "Finds the apps", "c1n": "Running apps are found over MCP. New tools count as unchecked", "c2": "Three languages", "c2n": "One file adds another language", "c3": "Works without AI", "c3n": "Pick from a list, pass the same gate",
+  "by": "It cannot stop what does not pass the gate, and it misses some secrets.<br>A personal project made with generative AI.　Voice: VOICEVOX:九州そら"}
+}

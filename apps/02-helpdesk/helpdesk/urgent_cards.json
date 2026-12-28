@@ -1,0 +1,62 @@
+{
+ "lost": {
+  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "steps": {
+   "ja": ["今すぐ電話してください。探すのは、そのあとです。", "最後に使った場所と時刻を思い出してください。", "駅、お店、タクシーに忘れたときは、そこにも電話してください。"],
+   "zh": ["请立刻打电话。先打电话，再去找。", "回想最后使用的地点和时间。", "如果忘在车站、店里或出租车上，也请给那里打电话。"],
+   "en": ["Call now. Look for it after the call.", "Remember where and when you used it last.", "If you left it at a station, in a shop or in a taxi, call them too."]},
+  "tell": {
+   "ja": ["なくした物（分かれば資産番号）", "気づいた時刻と、最後に見た場所", "お客様や社員の情報が入っているか"],
+   "zh": ["丢失的物品（知道的话，请报资产编号）", "发现的时间和最后看到的地点", "里面有没有客户或员工的信息"],
+   "en": ["What is missing (asset number if you know it)", "When you noticed, and where you saw it last", "Whether it holds information about customers or staff"]}},
+ "phishing": {
+  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "steps": {
+   "ja": ["添付ファイルとリンクは開かないでください。", "開いた、または入力したときは、Wi-Fiを切り、LANケーブルを抜いてください。電源は切らないでください。", "メールは消さずに残し、今すぐ電話してください。"],
+   "zh": ["不要打开附件和链接。", "如果已经打开或输入了内容，请关闭 Wi-Fi 并拔掉网线，不要关机。", "不要删除邮件，请立刻打电话。"],
+   "en": ["Do not open the attachment or the link.", "If you opened it or typed something in, turn off Wi-Fi and unplug the network cable. Do not shut the PC down.", "Keep the e-mail and call now."]},
+  "tell": {
+   "ja": ["差出人と件名", "開いたか、何か入力したか", "その時刻"],
+   "zh": ["发件人和标题", "有没有打开，有没有输入内容", "时间"],
+   "en": ["Sender and subject", "Whether you opened it or typed anything in", "The time"]}},
+ "malware": {
+  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "steps": {
+   "ja": ["Wi-Fiを切り、LANケーブルを抜いてください。電源は切らないでください。", "画面に出ている電話番号には、かけないでください。お金も払わないでください。", "別の電話で、今すぐ連絡してください。"],
+   "zh": ["关闭 Wi-Fi 并拔掉网线，不要关机。", "不要拨打画面上显示的电话号码，也不要付钱。", "请用别的电话立刻联系。"],
+   "en": ["Turn off Wi-Fi and unplug the network cable. Do not shut the PC down.", "Do not call the number on the screen and do not pay.", "Use another phone and call now."]},
+  "tell": {
+   "ja": ["画面に出ている文章（スマートフォンで撮影）", "その直前にしたこと", "ほかのパソコンでも起きているか"],
+   "zh": ["画面上的文字（用手机拍下来）", "在那之前做了什么", "其他电脑有没有同样的情况"],
+   "en": ["The text on the screen (take a photo)", "What you did just before", "Whether other PCs show the same"]}},
+ "leak": {
+  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "steps": {
+   "ja": ["今すぐ電話してください。早いほど、被害を小さくできます。", "送ったメールや共有したファイルは、消さずに残してください。", "相手への連絡は、担当者と相談してからにしてください。"],
+   "zh": ["请立刻打电话，越早越能减少损失。", "保留已发送的邮件和共享的文件，不要删除。", "联系对方之前，请先和负责人商量。"],
+   "en": ["Call now. The sooner, the smaller the damage.", "Keep the e-mail you sent or the file you shared.", "Talk to the person in charge before you contact the recipient."]},
+  "tell": {
+   "ja": ["だれに、何を送ったか", "何人分の情報が入っていたか", "送った時刻"],
+   "zh": ["把什么发给了谁", "里面有多少人的信息", "发送时间"],
+   "en": ["What you sent, and to whom", "How many people the information is about", "When it was sent"]}},
+ "intrusion": {
+  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "steps": {
+   "ja": ["届いた通知は「承認」しないでください。", "今すぐ電話してください。担当者がアカウントを止めます。", "パスワードは、担当者の案内を聞いてから変えてください。"],
+   "zh": ["不要对收到的通知点“批准”。", "请立刻打电话，负责人会停用账号。", "听负责人说明后再修改密码。"],
+   "en": ["Do not approve the request you received.", "Call now. The person in charge will lock the account.", "Change the password after they have told you how."]},
+  "tell": {
+   "ja": ["どのサービスの、どんな通知か", "通知が来た時刻", "承認したかどうか"],
+   "zh": ["是哪个服务的什么通知", "收到通知的时间", "有没有批准"],
+   "en": ["Which service, and what the message says", "When it arrived", "Whether you approved it"]}},
+ "outage": {
+  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "steps": {
+   "ja": ["今すぐ電話してください。同じ部屋で1人だけ、かけてください。", "ルーターやスイッチの電源は、案内があるまで切らないでください。", "急ぎの受付は、紙に書いて続けてください。"],
+   "zh": ["请立刻打电话，同一个房间派一个人打就可以。", "在得到说明之前，不要关闭路由器和交换机。", "紧急的业务请先用纸记录。"],
+   "en": ["Call now. One person per room is enough.", "Leave routers and switches on until you are told otherwise.", "Write urgent orders down on paper meanwhile."]},
+  "tell": {
+   "ja": ["場所と、使えない人数", "使えなくなった時刻", "使えないもの（ネット、メール、共有フォルダーなど）"],
+   "zh": ["地点和受影响的人数", "从什么时候开始不能用", "不能用的东西（网络、邮件、共享文件夹等）"],
+   "en": ["Where you are and how many people are affected", "When it stopped", "What does not work (network, e-mail, shared folders …)"]}}
+}

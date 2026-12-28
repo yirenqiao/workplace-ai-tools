@@ -1,0 +1,185 @@
+{
+ "file": "05.xlsx",
+ "lang": "ja",
+ "sheet": "残食調査",
+ "stories": [
+  {
+   "type": "gap",
+   "subject": "若葉台小",
+   "other": null,
+   "measure": "残食率（％）",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "One school wastes far more than every other school."
+  },
+  {
+   "type": "relation",
+   "subject": null,
+   "other": "給食時間（分）",
+   "measure": "残食率（％）",
+   "period": null,
+   "direction": "down",
+   "importance": 1,
+   "note": "The longer the lunch time, the lower the leftover rate (other = second measure)."
+  },
+  {
+   "type": "concentration",
+   "subject": "若葉台小",
+   "other": null,
+   "measure": "年間残食量（kg）",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "The same school alone makes up a large part of all leftovers."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "残食率が最も高いのは若葉台小の21.4%で、最も低い柳小の8.1%と大きな開きがある。",
+   "numbers": [
+    {
+     "written": "21.4%",
+     "ok": true
+    },
+    {
+     "written": "8.1%",
+     "ok": true
+    }
+   ],
+   "note": "max and min of 残食率"
+  },
+  {
+   "text": "次に残食率が高いひばり小は21.4%だった。",
+   "numbers": [
+    {
+     "written": "21.4%",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 若葉台小; '21.4%' is wrong (subject); correct: 12.9%"
+  },
+  {
+   "text": "全校の残食率の単純平均は10.9%である。",
+   "numbers": [
+    {
+     "written": "10.9%",
+     "ok": true
+    }
+   ],
+   "note": "unweighted mean over 20 schools"
+  },
+  {
+   "text": "若葉台小の年間残食量は20,976kgで、全校合計の22.8%に当たる。",
+   "numbers": [
+    {
+     "written": "20,976kg",
+     "ok": true
+    },
+    {
+     "written": "22.8%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "若葉台小の年間残食量は約210トンに上る。",
+   "numbers": [
+    {
+     "written": "210トン",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "kg to t wrong by ten; '210トン' is wrong (unit); correct: 21トン"
+  },
+  {
+   "text": "北部の学校の残食率の単純平均は12.5%、南部の学校では10.4%だった。",
+   "numbers": [
+    {
+     "written": "12.5%",
+     "ok": true
+    },
+    {
+     "written": "10.4%",
+     "ok": true
+    }
+   ],
+   "note": "unweighted group means by 地区"
+  },
+  {
+   "text": "全校を合わせた年間残食量は92,175kgだった。",
+   "numbers": [
+    {
+     "written": "92,175kg",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '92,175kg' is wrong (value); correct: 92,157kg"
+  },
+  {
+   "text": "若葉台小の残食率は、全校の単純平均より10.5%高い。",
+   "numbers": [
+    {
+     "written": "10.5%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "difference of two rates is in percentage points; '10.5%' is wrong (unit); correct: 10.5ポイント"
+  },
+  {
+   "text": "ひばり小の年間残食量は6,579kgで、若葉台小に次ぐ2位である。",
+   "numbers": [
+    {
+     "written": "6,579kg",
+     "ok": true
+    },
+    {
+     "written": "2位",
+     "ok": true
+    }
+   ],
+   "note": "rank"
+  },
+  {
+   "text": "若葉台小の残食率は、全校の単純平均の約3.1倍に達する。",
+   "numbers": [
+    {
+     "written": "3.1倍",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "ratio to unweighted mean; '3.1倍' is wrong (value); correct: 2.0倍"
+  },
+  {
+   "text": "児童数は全校で合わせて6,827人、学校当たりの平均では341人となる。",
+   "numbers": [
+    {
+     "written": "6,827人",
+     "ok": true
+    },
+    {
+     "written": "341人",
+     "ok": true
+    }
+   ],
+   "note": "sum and mean"
+  },
+  {
+   "text": "最も児童数が多い若葉台小には756人が通う。",
+   "numbers": [
+    {
+     "written": "756人",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "cell; '756人' is wrong (value); correct: 846人"
+  }
+ ]
+}

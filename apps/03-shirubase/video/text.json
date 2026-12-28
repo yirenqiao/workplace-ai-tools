@@ -1,0 +1,20 @@
+{
+ "ja": {"p1": "規程は、<br>どれが正しい？", "p2": "探しても、版が違う。", "q1": "出張旅費規程_第5版.docx", "q2": "経費精算マニュアル.pdf", "q3": "出張旅費規程_旧.docx", "q4": "通達_2021年.pdf", "tag": "規程の「どれが正しい？」に答える",
+  "h3": "第何条かを付けて答える", "h4": "規程どうしの食い違いを見つける", "h5": "改定の影響と、見られる範囲", "fict": "画面の会社・人物・規程は架空です", "fast": "待ち時間は早送り",
+  "n0": "2027年4月に変わる金額も", "n1": "同じことに、違う数字", "n2": "改定で、中身が入れかわった条", "n3": "前の版の金額が、残っている所", "n4": "営業部には、人事部の規程は見えない",
+  "h6": "どれだけ減るか", "est": "試算", "f1": "8分", "f1n": "調べもの1件（仮定）", "f2": "30件", "f2n": "1か月", "f3": "30分×2件", "f3n": "食い違いの解消（仮定）", "f4": "月5時間", "f4n": "時給2,500円なら12,500円", "f5": "分数と時給は、会社に合わせて変えられます。数えるのは「役に立った」などを押した分だけです。",
+  "c1": "社内だけで動く", "c1n": "機密の規程は、どの設定でも外に送りません", "c2": "3つの言語", "c2n": "言語ファイルを足せば、ほかの言語も", "c3": "AIなしでも使える", "c3n": "条文の検索も、版と参照の点検も",
+  "by": "個人開発（生成AIを使用）　音声 VOICEVOX:九州そら"},
+ "zh": {"p1": "规程<br>以哪份为准？", "p2": "找到了，版本却不对。", "q1": "出張旅費規程_第5版.docx", "q2": "経費精算マニュアル.pdf", "q3": "出張旅費規程_旧.docx", "q4": "通達_2021年.pdf", "tag": "回答“到底以哪条规程为准”",
+  "h3": "回答时注明第几条", "h4": "找出规程之间的矛盾", "h5": "修订的影响与可查看的范围", "fict": "画面中的公司、人物、规程均为虚构", "fast": "等待时间已快进",
+  "n0": "2027年4月将变更的金额也会显示", "n1": "同一件事，数字不同", "n2": "修订后内容已改变的条", "n3": "仍保留上一版金额的地方", "n4": "营业部看不到人事部的规程",
+  "h6": "能省多少", "est": "估算", "f1": "8 分钟", "f1n": "每次查询（假设）", "f2": "30 件", "f2n": "每月", "f3": "30分×2件", "f3n": "解决矛盾（假设）", "f4": "每月 5 小时", "f4n": "时薪 2,500 日元时为 12,500 日元", "f5": "分钟数和时薪可按公司情况修改。只统计点了“有帮助”等按钮的部分。",
+  "c1": "只在公司内运行", "c1n": "无论哪种设置，机密规程都不会外发", "c2": "三种语言", "c2n": "增加语言文件即可支持更多语言", "c3": "没有 AI 也能用", "c3n": "查找条文、检查版本和引用都可以",
+  "by": "个人开发（使用生成式 AI）　语音 VOICEVOX:九州そら"},
+ "en": {"p1": "Which rule<br>is the right one?", "p2": "Found it. Wrong version.", "q1": "出張旅費規程_第5版.docx", "q2": "経費精算マニュアル.pdf", "q3": "出張旅費規程_旧.docx", "q4": "通達_2021年.pdf", "tag": "Which rule is the right one?",
+  "h3": "Answers that name the clause", "h4": "Finds rules that contradict each other", "h5": "What a revision touches", "fict": "Company, people and rules are fictional", "fast": "Waiting time shortened",
+  "n0": "Also: the amount from April 2027", "n1": "Same matter, different numbers", "n2": "The clause now says something else", "n3": "Still the amount of the old version", "n4": "Sales cannot see personnel rules",
+  "h6": "How much it saves", "est": "Estimate", "f1": "8 min", "f1n": "per look-up (assumed)", "f2": "30", "f2n": "a month", "f3": "30 min × 2", "f3n": "contradictions (assumed)", "f4": "5 hours", "f4n": "a month (¥12,500 at ¥2,500/h)", "f5": "Minutes and hourly cost can be set for your company. Only what people marked as helpful or fixed is counted.",
+  "c1": "Runs in-house", "c1n": "Confidential rules never leave, whatever you set", "c2": "Three languages", "c2n": "One file adds another language", "c3": "Works without AI", "c3n": "Clauses, versions and references",
+  "by": "A personal project made with generative AI.　Voice: VOICEVOX:九州そら"}
+}

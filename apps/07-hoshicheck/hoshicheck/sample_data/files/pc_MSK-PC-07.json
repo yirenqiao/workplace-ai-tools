@@ -1,0 +1,23 @@
+{
+ "format": "hoshicheck-pc-1",
+ "name": "MSK-PC-07",
+ "checked": "2027-01-12",
+ "maker": "HP",
+ "model": "HP Z2 G9",
+ "os": "Windows 11 Pro",
+ "os_version": "25H2",
+ "os_build": "26200.7462",
+ "server": false,
+ "min_password": 6,
+ "lockout_threshold": 10,
+ "av": "Microsoft Defender",
+ "av_on": true,
+ "av_realtime": true,
+ "av_signature_age": 0,
+ "scan_age": 2,
+ "firewall_on": true,
+ "autorun_off": true,
+ "auto_update": true,
+ "last_update": "2027-01-08",
+ "admins": 1
+}

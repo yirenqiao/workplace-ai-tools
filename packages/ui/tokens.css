@@ -1,0 +1,30 @@
+/* Design values shared by every app of this repository. One accent colour, neutral greys;
+   the state colours are only used for states. */
+:root {
+  --accent: #23497f;
+  --accent-strong: #183762;
+  --accent-soft: #e9eff8;
+  --ink: #1d2530;
+  --ink-2: #4c5866;
+  --ink-3: #66717f;
+  --line: #d9dee5;
+  --line-strong: #b9c1cc;
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --panel-2: #f9fafb;
+  --ok: #1b6b42;
+  --ok-soft: #e6f3ec;
+  --warn: #85500a;
+  --warn-soft: #fbf1de;
+  --bad: #a8261d;
+  --bad-soft: #fbe9e7;
+  --series-1: #2a6fc4;   /* charts: checked for colour blindness and contrast on white */
+  --series-2: #c4781a;
+  --series-3: #8a5cc2;
+  --series-4: #1b8f6a;
+  --radius: 8px;
+  --font: "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP", Meiryo, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "Noto Sans Mono CJK JP", monospace;
+}
+:root:lang(zh) { --font: "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+:root:lang(en) { --font: "Segoe UI", "Noto Sans", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif; }

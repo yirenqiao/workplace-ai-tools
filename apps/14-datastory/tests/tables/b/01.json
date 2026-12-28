@@ -1,0 +1,191 @@
+{
+ "file": "01.xlsx",
+ "lang": "ja",
+ "sheet": "宿泊者",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": null,
+   "other": null,
+   "measure": "延べ宿泊者数",
+   "period": "2020",
+   "direction": "down",
+   "importance": 1,
+   "note": "Stays roughly halved in 2020 and then recovered."
+  },
+  {
+   "type": "driver",
+   "subject": "駅前地区",
+   "other": null,
+   "measure": "延べ宿泊者数",
+   "period": "2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "The station area nearly doubled since 2018 and explains the rise above the earlier level."
+  },
+  {
+   "type": "opposite",
+   "subject": "高原地区",
+   "other": null,
+   "measure": "延べ宿泊者数",
+   "period": "2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "The highland area has been falling since 2022 while the rest grows."
+  },
+  {
+   "type": "overtake",
+   "subject": "駅前地区",
+   "other": "城下町地区",
+   "measure": "延べ宿泊者数",
+   "period": "2022",
+   "direction": "up",
+   "importance": 2,
+   "note": "The station area passed the castle-town area in 2022."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "令和2年の宿泊者数は全地区で1,210千人となり、前年の約5割に落ち込んだ。",
+   "numbers": [
+    {
+     "written": "1,210千人",
+     "ok": true
+    },
+    {
+     "written": "5割",
+     "ok": true
+    }
+   ],
+   "note": "total, ratio to 2019"
+  },
+  {
+   "text": "令和6年の宿泊者数は市全体で2,588万人に達した。",
+   "numbers": [
+    {
+     "written": "2,588万人",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "table is in 千人; '2,588万人' is wrong (unit); correct: 258.8万人"
+  },
+  {
+   "text": "令和6年の宿泊者数は、平成30年を12.7%上回った。",
+   "numbers": [
+    {
+     "written": "12.7%",
+     "ok": true
+    }
+   ],
+   "note": "total 2018→2024"
+  },
+  {
+   "text": "駅前地区は令和6年に79.8万人で、平成30年の1.9倍になった。",
+   "numbers": [
+    {
+     "written": "79.8万人",
+     "ok": true
+    },
+    {
+     "written": "1.9倍",
+     "ok": true
+    }
+   ],
+   "note": "千人 → 人"
+  },
+  {
+   "text": "高原地区の宿泊者数は、令和6年に前年より13.2%増えた。",
+   "numbers": [
+    {
+     "written": "13.2%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '13.2%' is wrong (direction); correct: 13.2% decrease"
+  },
+  {
+   "text": "城下町地区の令和6年の宿泊者数は798千人で、湖畔地区を下回る。",
+   "numbers": [
+    {
+     "written": "798千人",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 駅前地区; '798千人' is wrong (subject); correct: 565千人"
+  },
+  {
+   "text": "令和6年に最も多かったのは湖畔地区の901千人で、全体の34.8%を占める。",
+   "numbers": [
+    {
+     "written": "901千人",
+     "ok": true
+    },
+    {
+     "written": "34.8%",
+     "ok": true
+    }
+   ],
+   "note": "max, share"
+  },
+  {
+   "text": "令和4年の駅前地区は279千人と、城下町地区を超えた。",
+   "numbers": [
+    {
+     "written": "279千人",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2021; '279千人' is wrong (period); correct: 515千人"
+  },
+  {
+   "text": "全体の宿泊者数は、令和5年から令和6年にかけて166千人増えた。",
+   "numbers": [
+    {
+     "written": "166千人",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "駅前地区の割合は平成30年の18.1%から、令和6年には36.5%へ上昇した。",
+   "numbers": [
+    {
+     "written": "18.1%",
+     "ok": true
+    },
+    {
+     "written": "36.5%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "shares; '36.5%' is wrong (value); correct: 30.8%"
+  },
+  {
+   "text": "里山地区の令和6年の宿泊者数は93千人で、地区別では最も少ない。",
+   "numbers": [
+    {
+     "written": "93千人",
+     "ok": true
+    }
+   ],
+   "note": "min"
+  },
+  {
+   "text": "平成30年の宿泊者数の合計は2,279千人だった。",
+   "numbers": [
+    {
+     "written": "2,279千人",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '2,279千人' is wrong (value); correct: 2,297千人"
+  }
+ ]
+}

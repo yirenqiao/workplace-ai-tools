@@ -1,0 +1,16 @@
+{
+ "localmind": {"dir": "apps/01-localmind", "name": "LocalMind", "file": "LocalMind", "port": 8765},
+ "helpdesk": {"dir": "apps/02-helpdesk", "name": "HelpDesk AI", "file": "HelpDeskAI", "port": 8766},
+ "shirubase": {"dir": "apps/03-shirubase", "name": "ShiruBase", "file": "ShiruBase", "port": 8767},
+ "insightdesk": {"dir": "apps/04-insightdesk", "name": "InsightDesk AI", "file": "InsightDeskAI", "port": 8768},
+ "macrorescue": {"dir": "apps/05-macrorescue", "name": "MacroRescue", "file": "MacroRescue", "port": 8769},
+ "kamizero": {"dir": "apps/06-kamizero", "name": "KamiZero", "file": "KamiZero", "port": 8770},
+ "hoshicheck": {"dir": "apps/07-hoshicheck", "name": "HoshiCheck", "file": "HoshiCheck", "port": 8771},
+ "logsentinel": {"dir": "apps/08-logsentinel", "name": "LogSentinel AI", "file": "LogSentinelAI", "port": 8772},
+ "vulndojo": {"dir": "apps/09-vulndojo", "name": "VulnDojo", "file": "VulnDojo", "port": 8773},
+ "flowforge": {"dir": "apps/10-flowforge", "name": "FlowForge AI", "file": "FlowForgeAI", "port": 8774},
+ "pulsewatch": {"dir": "apps/11-pulsewatch", "name": "PulseWatch AI", "file": "PulseWatchAI", "port": 8775},
+ "agentgate": {"dir": "apps/12-agentgate", "name": "AgentGate", "file": "AgentGate", "port": 8776},
+ "stratadb": {"dir": "apps/13-stratadb", "name": "StrataDB", "file": "StrataDB", "port": 8777},
+ "datastory": {"dir": "apps/14-datastory", "name": "DataStory", "file": "DataStory", "port": 8778}
+}

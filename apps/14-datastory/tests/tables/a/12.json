@@ -1,0 +1,195 @@
+{
+ "file": "12.xlsx",
+ "lang": "zh",
+ "sheet": "2024年",
+ "stories": [
+  {
+   "type": "overtake",
+   "subject": "高铁站店",
+   "other": "老街店",
+   "measure": "营业额",
+   "period": "2024-06",
+   "direction": "up",
+   "importance": 1,
+   "note": "The high-speed-rail station shop passed the old street shop in June and became first."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "滨江店",
+   "other": null,
+   "measure": "营业额",
+   "period": "2024-10",
+   "direction": "up",
+   "importance": 1,
+   "note": "The riverside shop more than doubled in October only."
+  },
+  {
+   "type": "driver",
+   "subject": "高铁站店",
+   "other": null,
+   "measure": "营业额",
+   "period": "2024-12",
+   "direction": "up",
+   "importance": 1,
+   "note": "It explains almost the whole growth of the total over the year."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "大学城店",
+   "other": null,
+   "measure": "营业额",
+   "period": "2024-07",
+   "direction": "down",
+   "importance": 2,
+   "note": "The campus shop collapsed in July and August (one-off dip)."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "2024年六家门店的营业额合计为1,290.0万元，月均107.5万元。",
+   "numbers": [
+    {
+     "written": "1,290.0万元",
+     "ok": true
+    },
+    {
+     "written": "107.5万元",
+     "ok": true
+    }
+   ],
+   "note": "year total and /12"
+  },
+  {
+   "text": "高铁站店的营业额从1月的151,266元增加到12月的323,422元，是年初的2.1倍。",
+   "numbers": [
+    {
+     "written": "151,266元",
+     "ok": true
+    },
+    {
+     "written": "323,422元",
+     "ok": true
+    },
+    {
+     "written": "2.1倍",
+     "ok": true
+    }
+   ],
+   "note": "cells and ratio"
+  },
+  {
+   "text": "12月高铁站店的营业额为208,135元，居各店之首。",
+   "numbers": [
+    {
+     "written": "208,135元",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 老街店; '208,135元' is wrong (subject); correct: 323,422元"
+  },
+  {
+   "text": "大学城店7月的营业额比6月减少了61.2%。",
+   "numbers": [
+    {
+     "written": "61.2%",
+     "ok": true
+    }
+   ],
+   "note": "month on month"
+  },
+  {
+   "text": "大学城店9月的营业额比8月减少了117,248元。",
+   "numbers": [
+    {
+     "written": "117,248元",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it rose; '117,248元' is wrong (direction); correct: 117,248元 increase"
+  },
+  {
+   "text": "滨江店10月的营业额达到278,678元，是9月的3.3倍。",
+   "numbers": [
+    {
+     "written": "278,678元",
+     "ok": true
+    },
+    {
+     "written": "3.3倍",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "ratio; '3.3倍' is wrong (value); correct: 2.3倍"
+  },
+  {
+   "text": "老街店12月的营业额为232,232元。",
+   "numbers": [
+    {
+     "written": "232,232元",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is January; '232,232元' is wrong (period); correct: 208,135元"
+  },
+  {
+   "text": "万和广场店全年营业额为2,518,901元，占六家门店合计的19.5%。",
+   "numbers": [
+    {
+     "written": "2,518,901元",
+     "ok": true
+    },
+    {
+     "written": "19.5%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "科技园店全年营业额为1,221.6万元，在六家门店中最低。",
+   "numbers": [
+    {
+     "written": "1,221.6万元",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '1,221.6万元' is wrong (unit); correct: 122.2万元"
+  },
+  {
+   "text": "12月六家门店的营业额比1月增长了15.9%。",
+   "numbers": [
+    {
+     "written": "15.9%",
+     "ok": true
+    }
+   ],
+   "note": "Jan→Dec"
+  },
+  {
+   "text": "下半年六家门店的营业额合计比上半年多48.1万元。",
+   "numbers": [
+    {
+     "written": "48.1万元",
+     "ok": true
+    }
+   ],
+   "note": "Jul-Dec minus Jan-Jun"
+  },
+  {
+   "text": "3月六家门店的营业额合计为1,026,703元。",
+   "numbers": [
+    {
+     "written": "1,026,703元",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '1,026,703元' is wrong (value); correct: 1,026,730元"
+  }
+ ]
+}

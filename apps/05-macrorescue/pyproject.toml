@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "macrorescue"
+version = "0.1.0"
+description = "Takes over Excel macros whose author has left: explains the VBA, converts it to Python by fixed rules, and compares old and new cell by cell"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "openpyxl>=3.1", "olefile>=0.47", "mcp>=2.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+samples = ["XlsxWriter>=3.2"]
+
+[project.scripts]
+macrorescue = "macrorescue.__main__:main"
+
+[tool.setuptools]
+packages = ["macrorescue"]
+
+[tool.setuptools.package-data]
+macrorescue = ["static/*", "locales/*.json", "sample_data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,177 @@
+{
+ "file": "01.xlsx",
+ "lang": "ja",
+ "sheet": "売上明細",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "金額",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Total sales rose from FY2023 to FY2024 (June 2025 is incomplete and must not be read as a fall)."
+  },
+  {
+   "type": "driver",
+   "subject": "惣菜パン",
+   "other": null,
+   "measure": "金額",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Savoury breads explain more than the whole increase."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "港店",
+   "other": null,
+   "measure": "金額",
+   "period": "2024-09",
+   "direction": "down",
+   "importance": 1,
+   "note": "Sales of the harbour shop were roughly halved from September 2024 and stayed low."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "2024年度の売上は全店の合計で4,497万円となり、2023年度から4.3%増えた。",
+   "numbers": [
+    {
+     "written": "4,497万円",
+     "ok": true
+    },
+    {
+     "written": "4.3%",
+     "ok": true
+    }
+   ],
+   "note": "sum of 金額 Apr 2024-Mar 2025; change from Apr 2023-Mar 2024"
+  },
+  {
+   "text": "惣菜パンの売上は、2023年度の1,126万円から2024年度は1,514万円に伸びた。",
+   "numbers": [
+    {
+     "written": "1,126万円",
+     "ok": true
+    },
+    {
+     "written": "1,514万円",
+     "ok": true
+    }
+   ],
+   "note": "sum of 金額 by 分類 and fiscal year"
+  },
+  {
+   "text": "菓子パンの2024年度の売上は11,199,704円だった。",
+   "numbers": [
+    {
+     "written": "11,199,704円",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "sum of 金額, 菓子パン, FY2024; '11,199,704円' is wrong (value); correct: 11,199,740円"
+  },
+  {
+   "text": "2024年度の売上が最も多かったのは駅前店で、1,327万円を売り上げた。",
+   "numbers": [
+    {
+     "written": "1,327万円",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 本店; '1,327万円' is wrong (subject); correct: 1,697万円"
+  },
+  {
+   "text": "港店の2024年10月の売上は、前年の同じ月より45.0%少なかった。",
+   "numbers": [
+    {
+     "written": "45.0%",
+     "ok": true
+    }
+   ],
+   "note": "same month last year"
+  },
+  {
+   "text": "港店の2024年度下期（10月〜3月）の売上は、前年度の下期に比べて46.4%増えた。",
+   "numbers": [
+    {
+     "written": "46.4%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "half-year sums; it actually fell; '46.4%' is wrong (direction); correct: 46.4% decrease"
+  },
+  {
+   "text": "2024年度の売上のうち、駅前店は約4割を占める。",
+   "numbers": [
+    {
+     "written": "4割",
+     "ok": true
+    }
+   ],
+   "note": "share of FY2024 total"
+  },
+  {
+   "text": "2024年度の全店の売上は、月平均で375万円だった。",
+   "numbers": [
+    {
+     "written": "375万円",
+     "ok": true
+    }
+   ],
+   "note": "FY2024 total / 12"
+  },
+  {
+   "text": "2023年度に食パンは全店で1億5,611万円を売り上げた。",
+   "numbers": [
+    {
+     "written": "1億5,611万円",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '1億5,611万円' is wrong (unit); correct: 1,561万円"
+  },
+  {
+   "text": "2024年度に全店で売れたパンと焼菓子は、合わせて183,563個だった。",
+   "numbers": [
+    {
+     "written": "183,563個",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is FY2023; '183,563個' is wrong (period); correct: 189,534個"
+  },
+  {
+   "text": "2024年度の惣菜パンの売上は、焼菓子の3.8倍に当たる。",
+   "numbers": [
+    {
+     "written": "3.8倍",
+     "ok": true
+    }
+   ],
+   "note": "ratio of FY2024 sums"
+  },
+  {
+   "text": "全店の売上は2024年度に前の年度より186万円増え、惣菜パンの増加分はその171%に相当する。",
+   "numbers": [
+    {
+     "written": "186万円",
+     "ok": true
+    },
+    {
+     "written": "171%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "contribution = 惣菜パン change / total change; '171%' is wrong (value); correct: 208%"
+  }
+ ]
+}

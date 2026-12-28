@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flowforge"
+version = "0.1.0"
+description = "Turns a sentence about a daily chore into a flow, rehearses it with invented files, shows what would change, and runs it only after a person agreed"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "openpyxl>=3.1", "mcp>=2.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+flowforge = "flowforge.__main__:main"
+
+[tool.setuptools]
+packages = ["flowforge"]
+
+[tool.setuptools.package-data]
+flowforge = ["static/*", "locales/*.json", "*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,70 @@
+"""A question: the memory first, then the AI. What the AI says is remembered only when the check by code finds nothing wrong."""
+from __future__ import annotations
+
+import time
+from collections.abc import Iterator
+
+from ai_core import answer
+from ai_core.errors import AIError
+
+from . import APP, costs
+from .library import PEOPLE, Library
+from .memory import Memory, sha
+
+SHAPE = "3文以内で答える。最初の文で、聞かれたことに答える。前置きは書かない。"
+
+
+def context(lang: str) -> str:
+    """Answers made under other instructions are other answers."""
+    return sha(APP, "ask", SHAPE, lang)
+
+
+def card(found: dict, memory: Memory) -> dict:
+    """What the page shows: the old answer with its day and the question that was asked then."""
+    e = found["entry"]
+    saved = None
+    if e["place"] == "external" and (p := costs.price(e["model"], e["asked_at"][:10], memory.settings()["prices"])):
+        saved = round(costs.yen(e["in"], e["out"], p, memory.settings()["rate"]), 2)
+    return {k: e[k] for k in ("id", "text", "question", "asked_at", "model", "place", "level", "sources", "cited", "sample", "in", "out")} | {"how": found["how"], "log": found["log"], "saved": saved, "seconds": e["seconds"]}
+
+
+def stream(core, memory: Memory, library: Library, question: str, lang: str = "ja", person: str = "staff", mode: str = "", replaces: str = "", log: str = "", confirmed: bool = False) -> Iterator[dict]:
+    """Events: memory | near | (those of ai_core.answer.stream) and at the end remembered. mode: "" | "again" (the old answer is not wanted) | "new" (not the same question)"""
+    person = person if person in PEOPLE else "staff"
+    rows = library.readable(person)
+    hits = library.search(question, rows, lang)
+    if not mode and not confirmed:
+        found = memory.lookup(APP, question, lang=lang, context=context(lang), now=rows, shown=hits)
+        if found["kind"] == "hit":
+            yield {"type": "memory", **card(found, memory)}
+            return
+        if found["kind"] == "near":
+            e = found["entry"]
+            yield {"type": "near", "id": e["id"], "question": e["question"], "asked_at": e["asked_at"], "differs": found["differs"], "log": found["log"]}
+            return
+    elif mode == "again" and log and not confirmed:
+        memory.rejected(log)
+    if lang != "ja" and not hits and core.gateway.local_ready():
+        hits = library.search(answer.to_japanese(core.gateway, question), rows, "ja")
+    text, route, usage, started = "", {}, {}, time.perf_counter()
+    for event in answer.stream(core.gateway, hits, question, "ask_memory", lang=lang, shape=SHAPE, keep=("doc_id", "id"), confirmed=confirmed):
+        kind = event["type"]
+        if kind == "delta":
+            text += event["text"]
+        elif kind == "route":
+            route = event
+        elif kind == "fallback":
+            text, route = "", {**route, "destination": event["destination"], "model": event["model"]}
+        elif kind == "usage":
+            usage = event
+        yield event
+        if kind == "checked" and event["ok"]:
+            counted = bool(usage.get("prompt_tokens") and usage.get("completion_tokens"))
+            sources = [{k: h[k] for k in ("id", "doc_id", "doc", "heading", "text", "level")} for h in hits]
+            try:
+                eid = memory.remember(APP, question, text, lang=lang, context=context(lang), sources=sources, seen=sources, cited=event["citations"], level=route.get("level", "internal"), model=route.get("model", ""), place=route.get("destination", "local"),
+                                      tokens_in=usage.get("prompt_tokens") or costs.tokens(answer.rules(lang, "", SHAPE) + answer.context(hits) + question), tokens_out=usage.get("completion_tokens") or costs.tokens(text), counted=counted,
+                                      seconds=time.perf_counter() - started, replaces=replaces)
+            except AIError:
+                eid = None
+            yield {"type": "remembered", "id": eid}

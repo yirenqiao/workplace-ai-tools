@@ -1,0 +1,19 @@
+{
+  "entry": "請求締め処理",
+  "topic": "締め日と支払日（請求締め）",
+  "lines": 105,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "On Error GoTo",
+    "module-level variables",
+    "ByVal parameters",
+    "SumIfs with date criteria",
+    "Select Case",
+    "Fix / RoundUp / Round",
+    "DateSerial with month overflow",
+    "Do While with holidays",
+    "Formula with relative references"
+  ]
+}

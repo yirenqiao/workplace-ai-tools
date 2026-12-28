@@ -1,0 +1,191 @@
+{
+ "file": "11.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "Harbour Hall",
+   "other": null,
+   "measure": "Items brought",
+   "period": "2024-05",
+   "direction": "down",
+   "importance": 1,
+   "note": "Harbour Hall lost more than half of its items from May 2024."
+  },
+  {
+   "type": "opposite",
+   "subject": "Bicycles",
+   "other": null,
+   "measure": "Items brought",
+   "period": "2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Bicycles keep growing strongly while the other categories are flat or falling."
+  },
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": "Items brought",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "January and February are the busiest months every year."
+  },
+  {
+   "type": "share_change",
+   "subject": "Bicycles",
+   "other": null,
+   "measure": "Items brought",
+   "period": "2024",
+   "direction": "up",
+   "importance": 2,
+   "note": "The bicycle share of all items rises clearly from 2022 to 2024."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "People brought 14,052 items to the repair sessions in 2024 and 10,418 of them were fixed.",
+   "numbers": [
+    {
+     "written": "14,052",
+     "ok": true
+    },
+    {
+     "written": "10,418",
+     "ok": true
+    }
+   ],
+   "note": "sums"
+  },
+  {
+   "text": "The repair rate in 2024 was 74.1% across all categories.",
+   "numbers": [
+    {
+     "written": "74.1%",
+     "ok": true
+    }
+   ],
+   "note": "fixed / brought"
+  },
+  {
+   "text": "Bicycles went from 2,779 in 2022 to 3,572 in 2024.",
+   "numbers": [
+    {
+     "written": "2,779",
+     "ok": true
+    },
+    {
+     "written": "3,572",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "sums; '3,572' is wrong (value); correct: 4,202"
+  },
+  {
+   "text": "The number of bicycles brought in grew by 51.2% between 2022 and 2024.",
+   "numbers": [
+    {
+     "written": "51.2%",
+     "ok": true
+    }
+   ],
+   "note": "change"
+  },
+  {
+   "text": "Harbour Hall received 370 items in May 2024.",
+   "numbers": [
+    {
+     "written": "370",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is April; '370' is wrong (period); correct: 155"
+  },
+  {
+   "text": "Items brought to Harbour Hall increased by 58.1% from April to May 2024.",
+   "numbers": [
+    {
+     "written": "58.1%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '58.1%' is wrong (direction); correct: 58.1% decrease"
+  },
+  {
+   "text": "Oak Library was the busiest venue of 2024 with 6,304 items, or 44.9% of the total.",
+   "numbers": [
+    {
+     "written": "6,304",
+     "ok": true
+    },
+    {
+     "written": "44.9%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "Small appliances made up 21.8% of the items brought in 2024.",
+   "numbers": [
+    {
+     "written": "21.8%",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Clothing; '21.8%' is wrong (subject); correct: 30.3%"
+  },
+  {
+   "text": "January and February 2024 together accounted for 23% of that year's items.",
+   "numbers": [
+    {
+     "written": "23%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "Volunteers gave 87,906 hours in 2024.",
+   "numbers": [
+    {
+     "written": "87,906",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '87,906' is wrong (unit); correct: 8,791"
+  },
+  {
+   "text": "On average, 1,230 items a month were brought in during 2023.",
+   "numbers": [
+    {
+     "written": "1,230",
+     "ok": true
+    }
+   ],
+   "note": "/12"
+  },
+  {
+   "text": "West Yard took in 4,456 items in 2023 and 4,756 in 2024.",
+   "numbers": [
+    {
+     "written": "4,456",
+     "ok": false,
+     "error": "value"
+    },
+    {
+     "written": "4,756",
+     "ok": true
+    }
+   ],
+   "note": "digits swapped; '4,456' is wrong (value); correct: 4,465"
+  }
+ ]
+}

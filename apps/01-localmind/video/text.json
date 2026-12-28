@@ -1,0 +1,20 @@
+{
+ "ja": {"p1": "社内の資料を、<br>AIに聞きたい。", "p2": "でも、社外には出せない。", "outside": "社外", "d1": "出張旅費規程", "d2": "営業会議 議事録", "d3": "売上見込み", "tag": "資料を外に出さない社内AI",
+  "h3": "資料にきく", "h4": "夜のじっくり分析", "h5": "モデルの健康診断", "fast": "待ち時間は早送り", "fict": "画面の会社・人物・金額は架空です",
+  "mem": "モデル 16.9GB ＞ 使えるメモリ 11.8GB", "morning": "朝のレポート",
+  "h6": "どれだけ減るか", "est": "試算", "f1": "5分", "f1n": "1回で減る時間（仮定）", "f2": "3回", "f2n": "1日", "f3": "20日", "f3n": "1か月", "f4": "月5時間", "f4n": "1人あたり。時給2,500円なら12,500円", "f5": "分数と時給は、会社に合わせて変えられます。数えるのは「役に立った」を押した分だけです。",
+  "c1": "社内だけで動く", "c1n": "最初の設定では、外に送りません", "c2": "3つの言語", "c2n": "言語ファイルを足せば、ほかの言語も", "c3": "AIなしでも使える", "c3n": "検索、検算、期限の確認", 
+  "by": "個人開発（生成AIを使用）　音声 VOICEVOX:九州そら"},
+ "zh": {"p1": "想用 AI<br>查公司的资料。", "p2": "可是，资料不能传到外面。", "outside": "公司外", "d1": "出差旅费规程", "d2": "营业会议记录", "d3": "销售预测", "tag": "资料不出公司的内部 AI",
+  "h3": "询问资料", "h4": "夜间深度分析", "h5": "模型健康诊断", "fast": "等待时间已快进", "fict": "画面中的公司、人物、金额均为虚构",
+  "mem": "模型 16.9GB ＞ 可用内存 11.8GB", "morning": "早间报告",
+  "h6": "能省多少", "est": "估算", "f1": "5 分钟", "f1n": "每次节省（假设）", "f2": "3 次", "f2n": "每天", "f3": "20 天", "f3n": "每月", "f4": "每月 5 小时", "f4n": "每人。时薪 2,500 日元时为 12,500 日元", "f5": "分钟数和时薪可按公司情况修改。只统计按过“有帮助”的部分。",
+  "c1": "只在公司内运行", "c1n": "初始设置下不会发送到外部", "c2": "三种语言", "c2n": "增加语言文件即可支持更多语言", "c3": "没有 AI 也能用", "c3n": "搜索、验算、期限检查",
+  "by": "个人开发（使用生成式 AI）　语音 VOICEVOX:九州そら"},
+ "en": {"p1": "We want to ask AI<br>about our documents.", "p2": "But they must not leave the company.", "outside": "Outside", "d1": "Travel rules", "d2": "Meeting minutes", "d3": "Sales forecast", "tag": "In-house AI that keeps documents in",
+  "h3": "Ask your documents", "h4": "Night analysis", "h5": "Model health check", "fast": "Waiting time shortened", "fict": "Company, people and amounts are fictional",
+  "mem": "Model 16.9 GB > free memory 11.8 GB", "morning": "Morning report",
+  "h6": "How much it saves", "est": "Estimate", "f1": "5 min", "f1n": "saved each time (assumed)", "f2": "3 times", "f2n": "a day", "f3": "20 days", "f3n": "a month", "f4": "5 hours", "f4n": "a month each (¥12,500 at ¥2,500/h)", "f5": "Minutes and hourly cost can be set for your company. Only answers marked “This helped” are counted.",
+  "c1": "Runs in-house", "c1n": "Nothing is sent out by default", "c2": "Three languages", "c2n": "One file adds another language", "c3": "Works without AI", "c3n": "Search, totals and due dates",
+  "by": "A personal project made with generative AI.　Voice: VOICEVOX:九州そら"}
+}

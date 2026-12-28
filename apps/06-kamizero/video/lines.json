@@ -1,0 +1,10 @@
+[
+ {"id":"s1","tail":0.42,"say":"届いた請求書を、一枚ずつ手で打ち込む。そのあと、全部を見直す。","ja":"届いた請求書を、1枚ずつ手で打ち込む。\nそのあと、全部を見直す。","zh":"收到的请款单，一张张手工录入，\n然后再全部核对一遍。","en":"Every invoice is typed in by hand.\nThen everything is looked over again."},
+ {"id":"s2","say":"そこで作ったのが、カミゼロです。","ja":"そこで作ったのが、KamiZero です。","zh":"所以做了 KamiZero。","en":"That is why I made KamiZero."},
+ {"id":"s3","tail":0.42,"say":"紙や写真を読み取り、計算で確かめます。人が見るのは、確かめられなかったところだけです。","ja":"紙や写真を読み取り、計算で確かめます。\n人が見るのは、確かめられなかったところだけです。","zh":"读取纸张和照片，并用计算核对。\n人只需要看无法核对的地方。","en":"It reads paper and photos and checks them by calculation.\nYou only see what could not be checked."},
+ {"id":"s4","tail":0.42,"say":"数字が欠けて読み違えても、計算が合う値を見つけて、直す案を出します。","ja":"数字が欠けて読み違えても、計算が合う値を見つけて、\n直す案を出します。","zh":"即使数字缺损造成误读，也会找出\n计算能对上的数值，给出修正建议。","en":"If a damaged digit is misread, it finds the value\nthat makes the sums right, and proposes it."},
+ {"id":"s5","tail":0.42,"say":"同じ請求書が二回来たことや、振込先が変わったことにも、気づきます。","ja":"同じ請求書が2回来たことや、\n振込先が変わったことにも、気づきます。","zh":"重复收到的请款单、\n被更改的收款账户，也能发现。","en":"It also notices an invoice that came twice,\nand a bank account that has changed."},
+ {"id":"s6","tail":0.42,"say":"十三枚の入力で、五十六分が、およそ四分に。仮定から計算した、試算です。","ja":"13枚の入力で、56分が、およそ4分に。\n仮定から計算した、試算です。","zh":"录入13张单据，从56分钟减到约4分钟。\n这是根据假设计算的估算。","en":"13 papers: 56 minutes become about 4.\nAn estimate, calculated from assumptions."},
+ {"id":"s7","tail":0.42,"say":"読み取りは、社内のパソコンだけ。三か国語に対応し、エーアイなしでも使えます。","ja":"読み取りは、社内のパソコンだけ。\n3か国語に対応し、AIなしでも使えます。","zh":"读取只在公司的电脑里进行。\n支持三种语言，没有 AI 也能用。","en":"Reading happens on your office PC only.\nThree languages, and it works without AI."},
+ {"id":"s8","tail":1.2,"say":"カミゼロ。コードは、ギットハブに。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"KamiZero。コードは GitHub に。","zh":"KamiZero。代码在 GitHub 上。","en":"KamiZero. The code is on GitHub."}
+]

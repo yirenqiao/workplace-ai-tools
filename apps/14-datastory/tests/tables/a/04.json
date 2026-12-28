@@ -1,0 +1,199 @@
+{
+ "file": "04.xlsx",
+ "lang": "ja",
+ "sheet": "Sheet1",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "空港線",
+   "other": null,
+   "measure": "乗車人員",
+   "period": "2024-04",
+   "direction": "up",
+   "importance": 1,
+   "note": "Airport line jumped by about 70% in April 2024 and stayed high."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "乗車人員",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Total boardings rose in FY2024."
+  },
+  {
+   "type": "opposite",
+   "subject": "循環線",
+   "other": null,
+   "measure": "乗車人員",
+   "period": "FY2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "The loop line keeps falling while the total rises."
+  },
+  {
+   "type": "season",
+   "subject": "温泉線",
+   "other": null,
+   "measure": "乗車人員",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "The hot-spring line peaks every November."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "2024年度の乗車人員は全路線で69.6万人となり、前年度を8.1%上回った。",
+   "numbers": [
+    {
+     "written": "69.6万人",
+     "ok": true
+    },
+    {
+     "written": "8.1%",
+     "ok": true
+    }
+   ],
+   "note": "year totals"
+  },
+  {
+   "text": "空港線の2024年4月の乗車人員は15,838人で、前月から75.2%増えた。",
+   "numbers": [
+    {
+     "written": "15,838人",
+     "ok": true
+    },
+    {
+     "written": "75.2%",
+     "ok": true
+    }
+   ],
+   "note": "month on month"
+  },
+  {
+   "text": "空港線は2024年度に106,993人を運び、循環線を抜いた。",
+   "numbers": [
+    {
+     "written": "106,993人",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 循環線; '106,993人' is wrong (subject); correct: 189,613人"
+  },
+  {
+   "text": "循環線の乗車人員は、2024年度に前年度より22.3%増えた。",
+   "numbers": [
+    {
+     "written": "22.3%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '22.3%' is wrong (direction); correct: 22.3% decrease"
+  },
+  {
+   "text": "温泉線は2024年11月に5,333人が利用し、前年11月の5,547人と並ぶ山になった。",
+   "numbers": [
+    {
+     "written": "5,333人",
+     "ok": true
+    },
+    {
+     "written": "5,547人",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "2024年度の中央線の乗車人員は、月平均19,663人だった。",
+   "numbers": [
+    {
+     "written": "19,663人",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "FY total / 12; '19,663人' is wrong (value); correct: 21,848人"
+  },
+  {
+   "text": "2025年3月の循環線は8,009人で、2023年4月に比べて4,473人少ない。",
+   "numbers": [
+    {
+     "written": "8,009人",
+     "ok": true
+    },
+    {
+     "written": "4,473人",
+     "ok": true
+    }
+   ],
+   "note": "difference first vs last month"
+  },
+  {
+   "text": "団地線の2023年度の乗車人員は97.8万人である。",
+   "numbers": [
+    {
+     "written": "97.8万人",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '97.8万人' is wrong (unit); correct: 9.8万人"
+  },
+  {
+   "text": "2024年度の空港線の乗車人員は、2023年度の約1.7倍に増えた。",
+   "numbers": [
+    {
+     "written": "1.7倍",
+     "ok": true
+    }
+   ],
+   "note": "ratio"
+  },
+  {
+   "text": "2024年度の乗車人員に占める中央線の割合は37.7%で、路線別で1位だった。",
+   "numbers": [
+    {
+     "written": "37.7%",
+     "ok": true
+    },
+    {
+     "written": "1位",
+     "ok": true
+    }
+   ],
+   "note": "share and rank"
+  },
+  {
+   "text": "全路線の乗車人員は2024年度に644,329人を数えた。",
+   "numbers": [
+    {
+     "written": "644,329人",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is FY2023; '644,329人' is wrong (period); correct: 696,213人"
+  },
+  {
+   "text": "空港線の割合は、2023年度の17.1%から2024年度は30.8%に高まった。",
+   "numbers": [
+    {
+     "written": "17.1%",
+     "ok": true
+    },
+    {
+     "written": "30.8%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "shares; '30.8%' is wrong (value); correct: 27.2%"
+  }
+ ]
+}

@@ -1,0 +1,1537 @@
+date,crop,field,crates,weight_kg
+2022-01-01,Leeks,Top Acre,4,36
+2022-01-04,Leeks,North Field,6,47
+2022-01-05,Leeks,North Field,3,25
+2022-01-05,Leeks,North Field,6,46
+2022-01-07,Leeks,North Field,12,95
+2022-01-10,Leeks,River Field,3,21
+2022-01-13,Leeks,North Field,6,51
+2022-01-14,Leeks,Top Acre,6,49
+2022-01-15,Leeks,North Field,3,22
+2022-01-18,Leeks,River Field,3,21
+2022-01-18,Leeks,River Field,2,20
+2022-01-18,Leeks,Glasshouse,6,51
+2022-01-18,Leeks,Glasshouse,6,52
+2022-01-20,Leeks,North Field,6,44
+2022-01-26,Leeks,Top Acre,5,40
+2022-01-28,Leeks,North Field,3,24
+2022-02-02,Leeks,River Field,4,29
+2022-02-03,Leeks,River Field,4,36
+2022-02-05,Leeks,River Field,4,31
+2022-02-07,Leeks,River Field,4,33
+2022-02-09,Leeks,North Field,3,24
+2022-02-12,Leeks,North Field,6,51
+2022-02-13,Leeks,River Field,4,30
+2022-02-15,Leeks,North Field,14,116
+2022-02-19,Leeks,River Field,2,14
+2022-02-21,Leeks,North Field,4,32
+2022-02-22,Leeks,North Field,5,40
+2022-02-24,Leeks,North Field,6,49
+2022-02-24,Leeks,River Field,2,18
+2022-02-25,Leeks,North Field,6,51
+2022-02-26,Leeks,River Field,7,54
+2022-02-28,Leeks,Glasshouse,5,37
+2022-03-01,Leeks,Top Acre,2,17
+2022-03-03,Leeks,Glasshouse,1,5
+2022-03-04,Leeks,River Field,10,76
+2022-03-05,Leeks,River Field,4,33
+2022-03-07,Leeks,Glasshouse,6,47
+2022-03-07,Leeks,Glasshouse,10,76
+2022-03-08,Leeks,Top Acre,4,29
+2022-03-08,Leeks,Top Acre,6,51
+2022-03-08,Leeks,Glasshouse,2,15
+2022-03-09,Leeks,North Field,6,45
+2022-03-09,Leeks,Glasshouse,5,38
+2022-03-14,Leeks,North Field,3,21
+2022-03-15,Leeks,River Field,6,50
+2022-03-18,Leeks,North Field,6,51
+2022-03-20,Leeks,River Field,5,40
+2022-03-23,Leeks,River Field,11,87
+2022-04-02,Lettuce,North Field,5,23
+2022-04-03,Lettuce,Top Acre,3,17
+2022-04-05,Lettuce,River Field,7,34
+2022-04-05,Lettuce,North Field,5,23
+2022-04-08,Lettuce,North Field,6,29
+2022-04-10,Lettuce,North Field,5,23
+2022-04-11,Lettuce,River Field,4,20
+2022-04-13,Lettuce,River Field,3,16
+2022-04-18,Lettuce,Glasshouse,5,23
+2022-04-22,Lettuce,Glasshouse,3,14
+2022-04-22,Lettuce,River Field,4,18
+2022-04-22,Lettuce,North Field,3,13
+2022-04-25,Lettuce,River Field,5,25
+2022-04-25,Lettuce,River Field,10,48
+2022-04-27,Lettuce,Glasshouse,3,14
+2022-04-27,Lettuce,North Field,5,27
+2022-05-03,Lettuce,Top Acre,5,27
+2022-05-07,Lettuce,North Field,5,25
+2022-05-07,Lettuce,Top Acre,2,9
+2022-05-09,Lettuce,Top Acre,5,24
+2022-05-13,Lettuce,Glasshouse,12,62
+2022-05-14,Lettuce,North Field,8,38
+2022-05-15,Lettuce,River Field,2,10
+2022-05-17,Lettuce,Top Acre,2,11
+2022-05-18,Lettuce,Glasshouse,4,18
+2022-05-19,Lettuce,River Field,2,10
+2022-05-20,Lettuce,Glasshouse,4,20
+2022-05-22,Lettuce,Top Acre,6,30
+2022-05-23,Lettuce,North Field,3,14
+2022-05-25,Lettuce,Glasshouse,3,13
+2022-05-28,Lettuce,Top Acre,2,10
+2022-05-28,Lettuce,River Field,5,27
+2022-06-01,Tomatoes,Glasshouse,9,78
+2022-06-01,Carrots,River Field,5,61
+2022-06-02,Lettuce,Glasshouse,3,13
+2022-06-03,Lettuce,Glasshouse,12,61
+2022-06-04,Carrots,River Field,4,49
+2022-06-04,Lettuce,Glasshouse,1,6
+2022-06-05,Tomatoes,North Field,26,236
+2022-06-05,Carrots,North Field,4,42
+2022-06-06,Tomatoes,Glasshouse,9,77
+2022-06-06,Lettuce,Top Acre,4,22
+2022-06-07,Tomatoes,Glasshouse,16,146
+2022-06-07,Lettuce,River Field,4,22
+2022-06-07,Lettuce,Glasshouse,2,9
+2022-06-08,Tomatoes,Glasshouse,9,77
+2022-06-08,Carrots,North Field,5,61
+2022-06-08,Lettuce,River Field,6,30
+2022-06-08,Lettuce,Glasshouse,3,17
+2022-06-09,Carrots,Glasshouse,6,73
+2022-06-09,Lettuce,North Field,6,31
+2022-06-10,Tomatoes,Glasshouse,13,113
+2022-06-10,Carrots,Top Acre,1,17
+2022-06-10,Carrots,Top Acre,4,50
+2022-06-10,Lettuce,Top Acre,5,25
+2022-06-12,Tomatoes,Glasshouse,7,62
+2022-06-12,Carrots,North Field,4,48
+2022-06-12,Carrots,River Field,6,75
+2022-06-12,Lettuce,North Field,6,30
+2022-06-13,Tomatoes,Glasshouse,12,107
+2022-06-13,Tomatoes,Glasshouse,16,144
+2022-06-13,Carrots,North Field,7,88
+2022-06-13,Carrots,Glasshouse,4,49
+2022-06-14,Tomatoes,Glasshouse,13,114
+2022-06-14,Lettuce,Glasshouse,3,15
+2022-06-15,Tomatoes,Glasshouse,18,162
+2022-06-15,Lettuce,North Field,4,18
+2022-06-19,Tomatoes,Top Acre,38,340
+2022-06-19,Carrots,Glasshouse,5,55
+2022-06-20,Carrots,Top Acre,6,67
+2022-06-21,Lettuce,Glasshouse,4,22
+2022-06-22,Tomatoes,River Field,16,144
+2022-06-24,Lettuce,North Field,4,19
+2022-06-25,Carrots,Glasshouse,8,97
+2022-06-26,Carrots,Glasshouse,3,41
+2022-06-26,Lettuce,Glasshouse,2,12
+2022-06-27,Tomatoes,Glasshouse,26,235
+2022-06-27,Tomatoes,North Field,13,120
+2022-06-27,Carrots,Glasshouse,6,73
+2022-06-28,Tomatoes,Glasshouse,20,182
+2022-07-01,Potatoes,North Field,12,181
+2022-07-01,Carrots,North Field,7,80
+2022-07-02,Tomatoes,Glasshouse,4,37
+2022-07-02,Tomatoes,Glasshouse,19,173
+2022-07-02,Carrots,Glasshouse,7,79
+2022-07-02,Lettuce,River Field,3,14
+2022-07-03,Tomatoes,Glasshouse,9,84
+2022-07-03,Potatoes,River Field,10,153
+2022-07-03,Carrots,North Field,4,47
+2022-07-04,Tomatoes,Glasshouse,26,237
+2022-07-04,Tomatoes,Glasshouse,13,116
+2022-07-04,Potatoes,River Field,4,64
+2022-07-04,Potatoes,North Field,16,235
+2022-07-05,Tomatoes,Glasshouse,10,91
+2022-07-05,Carrots,River Field,3,31
+2022-07-05,Lettuce,River Field,2,9
+2022-07-06,Potatoes,River Field,17,253
+2022-07-06,Potatoes,North Field,6,91
+2022-07-06,Carrots,Top Acre,10,116
+2022-07-06,Carrots,North Field,8,102
+2022-07-07,Carrots,Top Acre,6,70
+2022-07-07,Lettuce,River Field,3,14
+2022-07-07,Lettuce,North Field,3,14
+2022-07-08,Carrots,North Field,3,33
+2022-07-09,Tomatoes,Glasshouse,12,106
+2022-07-09,Tomatoes,Glasshouse,24,216
+2022-07-11,Potatoes,Glasshouse,8,126
+2022-07-11,Carrots,North Field,6,74
+2022-07-11,Lettuce,Top Acre,5,23
+2022-07-11,Lettuce,River Field,4,22
+2022-07-12,Tomatoes,Glasshouse,17,152
+2022-07-12,Potatoes,Glasshouse,10,151
+2022-07-12,Potatoes,River Field,6,83
+2022-07-13,Tomatoes,Glasshouse,27,247
+2022-07-13,Carrots,Glasshouse,5,58
+2022-07-14,Carrots,Glasshouse,2,30
+2022-07-14,Carrots,Top Acre,6,70
+2022-07-14,Lettuce,Glasshouse,5,23
+2022-07-15,Tomatoes,North Field,6,57
+2022-07-15,Tomatoes,Glasshouse,23,205
+2022-07-16,Tomatoes,Glasshouse,15,136
+2022-07-16,Potatoes,River Field,14,208
+2022-07-16,Lettuce,Top Acre,7,34
+2022-07-17,Tomatoes,Glasshouse,15,133
+2022-07-18,Lettuce,Glasshouse,3,13
+2022-07-19,Tomatoes,Glasshouse,20,183
+2022-07-19,Potatoes,River Field,14,214
+2022-07-20,Potatoes,Glasshouse,13,193
+2022-07-20,Lettuce,Glasshouse,3,13
+2022-07-20,Lettuce,River Field,6,31
+2022-07-21,Tomatoes,Glasshouse,22,201
+2022-07-21,Potatoes,North Field,16,233
+2022-07-21,Potatoes,Glasshouse,6,94
+2022-07-21,Potatoes,River Field,2,37
+2022-07-21,Lettuce,North Field,4,20
+2022-07-22,Potatoes,River Field,16,242
+2022-07-22,Lettuce,North Field,3,15
+2022-07-22,Lettuce,Glasshouse,4,22
+2022-07-24,Carrots,River Field,7,87
+2022-07-24,Lettuce,Glasshouse,10,51
+2022-07-25,Carrots,Glasshouse,3,34
+2022-07-25,Lettuce,River Field,5,24
+2022-07-26,Carrots,North Field,2,25
+2022-07-26,Carrots,Glasshouse,3,41
+2022-08-01,Potatoes,Top Acre,13,199
+2022-08-02,Tomatoes,Glasshouse,52,468
+2022-08-02,Tomatoes,River Field,17,156
+2022-08-02,Carrots,River Field,6,71
+2022-08-03,Tomatoes,Glasshouse,36,328
+2022-08-03,Squash,North Field,14,189
+2022-08-04,Potatoes,Glasshouse,23,350
+2022-08-04,Potatoes,River Field,10,151
+2022-08-04,Potatoes,Top Acre,30,449
+2022-08-04,Carrots,Top Acre,8,100
+2022-08-04,Carrots,Top Acre,14,163
+2022-08-04,Carrots,Top Acre,16,197
+2022-08-05,Potatoes,Top Acre,23,340
+2022-08-05,Carrots,River Field,10,126
+2022-08-05,Lettuce,River Field,5,26
+2022-08-06,Tomatoes,River Field,35,318
+2022-08-06,Lettuce,River Field,9,43
+2022-08-07,Tomatoes,Glasshouse,36,321
+2022-08-07,Tomatoes,Glasshouse,31,279
+2022-08-07,Potatoes,North Field,16,237
+2022-08-07,Carrots,River Field,8,97
+2022-08-07,Squash,Glasshouse,6,91
+2022-08-07,Squash,Glasshouse,4,49
+2022-08-08,Potatoes,Glasshouse,20,297
+2022-08-08,Potatoes,Glasshouse,34,510
+2022-08-08,Squash,Top Acre,4,59
+2022-08-09,Tomatoes,Glasshouse,38,339
+2022-08-09,Potatoes,River Field,9,134
+2022-08-11,Squash,Glasshouse,12,163
+2022-08-11,Lettuce,River Field,8,41
+2022-08-12,Potatoes,Glasshouse,15,219
+2022-08-12,Potatoes,River Field,12,176
+2022-08-12,Potatoes,Top Acre,11,163
+2022-08-12,Carrots,River Field,8,93
+2022-08-12,Squash,Glasshouse,8,112
+2022-08-13,Potatoes,River Field,9,136
+2022-08-14,Tomatoes,Glasshouse,20,177
+2022-08-14,Tomatoes,Top Acre,31,277
+2022-08-14,Carrots,Glasshouse,4,54
+2022-08-14,Carrots,Glasshouse,2,19
+2022-08-14,Squash,Glasshouse,11,160
+2022-08-14,Lettuce,Top Acre,4,22
+2022-08-15,Tomatoes,Glasshouse,10,89
+2022-08-15,Carrots,Glasshouse,12,145
+2022-08-15,Squash,Top Acre,8,115
+2022-08-15,Lettuce,River Field,5,24
+2022-08-16,Carrots,River Field,11,131
+2022-08-16,Squash,River Field,8,107
+2022-08-17,Squash,North Field,8,114
+2022-08-17,Lettuce,Top Acre,9,45
+2022-08-17,Lettuce,Glasshouse,6,30
+2022-08-18,Tomatoes,Glasshouse,29,261
+2022-08-18,Carrots,North Field,12,150
+2022-08-18,Carrots,Glasshouse,7,82
+2022-08-18,Lettuce,Top Acre,9,45
+2022-08-19,Tomatoes,Glasshouse,18,163
+2022-08-19,Tomatoes,Glasshouse,15,136
+2022-08-19,Carrots,North Field,10,120
+2022-08-19,Squash,North Field,7,92
+2022-08-19,Squash,Glasshouse,3,37
+2022-08-19,Lettuce,North Field,5,23
+2022-08-21,Tomatoes,Glasshouse,19,170
+2022-08-21,Tomatoes,Glasshouse,38,338
+2022-08-21,Carrots,Glasshouse,10,118
+2022-08-22,Tomatoes,Glasshouse,30,272
+2022-08-22,Squash,River Field,6,86
+2022-08-22,Squash,Glasshouse,11,148
+2022-08-22,Lettuce,River Field,8,39
+2022-08-23,Carrots,North Field,12,140
+2022-08-23,Squash,Top Acre,4,55
+2022-08-23,Lettuce,Glasshouse,7,36
+2022-08-23,Lettuce,River Field,8,41
+2022-08-25,Potatoes,North Field,19,289
+2022-08-25,Potatoes,Top Acre,17,262
+2022-08-25,Potatoes,North Field,16,244
+2022-08-25,Lettuce,River Field,13,67
+2022-08-26,Squash,River Field,9,126
+2022-08-27,Lettuce,River Field,14,68
+2022-08-28,Lettuce,River Field,5,24
+2022-08-28,Lettuce,Glasshouse,18,92
+2022-09-01,Carrots,Top Acre,9,113
+2022-09-01,Squash,Top Acre,10,139
+2022-09-01,Lettuce,River Field,9,43
+2022-09-01,Lettuce,River Field,9,45
+2022-09-01,Lettuce,Top Acre,7,34
+2022-09-02,Potatoes,North Field,13,193
+2022-09-02,Squash,River Field,8,112
+2022-09-03,Tomatoes,Glasshouse,68,614
+2022-09-03,Potatoes,Glasshouse,4,61
+2022-09-04,Tomatoes,Glasshouse,50,447
+2022-09-04,Potatoes,River Field,19,290
+2022-09-04,Carrots,Top Acre,14,174
+2022-09-05,Carrots,Glasshouse,4,49
+2022-09-05,Carrots,Glasshouse,8,95
+2022-09-05,Lettuce,Top Acre,15,73
+2022-09-06,Carrots,Top Acre,14,172
+2022-09-06,Lettuce,River Field,7,34
+2022-09-07,Carrots,North Field,14,171
+2022-09-07,Carrots,Glasshouse,15,185
+2022-09-07,Squash,North Field,7,98
+2022-09-07,Squash,Glasshouse,7,96
+2022-09-08,Tomatoes,River Field,22,195
+2022-09-08,Potatoes,River Field,8,119
+2022-09-08,Squash,River Field,7,94
+2022-09-08,Squash,Glasshouse,8,119
+2022-09-09,Potatoes,Glasshouse,15,223
+2022-09-09,Carrots,River Field,8,101
+2022-09-09,Lettuce,Glasshouse,5,25
+2022-09-09,Lettuce,Top Acre,3,16
+2022-09-10,Tomatoes,Glasshouse,14,124
+2022-09-10,Tomatoes,Glasshouse,18,160
+2022-09-10,Tomatoes,Glasshouse,19,172
+2022-09-10,Potatoes,Top Acre,9,135
+2022-09-10,Potatoes,Glasshouse,14,208
+2022-09-10,Squash,North Field,7,95
+2022-09-11,Tomatoes,Glasshouse,40,362
+2022-09-11,Potatoes,North Field,25,370
+2022-09-11,Carrots,North Field,8,90
+2022-09-12,Tomatoes,Top Acre,32,291
+2022-09-12,Potatoes,Glasshouse,13,196
+2022-09-12,Potatoes,North Field,20,300
+2022-09-13,Tomatoes,Top Acre,22,200
+2022-09-13,Tomatoes,Glasshouse,21,190
+2022-09-13,Potatoes,Top Acre,19,291
+2022-09-13,Potatoes,Top Acre,18,274
+2022-09-13,Squash,Glasshouse,6,84
+2022-09-13,Squash,Glasshouse,12,163
+2022-09-13,Lettuce,North Field,7,37
+2022-09-14,Squash,River Field,11,160
+2022-09-14,Squash,Glasshouse,7,92
+2022-09-15,Carrots,Glasshouse,5,61
+2022-09-17,Lettuce,River Field,9,44
+2022-09-18,Carrots,North Field,5,56
+2022-09-18,Lettuce,North Field,6,32
+2022-09-19,Lettuce,Glasshouse,11,57
+2022-09-20,Carrots,River Field,10,126
+2022-09-20,Carrots,North Field,2,29
+2022-09-20,Carrots,Glasshouse,10,117
+2022-09-20,Carrots,North Field,9,107
+2022-09-21,Squash,Glasshouse,3,46
+2022-09-21,Squash,Top Acre,3,37
+2022-09-21,Lettuce,River Field,8,40
+2022-09-21,Lettuce,Glasshouse,10,49
+2022-09-21,Lettuce,North Field,8,39
+2022-09-22,Lettuce,River Field,12,62
+2022-09-23,Tomatoes,Glasshouse,27,243
+2022-09-23,Tomatoes,Glasshouse,47,420
+2022-09-23,Tomatoes,Glasshouse,22,198
+2022-09-24,Squash,Top Acre,9,128
+2022-09-25,Potatoes,Top Acre,50,746
+2022-09-25,Potatoes,Top Acre,11,172
+2022-09-25,Lettuce,River Field,6,32
+2022-09-26,Tomatoes,Glasshouse,42,377
+2022-09-26,Squash,River Field,6,77
+2022-09-27,Potatoes,Top Acre,17,257
+2022-09-27,Carrots,North Field,11,136
+2022-09-28,Tomatoes,Glasshouse,25,222
+2022-09-28,Tomatoes,Glasshouse,21,193
+2022-09-28,Potatoes,Glasshouse,19,279
+2022-09-28,Squash,Glasshouse,13,177
+2022-10-01,Potatoes,North Field,9,137
+2022-10-01,Carrots,Top Acre,2,22
+2022-10-01,Leeks,Glasshouse,4,31
+2022-10-01,Lettuce,North Field,4,21
+2022-10-01,Lettuce,Top Acre,1,6
+2022-10-02,Tomatoes,River Field,30,270
+2022-10-02,Potatoes,River Field,5,81
+2022-10-02,Lettuce,River Field,3,16
+2022-10-03,Potatoes,North Field,14,207
+2022-10-03,Potatoes,Glasshouse,10,153
+2022-10-03,Potatoes,North Field,5,77
+2022-10-03,Carrots,River Field,4,43
+2022-10-04,Leeks,Top Acre,3,27
+2022-10-04,Squash,River Field,4,49
+2022-10-05,Tomatoes,River Field,12,104
+2022-10-05,Leeks,River Field,4,34
+2022-10-05,Leeks,Glasshouse,7,59
+2022-10-07,Potatoes,North Field,8,116
+2022-10-08,Tomatoes,Glasshouse,27,245
+2022-10-08,Carrots,North Field,12,142
+2022-10-08,Carrots,Glasshouse,1,13
+2022-10-08,Leeks,River Field,8,68
+2022-10-08,Lettuce,Top Acre,10,50
+2022-10-09,Potatoes,River Field,12,177
+2022-10-09,Carrots,Glasshouse,3,33
+2022-10-09,Carrots,Top Acre,4,42
+2022-10-09,Lettuce,River Field,5,24
+2022-10-10,Tomatoes,Glasshouse,10,91
+2022-10-10,Carrots,North Field,2,24
+2022-10-10,Lettuce,Glasshouse,7,37
+2022-10-11,Tomatoes,Glasshouse,9,77
+2022-10-11,Leeks,North Field,4,34
+2022-10-11,Squash,Glasshouse,3,46
+2022-10-11,Lettuce,River Field,6,30
+2022-10-12,Potatoes,Top Acre,11,161
+2022-10-12,Carrots,Glasshouse,4,48
+2022-10-12,Squash,Glasshouse,7,92
+2022-10-12,Lettuce,River Field,5,26
+2022-10-12,Lettuce,Glasshouse,2,9
+2022-10-13,Tomatoes,North Field,13,121
+2022-10-13,Tomatoes,Glasshouse,11,101
+2022-10-13,Potatoes,Top Acre,7,103
+2022-10-13,Carrots,River Field,8,98
+2022-10-13,Leeks,River Field,6,51
+2022-10-13,Leeks,River Field,4,29
+2022-10-13,Squash,North Field,4,51
+2022-10-13,Squash,North Field,3,39
+2022-10-13,Lettuce,Top Acre,4,21
+2022-10-14,Tomatoes,Glasshouse,18,161
+2022-10-14,Potatoes,Top Acre,12,185
+2022-10-14,Potatoes,Glasshouse,11,169
+2022-10-14,Lettuce,Top Acre,2,9
+2022-10-15,Tomatoes,Glasshouse,16,145
+2022-10-15,Tomatoes,Glasshouse,18,163
+2022-10-15,Potatoes,Top Acre,5,82
+2022-10-15,Carrots,Glasshouse,7,79
+2022-10-15,Carrots,River Field,6,78
+2022-10-15,Carrots,North Field,4,43
+2022-10-16,Tomatoes,North Field,22,197
+2022-10-16,Carrots,River Field,9,110
+2022-10-16,Leeks,Top Acre,5,41
+2022-10-17,Tomatoes,Glasshouse,6,54
+2022-10-17,Leeks,North Field,7,56
+2022-10-17,Squash,North Field,10,147
+2022-10-18,Leeks,River Field,11,87
+2022-10-20,Tomatoes,Glasshouse,17,156
+2022-10-20,Lettuce,Glasshouse,3,15
+2022-10-21,Carrots,North Field,8,100
+2022-10-21,Carrots,Top Acre,3,36
+2022-10-21,Leeks,Glasshouse,2,13
+2022-10-21,Squash,North Field,3,45
+2022-10-21,Lettuce,Top Acre,2,9
+2022-10-22,Potatoes,River Field,11,161
+2022-10-22,Leeks,Glasshouse,3,21
+2022-10-22,Leeks,Glasshouse,5,42
+2022-10-22,Squash,North Field,7,96
+2022-10-22,Squash,River Field,1,20
+2022-10-22,Lettuce,Glasshouse,8,38
+2022-10-23,Squash,Top Acre,3,47
+2022-10-23,Squash,Glasshouse,4,62
+2022-10-24,Tomatoes,Glasshouse,7,63
+2022-10-24,Tomatoes,River Field,10,88
+2022-10-24,Squash,Glasshouse,5,71
+2022-10-24,Squash,Top Acre,3,37
+2022-10-25,Potatoes,Top Acre,7,99
+2022-10-25,Potatoes,River Field,10,150
+2022-10-25,Squash,North Field,4,55
+2022-10-25,Lettuce,North Field,6,28
+2022-10-25,Lettuce,Top Acre,4,20
+2022-10-26,Squash,River Field,2,25
+2022-10-27,Carrots,North Field,7,89
+2022-10-27,Squash,Glasshouse,3,43
+2022-10-28,Tomatoes,Glasshouse,22,195
+2022-10-28,Potatoes,Glasshouse,10,156
+2022-10-28,Leeks,Glasshouse,4,36
+2022-10-28,Leeks,Top Acre,2,13
+2022-11-01,Leeks,Top Acre,4,31
+2022-11-01,Squash,Glasshouse,1,19
+2022-11-02,Carrots,Top Acre,5,62
+2022-11-02,Leeks,Glasshouse,10,82
+2022-11-02,Leeks,North Field,6,46
+2022-11-03,Leeks,Top Acre,8,61
+2022-11-03,Squash,River Field,3,40
+2022-11-04,Carrots,River Field,3,32
+2022-11-05,Leeks,Glasshouse,4,35
+2022-11-05,Leeks,Top Acre,6,49
+2022-11-06,Carrots,Top Acre,4,49
+2022-11-06,Carrots,Top Acre,5,61
+2022-11-06,Leeks,River Field,6,50
+2022-11-06,Squash,North Field,2,24
+2022-11-06,Squash,North Field,4,58
+2022-11-07,Carrots,Glasshouse,3,41
+2022-11-07,Squash,River Field,9,132
+2022-11-07,Squash,North Field,2,31
+2022-11-07,Squash,Glasshouse,4,60
+2022-11-08,Leeks,Top Acre,5,37
+2022-11-08,Squash,River Field,4,51
+2022-11-08,Squash,River Field,5,68
+2022-11-09,Leeks,River Field,1,8
+2022-11-10,Squash,Glasshouse,4,49
+2022-11-13,Squash,Top Acre,4,57
+2022-11-14,Carrots,North Field,6,69
+2022-11-15,Squash,Glasshouse,3,36
+2022-11-16,Leeks,North Field,3,24
+2022-11-16,Leeks,Top Acre,7,53
+2022-11-16,Leeks,River Field,6,46
+2022-11-16,Squash,River Field,6,86
+2022-11-17,Carrots,Top Acre,4,50
+2022-11-17,Carrots,North Field,3,32
+2022-11-17,Carrots,River Field,5,64
+2022-11-18,Carrots,Top Acre,6,72
+2022-11-18,Leeks,Top Acre,2,15
+2022-11-20,Carrots,Glasshouse,4,46
+2022-11-20,Carrots,River Field,2,22
+2022-11-22,Leeks,Top Acre,4,29
+2022-11-23,Leeks,North Field,4,29
+2022-11-23,Squash,North Field,4,54
+2022-11-24,Carrots,Top Acre,15,179
+2022-11-24,Leeks,Glasshouse,6,47
+2022-11-25,Squash,Top Acre,4,61
+2022-11-26,Squash,North Field,4,63
+2022-11-28,Carrots,Top Acre,4,52
+2022-11-28,Carrots,North Field,3,36
+2022-11-28,Carrots,Glasshouse,10,114
+2022-12-02,Leeks,River Field,4,28
+2022-12-03,Leeks,River Field,4,33
+2022-12-05,Leeks,North Field,8,61
+2022-12-06,Leeks,River Field,5,43
+2022-12-07,Leeks,Glasshouse,4,30
+2022-12-07,Leeks,North Field,4,35
+2022-12-08,Leeks,River Field,3,23
+2022-12-12,Leeks,North Field,3,21
+2022-12-14,Leeks,North Field,9,73
+2022-12-16,Leeks,River Field,5,43
+2022-12-18,Leeks,North Field,3,27
+2022-12-20,Leeks,Glasshouse,2,20
+2022-12-21,Leeks,North Field,8,63
+2022-12-21,Leeks,River Field,4,28
+2022-12-25,Leeks,North Field,8,62
+2022-12-26,Leeks,Top Acre,5,40
+2023-01-04,Leeks,North Field,6,50
+2023-01-05,Leeks,Top Acre,8,60
+2023-01-06,Leeks,North Field,4,32
+2023-01-12,Leeks,North Field,6,45
+2023-01-14,Leeks,Top Acre,7,55
+2023-01-14,Leeks,Glasshouse,3,23
+2023-01-15,Leeks,Top Acre,5,37
+2023-01-16,Leeks,Glasshouse,8,64
+2023-01-17,Leeks,North Field,1,8
+2023-01-18,Leeks,River Field,7,59
+2023-01-20,Leeks,River Field,3,27
+2023-01-22,Leeks,Glasshouse,13,104
+2023-01-22,Leeks,Top Acre,9,69
+2023-01-24,Leeks,Top Acre,5,43
+2023-01-26,Leeks,Top Acre,3,24
+2023-01-27,Leeks,River Field,7,55
+2023-02-02,Leeks,Top Acre,7,53
+2023-02-04,Leeks,River Field,4,35
+2023-02-04,Leeks,River Field,5,39
+2023-02-07,Leeks,Top Acre,7,57
+2023-02-07,Leeks,North Field,4,31
+2023-02-08,Leeks,Top Acre,3,24
+2023-02-08,Leeks,River Field,13,101
+2023-02-09,Leeks,Glasshouse,4,32
+2023-02-10,Leeks,Glasshouse,4,34
+2023-02-15,Leeks,Top Acre,5,40
+2023-02-15,Leeks,River Field,7,55
+2023-02-19,Leeks,North Field,9,74
+2023-02-22,Leeks,Top Acre,3,26
+2023-02-22,Leeks,North Field,7,58
+2023-02-24,Leeks,Glasshouse,14,110
+2023-02-25,Leeks,North Field,6,45
+2023-03-01,Leeks,North Field,5,38
+2023-03-01,Leeks,River Field,6,46
+2023-03-03,Leeks,North Field,4,35
+2023-03-04,Leeks,River Field,5,37
+2023-03-05,Leeks,River Field,4,30
+2023-03-06,Leeks,Glasshouse,8,63
+2023-03-07,Leeks,Top Acre,6,50
+2023-03-08,Leeks,North Field,10,80
+2023-03-08,Leeks,Top Acre,6,45
+2023-03-13,Leeks,River Field,3,26
+2023-03-14,Leeks,Glasshouse,5,39
+2023-03-16,Leeks,Top Acre,11,90
+2023-03-16,Leeks,Top Acre,5,43
+2023-03-20,Leeks,River Field,5,40
+2023-03-20,Leeks,North Field,5,38
+2023-03-28,Leeks,River Field,6,48
+2023-04-01,Lettuce,Glasshouse,4,20
+2023-04-04,Lettuce,North Field,5,25
+2023-04-07,Lettuce,North Field,11,56
+2023-04-07,Lettuce,River Field,2,10
+2023-04-09,Lettuce,River Field,5,26
+2023-04-09,Lettuce,Glasshouse,5,23
+2023-04-10,Lettuce,River Field,4,20
+2023-04-16,Lettuce,River Field,6,32
+2023-04-17,Lettuce,North Field,3,14
+2023-04-19,Lettuce,Top Acre,4,21
+2023-04-21,Lettuce,River Field,4,21
+2023-04-21,Lettuce,Glasshouse,3,16
+2023-04-26,Lettuce,River Field,3,16
+2023-04-26,Lettuce,Top Acre,4,22
+2023-04-28,Lettuce,Glasshouse,4,19
+2023-04-28,Lettuce,Top Acre,4,22
+2023-05-03,Lettuce,Top Acre,4,21
+2023-05-07,Lettuce,River Field,4,19
+2023-05-13,Lettuce,Top Acre,4,19
+2023-05-14,Lettuce,River Field,6,28
+2023-05-14,Lettuce,River Field,5,26
+2023-05-15,Lettuce,Glasshouse,7,35
+2023-05-16,Lettuce,River Field,3,13
+2023-05-17,Lettuce,Glasshouse,4,18
+2023-05-17,Lettuce,Top Acre,6,30
+2023-05-21,Lettuce,Top Acre,3,13
+2023-05-24,Lettuce,Top Acre,1,7
+2023-05-24,Lettuce,North Field,6,31
+2023-05-24,Lettuce,Glasshouse,2,12
+2023-05-25,Lettuce,Glasshouse,5,23
+2023-05-26,Lettuce,Glasshouse,9,45
+2023-05-28,Lettuce,Top Acre,4,19
+2023-06-01,Tomatoes,Glasshouse,10,91
+2023-06-01,Tomatoes,Glasshouse,18,165
+2023-06-02,Carrots,River Field,3,35
+2023-06-03,Carrots,Top Acre,3,40
+2023-06-03,Carrots,River Field,5,62
+2023-06-04,Carrots,Top Acre,6,74
+2023-06-04,Lettuce,Glasshouse,5,26
+2023-06-05,Tomatoes,Glasshouse,12,111
+2023-06-05,Lettuce,Glasshouse,10,51
+2023-06-06,Carrots,River Field,6,68
+2023-06-06,Lettuce,Glasshouse,5,27
+2023-06-06,Lettuce,Glasshouse,1,4
+2023-06-07,Tomatoes,Glasshouse,16,145
+2023-06-07,Tomatoes,Glasshouse,6,55
+2023-06-07,Lettuce,River Field,8,39
+2023-06-10,Carrots,Glasshouse,4,52
+2023-06-10,Lettuce,River Field,2,11
+2023-06-10,Lettuce,North Field,6,29
+2023-06-11,Carrots,North Field,5,55
+2023-06-11,Carrots,Top Acre,6,66
+2023-06-11,Lettuce,Glasshouse,2,8
+2023-06-12,Tomatoes,Glasshouse,19,175
+2023-06-13,Tomatoes,Glasshouse,23,211
+2023-06-13,Tomatoes,North Field,9,85
+2023-06-13,Tomatoes,Glasshouse,24,217
+2023-06-13,Lettuce,Glasshouse,2,9
+2023-06-13,Lettuce,Glasshouse,5,25
+2023-06-14,Carrots,Glasshouse,9,112
+2023-06-14,Carrots,Top Acre,3,35
+2023-06-14,Lettuce,River Field,2,12
+2023-06-14,Lettuce,Glasshouse,4,18
+2023-06-14,Lettuce,Glasshouse,3,17
+2023-06-15,Carrots,North Field,6,67
+2023-06-16,Carrots,North Field,3,38
+2023-06-17,Tomatoes,Glasshouse,22,198
+2023-06-17,Tomatoes,Glasshouse,22,200
+2023-06-17,Lettuce,Top Acre,8,40
+2023-06-18,Lettuce,Glasshouse,4,18
+2023-06-19,Carrots,Glasshouse,6,73
+2023-06-21,Tomatoes,North Field,8,69
+2023-06-21,Carrots,River Field,5,56
+2023-06-22,Tomatoes,Glasshouse,9,85
+2023-06-23,Tomatoes,Glasshouse,7,62
+2023-06-24,Tomatoes,North Field,11,97
+2023-06-27,Carrots,River Field,4,47
+2023-06-27,Lettuce,Top Acre,4,18
+2023-06-28,Tomatoes,Glasshouse,47,425
+2023-06-28,Carrots,North Field,8,97
+2023-07-01,Tomatoes,Glasshouse,16,148
+2023-07-01,Tomatoes,Glasshouse,23,209
+2023-07-01,Carrots,River Field,6,67
+2023-07-02,Carrots,River Field,3,32
+2023-07-03,Tomatoes,Top Acre,12,109
+2023-07-03,Carrots,Top Acre,4,50
+2023-07-03,Lettuce,River Field,4,20
+2023-07-03,Lettuce,Top Acre,7,34
+2023-07-03,Lettuce,Top Acre,7,36
+2023-07-04,Tomatoes,Glasshouse,22,200
+2023-07-05,Potatoes,North Field,11,164
+2023-07-05,Carrots,North Field,3,39
+2023-07-05,Carrots,River Field,3,39
+2023-07-06,Lettuce,North Field,4,18
+2023-07-06,Lettuce,Glasshouse,4,21
+2023-07-07,Carrots,North Field,4,51
+2023-07-08,Tomatoes,Glasshouse,15,134
+2023-07-08,Potatoes,Glasshouse,15,218
+2023-07-09,Potatoes,North Field,8,122
+2023-07-09,Lettuce,Top Acre,1,5
+2023-07-09,Lettuce,Glasshouse,6,31
+2023-07-10,Potatoes,North Field,8,113
+2023-07-11,Potatoes,River Field,7,103
+2023-07-11,Carrots,Glasshouse,4,51
+2023-07-12,Tomatoes,Glasshouse,20,180
+2023-07-12,Tomatoes,Glasshouse,7,65
+2023-07-12,Potatoes,River Field,10,144
+2023-07-12,Lettuce,North Field,2,11
+2023-07-14,Tomatoes,Top Acre,17,155
+2023-07-14,Carrots,Top Acre,5,56
+2023-07-15,Potatoes,North Field,11,163
+2023-07-15,Potatoes,Glasshouse,17,249
+2023-07-15,Carrots,Top Acre,11,128
+2023-07-15,Lettuce,North Field,3,13
+2023-07-18,Tomatoes,Glasshouse,13,120
+2023-07-18,Lettuce,Glasshouse,2,9
+2023-07-19,Lettuce,Glasshouse,10,50
+2023-07-19,Lettuce,Top Acre,4,19
+2023-07-20,Potatoes,Top Acre,5,80
+2023-07-21,Tomatoes,Glasshouse,13,117
+2023-07-21,Tomatoes,Glasshouse,24,218
+2023-07-21,Carrots,Glasshouse,3,38
+2023-07-22,Tomatoes,Glasshouse,21,188
+2023-07-22,Tomatoes,Glasshouse,9,84
+2023-07-22,Potatoes,Top Acre,8,118
+2023-07-22,Carrots,River Field,7,82
+2023-07-22,Lettuce,Top Acre,3,15
+2023-07-22,Lettuce,Top Acre,4,22
+2023-07-23,Potatoes,Top Acre,5,77
+2023-07-23,Carrots,Glasshouse,5,55
+2023-07-23,Carrots,North Field,5,56
+2023-07-23,Carrots,North Field,8,94
+2023-07-23,Lettuce,River Field,4,19
+2023-07-24,Potatoes,North Field,10,149
+2023-07-25,Potatoes,North Field,7,107
+2023-07-25,Carrots,River Field,9,107
+2023-07-26,Tomatoes,Top Acre,12,106
+2023-07-26,Potatoes,Top Acre,7,109
+2023-07-26,Carrots,Glasshouse,1,17
+2023-07-27,Tomatoes,Glasshouse,14,127
+2023-07-27,Potatoes,Glasshouse,8,123
+2023-07-28,Tomatoes,Glasshouse,12,110
+2023-07-28,Potatoes,Glasshouse,16,233
+2023-07-28,Lettuce,Top Acre,5,27
+2023-08-01,Squash,Top Acre,11,153
+2023-08-02,Potatoes,River Field,13,198
+2023-08-02,Carrots,Top Acre,6,67
+2023-08-02,Carrots,Top Acre,8,90
+2023-08-02,Lettuce,Glasshouse,6,30
+2023-08-03,Lettuce,Top Acre,5,26
+2023-08-04,Potatoes,Top Acre,14,211
+2023-08-04,Carrots,North Field,10,119
+2023-08-04,Squash,River Field,7,104
+2023-08-05,Tomatoes,Glasshouse,48,431
+2023-08-05,Tomatoes,Glasshouse,20,182
+2023-08-05,Potatoes,North Field,19,283
+2023-08-05,Carrots,North Field,8,99
+2023-08-05,Squash,River Field,5,73
+2023-08-05,Lettuce,Top Acre,8,40
+2023-08-05,Lettuce,Glasshouse,5,27
+2023-08-06,Tomatoes,Glasshouse,30,272
+2023-08-06,Lettuce,North Field,9,45
+2023-08-07,Tomatoes,River Field,29,257
+2023-08-07,Tomatoes,Glasshouse,25,223
+2023-08-07,Tomatoes,Glasshouse,52,471
+2023-08-07,Lettuce,North Field,17,86
+2023-08-08,Tomatoes,Glasshouse,21,193
+2023-08-08,Lettuce,River Field,7,34
+2023-08-08,Lettuce,Top Acre,6,28
+2023-08-08,Lettuce,Top Acre,11,54
+2023-08-10,Tomatoes,Glasshouse,39,352
+2023-08-10,Tomatoes,Glasshouse,28,249
+2023-08-10,Potatoes,Top Acre,16,235
+2023-08-10,Potatoes,Glasshouse,15,218
+2023-08-10,Carrots,Glasshouse,7,83
+2023-08-10,Lettuce,Glasshouse,7,36
+2023-08-11,Squash,Glasshouse,5,69
+2023-08-11,Lettuce,Glasshouse,12,60
+2023-08-11,Lettuce,Glasshouse,9,47
+2023-08-12,Tomatoes,Glasshouse,32,290
+2023-08-12,Potatoes,River Field,18,263
+2023-08-12,Potatoes,Glasshouse,16,239
+2023-08-13,Potatoes,North Field,27,403
+2023-08-13,Carrots,River Field,18,212
+2023-08-13,Squash,Top Acre,12,165
+2023-08-14,Tomatoes,Glasshouse,51,455
+2023-08-14,Lettuce,Glasshouse,7,37
+2023-08-15,Carrots,River Field,12,148
+2023-08-15,Carrots,North Field,6,66
+2023-08-15,Squash,North Field,6,82
+2023-08-16,Potatoes,Top Acre,8,117
+2023-08-16,Potatoes,North Field,5,79
+2023-08-16,Carrots,North Field,6,70
+2023-08-16,Carrots,Glasshouse,12,149
+2023-08-17,Squash,River Field,5,73
+2023-08-18,Potatoes,Glasshouse,33,502
+2023-08-18,Lettuce,River Field,11,56
+2023-08-19,Squash,North Field,7,96
+2023-08-20,Tomatoes,North Field,41,369
+2023-08-20,Carrots,Top Acre,8,94
+2023-08-20,Squash,River Field,5,75
+2023-08-20,Squash,North Field,5,71
+2023-08-21,Potatoes,Glasshouse,29,440
+2023-08-21,Squash,River Field,8,112
+2023-08-21,Lettuce,River Field,10,49
+2023-08-22,Tomatoes,Glasshouse,37,336
+2023-08-22,Carrots,Top Acre,12,142
+2023-08-23,Tomatoes,Glasshouse,8,68
+2023-08-24,Tomatoes,Glasshouse,14,124
+2023-08-24,Carrots,Top Acre,8,92
+2023-08-25,Carrots,North Field,9,113
+2023-08-25,Squash,River Field,10,134
+2023-08-25,Squash,Glasshouse,8,112
+2023-08-26,Carrots,North Field,9,107
+2023-08-26,Squash,Top Acre,4,59
+2023-08-26,Squash,North Field,15,214
+2023-08-27,Potatoes,Glasshouse,17,262
+2023-08-27,Potatoes,Glasshouse,26,389
+2023-08-27,Potatoes,Glasshouse,7,103
+2023-08-27,Potatoes,North Field,14,207
+2023-08-27,Squash,River Field,12,167
+2023-08-28,Tomatoes,Glasshouse,11,96
+2023-08-28,Carrots,Glasshouse,10,119
+2023-08-28,Lettuce,North Field,5,25
+2023-09-01,Tomatoes,Glasshouse,19,171
+2023-09-01,Potatoes,River Field,44,666
+2023-09-01,Carrots,Top Acre,9,103
+2023-09-01,Lettuce,Top Acre,11,57
+2023-09-02,Potatoes,North Field,17,251
+2023-09-02,Carrots,North Field,13,160
+2023-09-03,Potatoes,North Field,10,154
+2023-09-03,Lettuce,Top Acre,8,40
+2023-09-04,Potatoes,River Field,24,365
+2023-09-04,Carrots,Glasshouse,7,85
+2023-09-05,Potatoes,Top Acre,8,124
+2023-09-05,Carrots,Glasshouse,9,103
+2023-09-06,Tomatoes,Glasshouse,28,253
+2023-09-06,Carrots,Glasshouse,10,115
+2023-09-06,Lettuce,Top Acre,7,36
+2023-09-07,Tomatoes,Glasshouse,37,336
+2023-09-07,Potatoes,Top Acre,17,261
+2023-09-07,Squash,River Field,8,107
+2023-09-07,Lettuce,Glasshouse,7,35
+2023-09-08,Tomatoes,Glasshouse,32,291
+2023-09-08,Tomatoes,Glasshouse,22,200
+2023-09-08,Potatoes,River Field,37,558
+2023-09-08,Squash,North Field,11,155
+2023-09-08,Lettuce,Glasshouse,17,83
+2023-09-09,Potatoes,Glasshouse,12,174
+2023-09-09,Lettuce,River Field,5,27
+2023-09-10,Potatoes,Top Acre,17,250
+2023-09-11,Carrots,River Field,7,84
+2023-09-11,Squash,North Field,6,85
+2023-09-11,Lettuce,Top Acre,6,32
+2023-09-12,Squash,North Field,13,178
+2023-09-12,Squash,River Field,6,83
+2023-09-12,Squash,North Field,11,151
+2023-09-12,Squash,River Field,7,99
+2023-09-12,Lettuce,Top Acre,4,20
+2023-09-12,Lettuce,Top Acre,9,43
+2023-09-12,Lettuce,Top Acre,3,14
+2023-09-13,Tomatoes,Glasshouse,52,471
+2023-09-13,Carrots,North Field,11,133
+2023-09-13,Lettuce,River Field,9,43
+2023-09-14,Squash,North Field,10,140
+2023-09-14,Lettuce,Glasshouse,8,41
+2023-09-15,Tomatoes,River Field,22,195
+2023-09-15,Tomatoes,Glasshouse,38,340
+2023-09-15,Potatoes,Glasshouse,11,170
+2023-09-15,Carrots,Top Acre,7,84
+2023-09-15,Squash,Glasshouse,7,96
+2023-09-15,Squash,River Field,6,82
+2023-09-16,Tomatoes,Glasshouse,24,213
+2023-09-16,Tomatoes,Glasshouse,26,233
+2023-09-16,Carrots,North Field,8,98
+2023-09-17,Lettuce,Top Acre,11,57
+2023-09-19,Tomatoes,Glasshouse,25,228
+2023-09-19,Carrots,Glasshouse,11,135
+2023-09-20,Potatoes,River Field,27,406
+2023-09-20,Carrots,Top Acre,3,38
+2023-09-22,Squash,River Field,6,79
+2023-09-23,Potatoes,Glasshouse,10,150
+2023-09-23,Carrots,River Field,4,50
+2023-09-24,Carrots,Top Acre,18,222
+2023-09-24,Lettuce,Glasshouse,7,36
+2023-09-25,Tomatoes,Glasshouse,25,226
+2023-09-25,Carrots,River Field,20,237
+2023-09-25,Lettuce,North Field,9,44
+2023-09-26,Tomatoes,Glasshouse,29,257
+2023-09-26,Tomatoes,Glasshouse,19,169
+2023-09-26,Tomatoes,Glasshouse,19,168
+2023-09-26,Tomatoes,North Field,32,289
+2023-09-26,Squash,Top Acre,4,50
+2023-09-26,Squash,Glasshouse,8,111
+2023-09-27,Potatoes,Top Acre,15,226
+2023-09-27,Squash,Glasshouse,7,99
+2023-09-27,Squash,Top Acre,8,116
+2023-09-27,Lettuce,River Field,10,49
+2023-09-28,Potatoes,North Field,10,156
+2023-09-28,Potatoes,North Field,15,219
+2023-09-28,Potatoes,North Field,7,105
+2023-09-28,Carrots,River Field,10,114
+2023-09-28,Carrots,River Field,5,62
+2023-09-28,Squash,Glasshouse,7,104
+2023-10-01,Potatoes,Top Acre,23,341
+2023-10-01,Potatoes,Top Acre,8,114
+2023-10-02,Tomatoes,Top Acre,8,74
+2023-10-02,Carrots,River Field,1,17
+2023-10-02,Carrots,Glasshouse,10,125
+2023-10-02,Leeks,North Field,8,63
+2023-10-02,Squash,River Field,3,43
+2023-10-02,Squash,Glasshouse,5,73
+2023-10-03,Leeks,North Field,5,40
+2023-10-04,Carrots,River Field,5,58
+2023-10-04,Lettuce,Top Acre,3,14
+2023-10-05,Lettuce,River Field,2,11
+2023-10-06,Lettuce,River Field,3,16
+2023-10-07,Tomatoes,Glasshouse,17,149
+2023-10-07,Tomatoes,Glasshouse,24,217
+2023-10-08,Carrots,River Field,8,94
+2023-10-08,Carrots,North Field,3,40
+2023-10-08,Squash,North Field,5,65
+2023-10-08,Lettuce,Glasshouse,5,27
+2023-10-09,Tomatoes,Glasshouse,15,134
+2023-10-09,Potatoes,River Field,11,160
+2023-10-09,Potatoes,Glasshouse,16,233
+2023-10-09,Leeks,North Field,13,104
+2023-10-09,Leeks,Glasshouse,6,46
+2023-10-09,Leeks,North Field,8,60
+2023-10-09,Lettuce,North Field,6,30
+2023-10-10,Tomatoes,Glasshouse,9,77
+2023-10-10,Potatoes,North Field,9,131
+2023-10-10,Leeks,North Field,4,35
+2023-10-10,Leeks,River Field,3,21
+2023-10-10,Leeks,Glasshouse,8,67
+2023-10-10,Lettuce,North Field,8,41
+2023-10-11,Tomatoes,Glasshouse,19,170
+2023-10-11,Potatoes,North Field,11,158
+2023-10-11,Potatoes,Glasshouse,8,124
+2023-10-11,Leeks,Top Acre,5,43
+2023-10-11,Lettuce,River Field,4,19
+2023-10-12,Potatoes,Glasshouse,4,67
+2023-10-12,Lettuce,Top Acre,5,25
+2023-10-13,Leeks,River Field,5,41
+2023-10-13,Squash,River Field,3,47
+2023-10-13,Squash,River Field,2,29
+2023-10-13,Lettuce,Top Acre,4,19
+2023-10-13,Lettuce,River Field,3,15
+2023-10-14,Leeks,Glasshouse,7,53
+2023-10-14,Lettuce,Glasshouse,4,18
+2023-10-14,Lettuce,North Field,2,9
+2023-10-15,Potatoes,Glasshouse,8,124
+2023-10-15,Carrots,Top Acre,12,143
+2023-10-15,Carrots,Glasshouse,8,95
+2023-10-15,Squash,North Field,3,37
+2023-10-15,Lettuce,Top Acre,5,25
+2023-10-16,Tomatoes,Glasshouse,10,93
+2023-10-16,Tomatoes,North Field,12,105
+2023-10-16,Tomatoes,Glasshouse,28,252
+2023-10-16,Potatoes,Glasshouse,10,151
+2023-10-16,Potatoes,Top Acre,4,60
+2023-10-16,Carrots,Top Acre,3,31
+2023-10-16,Squash,River Field,4,62
+2023-10-16,Squash,River Field,1,18
+2023-10-17,Potatoes,River Field,12,178
+2023-10-17,Carrots,North Field,4,44
+2023-10-17,Lettuce,Top Acre,6,30
+2023-10-18,Tomatoes,Top Acre,15,131
+2023-10-18,Tomatoes,Glasshouse,30,273
+2023-10-18,Tomatoes,Glasshouse,13,116
+2023-10-18,Carrots,Glasshouse,5,57
+2023-10-18,Leeks,Top Acre,6,49
+2023-10-19,Tomatoes,Glasshouse,16,143
+2023-10-19,Leeks,River Field,7,55
+2023-10-20,Carrots,North Field,3,37
+2023-10-21,Tomatoes,Glasshouse,16,148
+2023-10-21,Squash,Glasshouse,2,30
+2023-10-21,Squash,River Field,8,105
+2023-10-21,Lettuce,North Field,6,29
+2023-10-22,Carrots,River Field,5,65
+2023-10-22,Carrots,Top Acre,4,46
+2023-10-22,Lettuce,River Field,3,17
+2023-10-23,Carrots,River Field,3,38
+2023-10-23,Squash,North Field,2,29
+2023-10-23,Squash,North Field,3,48
+2023-10-24,Carrots,Top Acre,4,45
+2023-10-25,Tomatoes,Glasshouse,15,133
+2023-10-25,Potatoes,River Field,10,156
+2023-10-25,Squash,Top Acre,10,135
+2023-10-25,Squash,Glasshouse,6,77
+2023-10-26,Leeks,North Field,5,38
+2023-10-27,Tomatoes,Glasshouse,12,112
+2023-10-27,Potatoes,Top Acre,12,173
+2023-10-27,Potatoes,Glasshouse,4,60
+2023-10-27,Carrots,Glasshouse,7,89
+2023-10-27,Leeks,River Field,3,24
+2023-10-27,Leeks,Glasshouse,8,60
+2023-10-27,Squash,Glasshouse,6,82
+2023-10-28,Potatoes,Glasshouse,5,82
+2023-10-28,Squash,Glasshouse,2,30
+2023-11-01,Carrots,River Field,7,84
+2023-11-01,Carrots,Glasshouse,6,73
+2023-11-01,Leeks,Top Acre,5,43
+2023-11-01,Squash,Glasshouse,3,44
+2023-11-02,Leeks,Top Acre,6,50
+2023-11-02,Leeks,Glasshouse,9,71
+2023-11-02,Squash,North Field,2,31
+2023-11-03,Squash,Top Acre,4,50
+2023-11-04,Carrots,Top Acre,7,81
+2023-11-04,Carrots,Top Acre,8,102
+2023-11-04,Leeks,Top Acre,5,43
+2023-11-04,Leeks,Glasshouse,4,29
+2023-11-04,Squash,North Field,5,69
+2023-11-06,Carrots,Top Acre,3,39
+2023-11-07,Carrots,Top Acre,6,70
+2023-11-07,Carrots,North Field,4,54
+2023-11-08,Carrots,North Field,7,89
+2023-11-08,Carrots,North Field,3,37
+2023-11-08,Carrots,Top Acre,4,46
+2023-11-09,Leeks,Top Acre,11,85
+2023-11-10,Carrots,North Field,3,34
+2023-11-10,Squash,Glasshouse,2,30
+2023-11-10,Squash,River Field,6,77
+2023-11-10,Squash,River Field,1,18
+2023-11-11,Leeks,River Field,6,52
+2023-11-11,Leeks,Top Acre,5,43
+2023-11-12,Leeks,Glasshouse,5,41
+2023-11-12,Squash,River Field,9,120
+2023-11-14,Carrots,North Field,4,47
+2023-11-15,Carrots,Glasshouse,4,43
+2023-11-15,Leeks,River Field,4,30
+2023-11-15,Squash,River Field,6,89
+2023-11-15,Squash,Top Acre,4,55
+2023-11-16,Squash,Top Acre,6,78
+2023-11-16,Squash,River Field,4,54
+2023-11-17,Leeks,River Field,5,40
+2023-11-18,Carrots,North Field,2,26
+2023-11-19,Carrots,River Field,7,86
+2023-11-20,Leeks,Glasshouse,5,41
+2023-11-20,Squash,Top Acre,2,27
+2023-11-21,Leeks,Top Acre,5,41
+2023-11-21,Squash,River Field,1,20
+2023-11-21,Squash,River Field,4,52
+2023-11-23,Leeks,Top Acre,12,99
+2023-11-25,Carrots,Top Acre,4,49
+2023-11-25,Leeks,River Field,6,47
+2023-11-25,Squash,Top Acre,4,63
+2023-11-28,Leeks,Top Acre,4,34
+2023-12-03,Leeks,Glasshouse,5,40
+2023-12-05,Leeks,Glasshouse,8,62
+2023-12-06,Leeks,River Field,15,119
+2023-12-09,Leeks,North Field,4,29
+2023-12-10,Leeks,Top Acre,5,38
+2023-12-14,Leeks,North Field,6,50
+2023-12-16,Leeks,North Field,5,38
+2023-12-17,Leeks,North Field,2,19
+2023-12-17,Leeks,River Field,7,57
+2023-12-17,Leeks,Top Acre,9,75
+2023-12-24,Leeks,North Field,4,33
+2023-12-26,Leeks,River Field,4,33
+2023-12-26,Leeks,Glasshouse,5,40
+2023-12-28,Leeks,Top Acre,4,30
+2023-12-28,Leeks,North Field,12,97
+2023-12-28,Leeks,Top Acre,3,23
+2024-01-02,Leeks,Top Acre,3,26
+2024-01-03,Leeks,Top Acre,8,66
+2024-01-07,Leeks,Top Acre,7,54
+2024-01-07,Leeks,Glasshouse,6,44
+2024-01-08,Leeks,Top Acre,7,55
+2024-01-16,Leeks,North Field,12,93
+2024-01-16,Leeks,North Field,4,29
+2024-01-16,Leeks,Top Acre,7,56
+2024-01-17,Leeks,Glasshouse,19,151
+2024-01-18,Leeks,Top Acre,6,49
+2024-01-20,Leeks,North Field,5,39
+2024-01-22,Leeks,Glasshouse,8,61
+2024-01-22,Leeks,Top Acre,4,35
+2024-01-24,Leeks,Top Acre,8,66
+2024-01-26,Leeks,Top Acre,5,41
+2024-01-27,Leeks,River Field,10,76
+2024-02-01,Leeks,North Field,12,99
+2024-02-03,Leeks,River Field,8,66
+2024-02-04,Leeks,Glasshouse,3,27
+2024-02-04,Leeks,River Field,6,47
+2024-02-07,Leeks,Top Acre,8,66
+2024-02-08,Leeks,Top Acre,6,45
+2024-02-08,Leeks,Top Acre,8,68
+2024-02-08,Leeks,North Field,8,67
+2024-02-09,Leeks,Top Acre,6,52
+2024-02-14,Leeks,North Field,7,56
+2024-02-15,Leeks,Glasshouse,9,69
+2024-02-16,Leeks,North Field,4,28
+2024-02-17,Leeks,Glasshouse,5,43
+2024-02-21,Leeks,Glasshouse,9,70
+2024-02-25,Leeks,Top Acre,3,22
+2024-02-27,Leeks,River Field,10,76
+2024-03-01,Leeks,Glasshouse,15,119
+2024-03-04,Leeks,River Field,5,41
+2024-03-08,Leeks,Top Acre,5,40
+2024-03-10,Leeks,River Field,8,68
+2024-03-12,Leeks,North Field,9,69
+2024-03-13,Leeks,North Field,9,74
+2024-03-15,Leeks,Glasshouse,6,49
+2024-03-15,Leeks,Glasshouse,12,95
+2024-03-15,Leeks,Top Acre,8,61
+2024-03-17,Leeks,River Field,3,24
+2024-03-18,Leeks,River Field,7,55
+2024-03-19,Leeks,Glasshouse,9,75
+2024-03-24,Leeks,Glasshouse,5,38
+2024-03-24,Leeks,Top Acre,4,32
+2024-03-25,Leeks,Glasshouse,4,36
+2024-03-27,Leeks,River Field,6,51
+2024-04-03,Lettuce,Top Acre,4,22
+2024-04-08,Lettuce,North Field,4,22
+2024-04-08,Lettuce,River Field,4,19
+2024-04-09,Lettuce,River Field,5,25
+2024-04-10,Lettuce,Glasshouse,4,18
+2024-04-11,Lettuce,Glasshouse,4,20
+2024-04-12,Lettuce,Glasshouse,7,34
+2024-04-12,Lettuce,North Field,4,20
+2024-04-17,Lettuce,North Field,4,21
+2024-04-17,Lettuce,River Field,2,11
+2024-04-17,Lettuce,Glasshouse,4,18
+2024-04-19,Lettuce,Glasshouse,4,18
+2024-04-21,Lettuce,Top Acre,2,8
+2024-04-22,Lettuce,Glasshouse,9,47
+2024-04-22,Lettuce,River Field,4,21
+2024-04-26,Lettuce,Top Acre,3,16
+2024-05-04,Lettuce,Top Acre,5,24
+2024-05-06,Lettuce,Glasshouse,2,8
+2024-05-06,Lettuce,North Field,4,18
+2024-05-07,Lettuce,River Field,5,24
+2024-05-08,Lettuce,Top Acre,3,16
+2024-05-09,Lettuce,Top Acre,5,27
+2024-05-12,Lettuce,Top Acre,5,26
+2024-05-15,Lettuce,North Field,8,42
+2024-05-15,Lettuce,River Field,3,17
+2024-05-15,Lettuce,North Field,6,31
+2024-05-19,Lettuce,Top Acre,3,17
+2024-05-19,Lettuce,River Field,3,15
+2024-05-20,Lettuce,River Field,4,21
+2024-05-26,Lettuce,Top Acre,3,16
+2024-05-27,Lettuce,North Field,5,26
+2024-05-28,Lettuce,Top Acre,4,20
+2024-06-01,Lettuce,River Field,7,33
+2024-06-02,Tomatoes,Glasshouse,7,66
+2024-06-02,Carrots,Glasshouse,6,71
+2024-06-02,Lettuce,Glasshouse,4,18
+2024-06-03,Carrots,River Field,4,44
+2024-06-04,Tomatoes,River Field,3,24
+2024-06-07,Tomatoes,Glasshouse,7,60
+2024-06-07,Tomatoes,North Field,6,57
+2024-06-09,Tomatoes,Glasshouse,7,61
+2024-06-09,Tomatoes,Glasshouse,3,26
+2024-06-10,Tomatoes,Glasshouse,9,78
+2024-06-10,Carrots,River Field,6,78
+2024-06-10,Lettuce,River Field,4,22
+2024-06-11,Tomatoes,Glasshouse,7,61
+2024-06-11,Tomatoes,Top Acre,11,98
+2024-06-11,Carrots,Glasshouse,7,82
+2024-06-11,Carrots,Glasshouse,7,81
+2024-06-11,Carrots,Top Acre,5,64
+2024-06-11,Lettuce,North Field,7,33
+2024-06-12,Carrots,North Field,4,51
+2024-06-12,Carrots,North Field,9,105
+2024-06-12,Carrots,Glasshouse,4,43
+2024-06-12,Lettuce,North Field,7,33
+2024-06-12,Lettuce,North Field,9,43
+2024-06-14,Tomatoes,Glasshouse,5,41
+2024-06-15,Tomatoes,Top Acre,4,37
+2024-06-17,Carrots,Glasshouse,4,43
+2024-06-18,Lettuce,Glasshouse,6,28
+2024-06-19,Carrots,Top Acre,5,57
+2024-06-19,Carrots,North Field,8,92
+2024-06-19,Lettuce,North Field,4,19
+2024-06-20,Tomatoes,Glasshouse,12,111
+2024-06-20,Lettuce,Top Acre,6,31
+2024-06-21,Lettuce,River Field,3,17
+2024-06-22,Lettuce,Glasshouse,3,14
+2024-06-23,Tomatoes,River Field,14,125
+2024-06-23,Carrots,Top Acre,3,35
+2024-06-23,Lettuce,Top Acre,2,11
+2024-06-23,Lettuce,Top Acre,4,21
+2024-06-24,Tomatoes,Top Acre,5,44
+2024-06-24,Carrots,River Field,5,57
+2024-06-24,Lettuce,North Field,4,18
+2024-06-25,Tomatoes,Glasshouse,5,43
+2024-06-25,Lettuce,River Field,3,13
+2024-06-26,Tomatoes,Glasshouse,5,45
+2024-06-28,Carrots,North Field,5,59
+2024-06-28,Carrots,North Field,4,54
+2024-06-28,Lettuce,North Field,2,12
+2024-07-01,Potatoes,North Field,13,197
+2024-07-01,Carrots,North Field,6,69
+2024-07-01,Lettuce,Top Acre,5,25
+2024-07-02,Tomatoes,North Field,6,51
+2024-07-02,Tomatoes,Glasshouse,4,32
+2024-07-02,Tomatoes,Glasshouse,7,65
+2024-07-02,Carrots,Top Acre,8,92
+2024-07-03,Tomatoes,Glasshouse,8,71
+2024-07-04,Tomatoes,River Field,10,87
+2024-07-04,Potatoes,River Field,22,333
+2024-07-05,Tomatoes,Top Acre,7,63
+2024-07-05,Lettuce,River Field,2,9
+2024-07-05,Lettuce,Top Acre,3,15
+2024-07-06,Tomatoes,North Field,6,54
+2024-07-06,Carrots,North Field,7,81
+2024-07-06,Carrots,Glasshouse,10,126
+2024-07-07,Tomatoes,Glasshouse,4,36
+2024-07-07,Potatoes,North Field,4,57
+2024-07-07,Potatoes,Glasshouse,14,206
+2024-07-08,Tomatoes,Glasshouse,14,129
+2024-07-09,Tomatoes,River Field,7,62
+2024-07-09,Potatoes,Top Acre,3,49
+2024-07-09,Carrots,River Field,7,83
+2024-07-09,Lettuce,Top Acre,3,15
+2024-07-10,Potatoes,North Field,4,62
+2024-07-10,Lettuce,North Field,6,28
+2024-07-10,Lettuce,River Field,6,32
+2024-07-11,Tomatoes,Glasshouse,7,60
+2024-07-11,Potatoes,River Field,9,140
+2024-07-11,Lettuce,North Field,1,5
+2024-07-12,Carrots,River Field,7,82
+2024-07-13,Carrots,Top Acre,2,28
+2024-07-13,Carrots,Top Acre,4,43
+2024-07-14,Potatoes,River Field,6,92
+2024-07-14,Carrots,River Field,3,33
+2024-07-14,Carrots,Top Acre,3,36
+2024-07-15,Tomatoes,Top Acre,5,47
+2024-07-15,Tomatoes,Glasshouse,3,26
+2024-07-15,Carrots,River Field,6,68
+2024-07-15,Lettuce,Top Acre,7,34
+2024-07-16,Tomatoes,Glasshouse,10,86
+2024-07-16,Carrots,Top Acre,4,52
+2024-07-16,Lettuce,Glasshouse,2,10
+2024-07-16,Lettuce,North Field,9,43
+2024-07-17,Carrots,River Field,5,59
+2024-07-17,Lettuce,Glasshouse,7,33
+2024-07-18,Potatoes,North Field,14,203
+2024-07-18,Carrots,River Field,3,36
+2024-07-20,Lettuce,North Field,3,13
+2024-07-21,Potatoes,Glasshouse,5,72
+2024-07-22,Potatoes,North Field,13,188
+2024-07-22,Potatoes,North Field,5,80
+2024-07-22,Lettuce,Glasshouse,6,28
+2024-07-23,Potatoes,River Field,9,129
+2024-07-23,Potatoes,River Field,6,85
+2024-07-24,Carrots,Top Acre,8,95
+2024-07-25,Tomatoes,Glasshouse,8,76
+2024-07-25,Lettuce,Glasshouse,3,13
+2024-07-26,Potatoes,River Field,21,314
+2024-07-27,Carrots,Glasshouse,4,46
+2024-07-28,Tomatoes,Glasshouse,5,41
+2024-07-28,Potatoes,North Field,7,99
+2024-07-28,Lettuce,Glasshouse,4,19
+2024-07-28,Lettuce,North Field,5,27
+2024-08-01,Potatoes,River Field,28,416
+2024-08-01,Carrots,Glasshouse,2,29
+2024-08-02,Potatoes,Glasshouse,14,212
+2024-08-02,Squash,River Field,15,210
+2024-08-02,Lettuce,Top Acre,4,21
+2024-08-03,Tomatoes,Glasshouse,10,90
+2024-08-03,Tomatoes,Glasshouse,14,129
+2024-08-03,Lettuce,Glasshouse,9,45
+2024-08-04,Squash,Glasshouse,8,106
+2024-08-04,Lettuce,Glasshouse,8,42
+2024-08-05,Tomatoes,Glasshouse,12,104
+2024-08-05,Carrots,Top Acre,8,93
+2024-08-06,Tomatoes,Glasshouse,4,34
+2024-08-06,Carrots,Glasshouse,14,173
+2024-08-06,Lettuce,Glasshouse,7,34
+2024-08-06,Lettuce,Top Acre,6,29
+2024-08-06,Lettuce,Glasshouse,8,41
+2024-08-06,Lettuce,Glasshouse,7,37
+2024-08-07,Potatoes,Glasshouse,16,244
+2024-08-08,Tomatoes,River Field,16,145
+2024-08-08,Tomatoes,Top Acre,6,56
+2024-08-08,Tomatoes,Glasshouse,13,113
+2024-08-08,Tomatoes,Glasshouse,12,107
+2024-08-09,Potatoes,Glasshouse,32,481
+2024-08-09,Carrots,Top Acre,9,111
+2024-08-09,Squash,River Field,13,177
+2024-08-09,Squash,Glasshouse,4,54
+2024-08-09,Lettuce,Glasshouse,3,15
+2024-08-10,Carrots,River Field,8,99
+2024-08-11,Potatoes,Glasshouse,15,228
+2024-08-11,Carrots,Glasshouse,18,215
+2024-08-11,Squash,Glasshouse,1,16
+2024-08-11,Squash,Glasshouse,8,115
+2024-08-12,Tomatoes,Glasshouse,13,120
+2024-08-12,Squash,Glasshouse,7,97
+2024-08-12,Lettuce,North Field,6,28
+2024-08-13,Potatoes,River Field,17,248
+2024-08-13,Squash,River Field,7,92
+2024-08-13,Lettuce,River Field,9,43
+2024-08-14,Potatoes,North Field,30,451
+2024-08-15,Tomatoes,Glasshouse,22,195
+2024-08-15,Squash,Top Acre,11,148
+2024-08-15,Squash,Glasshouse,4,50
+2024-08-16,Potatoes,Glasshouse,10,157
+2024-08-16,Lettuce,Top Acre,8,40
+2024-08-18,Lettuce,Glasshouse,6,32
+2024-08-19,Lettuce,North Field,15,74
+2024-08-20,Tomatoes,Glasshouse,8,73
+2024-08-20,Tomatoes,Glasshouse,12,105
+2024-08-20,Potatoes,Glasshouse,11,164
+2024-08-20,Potatoes,Top Acre,16,246
+2024-08-21,Tomatoes,Glasshouse,18,165
+2024-08-21,Carrots,Glasshouse,7,79
+2024-08-21,Squash,River Field,4,57
+2024-08-21,Squash,Glasshouse,7,95
+2024-08-21,Lettuce,Glasshouse,9,44
+2024-08-22,Tomatoes,Glasshouse,9,81
+2024-08-22,Potatoes,Top Acre,19,290
+2024-08-22,Potatoes,Top Acre,29,442
+2024-08-22,Squash,Top Acre,13,179
+2024-08-22,Lettuce,Glasshouse,11,56
+2024-08-23,Potatoes,River Field,22,330
+2024-08-23,Carrots,Top Acre,9,106
+2024-08-23,Carrots,Top Acre,19,230
+2024-08-24,Carrots,Top Acre,12,139
+2024-08-24,Carrots,Glasshouse,7,82
+2024-08-24,Squash,Glasshouse,4,63
+2024-08-26,Carrots,Glasshouse,9,108
+2024-08-26,Carrots,Top Acre,5,65
+2024-08-27,Tomatoes,Glasshouse,19,175
+2024-08-27,Potatoes,North Field,11,163
+2024-08-27,Potatoes,River Field,17,257
+2024-08-27,Carrots,River Field,7,82
+2024-08-27,Squash,River Field,6,84
+2024-08-27,Lettuce,Glasshouse,17,86
+2024-08-28,Tomatoes,Glasshouse,12,110
+2024-08-28,Potatoes,River Field,7,112
+2024-08-28,Carrots,River Field,9,105
+2024-08-28,Carrots,North Field,11,134
+2024-08-28,Squash,River Field,10,137
+2024-09-01,Tomatoes,Glasshouse,15,138
+2024-09-01,Lettuce,River Field,6,31
+2024-09-01,Lettuce,Top Acre,14,68
+2024-09-01,Lettuce,North Field,7,34
+2024-09-02,Tomatoes,Glasshouse,11,102
+2024-09-02,Tomatoes,Glasshouse,10,86
+2024-09-02,Potatoes,Glasshouse,18,275
+2024-09-02,Lettuce,River Field,9,47
+2024-09-03,Potatoes,Top Acre,11,160
+2024-09-03,Carrots,North Field,9,105
+2024-09-03,Lettuce,Top Acre,12,61
+2024-09-04,Potatoes,North Field,17,250
+2024-09-05,Tomatoes,Glasshouse,14,129
+2024-09-05,Carrots,North Field,7,81
+2024-09-05,Squash,Glasshouse,3,40
+2024-09-06,Tomatoes,North Field,5,48
+2024-09-06,Squash,Top Acre,9,121
+2024-09-06,Squash,River Field,11,151
+2024-09-06,Squash,Top Acre,15,210
+2024-09-06,Lettuce,River Field,15,75
+2024-09-07,Potatoes,River Field,11,162
+2024-09-07,Squash,River Field,6,88
+2024-09-08,Tomatoes,Glasshouse,11,103
+2024-09-09,Tomatoes,Glasshouse,13,114
+2024-09-09,Carrots,River Field,5,56
+2024-09-10,Potatoes,North Field,14,203
+2024-09-10,Potatoes,Glasshouse,12,185
+2024-09-10,Potatoes,Glasshouse,12,183
+2024-09-10,Squash,River Field,3,45
+2024-09-11,Potatoes,Glasshouse,14,212
+2024-09-11,Potatoes,Top Acre,14,203
+2024-09-11,Carrots,North Field,7,88
+2024-09-11,Squash,River Field,4,52
+2024-09-12,Tomatoes,Glasshouse,5,48
+2024-09-12,Tomatoes,Glasshouse,15,135
+2024-09-12,Potatoes,Glasshouse,15,218
+2024-09-12,Carrots,Top Acre,8,102
+2024-09-12,Carrots,Top Acre,13,159
+2024-09-13,Tomatoes,Top Acre,16,148
+2024-09-14,Tomatoes,Glasshouse,8,72
+2024-09-14,Potatoes,Top Acre,33,492
+2024-09-14,Lettuce,Top Acre,2,10
+2024-09-14,Lettuce,Glasshouse,18,91
+2024-09-14,Lettuce,North Field,7,33
+2024-09-15,Tomatoes,Glasshouse,10,93
+2024-09-15,Tomatoes,Glasshouse,21,191
+2024-09-16,Carrots,Glasshouse,7,87
+2024-09-16,Squash,River Field,6,79
+2024-09-16,Lettuce,North Field,9,46
+2024-09-17,Tomatoes,Glasshouse,18,164
+2024-09-17,Lettuce,North Field,4,20
+2024-09-18,Potatoes,North Field,11,165
+2024-09-18,Carrots,Top Acre,7,82
+2024-09-18,Carrots,River Field,9,113
+2024-09-18,Lettuce,Glasshouse,6,32
+2024-09-18,Lettuce,Glasshouse,8,38
+2024-09-19,Potatoes,Top Acre,14,211
+2024-09-19,Carrots,Glasshouse,15,176
+2024-09-19,Squash,Glasshouse,10,134
+2024-09-20,Potatoes,River Field,23,343
+2024-09-20,Potatoes,River Field,26,393
+2024-09-20,Squash,Glasshouse,6,81
+2024-09-21,Carrots,River Field,2,30
+2024-09-22,Tomatoes,Glasshouse,10,88
+2024-09-22,Potatoes,River Field,20,294
+2024-09-22,Carrots,Glasshouse,6,68
+2024-09-22,Squash,North Field,6,78
+2024-09-22,Squash,North Field,10,136
+2024-09-23,Carrots,North Field,12,141
+2024-09-23,Lettuce,North Field,5,24
+2024-09-23,Lettuce,North Field,8,41
+2024-09-24,Lettuce,River Field,5,27
+2024-09-26,Carrots,Top Acre,8,91
+2024-09-27,Tomatoes,Glasshouse,17,152
+2024-09-27,Carrots,North Field,22,260
+2024-09-27,Squash,Glasshouse,8,114
+2024-09-27,Squash,Glasshouse,6,81
+2024-09-28,Carrots,River Field,14,162
+2024-09-28,Squash,North Field,7,103
+2024-09-28,Squash,Glasshouse,11,155
+2024-10-01,Squash,Glasshouse,6,84
+2024-10-02,Leeks,Glasshouse,10,79
+2024-10-02,Squash,North Field,4,62
+2024-10-02,Lettuce,Glasshouse,12,61
+2024-10-03,Tomatoes,Glasshouse,6,53
+2024-10-03,Potatoes,Glasshouse,11,158
+2024-10-03,Carrots,River Field,4,49
+2024-10-03,Leeks,North Field,10,84
+2024-10-03,Leeks,North Field,4,33
+2024-10-03,Leeks,River Field,6,52
+2024-10-03,Squash,Top Acre,2,28
+2024-10-04,Tomatoes,Glasshouse,6,57
+2024-10-04,Potatoes,Top Acre,4,63
+2024-10-05,Tomatoes,Glasshouse,7,60
+2024-10-05,Tomatoes,Glasshouse,6,55
+2024-10-05,Carrots,Top Acre,4,49
+2024-10-05,Squash,River Field,8,106
+2024-10-05,Squash,North Field,2,30
+2024-10-05,Squash,North Field,2,33
+2024-10-05,Lettuce,River Field,3,15
+2024-10-05,Lettuce,North Field,2,11
+2024-10-06,Potatoes,Top Acre,7,107
+2024-10-06,Leeks,North Field,5,38
+2024-10-07,Potatoes,Top Acre,8,126
+2024-10-07,Carrots,Top Acre,5,65
+2024-10-07,Leeks,Top Acre,4,36
+2024-10-07,Leeks,Glasshouse,6,50
+2024-10-07,Leeks,Top Acre,20,156
+2024-10-07,Lettuce,River Field,4,22
+2024-10-08,Potatoes,River Field,9,139
+2024-10-08,Lettuce,Top Acre,4,18
+2024-10-09,Tomatoes,Glasshouse,15,135
+2024-10-09,Potatoes,North Field,7,110
+2024-10-09,Carrots,Top Acre,3,33
+2024-10-09,Squash,River Field,3,39
+2024-10-09,Lettuce,Top Acre,5,23
+2024-10-10,Tomatoes,Glasshouse,3,30
+2024-10-10,Potatoes,River Field,8,120
+2024-10-10,Potatoes,River Field,12,175
+2024-10-10,Carrots,River Field,6,75
+2024-10-10,Leeks,River Field,8,66
+2024-10-10,Leeks,Top Acre,4,30
+2024-10-11,Tomatoes,Glasshouse,9,82
+2024-10-11,Carrots,Top Acre,4,45
+2024-10-12,Tomatoes,Glasshouse,3,31
+2024-10-12,Potatoes,Glasshouse,10,148
+2024-10-12,Carrots,Top Acre,8,99
+2024-10-12,Leeks,Glasshouse,6,51
+2024-10-12,Lettuce,Glasshouse,4,21
+2024-10-12,Lettuce,River Field,5,23
+2024-10-12,Lettuce,River Field,4,22
+2024-10-13,Tomatoes,Glasshouse,7,63
+2024-10-13,Lettuce,North Field,4,22
+2024-10-14,Carrots,Top Acre,8,102
+2024-10-14,Carrots,North Field,4,47
+2024-10-14,Carrots,Top Acre,6,73
+2024-10-15,Leeks,Glasshouse,9,69
+2024-10-15,Squash,Top Acre,7,94
+2024-10-16,Potatoes,River Field,7,112
+2024-10-16,Squash,Glasshouse,4,50
+2024-10-17,Tomatoes,Glasshouse,7,66
+2024-10-17,Carrots,North Field,2,23
+2024-10-17,Carrots,Glasshouse,6,75
+2024-10-17,Leeks,North Field,8,67
+2024-10-17,Squash,Glasshouse,5,75
+2024-10-18,Tomatoes,Glasshouse,6,57
+2024-10-18,Tomatoes,Top Acre,7,63
+2024-10-18,Potatoes,Glasshouse,3,50
+2024-10-18,Carrots,Top Acre,1,14
+2024-10-18,Squash,River Field,3,47
+2024-10-19,Carrots,Top Acre,7,79
+2024-10-19,Lettuce,Top Acre,4,19
+2024-10-20,Carrots,River Field,10,120
+2024-10-21,Leeks,River Field,3,25
+2024-10-21,Leeks,Glasshouse,6,51
+2024-10-22,Squash,North Field,2,27
+2024-10-23,Tomatoes,Glasshouse,2,21
+2024-10-23,Potatoes,River Field,21,308
+2024-10-23,Potatoes,Top Acre,12,180
+2024-10-24,Tomatoes,Glasshouse,9,81
+2024-10-24,Potatoes,Glasshouse,8,117
+2024-10-24,Potatoes,North Field,10,145
+2024-10-24,Lettuce,North Field,5,25
+2024-10-25,Carrots,Top Acre,4,50
+2024-10-25,Leeks,Glasshouse,5,42
+2024-10-25,Squash,Glasshouse,4,56
+2024-10-25,Lettuce,Glasshouse,7,37
+2024-10-26,Squash,Top Acre,2,34
+2024-10-26,Lettuce,North Field,3,16
+2024-10-27,Tomatoes,Top Acre,8,68
+2024-10-27,Squash,Glasshouse,5,73
+2024-10-27,Lettuce,Top Acre,3,17
+2024-10-28,Tomatoes,Glasshouse,5,44
+2024-10-28,Potatoes,North Field,9,136
+2024-10-28,Squash,Glasshouse,4,56
+2024-10-28,Lettuce,River Field,4,19
+2024-11-01,Leeks,Glasshouse,9,70
+2024-11-01,Leeks,North Field,5,42
+2024-11-03,Carrots,North Field,4,42
+2024-11-03,Leeks,Top Acre,13,106
+2024-11-04,Squash,Top Acre,5,74
+2024-11-05,Leeks,North Field,7,55
+2024-11-05,Leeks,Glasshouse,7,53
+2024-11-06,Leeks,River Field,16,128
+2024-11-07,Carrots,Top Acre,7,81
+2024-11-07,Squash,Glasshouse,3,37
+2024-11-08,Leeks,Top Acre,9,69
+2024-11-08,Leeks,Glasshouse,5,37
+2024-11-09,Carrots,Top Acre,3,40
+2024-11-09,Carrots,River Field,7,87
+2024-11-11,Carrots,Glasshouse,3,31
+2024-11-13,Carrots,River Field,4,50
+2024-11-14,Squash,North Field,4,62
+2024-11-15,Carrots,Top Acre,5,57
+2024-11-15,Squash,River Field,4,57
+2024-11-15,Squash,Glasshouse,4,49
+2024-11-18,Leeks,Top Acre,9,71
+2024-11-18,Squash,Top Acre,3,41
+2024-11-19,Squash,Top Acre,6,86
+2024-11-20,Leeks,Glasshouse,2,20
+2024-11-20,Leeks,River Field,4,35
+2024-11-20,Squash,North Field,2,32
+2024-11-20,Squash,River Field,5,72
+2024-11-21,Carrots,River Field,6,76
+2024-11-22,Leeks,Top Acre,11,86
+2024-11-23,Leeks,River Field,4,34
+2024-11-23,Squash,Glasshouse,6,80
+2024-11-24,Leeks,Top Acre,8,62
+2024-11-24,Leeks,Glasshouse,5,38
+2024-11-25,Squash,North Field,2,34
+2024-11-25,Squash,North Field,2,29
+2024-11-26,Carrots,Glasshouse,2,22
+2024-11-26,Carrots,River Field,2,28
+2024-11-26,Leeks,North Field,3,25
+2024-11-26,Squash,River Field,8,119
+2024-11-27,Carrots,Top Acre,5,63
+2024-11-27,Carrots,North Field,13,159
+2024-11-27,Squash,Top Acre,3,48
+2024-11-27,Squash,River Field,3,37
+2024-11-28,Carrots,Glasshouse,6,71
+2024-11-28,Carrots,Top Acre,3,33
+2024-11-28,Carrots,Glasshouse,8,97
+2024-11-28,Carrots,Glasshouse,6,67
+2024-11-28,Squash,Top Acre,3,40
+2024-12-02,Leeks,North Field,6,49
+2024-12-02,Leeks,River Field,9,69
+2024-12-03,Leeks,Glasshouse,5,43
+2024-12-05,Leeks,Glasshouse,6,47
+2024-12-10,Leeks,River Field,6,45
+2024-12-11,Leeks,Glasshouse,7,53
+2024-12-12,Leeks,Top Acre,11,87
+2024-12-14,Leeks,Top Acre,6,51
+2024-12-20,Leeks,North Field,8,61
+2024-12-20,Leeks,River Field,6,49
+2024-12-22,Leeks,River Field,6,51
+2024-12-22,Leeks,North Field,4,33
+2024-12-23,Leeks,Top Acre,15,120
+2024-12-24,Leeks,North Field,7,58
+2024-12-25,Leeks,River Field,10,84
+2024-12-27,Leeks,North Field,4,33

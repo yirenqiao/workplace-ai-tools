@@ -1,0 +1,10 @@
+[
+ {"id":"s1","tail":0.4,"say":"攻撃は毎日、何百も届きます。成功した一件に、だれも気づかない。","ja":"攻撃は毎日、何百も届きます。\n成功した1件に、だれも気づかない。","zh":"攻击每天都有几百次。\n其中成功的那一次，却没有人发现。","en":"Hundreds of attacks arrive every day.\nNobody notices the one that succeeds."},
+ {"id":"s2","say":"そこで作ったのが、ログセンチネル、エーアイです。","ja":"そこで作ったのが、LogSentinel AI です。","zh":"所以做了 LogSentinel AI。","en":"That is why I made LogSentinel AI."},
+ {"id":"s3","tail":0.4,"say":"ログを読み、とおってしまった攻撃だけを知らせます。もとのぎょうも、すぐに見られます。","ja":"ログを読み、通ってしまった攻撃だけを知らせます。\nもとの行も、すぐに見られます。","zh":"读取日志，只提醒真正得手的攻击。\n原始日志的那一行也能马上看到。","en":"It reads the logs and reports only attacks that got through.\nThe original line is one click away."},
+ {"id":"s4","tail":0.4,"say":"別々のログをつなぎ、入られたあとに何をされたかを、順に並べます。","ja":"別々のログをつなぎ、入られたあとに\n何をされたかを、順に並べます。","zh":"把不同的日志连起来，\n按顺序列出闯入之后发生了什么。","en":"It joins separate logs and lists in order\nwhat the intruder did next."},
+ {"id":"s5","tail":0.4,"say":"同じ事実から、上司やお客様への報告書を作り、書いてはいけないことは、止めます。","ja":"同じ事実から、上司やお客様への報告書を作り、\n書いてはいけないことは、止めます。","zh":"根据同一事实，写出给上司和客户的报告。\n不该写的内容，会在发出之前拦住。","en":"The same facts become reports for the boss and for customers.\nWhat must not be written is stopped in time."},
+ {"id":"s6","tail":0.4,"say":"一日分のログと四つの報告書で、四時間。仮定からの試算です。","ja":"1日分のログと4つの報告書で、4時間。\n仮定からの試算です。","zh":"一天的日志加4份报告，约4小时。\n这是根据假设计算的估算。","en":"One day of logs and four reports: 4 hours.\nAn estimate, calculated from assumptions."},
+ {"id":"s7","tail":0.4,"say":"ログは、社外に出しません。三か国語に対応し、エーアイなしでも使えます。","ja":"ログは、社外に出しません。\n3か国語に対応し、AIなしでも使えます。","zh":"日志不会离开公司。\n支持三种语言，没有 AI 也能用。","en":"Logs never leave the office.\nThree languages, and it works without AI."},
+ {"id":"s8","tail":1.2,"say":"ログセンチネル、エーアイ。コードは、ギットハブに。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"LogSentinel AI。コードは GitHub に。","zh":"LogSentinel AI。代码在 GitHub 上。","en":"LogSentinel AI. The code is on GitHub."}
+]

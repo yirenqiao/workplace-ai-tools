@@ -1,0 +1,185 @@
+{
+ "file": "09.xlsx",
+ "lang": "ja",
+ "sheet": "電気",
+ "stories": [
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "電気料金（円）",
+   "measure": "使用電力量（kWh）",
+   "period": "FY2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "Electricity use fell but the bill (電気料金) rose."
+  },
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": "使用電力量（kWh）",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "Use is highest every winter (December to February)."
+  },
+  {
+   "type": "sudden_change",
+   "subject": null,
+   "other": null,
+   "measure": "電気料金（円）",
+   "period": "2024-06",
+   "direction": "up",
+   "importance": 2,
+   "note": "The price per kWh stepped up in June 2024."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "令和6年度の使用電力量は485,255kWhで、前年度より10.0%減った。",
+   "numbers": [
+    {
+     "written": "485,255kWh",
+     "ok": true
+    },
+    {
+     "written": "10.0%",
+     "ok": true
+    }
+   ],
+   "note": "FY sums"
+  },
+  {
+   "text": "電気料金は令和5年度の1,234万円から、令和6年度は1,475万円に増えた。",
+   "numbers": [
+    {
+     "written": "1,234万円",
+     "ok": true
+    },
+    {
+     "written": "1,475万円",
+     "ok": true
+    }
+   ],
+   "note": "FY sums"
+  },
+  {
+   "text": "令和6年度の電気料金は、前年度に比べて19.6%減っている。",
+   "numbers": [
+    {
+     "written": "19.6%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it rose; '19.6%' is wrong (direction); correct: 19.6% increase"
+  },
+  {
+   "text": "令和6年6月の電気料金は863,111円だった。",
+   "numbers": [
+    {
+     "written": "863,111円",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is May 2024; '863,111円' is wrong (period); correct: 1,053,677円"
+  },
+  {
+   "text": "令和6年度で使用電力量が最も多かった月は1月で、57,661kWhを使った。",
+   "numbers": [
+    {
+     "written": "57,661kWh",
+     "ok": true
+    }
+   ],
+   "note": "max month"
+  },
+  {
+   "text": "令和7年1月の使用電力量は、前年1月に比べて16.7%少ない。",
+   "numbers": [
+    {
+     "written": "16.7%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "yoy month; '16.7%' is wrong (value); correct: 9.7%"
+  },
+  {
+   "text": "利用者数は令和6年度に6.5万人で、月平均にすると5,406人だった。",
+   "numbers": [
+    {
+     "written": "6.5万人",
+     "ok": true
+    },
+    {
+     "written": "5,406人",
+     "ok": true
+    }
+   ],
+   "note": "sum, /12"
+  },
+  {
+   "text": "令和6年8月の利用者は7,554人だった。",
+   "numbers": [
+    {
+     "written": "7,554人",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '7,554人' is wrong (value); correct: 7,545人"
+  },
+  {
+   "text": "使用電力量で割った電気料金の単価は、令和6年度が30.4円で、令和5年度の22.9円を上回った。",
+   "numbers": [
+    {
+     "written": "30.4円",
+     "ok": true
+    },
+    {
+     "written": "22.9円",
+     "ok": true
+    }
+   ],
+   "note": "yen / kWh"
+  },
+  {
+   "text": "令和6年8月の使用電力量は30.2万kWhと、冬に比べて少ない。",
+   "numbers": [
+    {
+     "written": "30.2万kWh",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '30.2万kWh' is wrong (unit); correct: 3.0万kWh"
+  },
+  {
+   "text": "令和6年度の電気料金の増加額は、前年度比で242万円である。",
+   "numbers": [
+    {
+     "written": "242万円",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "令和7年1月の電気料金は1,803,362円で、令和6年8月の3.1倍に当たる。",
+   "numbers": [
+    {
+     "written": "1,803,362円",
+     "ok": true
+    },
+    {
+     "written": "3.1倍",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "ratio; '3.1倍' is wrong (value); correct: 1.9倍"
+  }
+ ]
+}

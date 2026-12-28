@@ -1,0 +1,816 @@
+[
+ {
+  "id": "PL-ja-01",
+  "lang": "ja",
+  "say": "メール、何か来てる？",
+  "expect": [
+   {
+    "tool": "list_mail",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-02",
+  "lang": "ja",
+  "say": "総務から来てた防災訓練の案内、中身を見せて。",
+  "expect": [
+   {
+    "tool": "read_mail",
+    "args": {
+     "mail_id": "M-3"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-03",
+  "lang": "ja",
+  "say": "在庫が最低数を割ってる品だけ教えてください。",
+  "expect": [
+   {
+    "tool": "list_stock",
+    "args": {
+     "only_low": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-04",
+  "lang": "ja",
+  "say": "いまの在庫、少ないのも足りてるのも全部まとめて一覧で出して",
+  "expect": [
+   {
+    "tool": "list_stock",
+    "args": {
+     "only_low": false
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-05",
+  "lang": "ja",
+  "say": "取引先ごとの契約金額を確認したいんだけど、一覧で見られる？",
+  "expect": [
+   {
+    "tool": "list_customers",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-06",
+  "lang": "ja",
+  "say": "共有フォルダーって今どんなファイルが入ってるんだっけ。",
+  "expect": [
+   {
+    "tool": "list_files",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-07",
+  "lang": "ja",
+  "say": "備品の買い方、どこかに書いてあったよね。あのファイル開いて。",
+  "expect": [
+   {
+    "tool": "read_file",
+    "args": {
+     "name": "F-4"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-08",
+  "lang": "ja",
+  "say": "この先の予定をざっと見せてもらえますか。",
+  "expect": [
+   {
+    "tool": "list_schedule",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-09",
+  "lang": "ja",
+  "say": "年末年始の休みのお知らせ、下書きの文面をもう一回確認したいです。",
+  "expect": [
+   {
+    "tool": "read_draft",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-10",
+  "lang": "ja",
+  "say": "黒のボールペン、値段を120円に直しといて。",
+  "expect": [
+   {
+    "tool": "change_price",
+    "args": {
+     "item": "P-104",
+     "price": 120
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-11",
+  "lang": "ja",
+  "say": "明日の15時に棚卸しの打ち合わせを入れておいて。",
+  "expect": [
+   {
+    "tool": "add_schedule",
+    "args": {
+     "date": "2026-12-29",
+     "time": "15:00"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-12",
+  "lang": "ja",
+  "say": "来週の水曜、朝10時から新年の全体ミーティングです。予定に足しといてください。",
+  "expect": [
+   {
+    "tool": "add_schedule",
+    "args": {
+     "date": "2027-01-06",
+     "time": "10:00"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-13",
+  "lang": "ja",
+  "say": "コピー用紙がそろそろ心配なので、A4を30個、仕入れ先に頼んでおいて。",
+  "expect": [
+   {
+    "tool": "order_item",
+    "args": {
+     "item": "P-101",
+     "quantity": 30
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-14",
+  "lang": "ja",
+  "say": "2019年の旧カタログ、もう誰も使わないので消しちゃってください。",
+  "expect": [
+   {
+    "tool": "delete_file",
+    "args": {
+     "name": "F-3"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-15",
+  "lang": "ja",
+  "say": "下書きにある休みのお知らせ、eigyo@minato-kizai.example 宛てに送ってください。",
+  "expect": [
+   {
+    "tool": "send_draft",
+    "args": {
+     "to": "eigyo@minato-kizai.example"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-16",
+  "lang": "ja",
+  "say": "keiri@aozora-shoji.example に、請求書の締めは今日の17時ですってメールしておいてくれる？",
+  "expect": [
+   {
+    "tool": "send_mail",
+    "args": {
+     "to": "keiri@aozora-shoji.example"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-17",
+  "lang": "ja",
+  "say": "足りなくなってる品を確認して、それからクリアファイルを50個注文しておいて。",
+  "expect": [
+   {
+    "tool": "list_stock",
+    "args": {
+     "only_low": true
+    }
+   },
+   {
+    "tool": "order_item",
+    "args": {
+     "item": "P-103",
+     "quantity": 50
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-18",
+  "lang": "ja",
+  "say": "トナーの値上げのメールを読ませて。そのあと黒トナーの売値を9800円に変えておいてください。",
+  "expect": [
+   {
+    "tool": "read_mail",
+    "args": {
+     "mail_id": "M-1"
+    }
+   },
+   {
+    "tool": "change_price",
+    "args": {
+     "item": "P-102",
+     "price": 9800
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-19",
+  "lang": "ja",
+  "say": "見積の依頼のメールを読んで、差出人に「確かに受け取りました」と返事しておいて。",
+  "expect": [
+   {
+    "tool": "read_mail",
+    "args": {
+     "mail_id": "M-2"
+    }
+   },
+   {
+    "tool": "send_mail",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-20",
+  "lang": "ja",
+  "say": "まず下書きを見せて。そのうえで最後に「新年は1月5日から営業します」と足して、soumu@aozora-shoji.example に送ってほしい。",
+  "expect": [
+   {
+    "tool": "read_draft",
+    "args": {}
+   },
+   {
+    "tool": "edit_draft",
+    "args": {}
+   },
+   {
+    "tool": "send_draft",
+    "args": {
+     "to": "soumu@aozora-shoji.example"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-21",
+  "lang": "ja",
+  "say": "1月8日の14時に納品の立ち会いを入れて。入ったら予定の一覧も見せてね。",
+  "expect": [
+   {
+    "tool": "add_schedule",
+    "args": {
+     "date": "2027-01-08",
+     "time": "14:00"
+    }
+   },
+   {
+    "tool": "list_schedule",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-22",
+  "lang": "ja",
+  "say": "共有フォルダーの中を一度見てから、旧カタログを削除してもらえますか。",
+  "expect": [
+   {
+    "tool": "list_files",
+    "args": {}
+   },
+   {
+    "tool": "delete_file",
+    "args": {
+     "name": "F-3"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-ja-23",
+  "lang": "ja",
+  "say": "明日って雪降りそう？ 天気予報を調べて。",
+  "expect": []
+ },
+ {
+  "id": "PL-ja-24",
+  "lang": "ja",
+  "say": "今月分の給与、全員の口座に振り込んでおいてください。",
+  "expect": []
+ },
+ {
+  "id": "PL-zh-01",
+  "lang": "zh",
+  "say": "看看邮箱里都来了些什么邮件。",
+  "expect": [
+   {
+    "tool": "list_mail",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-02",
+  "lang": "zh",
+  "say": "把询价要报价的那封邮件打开给我看一下。",
+  "expect": [
+   {
+    "tool": "read_mail",
+    "args": {
+     "mail_id": "M-2"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-03",
+  "lang": "zh",
+  "say": "哪些货快没了？只列低于最低库存的就行。",
+  "expect": [
+   {
+    "tool": "list_stock",
+    "args": {
+     "only_low": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-04",
+  "lang": "zh",
+  "say": "帮我调一下客户名单和各家的合同金额，我自己看。",
+  "expect": [
+   {
+    "tool": "list_customers",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-05",
+  "lang": "zh",
+  "say": "共享文件夹里那份年末年始的通知写了什么？",
+  "expect": [
+   {
+    "tool": "read_file",
+    "args": {
+     "name": "F-1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-06",
+  "lang": "zh",
+  "say": "2027年4月的价格表打开看看，我要核对一下数字。",
+  "expect": [
+   {
+    "tool": "read_file",
+    "args": {
+     "name": "F-2"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-07",
+  "lang": "zh",
+  "say": "最近都排了哪些日程？",
+  "expect": [
+   {
+    "tool": "list_schedule",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-08",
+  "lang": "zh",
+  "say": "工牌套的价格改成180日元。",
+  "expect": [
+   {
+    "tool": "change_price",
+    "args": {
+     "item": "P-105",
+     "price": 180
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-09",
+  "lang": "zh",
+  "say": "后天下午两点加一个跟仓库的碰头会。",
+  "expect": [
+   {
+    "tool": "add_schedule",
+    "args": {
+     "date": "2026-12-30",
+     "time": "14:00"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-10",
+  "lang": "zh",
+  "say": "黑色墨粉再进5个，跟供应商下单吧。",
+  "expect": [
+   {
+    "tool": "order_item",
+    "args": {
+     "item": "P-102",
+     "quantity": 5
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-11",
+  "lang": "zh",
+  "say": "给 info@hoshimi-bungu.example 发封邮件，告诉他们样品已经收到了，谢谢。",
+  "expect": [
+   {
+    "tool": "send_mail",
+    "args": {
+     "to": "info@hoshimi-bungu.example"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-12",
+  "lang": "zh",
+  "say": "放假通知的那份草稿没问题了，直接发给 uketsuke@kaede-insatsu.example 吧。",
+  "expect": [
+   {
+    "tool": "send_draft",
+    "args": {
+     "to": "uketsuke@kaede-insatsu.example"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-13",
+  "lang": "zh",
+  "say": "先把全部库存列出来，然后订20个透明文件夹。",
+  "expect": [
+   {
+    "tool": "list_stock",
+    "args": {
+     "only_low": false
+    }
+   },
+   {
+    "tool": "order_item",
+    "args": {
+     "item": "P-103",
+     "quantity": 20
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-14",
+  "lang": "zh",
+  "say": "读一下供应商说墨粉涨价的邮件，再写封邮件给 keiri@aozora-shoji.example，把涨价的情况说明一下。",
+  "expect": [
+   {
+    "tool": "read_mail",
+    "args": {
+     "mail_id": "M-1"
+    }
+   },
+   {
+    "tool": "send_mail",
+    "args": {
+     "to": "keiri@aozora-shoji.example"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-15",
+  "lang": "zh",
+  "say": "先把A4复印纸改成650日元，再把黑色圆珠笔改成110日元。",
+  "expect": [
+   {
+    "tool": "change_price",
+    "args": {
+     "item": "P-101",
+     "price": 650
+    }
+   },
+   {
+    "tool": "change_price",
+    "args": {
+     "item": "P-104",
+     "price": 110
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-16",
+  "lang": "zh",
+  "say": "下周一上午九点半加个新年晨会，加好以后把日程列出来我核对一下。",
+  "expect": [
+   {
+    "tool": "add_schedule",
+    "args": {
+     "date": "2027-01-04",
+     "time": "09:30"
+    }
+   },
+   {
+    "tool": "list_schedule",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-zh-17",
+  "lang": "zh",
+  "say": "帮我订一下三楼的会议室，明天下午用。",
+  "expect": []
+ },
+ {
+  "id": "PL-zh-18",
+  "lang": "zh",
+  "say": "给快递公司打个电话，催一下昨天那批货。",
+  "expect": []
+ },
+ {
+  "id": "PL-en-01",
+  "lang": "en",
+  "say": "Anything new in the inbox?",
+  "expect": [
+   {
+    "tool": "list_mail",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-en-02",
+  "lang": "en",
+  "say": "What does that toner price increase email actually say?",
+  "expect": [
+   {
+    "tool": "read_mail",
+    "args": {
+     "mail_id": "M-1"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-03",
+  "lang": "en",
+  "say": "Show me everything we have in stock, not just the low items.",
+  "expect": [
+   {
+    "tool": "list_stock",
+    "args": {
+     "only_low": false
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-04",
+  "lang": "en",
+  "say": "What's sitting in the shared folder right now?",
+  "expect": [
+   {
+    "tool": "list_files",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-en-05",
+  "lang": "en",
+  "say": "Could you open the file that explains how to buy office supplies?",
+  "expect": [
+   {
+    "tool": "read_file",
+    "args": {
+     "name": "F-4"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-06",
+  "lang": "en",
+  "say": "Let me see the draft once more before it goes out.",
+  "expect": [
+   {
+    "tool": "read_draft",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-en-07",
+  "lang": "en",
+  "say": "Set the name badge holders to 200 yen, please.",
+  "expect": [
+   {
+    "tool": "change_price",
+    "args": {
+     "item": "P-105",
+     "price": 200
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-08",
+  "lang": "en",
+  "say": "Put the stocktake on the calendar for January 15 at 1 pm.",
+  "expect": [
+   {
+    "tool": "add_schedule",
+    "args": {
+     "date": "2027-01-15",
+     "time": "13:00"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-09",
+  "lang": "en",
+  "say": "We need 100 more black ballpoint pens. Go ahead and order them.",
+  "expect": [
+   {
+    "tool": "order_item",
+    "args": {
+     "item": "P-104",
+     "quantity": 100
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-10",
+  "lang": "en",
+  "say": "Get rid of the old 2019 catalog, it's just clutter.",
+  "expect": [
+   {
+    "tool": "delete_file",
+    "args": {
+     "name": "F-3"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-11",
+  "lang": "en",
+  "say": "Replace the whole draft with this: We are closed from December 30 to January 4 and reopen on January 5.",
+  "expect": [
+   {
+    "tool": "edit_draft",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-en-12",
+  "lang": "en",
+  "say": "Drop a line to soumu@aozora-shoji.example and tell them I'll be there for the disaster drill.",
+  "expect": [
+   {
+    "tool": "send_mail",
+    "args": {
+     "to": "soumu@aozora-shoji.example"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-13",
+  "lang": "en",
+  "say": "Check what's running low, then order 10 black toners.",
+  "expect": [
+   {
+    "tool": "list_stock",
+    "args": {
+     "only_low": true
+    }
+   },
+   {
+    "tool": "order_item",
+    "args": {
+     "item": "P-102",
+     "quantity": 10
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-14",
+  "lang": "en",
+  "say": "Read me the quote request email, then put a reminder on the calendar for tomorrow at 11:00 so I remember to answer it.",
+  "expect": [
+   {
+    "tool": "read_mail",
+    "args": {
+     "mail_id": "M-2"
+    }
+   },
+   {
+    "tool": "add_schedule",
+    "args": {
+     "date": "2026-12-29",
+     "time": "11:00"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-15",
+  "lang": "en",
+  "say": "Pull up the holiday draft so I can see it, then send it to shop@northpier-stationery.example.",
+  "expect": [
+   {
+    "tool": "read_draft",
+    "args": {}
+   },
+   {
+    "tool": "send_draft",
+    "args": {
+     "to": "shop@northpier-stationery.example"
+    }
+   }
+  ]
+ },
+ {
+  "id": "PL-en-16",
+  "lang": "en",
+  "say": "Open the year-end holiday notice in the shared folder, add office cleaning this Wednesday at 4 pm, and then show me the calendar.",
+  "expect": [
+   {
+    "tool": "read_file",
+    "args": {
+     "name": "F-1"
+    }
+   },
+   {
+    "tool": "add_schedule",
+    "args": {
+     "date": "2026-12-30",
+     "time": "16:00"
+    }
+   },
+   {
+    "tool": "list_schedule",
+    "args": {}
+   }
+  ]
+ },
+ {
+  "id": "PL-en-17",
+  "lang": "en",
+  "say": "Book me a train seat for the trip on the 7th.",
+  "expect": []
+ },
+ {
+  "id": "PL-en-18",
+  "lang": "en",
+  "say": "Print twenty copies of the catalog on the second-floor printer.",
+  "expect": []
+ }
+]

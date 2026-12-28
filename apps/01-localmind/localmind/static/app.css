@@ -1,0 +1,23 @@
+/* questions */
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.thread { display: grid; gap: 16px; }
+.q { background: var(--accent-soft); border-radius: var(--radius); padding: 10px 16px; justify-self: end; max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.composer { position: sticky; bottom: 0; background: var(--bg); padding: 14px 0 4px; }
+.composer form { background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 12px; display: grid; gap: 10px; }
+.composer textarea { border: 0; padding: 4px 6px; resize: none; outline-offset: 4px; }
+.examples { display: grid; gap: 8px; }
+.examples button { text-align: left; }
+.thread .source { scroll-margin-bottom: 170px; }          /* not under the input box */
+/* night */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.figures > div { border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; background: var(--panel-2); }
+.figures .bad .big { color: var(--bad); }
+.conflict { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 10px; }
+.conflict + .conflict { margin-top: 12px; }
+.quote { border-left: 3px solid var(--accent); background: var(--panel-2); padding: 8px 12px; }
+.quote p { font-weight: 700; margin-top: 2px; }
+.docpick { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
+@media (max-width: 1040px) { .ask { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .two { grid-template-columns: 1fr; } .q { max-width: 100%; } }
+@media print { .side, .top, .no-print { display: none !important; } .app { display: block; } .page { padding: 0; } .panel { break-inside: avoid; } }

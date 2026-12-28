@@ -1,0 +1,17 @@
+{
+  "entry": "商品別月別集計",
+  "topic": "売上集計（商品×月）",
+  "lines": 47,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "UsedRange to array",
+    "ReDim 2-D array",
+    "GoTo skip label",
+    "IIf",
+    "Resize/Offset",
+    "array written to range",
+    "WorksheetFunction.Sum"
+  ]
+}

@@ -1,0 +1,181 @@
+{
+ "file": "03.xlsx",
+ "lang": "ja",
+ "sheet": "比較表",
+ "stories": [
+  {
+   "type": "concentration",
+   "subject": "中央公民館",
+   "other": null,
+   "measure": "年間利用者数（人）",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "The central hall alone has a large part of all users."
+  },
+  {
+   "type": "relation",
+   "subject": null,
+   "other": "駅からの距離（km）",
+   "measure": "稼働率（％）",
+   "period": null,
+   "direction": "down",
+   "importance": 1,
+   "note": "The farther from the station, the lower the occupancy rate (other = second measure)."
+  },
+  {
+   "type": "gap",
+   "subject": "中央公民館",
+   "other": "川端公民館",
+   "measure": "稼働率（％）",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "Occupancy ranges from the central hall far above to remote halls far below."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "年間利用者数は全館で37.1万人に上り、このうち中央公民館が31.9%を占める。",
+   "numbers": [
+    {
+     "written": "37.1万人",
+     "ok": true
+    },
+    {
+     "written": "31.9%",
+     "ok": true
+    }
+   ],
+   "note": "sum and share"
+  },
+  {
+   "text": "中央公民館の年間利用者数は、それに次ぐ松風公民館の4.7倍に当たる。",
+   "numbers": [
+    {
+     "written": "4.7倍",
+     "ok": true
+    }
+   ],
+   "note": "ratio to second"
+  },
+  {
+   "text": "稼働率が最も低い川端公民館は72.5%にとどまる。",
+   "numbers": [
+    {
+     "written": "72.5%",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is the second highest hall; '72.5%' is wrong (subject); correct: 25.0%"
+  },
+  {
+   "text": "稼働率は中央公民館の88.6%が最も高い。",
+   "numbers": [
+    {
+     "written": "88.6%",
+     "ok": true
+    }
+   ],
+   "note": "max"
+  },
+  {
+   "text": "中央公民館と川端公民館の稼働率の差は63.6%ある。",
+   "numbers": [
+    {
+     "written": "63.6%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "percentage points written as percent; '63.6%' is wrong (unit); correct: 63.6ポイント"
+  },
+  {
+   "text": "駅から最も遠い川端公民館は駅まで7.2kmで、稼働率は25.0%である。",
+   "numbers": [
+    {
+     "written": "7.2km",
+     "ok": true
+    },
+    {
+     "written": "25.0%",
+     "ok": true
+    }
+   ],
+   "note": "row with max distance"
+  },
+  {
+   "text": "中央公民館の年間利用者数は118,402人である。",
+   "numbers": [
+    {
+     "written": "118,402人",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '118,402人' is wrong (value); correct: 118,420人"
+  },
+  {
+   "text": "全館の稼働率の単純平均は49.5%となっている。",
+   "numbers": [
+    {
+     "written": "49.5%",
+     "ok": true
+    }
+   ],
+   "note": "unweighted mean"
+  },
+  {
+   "text": "年間利用者数が最も少ない野々宮公民館の利用者は6.0万人だった。",
+   "numbers": [
+    {
+     "written": "6.0万人",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '6.0万人' is wrong (unit); correct: 0.6万人"
+  },
+  {
+   "text": "桜町公民館の稼働率は58.0%で、全館の単純平均より14.9ポイント高い。",
+   "numbers": [
+    {
+     "written": "58.0%",
+     "ok": true
+    },
+    {
+     "written": "14.9ポイント",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "difference to mean; '14.9ポイント' is wrong (value); correct: 8.5ポイント"
+  },
+  {
+   "text": "全館の年間利用者数を館数で割ると、平均は20,631人になる。",
+   "numbers": [
+    {
+     "written": "20,631人",
+     "ok": true
+    }
+   ],
+   "note": "mean"
+  },
+  {
+   "text": "延べ床面積は中央公民館が2,450㎡で最も広く、全館合計の25.8%に当たる。",
+   "numbers": [
+    {
+     "written": "2,450㎡",
+     "ok": true
+    },
+    {
+     "written": "25.8%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of area; '25.8%' is wrong (value); correct: 16.8%"
+  }
+ ]
+}

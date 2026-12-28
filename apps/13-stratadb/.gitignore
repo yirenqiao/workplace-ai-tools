@@ -1,0 +1,3 @@
+# built by scripts/build_engine.py
+stratadb/native/
+engine/target/
