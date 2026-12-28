@@ -161,7 +161,7 @@ def _doubts(item, tables, dates: str, main: dict, period: dict, last: str, today
     twice = [(r, n - 1) for r, n in seen.items() if n > 1]
     if twice:
         effect = sum((r[money_at] or 0) * n for r, n in twice) if money_at is not None else None
-        out.append({"code": "twice", "count": sum(n for _, n in twice), "effect": effect, "rows": [_brief(r, columns, item) for r, _ in twice[:3]]})
+        out.append({"code": "twice", "count": sum(n for _, n in twice), "effect": effect, "rows": [_brief(r, columns) for r, _ in twice[:3]]})
     # one digit too many: compared with what is usual for the same product (or the same kind of cost)
     found = roles.of(item["columns"], item["name"])
     group = found.get("product") or found.get("expense")
@@ -177,9 +177,9 @@ def _doubts(item, tables, dates: str, main: dict, period: dict, last: str, today
         for r in rows:
             m, high, n = middle.get(r[g] if g is not None else 0, (0, None, 0))
             if r[i] is not None and n >= 20 and m > 0 and r[i] >= m * 8 and (high is None or r[i] > high * 2.5):
-                if not any(d["code"] == "unusual" and d["rows"][0] == _brief(r, columns, item) for d in out):
+                if not any(d["code"] == "unusual" and d["rows"][0] == _brief(r, columns) for d in out):
                     out.append({"code": "unusual", "column": number, "value": r[i], "usual": m, "times": round(r[i] / m, 1), "group": r[g] if g is not None else None,
-                                "effect": (r[money_at] or 0) if money_at is not None else None, "rows": [_brief(r, columns, item)]})
+                                "effect": (r[money_at] or 0) if money_at is not None else None, "rows": [_brief(r, columns)]})
     for c in item["columns"]:
         i = columns.index(c["name"])
         blank = [r for r in rows if r[i] is None]
@@ -188,8 +188,8 @@ def _doubts(item, tables, dates: str, main: dict, period: dict, last: str, today
     return out[:8]
 
 
-def _brief(row: tuple, columns: list[str], item: dict) -> str:
-    return " · ".join(f"{v:,.2f}" if isinstance(v, float) else str(v) for v in row if v is not None)[:160]
+def _brief(row: tuple, columns: list[str]) -> str:
+    return " · ".join(f"{v:,.2f}" if isinstance(v, (int, float)) and roles.is_money(c) else str(v) for v, c in zip(row, columns) if v is not None)[:160]
 
 
 # ---------------------------------------------------------------- facts in words, and the text of the model

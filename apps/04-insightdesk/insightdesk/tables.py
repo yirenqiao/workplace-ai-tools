@@ -22,6 +22,7 @@ from . import roles, values
 
 LOCALES = Path(__file__).resolve().parent / "locales"
 QUERY_SECONDS, MAX_RESULT = 15, 5000
+USUAL = tuple(f"own:{key}" for key in ("gross_profit", "gross_margin", "average_price", "order_value", "sales_per_customer"))         # called in the locale files
 _BAD_FUNCTIONS = {"load_extension", "readfile", "writefile", "edit", "fts3_tokenizer", "zipfile", "fsdir", "sqlite_dbpage"}
 
 _DB = """
