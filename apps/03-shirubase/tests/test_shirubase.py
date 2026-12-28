@@ -386,7 +386,9 @@ def test_the_same_amount_for_something_else_is_no_impact(app):
     ("You must not use your own phone for work.", "You may use your own phone for work.", ["allowed"]), ("You are not required to change your password.", "Change your password every three months.", ["allowed"]), ("If you cannot find a room, ask your line manager.", "Ask your line manager for a room.", []),
     ("Claims cost no more than £50.", "Claims cost up to £50.", []), ("Everyone wears a helmet at all times.", "You can decide for yourself about the helmet.", ["allowed"]),
     ("Wash your hands first, then put on the apron.", "Put on your apron first and then wash your hands.", ["order"]), ("Wash your hands first, then put on the apron.", "Put on the apron after you have washed your hands.", []),
-    ("Ask for leave by phone.", "Ask for leave by email.", ["way"]), ("Attach the receipt.", "Attach the receipt and send in the claim.", [])])
+    ("Ask for leave by phone.", "Ask for leave by email.", ["way"]), ("Attach the receipt.", "Attach the receipt and send in the claim.", []), ("Parking is free for staff.", "Staff pay £2 a day for parking.", ["number"]),
+    ("Food may be eaten at your desk.", "Eating at your desk is not permitted.", ["allowed"]), ("Overtime is paid at 1.5 times the normal rate.", "Overtime is paid at double the normal rate.", ["number"]),
+    ("Claims are paid by bank transfer.", "Claims are paid in cash.", ["way"]), ("Interviews are held by two people.", "One person holds the interview.", ["number"])])
 def test_what_differs_between_two_clauses(a, b, differs):
     assert conflicts.tension(a, b) == differs
 
