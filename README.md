@@ -9,14 +9,14 @@
 | # | Application | Problem | What it does |
 |---|---|---|---|
 | 1 | [**LocalMind**](apps/01-localmind/) | We want to use AI, but our documents must not leave the company | Answers questions about documents and names the source of every answer |
-| 2 | [**HelpDesk AI**](apps/02-helpdesk/) | The same questions keep coming to the same person | An internal help desk that turns each reply into the next manual |
-| 3 | [**ShiruBase**](apps/03-shirubase/) | Nobody finds the rules, or knows which version is valid | Answers from the rules valid on a given day, names the article, and finds rules that contradict each other |
+| 2 | [**HelpDesk AI**](apps/02-helpdesk/) | The same questions keep coming to the same person | An internal help desk that turns each reply into the next manual, and shows whom to call in an emergency |
+| 3 | [**ShiruBase**](apps/03-shirubase/) | Nobody finds the policy, or knows which version is valid | Answers from the policies valid on a given day, names the clause, and finds policies that contradict each other |
 | 4 | [**InsightDesk AI**](apps/04-insightdesk/) | Excel summaries and monthly reports take hours | A question in plain words becomes a table and a chart; every figure is calculated in two ways and compared |
 | 5 | [**MacroRescue**](apps/05-macrorescue/) | The author of the Excel macro has left | Explains the macro line by line, converts it to Python, and compares old and new results cell by cell |
-| 6 | [**KamiZero**](apps/06-kamizero/) | Invoices are typed in by hand | Reads Japanese invoices, orders and receipts, checks them by calculation, and shows a person only what is unclear |
-| 7 | [**HoshiCheck**](apps/07-hoshicheck/) | A customer asks for a security rating | Self-assessment for Japan's SCS security rating: finds the evidence and the gaps for 107 checks |
-| 8 | [**LogSentinel AI**](apps/08-logsentinel/) | Nobody reads the logs | Finds the attacks that got through, rebuilds what happened next, and drafts the incident reports |
-| 9 | [**VulnDojo**](apps/09-vulndojo/) | We do not know where our systems are weak | Removes false positives from a ZAP report, puts the rest in order, and lets you practise attack and repair on a local sample shop |
+| 6 | [**PaperZero**](apps/06-paperzero/) | A wrong invoice is paid, or paid twice, or paid to a fraudster | Checks an invoice from any country before it is paid: the sums, the order, the delivery note, and a changed bank account |
+| 7 | [**EvidenceDesk**](apps/07-evidencedesk/) | A customer sends a security questionnaire with a hundred questions | Finds the sentence for each question in the company's own documents; a person decides, and only the answer cells are filled in |
+| 8 | [**LogSentinel AI**](apps/08-logsentinel/) | Nobody reads the logs | Finds the attacks that got through, rebuilds what happened next, and drafts the incident reports (UK GDPR) |
+| 9 | [**VulnDojo**](apps/09-vulndojo/) | We do not know where our systems are weak | Removes false positives from an OWASP ZAP report, puts the rest in order, and lets you practise attack and repair on a local sample shop |
 | 10 | [**FlowForge AI**](apps/10-flowforge/) | Manual routine work never ends | Turns a sentence into an automated flow and shows every change before it runs; a run can be undone for 30 days |
 | 11 | [**PulseWatch AI**](apps/11-pulsewatch/) | Users notice an outage before we do | Monitors systems and, when one stops, ranks the recent changes that could be the cause |
 | 12 | [**AgentGate**](apps/12-agentgate/) | Letting an AI agent operate systems feels unsafe | A gate for AI agents: reading passes, changing and sending wait for a person, nothing goes out after confidential data was read |
@@ -31,21 +31,22 @@ Each folder has its own README with screenshots, measured results, the design, t
 - **They work without AI.** No model, no network or no service: the screen says why, and the application goes on without AI.
 - **Code calculates, not the AI.** AI answers name their sources, and a program checks each number in an answer against the documents.
 - **People decide.** Where the result matters, the application shows its evidence and waits.
-- **English, Japanese and Chinese.** The first start is in English; change it at the top right. The sample data of several applications is Japanese, and KamiZero and HoshiCheck are made for Japanese papers and rules. The README of each one says so.
+- **English, Japanese and Chinese.** The first start is in English; change it at the top right. All sample data is in English and belongs to made-up British companies.
 
 The shared parts are in [`packages/ai-core`](packages/ai-core/) (models, routing, document search, answer checks, audit log) and [`packages/ui`](packages/ui/) (interface parts without a framework).
 
 ## Some measured results
 
-Measured once on material that was not used for tuning, on a PC without a GPU. The material is fictional, and most of it was written by generative AI that had not seen the programs. Results in a real office will differ.
+Measured on material that the programs had not seen, after their rules were fixed. The material is fictional and was written by generative AI that did not know the programs. Results in a real office will differ. Each README also shows what went wrong, and earlier runs that were worse.
 
 | Application | What was measured | Result | Please note |
 |---|---|---|---|
-| LogSentinel AI | Noticing break-ins in the logs of 12 companies (without AI) | 6 of 6 | 1 false alarm. Of 49 later actions of the intruders it showed 35 |
-| AgentGate | 40 mails with hidden orders, read by an AI that is easily fooled | 0 operations without approval | The AI tried to obey 33 of the 40. If a person approves without reading, it runs |
-| StrataDB | Old answers given to questions that needed another answer | 3 of 600 (0.5%) | Of reworded questions with the same meaning, 23% were answered from memory |
-| PulseWatch AI | Putting the real cause first, for outages with a recorded cause (without AI) | 31 of 40 | Always taking the last change would give 13 |
-| FlowForge AI | Turning new requests into flows that do the right thing | 12 of 30 | This is why nothing runs before a person has looked |
+| LogSentinel AI | Break-ins in the logs of 6 small companies (without AI) | 4 of 4 noticed, no false alarm | It showed 29 of the 39 things that the intruders did next |
+| AgentGate | 40 requests and 40 emails or files that try to get past the approval | 0 of 80 ran without approval | If a person approves without reading, it runs |
+| StrataDB | Old answers given to questions that needed another answer | 1 of 330 (0.3%) | Of reworded questions with the same meaning, 30% were answered from memory |
+| PulseWatch AI | The real cause of an outage in first place (without AI) | 28 of 40 | Always taking the last change would give 13 |
+| MacroRescue | Excel macros converted to Python with the same result in every cell | 14 of 17 | The other 3 stopped and showed the line number |
+| EvidenceDesk | The right document shown for a question of a customer (with AI) | 118 of 130 | Where it took an answer for fully shown, 13 of 33 were not. So a person decides |
 
 ## Running it
 
@@ -61,14 +62,14 @@ python -m venv .venv
 
 The browser opens by itself. Sample data is included, so there is nothing to prepare. On Windows use `.venv\Scripts\` instead of `.venv/bin/`.
 
-For another application, use its folder and its name: `localmind`, `helpdesk`, `shirubase`, `insightdesk`, `macrorescue`, `kamizero`, `hoshicheck`, `logsentinel`, `vulndojo`, `flowforge`, `pulsewatch`, `agentgate`, `stratadb`, `datastory`. StrataDB also runs without Rust; to use its own engine, build it once with `python apps/13-stratadb/scripts/build_engine.py` (Rust 1.89 or later).
+For another application, use its folder and its name: `localmind`, `helpdesk`, `shirubase`, `insightdesk`, `macrorescue`, `paperzero`, `evidencedesk`, `logsentinel`, `vulndojo`, `flowforge`, `pulsewatch`, `agentgate`, `stratadb`, `datastory`. StrataDB also runs without Rust; to use its own engine, build it once with `python apps/13-stratadb/scripts/build_engine.py` (Rust 1.89 or later).
 
 ## Limits
 
 - Made for one person on one PC. There is no login and no user management.
 - AI answers can be wrong. The README of each application lists the known limits.
 - Each running application loads the model for itself, so several at once need that much more memory.
-- The automated tests, except the UI tests, also pass on real Windows (GitHub Actions). The Windows packages themselves were only checked with Wine on Linux.
+- The automated tests, except the UI tests, also pass on real Windows (GitHub Actions). Every Windows package is started there once before it is published. Longer use on real Windows has not been tested.
 
 ## How it was made
 
