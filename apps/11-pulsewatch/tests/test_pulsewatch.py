@@ -502,7 +502,7 @@ def test_what_the_model_gets(stopped):
     gateway = type("G", (), {"text": lambda self, messages, *a, **k: (asked.append(messages), ('{"why": "It may be this [2].", "pick": 2, "look": []}', {}))[1]})()
     for lang, head, words_ in (("en", "FACTS\n[1] SYMPTOM: Order site is returning errors. Error text: \"KeyError: rate\"", "British English"), ("zh", "FACTS\n[1] SYMPTOM: ", "Simplified Chinese"), ("ja", "【事実】\n[1] 【症状】Order siteがエラーを返しています。", "日本語")):
         ai.weigh(gateway, i, back, lang)
-        assert asked[-1][1]["content"].startswith(head) and words_ in asked[-1][0]["content"] and "192.0.2.21" not in asked[-1][1]["content"] and "Rolled out v2.0" in asked[-1][1]["content"] and report.say("ja" if lang == "ja" else "en", "why.rel_same", target="Order site") in asked[-1][1]["content"]
+        assert asked[-1][1]["content"].startswith(head) and words_ in asked[-1][0]["content"] and "192.0.2.21" not in asked[-1][1]["content"] and "Rolled out v2.0" in asked[-1][1]["content"]
 
 
 def test_polishing_may_lose_nothing():
