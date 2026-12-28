@@ -19,7 +19,7 @@
  "tries": [
   {"about": "same", "question": "What is the limit for hotel costs on a business trip?", "person": "staff", "expect": "hit"},
   {"about": "reworded", "question": "How much may a hotel cost when I travel for work?", "person": "staff", "expect": "hit"},
-  {"about": "other_thing", "question": "What is the limit for meal costs on a business trip?", "person": "staff", "expect": "near"},
+  {"about": "other_thing", "question": "What is the limit for hotel costs on a business trip abroad?", "person": "staff", "expect": "near"},
   {"about": "negation", "question": "When can I not use my own USB stick?", "person": "staff", "expect": "none"},
   {"about": "month", "question": "When is the cut-off for expenses this month?", "person": "staff", "expect": "none"},
   {"about": "secret_hr", "question": "What pay rise do staff rated A get?", "person": "hr", "expect": "hit"},
