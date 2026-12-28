@@ -162,15 +162,22 @@ def test_whole_tour(page, server):
     page.goto(server + "#savings")
     assert "65 min ÷ 60" in page.inner_text(".page") or page.get_by_text("65 min ÷ 60").wait_for() is None
 
-    # the other two languages, same screens
-    for code in ("zh", "en"):
+    # the other two languages: the same screens, and one question in each about the English documents
+    words = {"ja": ("役に立った", "会話を消す", "ロンドンに出張するとき、ホテルは1泊いくらまでですか？", "今すぐ分析する"), "zh": ("有帮助", "清除对话", "去伦敦出差，酒店一晚最多多少钱？", "现在分析")}
+    for code, (helped, clear, question, analyse) in words.items():
         page.get_by_label(re.compile("表示する言語|显示语言|Language")).first.select_option(code)
+        page.goto(server + "#ask")
+        button(page, helped).first.wait_for()          # answers from before the switch follow the language too
+        button(page, clear).click()
+        button(page, question).click()
+        button(page, helped).wait_for(timeout=20000)
+        assert "£155" in page.locator(".source").first.text_content()
         for name in ("ask", "docs", "night", "models", "savings", "audit", "settings"):
             page.goto(server + "#" + name)
+            if name == "night":
+                button(page, analyse).wait_for()
             page.wait_for_timeout(500)
             shot(page, f"{size}-{code}-{name}")
-            if name == "ask":       # answers from before the switch follow the language too
-                assert page.get_by_role("button", name={"zh": "有帮助", "en": "This helped"}[code]).count()
 
 
 def test_settings_and_external_api(page, server, api):
@@ -183,7 +190,7 @@ def test_settings_and_external_api(page, server, api):
     page.get_by_label("API key").fill("test-key-12345")
     button(page, "Choose from the list").click()
     button(page, "Use this model").click()
-    page.get_by_text("Split by sensitivity", exact=True).wait_for()
+    page.locator(".tag.warn", has_text="Split by sensitivity").wait_for()
     assert page.get_by_label("Model name").input_value() == "fake-1"
     shot(page, "pc-10-external")
 
