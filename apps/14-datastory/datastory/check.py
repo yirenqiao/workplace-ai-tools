@@ -1112,7 +1112,7 @@ class Checker:
                 for d, dim in enumerate(q.dims):
                     if kind == "count" or not n["unit"] and flat(dim["name"]).lower() in words or q.dims and re.match(r"\s*(?:groups|sites|branches|places|の?(?:店|校|館|路線|地域|地区|部門|支店|区|品目|種類|家|个))", s[n["b"]:]):
                         out.append(({"op": "n", "of": "groups", "m": m, "dim": d}, "n", m))
-        if self.w.lang == "en" and kind in ("level", "percent") and not narrow and q.n and _EXTREME.search(s[clause[0]:clause[1]]) and not self.re["average"].search(s[clause[0]:n["a"]]) and not [p for p in ctx["periods"] if p["key"] and p["t"] and p["t"][0] == p["t"][1]]:          # "with a best of £5,500", "never under 203,000 a month"
+        if self.w.lang == "en" and kind in ("level", "percent") and not narrow and q.n and _EXTREME.search(s[clause[0]:clause[1]]) and not re.search(r"\baverag", s[clause[0]:n["a"]], re.I) and not [p for p in ctx["periods"] if p["key"] and p["t"] and p["t"][0] == p["t"][1]]:          # "with a best of £5,500", "never under 203,000 a month"
             for m in self._measures(n, ctx):
                 for g in subjects["sets"]:
                     line = [(v, i) for i in range(q.n) if (v := self.value(_freeze(V(m, [i, i], g)))) is not None and (kind == "level") == (q.measures[m]["unit"] != "%")]
