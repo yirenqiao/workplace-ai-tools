@@ -2,7 +2,7 @@
 
 **Practise on the weak points of your own systems.** VulnDojo reads the report of the scanner OWASP ZAP again, **takes out the false positives**, puts the rest in order of repair, and writes a vulnerability report. You can then practise the vulnerabilities it found on one screen: **attack, see whether the monitoring notices, repair, and attack again**.
 
-The interface is in English, Japanese and Chinese. The vulnerability report and the pages of the practice shop are in Japanese.
+The screens and the vulnerability report are in English, Japanese or Chinese, whichever you choose. The practice shop and all sample data are in English.
 
 日本語: [README.ja.md](README.ja.md)
 
@@ -18,7 +18,7 @@ Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文]
 2. **Shows which attacks leave no trace in the log.** An attack that changes a number to see another customer's order (IDOR) does not show up in the log. Monitoring cannot notice it, so it moves up in the order of repair.
 3. **Reads the scanner's alerts again and takes out false positives.** Each alert in the ZAP report is compared with the recorded response, and sorted into real, for a person to check, or false positive. For a false positive, it shows the reason with the text of the response.
 4. **Decides the order of repair by a score.** The CVSS v3.1 score of each kind of vulnerability (calculated by code) is combined with how certain the finding is and whether the monitoring can notice the attack. You can open the breakdown of the score on the spot.
-5. **Writes a vulnerability report in Japanese.** The Word file contains the summary, the list of vulnerabilities, the evidence and the repair for each one, and the false positives with the reasons. The program counts the numbers and writes the lists. Only the text of the summary can be edited.
+5. **Writes a vulnerability report.** The Word file is written in the language of the screen (English by default) and contains the summary for management, the list of vulnerabilities, the evidence and the repair for each one, and the false positives with the reasons. The program counts the numbers and writes the lists. Only the text of the summary can be edited.
 6. **Uses AI only for an opinion on unclear alerts.** When the rules cannot decide, the AI reads the response and gives an opinion. If its evidence cannot be found in the response, the opinion is not used. A person decides.
 
 ## Running it
@@ -35,7 +35,7 @@ pip install -e packages/ai-core -e apps/09-vulndojo
 python -m vulndojo
 ```
 
-The browser opens `http://127.0.0.1:8773/`. Two sample reports are included: the results of scanning the practice shop and OWASP Juice Shop with the real ZAP.
+The browser opens `http://127.0.0.1:8773/`. Two sample reports are included: the results of scanning the practice shop and OWASP Juice Shop with the real ZAP 2.17.1. The shop, "Wexcliffe Harbour Stores", was scanned on 28 December 2026 with `scripts/zap_on_the_range.py`. The report was not edited, except that `scripts/make_samples.py` took out the key of the shop and replaced the port and the folder of the PC it ran on.
 
 ## Safety limits
 
@@ -48,23 +48,26 @@ This is the most important part of this software.
 
 ## Measured results
 
-The sorting of alerts was measured with ZAP reports of 14 fictional organizations, **written separately by a generative AI that had not seen this program**. One set (6 organizations, 178 alerts) was used to tune the rules. The other set (8 organizations, 197 alerts) was measured **only once**, after the rules were final. The numbers come from a comparison with the correct answers that were written together with the reports. No AI was used for the sorting.
+The sorting of alerts was measured with ZAP reports of 12 fictional British organisations (a leisure trust, a vet, a record office, a harbour, a local radio station and so on), **written by a generative AI that had not seen this program**, together with the correct answers. One set (5 organisations, 172 places with an alert) was used to tune the rules. The other set (7 organisations, 203 places) was measured **only once**, on 28 December 2026, after the rules were final. Only one thing was corrected afterwards: `shop.co.uk` and `other.co.uk` now count as two different sites. The reports contain no such names, so the numbers did not change. No AI was used for the sorting.
 
-**The 8 organizations measured only once, after the rules were final (197 alerts)**
+**The 7 organisations measured only once, after the rules were final (203 places)**
 
 | | Result |
 |---|---|
-| Real vulnerabilities that need a repair (84): kept | 71 (6 were left to a person, 7 were wrongly taken out as false positives) |
-| Alerts that were not real (113): taken out as false positives | 90 (10 were left to a person, 13 were wrongly kept) |
-| Marked as "Proved" | 31, of which 29 were correct |
+| Real vulnerabilities that need a repair (95): kept | 82 (3 were left to a person, 10 were wrongly taken out) |
+| Alerts that were not real, or only remarks (108): taken out | 81 (9 were left to a person, 18 were wrongly kept) |
+| Marked as "Proved" | 30, of which 26 were correct |
 
-- Most of the 7 that were wrongly taken out were alerts with **no response body in the report** (time-based attacks and blind ones). Without a response, the rules have nothing to decide on.
-- Unclear alerts are not forced into a decision. They stay under "A person has to look".
-- In the 6 organizations used for tuning (178 alerts), 75 of 76 real vulnerabilities were kept and 0 were wrongly taken out. **The rules were tuned after seeing the answers, so these numbers do not show how well it works on reports it has never seen.** The numbers for the 8 organizations, which the final rules had never seen, are closer to its real ability.
+- Of the 10 that were wrongly taken out, 5 were alerts that ZAP itself raises only as a remark (a comment in the page, a time stamp, Base64 text, a page that shared caches may keep) and that gave something away all the same. 2 were raw error messages of Perl and VBScript, whose form the rules do not know.
+- The 4 that were wrongly marked as "Proved" all contained the right words in the wrong place: a lot number that looks like an Oracle error, a radio programme called "Index of /music", a public list of fees inside a redirect, and a text inside a JavaScript string.
+- Unclear alerts are not forced into a decision. They stay under "For a person to look at".
+- In the set used for tuning (172 places), 72 of 74 real vulnerabilities were kept and 1 was wrongly taken out. **The rules were tuned after seeing the answers, so these numbers do not show how well it works on reports it has never seen.** The numbers in the table are closer to its real ability.
 
-You can repeat the same measurement with `python apps/09-vulndojo/scripts/quality.py`. The reports of the 14 organizations and the correct answers are included.
+You can repeat the same measurement with `python apps/09-vulndojo/scripts/quality.py`. The reports and the correct answers are included.
 
-**With help from the AI** (Qwen3.5 4B, a PC without a GPU): the model was asked about 18 alerts that the rules could not decide. 4 opinions were right, 4 were wrong, and in 10 cases it could not decide. **A small model is not reliable here. That is why its opinion is not used for the decision and is only a reference for the person.**
+**With help from the AI**: not measured with English reports yet.
+
+**Japanese sites.** The rules still read Japanese pages. An earlier version was measured once with 8 fictional Japanese organisations: 71 of 84 real vulnerabilities were kept and 7 were wrongly taken out. The rules have changed since then, so those reports (with 6 more in `tests/reports/`) now only make sure that the sorting does not get worse.
 
 ## How it works
 
@@ -76,7 +79,7 @@ Read each response again (rules) ───┬──→ real / for a person / fal
  - does it expose error details?    │                                           ├──→ order by score
  - is it a rejection message        └──→ CVSS v3.1 score of each kind ──────────┘         │
    or a text for readers?                                                                 ▼
-                                                            vulnerability report (Japanese)
+                                                            vulnerability report (Word)
 
 Practice shop (10 vulnerabilities)
    │
@@ -86,7 +89,7 @@ Attack (harmless) ──→ does LogSentinel AI ──→ repair ──→ attac
 ```
 
 - **Alerts are confirmed by the response.** An HTTP 200 alone does not make an alert real. The rules read the response body: does it show a database error, was the input escaped into a harmless form, is it a rejection message or a text for readers?
-- **When in doubt, a person decides.** Alerts that the rules cannot decide are not thrown away. They stay under "A person has to look". Their score is also multiplied by the certainty, which lowers it.
+- **When in doubt, a person decides.** Alerts that the rules cannot decide are not thrown away. They stay under "For a person to look at". Their score is also multiplied by the certainty, which lowers it.
 - **The rules for attack strings were taken from the author's [LogSentinel AI](../08-logsentinel/).**
 
 ## Tests
@@ -106,10 +109,10 @@ The tests check:
 - that it stops without even sending the key if another program has taken the place of the shop
 - that the shop listens only on 127.0.0.1, cannot read real files, has a read-only database, and ends when its parent process ends
 - that attacks on the 10 vulnerabilities get through before the repair and fail after it
-- that the sorting for the 14 organizations does not get worse than the numbers measured when the rules were final
+- that the sorting of the labelled reports (12 English and 14 Japanese ones) does not get worse than the numbers measured when the rules were final
 - that an opinion of the AI is accepted only with words that stand in the response
 - that information about vulnerabilities is not sent to commercial APIs
-- the texts in the three languages
+- the texts and the report in the three languages, and that the English screens, report, prompts and shop contain no Japanese
 - every operation on the screen (PC and phone sizes)
 
 ## What it cannot do
@@ -119,12 +122,13 @@ The tests check:
 - False positives are sorted only by reading the recorded responses. If a report contains no responses, most alerts are left to a person.
 - The CVSS scores are values for the **usual case** of each kind. The real severity depends on how the system is built.
 - The reports used for the measurement are fictional and were made by generative AI. **They differ in some ways from the reports of the real ZAP.** Only the two samples (the practice shop and Juice Shop) were scanned with the real ZAP.
+- The rules read English and Japanese pages. Pages in other languages are not measured, and more of their alerts will be judged wrongly or left to a person.
 - The vulnerability report is a draft. A person checks the facts and decides whether to give it to a customer.
 - The Windows version has only been checked with Wine on Linux: the start, and the sequence of attack, repair and retest. **The check on a real Windows is still to be done.**
 
 ## Sources and licence
 
-- The practice app [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) (MIT) and the scanner [OWASP ZAP](https://www.zaproxy.org/) (Apache-2.0) run in Docker. They are not included in the download. The LICENSE of each was checked before use (checked on 2026-12-27).
+- The practice app [OWASP Juice Shop](https://github.com/juice-shop/juice-shop) (MIT) and the scanner [OWASP ZAP](https://www.zaproxy.org/) (Apache-2.0) run in Docker. They are not included in the download. The LICENSE of each was checked before use (checked on 2026-12-27). The sample report of the practice shop was made with ZAP itself, without Docker.
 - The CVSS v3.1 calculation follows FIRST, "Common Vulnerability Scoring System v3.1: Specification Document", section 7.1.
 - The rules for attack strings and part of the code that reads web logs were taken from the author's work [LogSentinel AI](../08-logsentinel/) (apps/08 in the same repository).
 - The fictional reports used for the measurement are in `apps/09-vulndojo/tests/reports/` in this repository (made by generative AI).
