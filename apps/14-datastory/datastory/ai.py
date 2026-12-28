@@ -52,7 +52,7 @@ class Ask:
         level = self.desk.source(r["source"])["level"]
         _q, judge, w = self.desk.tools(r)
         chapters = [c for c in r["data"]["chapters"] if c["on"]]
-        kept = dropped = 0
+        kept = dropped = broken = 0
         model = ""
         for i, c in enumerate(chapters):
             yield {"type": "progress", "at": i, "of": len(chapters), "chapter": c["id"]}
@@ -65,8 +65,10 @@ class Ask:
             model = info.get("model", "") or model
             try:
                 told = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
-            except ValueError as exc:
-                raise AIError("model_error", status="JSON") from exc
+            except ValueError as exc:          # an answer that breaks off costs one chapter, not the work on all the others
+                told, broken = {}, broken + 1
+                if broken == len(chapters):
+                    raise AIError("model_error", status="JSON") from exc
             fresh, out = self.desk.row(story), []
             d = fresh["data"]
             now = next((x for x in d["chapters"] if x["id"] == c["id"]), None)
@@ -83,7 +85,7 @@ class Ask:
                     new = new.rstrip("。.")
                 if current != old or key in d["hand"]:          # a person wrote here meanwhile: theirs stays
                     continue
-                reason = self.wrong(judge, c, old, new, part == "head", w, ui)
+                reason = self.wrong(judge, c, old, new, part == "head", w, ui) if told else ui("drop.broken")
                 if reason:
                     out.append({"key": key, "text": new[:400], "why": reason})
                     dropped += 1

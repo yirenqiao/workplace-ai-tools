@@ -547,6 +547,7 @@
  "base.prev.step": "in the period before",
  "drop.times": "\"{text}\" can be read in two ways.",
  "drop.thing": "It says what was counted (\"{text}\"), but the sentences of the program do not.",
+ "drop.broken": "The answer of the model broke off for this chapter.",
  "why.unsure": " could not be checked: the sentence does not say clearly enough what it means.",
  "why.fits": " It would fit {whose}.",
  "story.open": "{n} numbers agree with the table. Could not be checked: {open}",
