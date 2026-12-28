@@ -1,7 +1,7 @@
 """The record. Every line contains the fingerprint of the line before it, so a line that is changed, taken out or put in shows.
 
 A chain alone does not notice when its last lines are cut off. So the newest fingerprint is also kept in a second file, and a
-person can write it down (「控え番号」) and compare it later. Who can rewrite the database, the second file and the notes on
+person can write it down ("receipt number") and compare it later. Who can rewrite the database, the second file and the notes on
 paper can still cheat: nothing on one PC can prevent that.
 """
 from __future__ import annotations

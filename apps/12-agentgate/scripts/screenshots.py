@@ -10,8 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE, OUT = os.environ.get("APP_URL", "http://127.0.0.1:8776/"), Path(__file__).resolve().parents[1] / "docs" / "img"
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
-NAMES = {"ja": "森", "zh": "森", "en": "Mori"}
+LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-GB"}
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
@@ -20,7 +19,7 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={"width": 1280, "height": 800}, device_scale_factor=1.5, locale=LOCALES[lang])
         page.set_default_timeout(240000)
         page.request.post(BASE + "api/office/reset")
-        page.request.put(BASE + "api/settings", data={"name": NAMES[lang]})
+        page.request.put(BASE + "api/settings", data={"name": "Frost"})
         page.goto(BASE)
         page.locator(".nav a").first.wait_for()
         page.evaluate(f"localStorage.setItem('lang', '{lang}')")

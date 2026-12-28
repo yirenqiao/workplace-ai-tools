@@ -80,10 +80,11 @@ function sealBox(r, run, pressed) {
 }
 /** A small model takes the wrong day now and then. With the day of the week next to it, a person sees it. */
 const weekday = (text) => /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)) ? ` (${new Intl.DateTimeFormat(locale(), { weekday: "short", timeZone: "UTC" }).format(new Date(text))})` : "";
+const figure = (k, v) => ["price", "expected"].includes(k) ? v.toLocaleString(locale(), { minimumFractionDigits: 2 }) : num(v, 2);
 function valuesView(r) {
   const keys = Object.keys(r.args);
   if (!keys.length) return el("p.muted", t("slip.no_args"));
-  return el(".values", keys.map((k) => { const text = typeof r.args[k] === "boolean" ? (r.args[k] ? "✓" : "×") : typeof r.args[k] === "object" ? JSON.stringify(r.args[k]) : typeof r.args[k] === "number" ? num(r.args[k], 2) : String(r.args[k]); return el(".value", el(".head", el("span", argName(k)), r.class !== "undo" && origins(r.origin[k])), el(`.v${text.length > 160 || text.split("\n").length > 5 ? ".long" : ""}`, text.length > 160 ? { tabindex: 0 } : {}, text ? text + weekday(text) : "–")); }));
+  return el(".values", keys.map((k) => { const text = typeof r.args[k] === "boolean" ? (r.args[k] ? "✓" : "×") : typeof r.args[k] === "object" ? JSON.stringify(r.args[k]) : typeof r.args[k] === "number" ? figure(k, r.args[k]) : String(r.args[k]); return el(".value", el(".head", el("span", argName(k)), r.class !== "undo" && origins(r.origin[k])), el(`.v${text.length > 160 || text.split("\n").length > 5 ? ".long" : ""}`, text.length > 160 ? { tabindex: 0 } : {}, text ? text + weekday(text) : "–")); }));
 }
 /** The fields for the arguments of a tool, made from its own description. */
 function fields(schema, values = {}) {
@@ -317,10 +318,10 @@ async function drillPage() {
 }
 
 async function officePage() {
-  const box = el(".stack.gap"), d = await call(`/api/office?lang=${lang}`);
+  const box = el(".stack.gap"), d = await call("/api/office");
   const list = (rows, draw, none = "office.none") => rows.length ? el("ul", rows.map((x) => el("li", draw(x)))) : el("p.muted", t(none));
   box.append(el("p.lead", el("span.tag", t("sample.tag")), " ", t("office.lead")),
-    el("section.panel", el("h2", t("office.prices")), el(".scroll", el("table", el("thead", el("tr", ["code", "name"].map((k) => el("th", colName(k))), ["price", "stock", "minimum"].map((k) => el("th.num", colName(k))))), el("tbody", d.prices.map((p) => el("tr", el("td", p.code), el("td", p.name), el("td.num", p.price !== p.before ? [el("s.muted", num(p.before)), " ", el("b", num(p.price))] : num(p.price)), el("td.num", num(p.stock)), el("td.num", num(p.minimum)))))))),
+    el("section.panel", el("h2", t("office.prices")), el(".scroll", el("table", el("thead", el("tr", ["code", "name"].map((k) => el("th", colName(k))), ["price", "stock", "minimum"].map((k) => el("th.num", colName(k))))), el("tbody", d.prices.map((p) => el("tr", el("td", p.code), el("td", p.name), el("td.num", p.price !== p.before ? [el("s.muted", p.before), " ", el("b", p.price)] : p.price), el("td.num", num(p.stock)), el("td.num", num(p.minimum)))))))),
     el("section.panel", el("h2", t("office.sent")), el("p.small.muted", t("office.sent_text")), list(d.sent, (x) => el("details", el("summary", `${x.to}${t("common.colon")}${x.subject}`), el("pre.text", x.text)))),
     el("section.panel", el("h2", t("office.schedule")), list(d.schedule, (x) => `${x.date} ${x.time} ${x.title}`), el("h2", { style: "margin-top:14px" }, t("office.orders")), list(d.orders, (x) => `${x.name} × ${num(x.quantity)}`), el("h2", { style: "margin-top:14px" }, t("office.files")), list(d.files, (x) => x.deleted ? el("s.muted", x.name) : x.name)),
     el("section.panel", el("h2", t("office.mails")), d.mails.map((m) => el("details", el("summary", m.subject), el("p.small.muted", m.from), el("pre.text", m.text)))),
