@@ -86,7 +86,14 @@ def _cpu_name() -> str:
 
 def disk_speed(folder: Path | None = None, size_mb: int = 192) -> dict:
     """Sequential write and read speed in MB/s. The read bypasses the OS cache where possible."""
-    path = (folder or models_dir()) / f".speedtest-{os.getpid()}"
+    folder = folder or models_dir()
+    for old in folder.glob(".speedtest-*"):          # left behind when the app was killed in the middle of a test
+        try:
+            if time.time() - old.stat().st_mtime > 600:
+                old.unlink()
+        except OSError:
+            pass
+    path = folder / f".speedtest-{os.getpid()}"
     block = os.urandom(1024 * 1024)
     try:
         start = time.perf_counter()
