@@ -126,7 +126,7 @@ def test_whole_tour(page, server, tmp_path):
     with page.expect_download() as d:
         page.get_by_role("link", name="CSV").click()
     d.value.save_as(tmp_path / "a.csv")
-    assert "claude-opus-5-6" in (tmp_path / "a.csv").read_text(encoding="utf-8-sig")
+    assert "large-model" in (tmp_path / "a.csv").read_text(encoding="utf-8-sig")
 
     # the small model that searches by meaning
     go(page, "Ask")

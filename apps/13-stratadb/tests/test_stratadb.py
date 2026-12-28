@@ -397,6 +397,8 @@ def test_local_answers_save_no_money_and_unknown_prices_are_named(memory):
 def test_prices():
     assert costs.price("claude-haiku-5-5")["in"] == .1 and costs.price("claude-opus-5-6-20261101")["out"] == 20
     assert costs.price("claude-opus-5") is None and costs.price("gpt-6-lunar") is None and costs.price("") is None
+    assert costs.price("large-model") == {"id": "large-model", "from": "sample", "in": 4, "out": 20} and costs.price("large-model-2") is None          # the invented models of the sample data
+    assert costs.price("small-model", own={"small-model": {"in": 1, "out": 1}})["in"] == 1
     assert costs.price("gemini-3.8-flash", "2026-12-31")["in"] == .75 and costs.price("models/gemini-3.8-flash", "2027-01-01")["in"] == 1.5
     assert costs.tokens("") == 0 and costs.tokens("宿泊費") == 3 and costs.tokens("abcdefgh") == 2 and set(costs.RATES) == settings._CHOICES["currency"]
 
@@ -538,7 +540,7 @@ def test_bad_requests(client):
 
 def test_csv_backup_and_care(client):
     text = client.get("/api/saved.csv").content.decode("utf-8-sig")
-    assert text.startswith("App,Model,Times,") and "GBP" in text.split("\n")[0] and "claude-opus-5-6" in text
+    assert text.startswith("App,Model,Times,") and "GBP" in text.split("\n")[0] and ",large-model," in text and "claude" not in text
     assert client.get("/api/saved.csv?lang=ja").content.decode("utf-8-sig").startswith("ソフト,モデル,回数")
     assert client.post("/api/verify").json()["ok"] and Path(client.post("/api/backup").json()["path"]).is_dir()
     client.delete("/api/samples")

@@ -17,7 +17,7 @@ from .memory import LOG_DAYS, Memory, _now, passage_id
 HERE = Path(__file__).resolve().parent / "sample_data"
 DATA = json.loads((HERE / "samples.json").read_text(encoding="utf-8"))
 OTHER = {lang: json.loads((HERE / f"{lang}.json").read_text(encoding="utf-8")) for lang in ("ja", "zh")}          # questions about the same English texts, for the Japanese and the Chinese screen
-MODEL = "claude-opus-5-6"
+MODEL = "large-model"          # invented, with the invented prices in costs.SAMPLE
 
 
 def load(memory: Memory, library: Library, now: datetime | None = None) -> None:

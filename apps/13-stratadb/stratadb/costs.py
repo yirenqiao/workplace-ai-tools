@@ -9,6 +9,8 @@ TABLE = json.loads((Path(__file__).resolve().parent / "prices.json").read_text(e
 # what one US dollar costs, rounded: only an assumption for the first start, the user enters the rate of the day
 RATES = {"GBP": .75, "USD": 1, "EUR": .86, "JPY": 150, "CNY": 7.1, "AUD": 1.5, "CAD": 1.4, "NZD": 1.7, "INR": 88, "SGD": 1.3, "HKD": 7.8, "CHF": .8}
 MILLION = 1_000_000
+# USD per 1,000,000 tokens for the invented models of the sample data
+SAMPLE = {"large-model": {"in": 4, "out": 20}, "small-model": {"in": 2, "out": 10}}
 
 
 def price(model: str, day: str = "", own: dict | None = None) -> dict | None:
@@ -16,6 +18,8 @@ def price(model: str, day: str = "", own: dict | None = None) -> dict | None:
     name = model.lower().removeprefix("models/")
     if own and model in own:
         return {"id": model, "from": "own", "in": own[model]["in"], "out": own[model]["out"]}
+    if model in SAMPLE:
+        return {"id": model, "from": "sample", **SAMPLE[model]}
     found = max((m for m in TABLE["models"] if name == m["id"] or name.startswith(m["id"]) and re.match(r"[-@](?:\d|preview|latest)", name[len(m["id"]):])), key=lambda m: len(m["id"]), default=None)
     if not found:
         return None

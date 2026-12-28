@@ -68,9 +68,11 @@ A generative AI that had never seen this program wrote the logs of 6 firms for e
 - The writers knew the wording of Windows from memory, not from a real export.
 - Another set of 5 firms (A) was used for tuning only. All sets are in `tests/logs`, and `python apps/08-breachlantern/scripts/quality.py` runs over them. For B and C it now shows better numbers, because today's rules know these sets.
 
-**2. Attack records published for research** (AIT Log Data Set V2.0: break-ins with real tools into 6 environments that imitate companies; 3.21 million lines)
+**2. Attack records published for research** (AIT Log Data Set V2.0: break-ins with real tools into networks that imitate small companies)
 
-First run on 24 December 2026, with the version of that day: the intrusion was noticed in all 6 environments, 133 of 133 commands of the intruder were shown, and 3 unrelated employees stood under "Look now" in 6 environments with 30 days of logs in total. For 3 environments the download had been cut off at first; their values were measured again with the complete files and unchanged rules. The 3 false alarms were repaired afterwards. On 28 December, 3 of the 6 environments were run again with today's rules: 85 of 85 commands, no false alarm. The other 3 were not run again.
+The data set has 8 networks. 6 of them were measured (fox, harrison, santos, shaw, wardbeck and wheeler; 3.21 million lines). One was used for tuning before (russellmitchell), and one was not used at all (wilson).
+
+First run on 24 December 2026, with the version of that day: the intrusion was noticed in all 6 measured networks, 133 of 133 commands of the intruder were shown, and 3 unrelated employees stood under "Look now" in these 6 networks with 30 days of logs in total. For 3 networks the download had been cut off at first; their values were measured again with the complete files and unchanged rules. The 3 false alarms were repaired afterwards. On 28 December, 3 of the 6 networks were run again with today's rules: 85 of 85 commands, no false alarm. The other 3 were not run again.
 
 **3. Japanese firms.** An earlier set with 12 Japanese firms (24 December 2026, first run, version of that day): all 6 break-ins noticed, 1 false alarm, 35 of 49 later steps. It has been used for tuning since then and is kept as a test.
 
