@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from ai_core import i18n, keys
 from ai_core.errors import AIError
 
-from .desk import say
+from . import report
 
 NAME = "pulsewatch-webhook"
 
@@ -33,11 +33,11 @@ class Alert:
 
     def state(self) -> dict:
         url = keys.load(NAME)
-        return {"on": bool(url), "host": urlsplit(url).hostname or "" if url else "", "lang": self.desk.meta("alert_lang") or "ja", "log": list(self.log)}
+        return {"on": bool(url), "host": urlsplit(url).hostname or "" if url else "", "lang": self.desk.meta("alert_lang") or "en", "log": list(self.log)}
 
-    def set(self, url: str, lang: str = "ja") -> dict:
+    def set(self, url: str, lang: str = "en") -> dict:
         url = url.strip()
-        self.desk.meta("alert_lang", lang if lang in {x["code"] for x in i18n.languages(self.locales)} else "ja")
+        self.desk.meta("alert_lang", lang if lang in {x["code"] for x in i18n.languages(self.locales)} else "en")
         if not url:
             keys.delete(NAME)
         elif urlsplit(url).scheme != "https" or not urlsplit(url).hostname or urlsplit(url).username:
@@ -49,15 +49,15 @@ class Alert:
     def tell(self, e: dict) -> None:
         if e["sample"] or not keys.load(NAME):          # playing with the sample never wakes anybody up
             return
-        lang = self.desk.meta("alert_lang") or "ja"
+        lang = self.desk.meta("alert_lang") or "en"
         t = lambda key, **p: i18n.text(lang, key, self.locales, **p)          # noqa: E731
-        clock = time.strftime("%m/%d %H:%M", time.localtime(e["start"]))
-        self.send(t("hook.stop", name=say(e["name"], lang), at=clock, symptom=t(f"symptom.{e['symptom']}")) if e["what"] == "stop" else t("hook.back", name=say(e["name"], lang), at=clock, minutes=max(1, round((e["at"] - e["start"]) / 60))))
+        clock = report.clock(e["start"], lang, False)
+        self.send(t("hook.stop", name=e["name"], at=clock, symptom=t(f"symptom.{e['symptom']}")) if e["what"] == "stop" else t("hook.back", name=e["name"], at=clock, minutes=max(1, round((e["at"] - e["start"]) / 60))))
 
     def test(self) -> dict:
         if not keys.load(NAME):
             raise AIError("bad_webhook")
-        self.send(i18n.text(self.desk.meta("alert_lang") or "ja", "hook.test", self.locales))
+        self.send(i18n.text(self.desk.meta("alert_lang") or "en", "hook.test", self.locales))
         return self.state()
 
     def send(self, text: str) -> None:
