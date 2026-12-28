@@ -127,16 +127,19 @@ def support(sentence: str, source: str, question: str = "") -> float:
 
 # ---- the same for English. The words are compared by their stems, and paraphrases are freer, so the limit is lower.
 SUPPORTED_EN = 0.5
+SUPPORTED_WITH_NUMBER = 0.33        # the figure of the sentence stands in the source that it cites: "You may lift a box weighing up to 25 kg" for "Do not lift more than 25 kg"
 _GENERIC_EN = frozenset(words_en.stem(w) for w in "source document text section clause paragraph policy guide rule case need needed required require must according state stated say says answer question "
-                        "information detail details following first second then next also however both different differ disagree contradict conflict specific amount depend include including make take use using within less than at least most only per each".split())
+                        "information detail details following first second then next also however both different differ disagree contradict conflict specific amount depend include including make take use using within less than at least most only per each "
+                        "because since therefore cannot everyone everybody anyone anybody someone somebody nobody limit maximum general allowed".split())
+_NUMBERS_EN = frozenset(words_en.stem(w) for w in [*words_en.SMALL, *words_en.TENS])          # numbers have their own check
 _EXEMPT_EN = re.compile(r"\b(?:(?:do|does|did|is|are|will)(?: not|n't) (?:need|have to|required?|necessary|be needed)|needn't|need not|no (?:need|approval|permission|receipt|form)\b[^.]{0,30}|not (?:required|necessary|needed)|without (?:any )?(?:approval|permission|asking|a receipt|receipts)|exempt|optional)\b", re.I)
 _NO_EN = re.compile(r"\b(?:cannot|can't|can not|may not|must not|mustn't|not (?:allowed|permitted|possible|paid|covered|reimbursed|accepted|eligible)|prohibited|forbidden|never)\b", re.I)
-_LIMIT_EN = re.compile(r"\b(?:not?|never|cannot|only|prohibited|forbidden|except|unless|other than|up to|at most|maximum|limit(?:ed)?|within|before|until|at least|minimum|no later|more than|less than|over|under)\b|n't\b", re.I)
+_LIMIT_EN = re.compile(r"\b(?:not?|never|cannot|only|prohibited|forbidden|except|unless|other than|up to|at most|maximum|limit(?:ed)?|within|before|until|at least|minimum|no later|more than|less than|over|under|once)\b|n't\b", re.I)
 
 
 def _units_en(text: str) -> set[str]:
     body = _NUMBER.sub(" ", _marks(text)).lower()
-    return {words_en.stem(w) for w in re.findall(r"[a-z][a-z0-9]*(?:'[a-z]+)?", body) if len(w) > 2 and w.split("'")[0] not in words_en.STOP} - _GENERIC_EN
+    return {words_en.stem(w) for w in re.findall(r"[a-z][a-z0-9]*(?:'[a-z]+)?", body) if len(w) > 2 and w.split("'")[0] not in words_en.STOP} - _GENERIC_EN - _NUMBERS_EN
 
 
 def support_en(sentence: str, source: str, question: str = "") -> float:
@@ -147,6 +150,10 @@ def support_en(sentence: str, source: str, question: str = "") -> float:
     if words - asked and (sum(w in known for w in words) >= 2 or numbers(_norm(sentence))):
         return sum(w in known for w in words) / (len(words - asked) + bool(asked))
     return sum(w in known for w in words) / len(words) if words else 1.0
+
+
+def _figures(text: str) -> set[Decimal]:
+    return {value for _, value in numbers(text)} | {Decimal(n) for _, n, counted in words_en.number_words(_norm(text)) if counted}
 
 
 def _check_english(body: str, sources: list[str], question: str) -> dict:
@@ -161,7 +168,10 @@ def _check_english(body: str, sources: list[str], question: str) -> dict:
             continue
         judged += 1
         no = not numbers(text) and _NO_EN.search(text) and not _LIMIT_EN.search(_norm(source))
-        if no or support_en(text, source, question) < SUPPORTED_EN or _EXEMPT_EN.search(_marks(text)) and not re.search(r"\b(?:not?|without|unless|except|exempt|optional|only)\b|n't\b", _marks(source), re.I):
+        figures = _figures(text)
+        backed = bool(figures) and figures <= _figures(source)
+        weak = support_en(text, source, question) < (SUPPORTED_WITH_NUMBER if backed else SUPPORTED_EN) and not (backed and units <= _units_en(question))       # "The budget is £8 per person" only repeats the question around the figure
+        if no or weak or _EXEMPT_EN.search(_marks(text)) and not re.search(r"\b(?:not?|without|unless|except|exempt|optional|only)\b|n't\b", _marks(source), re.I):
             bad.append(text)
     if not judged and len(short) == 1 and not numbers(short[0][0]):
         judged, bad = 1, [short[0][0]] if support_en(*short[0]) < SUPPORTED_EN else []
