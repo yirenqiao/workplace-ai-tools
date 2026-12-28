@@ -6,11 +6,11 @@ The interface is in English, Japanese and Chinese. The documents it reads are in
 
 ![The bank account of a supplier has changed: the program stops and says what to do](docs/img/en/account.png)
 
-<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: InvoiceLantern in 52 seconds"></a>
+<a href="https://yirenqiao.github.io/workplace-ai-tools/#invoicelantern"><img src="docs/intro.en.png" width="440" alt="Video: InvoiceLantern in 52 seconds"></a>
 
-Video: [InvoiceLantern in 52 seconds](docs/intro.en.mp4), in English with captions.
+Video: [InvoiceLantern in 52 seconds](https://yirenqiao.github.io/workplace-ai-tools/#invoicelantern), in English with captions.
 
-Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md)
 
 > There will always be misreadings. A person has to check before a payment. This is no tax advice: InvoiceLantern does not judge whether a tax can be claimed back. That is a question for your accountant.
 

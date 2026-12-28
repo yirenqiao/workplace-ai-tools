@@ -6,11 +6,11 @@ The interface is in English, Japanese and Chinese. The sample documents are Engl
 
 ![API costs saved in the last month, with the formula](docs/img/en/home.png)
 
-<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: StrataDB, a memory for AI in 55 seconds"></a>
+<a href="https://yirenqiao.github.io/workplace-ai-tools/#stratadb"><img src="docs/intro.en.png" width="440" alt="Video: StrataDB, a memory for AI in 55 seconds"></a>
 
-Video: [StrataDB, a memory for AI in 55 seconds](docs/intro.en.mp4), in English with captions.
+Video: [StrataDB, a memory for AI in 55 seconds](https://yirenqiao.github.io/workplace-ai-tools/#stratadb), in English with captions.
 
-Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md)
 
 > The company, the answers and the one month of records on the screens are all fictional. The amounts are estimates.
 

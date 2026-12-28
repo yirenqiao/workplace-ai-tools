@@ -6,11 +6,11 @@ The screens and the vulnerability report are in English, Japanese or Chinese, wh
 
 ![One weak point: SQL injection against the practice shop in four steps, from the attack to the retest after the repair](docs/img/en/lesson.png)
 
-<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: FlawLantern in 53 seconds"></a>
+<a href="https://yirenqiao.github.io/workplace-ai-tools/#flawlantern"><img src="docs/intro.en.png" width="440" alt="Video: FlawLantern in 53 seconds"></a>
 
-Video: [FlawLantern in 53 seconds](docs/intro.en.mp4), in English with captions.
+Video: [FlawLantern in 53 seconds](https://yirenqiao.github.io/workplace-ai-tools/#flawlantern), in English with captions.
 
-Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md)
 
 > Attacks reach only the practice shop that this software started itself. There is no place where you can enter the address of a target. It misses things. It does not guarantee that there are no vulnerabilities.
 

@@ -6,11 +6,11 @@ The interface is in English, Japanese and Chinese. The sample is a made-up Briti
 
 ![The page "Fewer questions" with the share of questions solved without the help desk (made-up sample data)](docs/img/en/insight.png)
 
-<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: HelpDesk AI in 52 seconds"></a>
+<a href="https://yirenqiao.github.io/workplace-ai-tools/#helpdesk"><img src="docs/intro.en.png" width="440" alt="Video: HelpDesk AI in 52 seconds"></a>
 
-Video: [HelpDesk AI in 52 seconds](docs/intro.en.mp4), in English with captions.
+Video: [HelpDesk AI in 52 seconds](https://yirenqiao.github.io/workplace-ai-tools/#helpdesk), in English with captions.
 
-Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md)
 
 ## What it does
 

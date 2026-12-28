@@ -6,11 +6,11 @@ The interface is in English, Japanese and Chinese. The sample documents are in E
 
 ![Morning report with contradictions between documents and wrong totals](docs/img/en/report.png)
 
-<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: LocalMind in 48 seconds"></a>
+<a href="https://yirenqiao.github.io/workplace-ai-tools/#localmind"><img src="docs/intro.en.png" width="440" alt="Video: LocalMind in 48 seconds"></a>
 
-Video: [LocalMind in 48 seconds](docs/intro.en.mp4), in English with captions.
+Video: [LocalMind in 48 seconds](https://yirenqiao.github.io/workplace-ai-tools/#localmind), in English with captions.
 
-Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md)
 
 ## What it does
 

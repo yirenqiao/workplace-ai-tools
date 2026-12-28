@@ -6,11 +6,11 @@ The interface is in English, Japanese and Chinese, and you can write your reques
 
 ![Take a look: the list of what would change, with the buttons "Run exactly this" and "Call it off"](docs/img/en/look.png)
 
-<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: FlowForge AI in 45 seconds"></a>
+<a href="https://yirenqiao.github.io/workplace-ai-tools/#flowforge"><img src="docs/intro.en.png" width="440" alt="Video: FlowForge AI in 45 seconds"></a>
 
-Video: [FlowForge AI in 45 seconds](docs/intro.en.mp4), in English with captions.
+Video: [FlowForge AI in 45 seconds](https://yirenqiao.github.io/workplace-ai-tools/#flowforge), in English with captions.
 
-Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md)
 
 > The draft of the AI can be wrong. That is why there is a rehearsal and a look at the real folder. Always read the list before you approve.
 

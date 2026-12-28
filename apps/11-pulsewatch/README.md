@@ -6,11 +6,11 @@ The interface, the outage report and the notice for customers are in English, Ja
 
 ![An outage: the changes before the stop, the most suspicious one first](docs/img/en/cause.png)
 
-<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: PulseWatch AI in 49 seconds"></a>
+<a href="https://yirenqiao.github.io/workplace-ai-tools/#pulsewatch"><img src="docs/intro.en.png" width="440" alt="Video: PulseWatch AI in 49 seconds"></a>
 
-Video: [PulseWatch AI in 49 seconds](docs/intro.en.mp4), in English with captions.
+Video: [PulseWatch AI in 49 seconds](https://yirenqiao.github.io/workplace-ai-tools/#pulsewatch), in English with captions.
 
-Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md)
 
 > What it shows is **a guess**. It is called a guess until a person has confirmed it. The program does not repair anything by itself.
 

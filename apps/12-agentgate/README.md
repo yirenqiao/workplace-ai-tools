@@ -8,11 +8,11 @@ The screens are in English, Japanese and Chinese. The sample company, a made-up 
 
 ![Sending an email waits for approval. Each value shows where it came from](docs/img/en/stamp.png)
 
-<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: AgentGate in 48 seconds"></a>
+<a href="https://yirenqiao.github.io/workplace-ai-tools/#agentgate"><img src="docs/intro.en.png" width="440" alt="Video: AgentGate in 48 seconds"></a>
 
-Video: [AgentGate in 48 seconds](docs/intro.en.mp4), in English with captions.
+Video: [AgentGate in 48 seconds](https://yirenqiao.github.io/workplace-ai-tools/#agentgate), in English with captions.
 
-Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md)
 
 > The gate cannot stop operations that do not pass through it. Its rules for stopping also miss things. Please read [What it cannot do](#what-it-cannot-do) first.
 
