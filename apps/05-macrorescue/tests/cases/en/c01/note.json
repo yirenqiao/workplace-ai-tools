@@ -1,0 +1,1 @@
+{"entry": "MOTdue", "topic": "garage: next MOT dates and days left, colours for overdue and due soon", "lines": 21, "today": "2026-12-21", "external": false, "dialogs": [{"kind": "MsgBox", "text": "7 have run out"}], "features": ["Select/ActiveCell.Offset", "Do Until", "DateAdd", "Interior.ColorIndex", "undeclared variables", "text dates"], "libreoffice": "same"}
