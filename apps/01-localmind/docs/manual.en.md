@@ -67,6 +67,8 @@ A larger model than the daytime one reads all documents. In the morning you get 
 - overdue tasks and tasks due within seven days. The program reads them from lists, from “Action:” lines and from tables with a column such as “Due”. It needs a calendar date: “by Friday” is not read.
 - the key points of each document
 
+The model can report two sentences that do not contradict each other. Read both before you change a document.
+
 Tick “Analyse every day at a fixed time” to start it automatically. The PC and LocalMind must be running at that time.
 
 ![Morning report](img/en/report.png)

@@ -19,7 +19,7 @@ from localmind import rules
 from localmind.app import LOCALES, create_app
 from localmind.ask import ask
 from localmind.documents import Documents
-from localmind.night import Night, candidate_pairs
+from localmind.night import Night, _whole, candidate_pairs
 
 ROOT = Path(__file__).resolve().parents[3]
 LONDON = "How much can I spend on a hotel in London?"
@@ -291,6 +291,13 @@ def test_a_long_document_is_cut_and_the_report_says_so(core, model):
     rid = night.start()
     night.wait(60)
     assert {s["doc"]: s["cut"] for s in night.report(rid)["summaries"]} == {"Long.txt": True, "Short.txt": False, "長い.txt": True}
+
+
+@pytest.mark.parametrize("quote,whole", [
+    ("send in the request within two working days", "If a trip comes up at short notice, send in the request within two working days of getting back."), ("Ask before you book.", "Ask before you book."),
+    ("Ask before you book. Hotels cost £95.", "Ask before you book. Hotels cost £95."), ("not in the text", "not in the text")])
+def test_a_quote_is_shown_as_a_whole_sentence(quote, whole):
+    assert _whole(quote, "- Ask before you book. Hotels cost £95.\n- If a trip comes up at short notice, send in the request  within two working days of getting back.") == whole
 
 
 def test_night_rejects_quotes_that_do_not_exist(core, model, monkeypatch):
