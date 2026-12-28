@@ -61,8 +61,8 @@ class Words:
         texts, own = {}, [t for t in said if re.search(r"\bFY ?\d", t, re.I)]
         if own and not any(re.search(r"\d ?[/-] ?\d", t) for t in own):
             texts = {f"time.{k}": self.texts[f"time.{k}"].replace("{y}/{next}", "FY{y}").replace("{yy}/{next}", "FY{yy}") for k in ("fiscal", "fiscal.short", "quarter.fy", "quarter.fy.short", "half.fy", "half.fy.short")}
-        if any(re.fullmatch(r"[A-Z][a-z]{2,8}\.? ?(?:-|–|to) ?[A-Z][a-z]{2,8}\.? \d{4}", t.strip()) for t in said):          # "Apr-Jun 2025" is no "Q2": in a financial year it is the first quarter
-            texts |= {"time.quarter": "{first}–{last} {y}", "time.quarter.short": "{fff}–{lll} {yy}"}
+        if not any(re.search(r"\bQ ?[1-4]|[1-4]Q|\bq(?:uar)?te?r ?[1-4]", t, re.I) for t in said):          # "Apr-Jun 2025" and "quarter ending 30/06/2025" are no "Q2": in a financial year it is the first quarter
+            texts |= {"time.quarter": "{first}–{last} {y}", "time.quarter.short": "{fff}–{lll} {yy}", "time.quarter.name": "{first}–{last}"}
         other = object.__new__(Words)
         other.lang, other.scales, other.texts, other.suited = self.lang, self.scales, {**self.texts, **texts}, True
         return other
@@ -103,7 +103,7 @@ class Words:
     # -- names (English only: the other languages have no forms) -------------------------------------------------------------------
     def low(self, name: str) -> str:
         """No capital in the middle of a sentence, except where the word keeps its own"""
-        if self.lang == "en" and re.match(r"(?:did|not|no|on|in|over|under|out|off)\b|\w+ed$", name, re.I):          # "Did not attend", "On time", "Booked": no noun, so it is quoted
+        if self.lang == "en" and re.match(r"(?:did|not|no|on|in|over|under|out|off)\b|\w+ed$", name, re.I) or self.lang == "en" and re.fullmatch(r"actual|planned", name, re.I):          # "Did not attend", "On time", "Booked": no noun, so it is quoted
             return f"the “{name}” figure"
         return name[0].lower() + name[1:] if self.lang == "en" and name[1:2].islower() and not _NAMES.match(name) else name
 

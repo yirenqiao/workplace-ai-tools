@@ -541,5 +541,8 @@
  "why.top": "与表不符。表中是“{whose}”。",
  "read.fix.date_year": "日期没有年份（{example}）。采用了标题中的年份；没有时按最近的年份处理。请确认。",
  "drop.stranger": "提到了与这段文字无关的“{name}”。",
- "drop.time": "写了与原句不同的时间。"
+ "drop.time": "写了与原句不同的时间。",
+ "time.unit.step": "期",
+ "time.each.step": "",
+ "base.prev.step": "前一期"
 }

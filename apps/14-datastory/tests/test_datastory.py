@@ -68,7 +68,7 @@ def test_periods_know_their_length():
     (["02/03/2026", "03/03/2026"], "Date", None, ["2026-03-02", "2026-03-03"], "date_day"), (["01/04/2026", "01/05/2026", "01/06/2026"], "Month", None, ["2026-04", "2026-05", "2026-06"], "date_day"),
     (["02/11/26", "09/11/26", "16/11/26", "23/11/26", "30/11/26"], "Date", None, ["W2026-11-02", "W2026-11-09", "W2026-11-16", "W2026-11-23", "W2026-11-30"], "date_day"),          # always a Monday: weeks
     (["14 Dec", "21 Dec", "4 Jan"], "Week commencing", "FY2025", ["W2025-12-14", "W2025-12-21", "W2026-01-04"], "date_year"), (["31/03/2024", "31/03/2025", "31/03/2026"], "Year end", None, ["FY2023", "FY2024", "FY2025"], "date_day"),
-    (["3 Nov", "30 Dec"], "Date", None, ["2025-11-03", "2025-12-30"], "date_year")])
+    (["3 Nov", "30 Dec"], "Date", None, ["2025-11-03", "2025-12-30"], "date_year"), (["31/12/2025", "31/03/2026", "30/06/2026"], "Quarter ending", None, ["2025-Q4", "2026-Q1", "2026-Q2"], "date_day")])
 def test_a_column_of_dates_is_read_as_a_whole(cells, heading, year, keys, said):
     got = when.column(cells, heading, year, today=date(2026, 12, 14))
     assert got[0] == keys and list(got[1]) == [said]
@@ -126,6 +126,21 @@ def test_income_and_spending_are_not_added_up():
 def test_months_down_the_side_and_years_across():
     q = cube("Month,2024/25,2025/26\nApr,10,20\nMay,11,21\nJun,12,22\nJan,13,23\n")
     assert q.times[0] == "2024-04" and "2026-01" in q.times and q.value(find.val(0, [q.times.index("2026-01")] * 2)) == 23
+
+
+def test_years_down_the_side_and_months_across():
+    q = cube("Monthly rainfall (mm) at Thornbeck, a town that does not exist\nYear,Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec,Annual\n" + "".join(f"{y}," + ",".join(str(50 + m) for m in range(12)) + ",666\n" for y in (2024, 2025)))
+    assert q.n == 24 and q.times[0] == "2024-01" and q.value(find.val(0, [0, 11])) == 666 and q.measures[0] == {"name": "Rainfall", "unit": "mm", "agg": "sum", "count": False} and q.table["title"].startswith("Monthly rainfall at Thornbeck, a town")
+
+
+def test_periods_with_a_name_but_no_date():
+    q = cube("Attendance by year group (%)\nYear group,Autumn 2024,Spring 2025,Summer 2025,Autumn 2025,Spring 2026\nYear 7,95.1,94.2,93.8,95.0,94.9\nYear 8,94.0,93.5,92.9,93.8,88.1\nYear 9,92.8,92.0,91.1,90.2,90.0\n")
+    s, judge = write.compose(q, words("en")), Checker(q, words("en"))
+    assert q.grain == "step" and q.n == 5 and "Spring 2026" in json.dumps(s) and "T00" not in json.dumps(s)
+    assert [n["status"] for n in judge.check("Attendance in Year 8 was 93.8% in Autumn 2025 and 88.1% in Spring 2026.")["numbers"]] == ["ok", "ok"]
+    assert [n["status"] for n in judge.check("Attendance in Year 8 was 93.8% in Spring 2026.")["numbers"]] == ["period"]
+    q = cube("Period,Branch,Sales\n" + "".join(f"P{p} 2025/26,{b},{100 + p * 3}\n" for p in range(1, 9) for b in ("Ashcombe", "Dunmere", "Wexcliffe")))
+    assert q.grain == "step" and q.times[7] == "T007P8 2025/26" and all(n["status"] == "ok" for c in write.compose(q, words("en"))["chapters"] for x in c["steps"] for n in Checker(q, words("en")).check(x["text"], c["facts"], c["subject"], c["head"])["numbers"])
 
 
 def test_old_windows_files_and_groups_as_columns():

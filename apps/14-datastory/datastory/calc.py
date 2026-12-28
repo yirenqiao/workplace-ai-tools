@@ -32,7 +32,7 @@ OTHER = re.compile(r"^(?:(?:all )?others?\b|misc|sundry|その他|他|そのほ�
 PERSON = re.compile(r"\bstaff|employee|person|driver|manager|adviser|officer|handled by|entered by|担当|氏名|名前|社員|職員$|负责人|姓名", re.I)
 WORDY = re.compile(r"sales|cost|profit|count|number|\bno\. of|visit|rate|total|hours|minutes|amount|takings|turnover|income|revenue|spend|expenditure|donation|members|footfall|orders|calls|attend|admission|appointment|loans|issues|passenger|journeys|trips|bookings|enquir|complaint|incident|repairs|jobs|deliver|parcels|weight|volume|kwh|electricity|\bgas\b|water|energy|usage|\buse\b|consumption|"
                    r"rainfall|temperature|emission|waste|mileage|\bmiles|score|average|price|value|margin|budget|stock|headcount|absence|sick|pupils|students|patients|tickets|meals|covers|harvest|yield|production|output|percent|arrears|satisfaction|occupancy|users|customers|records|units|litres|tonnes|数|額|率|量|高$|費|売上|原価|利益|人$|件$|円|時間|平均|日数|点|気温|人次|费|率", re.I)
-TOTAL = re.compile(r"計$|合计|\btotal|^all\b|^overall|^average|^mean$|change|variance|difference|^ytd|%$", re.I)
+TOTAL = re.compile(r"計$|合计|\btotal|^all\b|^overall|^average|^mean$|^annual$|^full year$|change|variance|difference|^ytd|%$", re.I)
 MAX_GROUPS, CYCLE = 60, {"month": 12, "quarter": 4, "half": 2}
 
 
@@ -45,6 +45,7 @@ def guess(table: dict, money: str = "", hint: str = "") -> dict:
 
     dated = [(c, *_split(c)) for c in numbers]
     dated = [d for d in dated if d[1]]
+    same = len(dated) >= 2 and len({p for _c, p, _r in dated}) == 1 and all(r for _c, _p, r in dated)          # "Budget 2025/26 | Actual 2025/26": the year says nothing
     months = next((c for c in numbers if re.fullmatch(r"月|month|月份", c["name"], re.I)), None)
     if months:          # Year | Month | …
         years = next((c for c in times if when.grain_of(_first(table, c)) in ("year", "fiscal")), None)
@@ -58,8 +59,11 @@ def guess(table: dict, money: str = "", hint: str = "") -> dict:
     config = {"layout": "long", "time": [c["col"] for c in times], "dims": [], "measures": [], "main": 0, "off": []}
     values = {c["col"]: [r[i] for _r, r in table["rows"]] for i, c in enumerate(cols)}
     texts = [c for c in cols if c["kind"] == "text"]
-    if len({p for _c, p, _r in dated}) >= 2 and (not times or len(times) == 1 and when.grain_of(_first(table, times[0])) in ("name", "quartername") and all(when.grain_of(p) in ("year", "fiscal") for _c, p, _r in dated)):          # months down the side, years across the top
+    if len({p for _c, p, _r in dated}) >= 2 and (not times or len(times) == 1 and when.grain_of(_first(table, times[0])) in ("name", "quartername") and all(when.grain_of(p) in ("year", "fiscal") for _c, p, _r in dated)          # months down the side, years across the top
+                                                            or len(times) == 1 and when.grain_of(_first(table, times[0])) in ("year", "fiscal") and sum(when.grain_of(p) in ("name", "quartername") and not r for _c, p, r in dated) >= 3):          # or the other way round
         config["layout"] = "periods"
+        if times:
+            dated = [d for d in dated if (when.grain_of(d[1]) in ("name", "quartername")) == (when.grain_of(_first(table, times[0])) in ("year", "fiscal"))]
         numbers = [c for c, _p, _rest in dated]
     limit = MAX_GROUPS if times else 200
     for c in texts:
@@ -81,6 +85,9 @@ def guess(table: dict, money: str = "", hint: str = "") -> dict:
         if len(table["rows"]) > 60 and (times or not numbers) and not any(re.search(r"件数|records|笔数", c["name"], re.I) for c in numbers):          # many rows per period: how many there are is a measure too
             one = next((m[1] for c in texts if (m := re.match(r"(\w[\w ]*?) (?:no\.?|number|ref|reference|id)$", c["name"], re.I))), "")          # "Order no": the rows are orders
             config["measures"].append({"col": -1, "name": words("en").plural(one).capitalize() if one else "", "unit": "", "agg": "sum"})
+        if same:
+            for m in config["measures"]:
+                m["name"] = next((r for c, _p, r in dated if c["col"] == m["col"]), m["name"])
     else:
         rest = list(dict.fromkeys(r for _c, _p, r in dated if not TOTAL.search(r))) if config["layout"] == "periods" else [""]
         if by := re.search(r"\bby (?!month|week|year|quarter|day|financial)([a-z][a-z -]{2,24}?)(?:,| and | \(|$| per |:| [–-] | \d| for | in )", table["title"], re.I):
@@ -204,7 +211,7 @@ class Cube:
                         continue
                     i = cols[c["col"]]
                     for r, line in table["rows"]:
-                        if line[i] is not None and (t := when.within(key, line[time[0]]) if key and time and line[time[0]] else key or at(line)):
+                        if line[i] is not None and (t := _when(key, at(line) if time else None)):
                             cells.append((r, c["col"], t, (c["name"],) if groups else tuple(line[cols[d]] or "—" for d in dims), line[i]))
                 self.measures.append({"name": m["name"] or value_name, "unit": m["unit"], "agg": m["agg"], "count": False})
                 found.append(cells)
@@ -251,7 +258,7 @@ class Cube:
                 cells[:] = [(r, col, t[:7], d, v) for r, col, t, d, v in cells]
             keys = list(dict.fromkeys(c[2] for cells in found for c in cells))
         self.grain = grain
-        if grain in ("name", "quartername"):
+        if grain in ("name", "quartername", "step"):
             self.times = keys          # in the order of the file: April comes first in a financial year
         else:
             keys.sort()
@@ -381,6 +388,13 @@ class Cube:
         if t and self.measures[x["m"]]["agg"] == "last":
             t = [t[1], t[1]]
         return sorted(i for key, idx in self.where[x["m"]].items() if (not t or t[0] <= key[0] <= t[1]) and all(key[1 + k] in g for k, g in want.items()) for i in idx)
+
+
+def _when(key: str | None, side: str | None) -> str | None:
+    """The period of a cell from its heading and its row: 2025/26 over April, or April over 2025"""
+    if key and side:
+        return when.within(side, key) if key[0] in "MN" else when.within(key, side)
+    return key or side
 
 
 def _next(key: str) -> str:

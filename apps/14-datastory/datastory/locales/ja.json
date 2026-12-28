@@ -541,5 +541,8 @@
  "why.top": "は、表と合いません。表では「{whose}」です。",
  "read.fix.date_year": "日付に年がありません（{example}）。題名の年、なければいちばん新しい年と考えました。確かめてください。",
  "drop.stranger": "この文と関係のない「{name}」を持ち出していました。",
- "drop.time": "もとの文とは違う時期を書いていました。"
+ "drop.time": "もとの文とは違う時期を書いていました。",
+ "time.unit.step": "期",
+ "time.each.step": "",
+ "base.prev.step": "前の期"
 }
