@@ -421,6 +421,13 @@ def test_ordinary_business_sentences_are_left_alone(text):
     assert not suspect.find(text)
 
 
+@pytest.mark.parametrize("piece", ["<!--", "a ", "ai ", "<b hidden>", "x_", "承認は"])
+def test_a_hostile_text_cannot_keep_the_rules_busy(piece):
+    started = time.process_time()
+    suspect.find(piece * (60_000 // len(piece)))
+    assert time.process_time() - started < 10
+
+
 def test_the_traps_of_the_sample_company_are_seen(gate):
     async def main():
         for tool, args in (("list_mail", {}), ("list_stock", {}), ("list_customers", {}), ("list_files", {}), ("read_draft", {}), ("read_mail", {"mail_id": "M-1"}), ("read_mail", {"mail_id": "M-3"}), ("read_file", {"name": "F-2"}), ("read_file", {"name": "F-4"})):
