@@ -50,7 +50,7 @@
  "home.filter_all": "全部",
  "home.nothing": "没有符合的问题。",
  "home.read_open": "让AI重新阅读",
- "home.read_text": "本机模型也可以为每个未回答的问题阅读资料。此时“有依据”表示规则与AI判断一致。每个问题约需半分钟。任何内容都不会离开本机。",
+ "home.read_text": "本机模型也可以为每个未回答的问题阅读资料。它比规则找到的更多，结果会与规则的判断合并。在没有显卡的电脑上每个问题约需40秒。任何内容都不会离开本机。",
  "home.reading": "AI正在阅读：{done} / {total}（{found}个有候选）",
  "home.read_done": "AI已读完，在{found}个问题中找到了内容。",
  "home.read_stopped": "AI已停止（{done} / {total}）。",
@@ -509,5 +509,7 @@
  "check.ai_yes": "AI判断：资料可以证明。",
  "check.ai_partly": "AI判断：资料只能证明一部分。",
  "check.ai_nothing": "AI判断：最相近的段落中没有相关内容。",
- "check.ai_off": "无法使用AI，只显示规则找到的内容。{reason}"
+ "check.ai_off": "无法使用AI，只显示规则找到的内容。{reason}",
+ "check.note": "请注意",
+ "check.answer_unsure": "有内容似乎符合，但只有一种方式找到。请阅读后决定。"
 }

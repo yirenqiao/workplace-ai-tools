@@ -166,10 +166,12 @@ function proof(e, kind = "") {
   const need = e.need && e.need !== "concern" ? e.need.split(",").filter((x) => x && !["told", "said", "fact", "near"].includes(x)).map((x) => t(`need.${x}`)) : [];
   return el(`.proof${kind || (e.need === "concern" ? ".against" : "")}`, el("blockquote", e.quote || e.text), el(".from", el("a", { href: `#paper/${e.doc || e.doc_id}`, title: t("check.view_paper") }, e.name), e.label && e.label !== e.name && el("span", e.label), e.kind && el("span.tag", t(`kindof.${e.kind}`)), e.ai && el("span.tag", t("check.by_ai")), e.day && el("span", t("check.day", { day: day(e.day) })), need.length > 0 && el("span.muted", comma(need))));
 }
+/** Something was found and only has to be read: neither a gap nor a fault. */
+const unsure = (f) => f.status === "partly" && f.why.every(([code]) => ["one_sign", "only_similar"].includes(code));
 function foundPanel(c) {
   const f = c.found, against = (e) => e.need === "concern" || e.source === "pc" && e.ok < e.of, good = f.evidence.filter((e) => !against(e)), bad = f.evidence.filter(against);
-  return el("section.panel", el("h2", t("check.found")), el(".stack", el(`.verdict.${f.status}`, t(`found.${f.status === "partly" && f.why.every(([c]) => ["one_sign", "only_similar"].includes(c)) ? "check" : f.status}_long`)),
-    f.why.length > 0 && el("div", el("h3", t("check.missing")), el("ul.miss", f.why.map((w) => el("li", why(w))))),
+  return el("section.panel", el("h2", t("check.found")), el(".stack", el(`.verdict.${f.status}`, t(`found.${unsure(f) ? "check" : f.status}_long`)),
+    f.why.length > 0 && el("div", el("h3", t(unsure(f) ? "check.note" : "check.missing")), el("ul.miss", f.why.map((w) => el("li", why(w))))),
     bad.length > 0 && el(".stack", { style: "gap:8px" }, el("h3", t("check.concern")), bad.map((e) => proof(e))),
     good.length > 0 && el(".stack", { style: "gap:8px" }, el("h3", t("check.proof")), good.map((e) => proof(e))),
     !f.evidence.length && el("p.muted", t("check.nothing")),
@@ -209,7 +211,7 @@ function answerPanel(c, a, save, text) {
   const more = { text, memo: el("textarea", { rows: 2, maxLength: 2000 }, a.memo), owner: el("input", { type: "text", maxLength: 80, value: a.owner }), due: el("input", { type: "date", value: a.due }) };
   for (const [k, f] of Object.entries(more)) { const store = act(async () => { await save({ [k]: f.value }); toast(t("check.saved")); }); if (f.type === "date") onDate(f, () => store()); else f.addEventListener("change", store); }
   draw();
-  return el("section.panel", el("h2", t("check.answer")), el(".stack", { style: "gap:14px" }, el("p.small.muted", t(c.draft.group === "none" ? "check.answer_none" : c.draft.group === "ready" ? "check.answer_ready" : "check.answer_look")), el("label.field", el("span", t(a.text ? "check.text" : c.draft.text ? "check.text_draft" : "check.text")), text),
+  return el("section.panel", el("h2", t("check.answer")), el(".stack", { style: "gap:14px" }, el("p.small.muted", t(c.draft.group === "none" ? "check.answer_none" : c.draft.group === "ready" ? "check.answer_ready" : unsure(c.found) ? "check.answer_unsure" : "check.answer_look")), el("label.field", el("span", t(a.text ? "check.text" : c.draft.text ? "check.text_draft" : "check.text")), text),
     c.draft.sources.length > 0 && el("p.small.muted", t("check.sources", { sources: comma(c.draft.sources) })), el("p", { style: "font-weight:700" }, t("check.confirm")), buttons, c.choices.length > 0 && el("label.field", el("span", t("check.choice_text")), choice), missing,
     c.twins.length > 0 && el(".note.small", t("check.twins"), c.twins.map((x) => el("p", el("a", { href: itemUrl(x.n) }, x.no || num(x.n + 1)), " ", pick(x.text), " ", x.state && stateTag(x.state)))),
     el(".three", el("label.field", el("span", t("check.owner")), more.owner), el("label.field", el("span", t("check.due")), more.due)), el("label.field", el("span", t("check.memo")), more.memo)));
@@ -226,7 +228,7 @@ function aboutPanel(c) {
   return el("section.panel.official", el("h2", t("check.about")), el("p", pick(c.about.look)), el("details", { style: "margin-top:10px" }, el("summary.small", t("check.where_from")), el("dl", { style: "margin:0" }, Object.entries(c.outcomes).flatMap(([k, v]) => [el("dt", `NIST CSF 2.0, ${k}`), el("dd", v)])), c.about.ncsc && el("p.small.muted", { style: "margin-top:10px" }, t("check.consulted", { title: info.sources.ncsc.title, section: c.about.ncsc })), el("p.small.muted", { style: "margin-top:6px" }, info.sources.csf.courtesy)));
 }
 function templatePanel(c) {
-  if (!c.template || c.found.status === "met") return null;
+  if (!c.template || c.found.status === "met" || unsure(c.found)) return null;
   const box = el(".stack"), button = el("button", { type: "button", onclick: act(() => written(box, `${form()}/clause`, { topic: c.topic }, "check.fitted")) }, t("check.fit")), cols = c.template.columns;
   return el("section.panel", el("h2", t("check.template")), el(".stack", el(".clause", c.template.text), cols && el(".scroll", el("table.mid", el("thead", el("tr", cols.map((x) => el("th", x)))), el("tbody", el("tr", cols.map(() => el("td", " ")))))), el("p.small.muted", t("check.template_help")), el(".row", el("button", { type: "button", onclick: act(async () => { await navigator.clipboard.writeText(c.template.text); toast(t("common.copied")); }) }, t("common.copy")), button), box));
 }

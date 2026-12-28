@@ -77,7 +77,7 @@ Effective from: 1 June 2026
 
 | Mark | What it means |
 |---|---|
-| evidence found | Two signs that do not depend on each other lead to the same paper. Read it before you confirm. |
+| evidence found | Two signs lead to the same paper. Read it before you confirm: another paper may say something else. |
 | needs a look | Something was found, but in one way only, or a part is missing, old, or not true for everybody. The reason stands below the question. |
 | papers say no | A paper says that it is not done. |
 | nothing found | No sentence was recognised as an answer, so there is no draft. The closest passages are shown all the same. |
@@ -164,7 +164,7 @@ Choose under “Settings”.
 
 The AI never decides how a question is answered.
 
-- “Let the AI read again” reads the closest passages for a question, or for all open questions in the background (about half a minute each). It says how far they answer the question. Only sentences that stand word for word in a paper are shown. “Evidence found” then means that the rules and the AI agree. When you add or remove a paper, the AI has to read again.
+- “Let the AI read again” reads the closest passages for a question, or for all open questions in the background (about 40 seconds each on a PC without a graphics card). It says how far they answer the question. Only sentences that stand word for word in a paper are shown. A “yes” of the AI counts only where the rules have no objection. When you add or remove a paper, the AI has to read again.
 - “Let the AI word the answer” writes a text from the sentences that were found. Numbers that stand in none of them are pointed out.
 - “Fit it to our own rules” adapts a draft rule. New numbers and places it filled in by itself are pointed out.
 
