@@ -14,7 +14,7 @@ const tag = (tone, ...text) => el(`span.tag.${tone}`, ...text);
 const sample = () => tag("plain", t("sample.tag"));
 const dollars = (v) => `$${num(v, 3)}`;
 const appName = (id) => t(`app_name.${id}`);
-const ago = (iso) => { const n = Math.round((new Date(new Date().toDateString()) - new Date(new Date(iso).toDateString())) / 864e5); return n < 1 ? t("ago.today") : t("ago.days", { n: num(n) }); };
+const ago = (iso) => { const n = Math.round((new Date(new Date().toDateString()) - new Date(new Date(iso).toDateString())) / 864e5); return n < 1 ? t("ago.today") : n === 1 ? t("ago.yesterday") : t("ago.days", { n: num(n) }); };
 /** The words that are only in one of the two questions are marked: whole words, and in Japanese and Chinese also a few characters. */
 function marked(text, words) {
   const found = words.filter((w) => w && text.toLowerCase().includes(w.toLowerCase())).sort((a, b) => b.length - a.length);

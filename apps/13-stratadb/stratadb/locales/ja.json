@@ -19,6 +19,7 @@
  "app_name.macrorescue": "MacroRescue",
  "app_name.hoshicheck": "HoshiCheck",
  "ago.today": "今日",
+ "ago.yesterday": "昨日",
  "ago.days": "{n}日前",
  "home.lead": "AI の答えを覚えておき、同じ質問には、覚えた答えを返します。",
  "home.title": "この1か月で節約した API 代（試算）",

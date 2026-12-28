@@ -19,6 +19,7 @@
  "app_name.macrorescue": "MacroRescue",
  "app_name.hoshicheck": "HoshiCheck",
  "ago.today": "今天",
+ "ago.yesterday": "昨天",
  "ago.days": "{n}天前",
  "home.lead": "记住 AI 的回答，再有同样的问题，就用记住的回答。",
  "home.title": "这一个月省下的 API 费用（估算）",

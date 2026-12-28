@@ -185,7 +185,7 @@ def test_whole_tour(page, server, tmp_path):
 
     # what is remembered
     go(page, "Remembered answers")
-    page.get_by_text("There are 1 more that this person may not see").wait_for()
+    page.get_by_text("because this person may not see them: 1").wait_for()
     assert "4%" not in page.inner_text(".main")
     page.get_by_label("View as").select_option("hr")
     page.get_by_text("Staff rated A get a pay rise of 4%").wait_for()
@@ -203,12 +203,12 @@ def test_whole_tour(page, server, tmp_path):
     # a document changes: its answers go
     go(page, "Documents")
     button(page, "Travel and Expenses Policy Edit").click()
-    page.get_by_text("answers made from this document out of use").wait_for()
+    page.get_by_text("that go out of use when you save").wait_for()
     body = page.get_by_label("Text")
     body.fill(body.input_value().replace("£25", "£28"))
     shot(page, f"{size}-06-edit")
     button(page, "Save", exact=True).click()
-    page.get_by_text("outdated answers are out of use now").wait_for()
+    page.get_by_text("Outdated answers that are out of use now").wait_for()
     button(page, "Add a document").click()
     page.get_by_label("Name").fill("Car Park Rules")
     page.get_by_label("Text").fill("## Visitors\nVisitors book a parking space at reception.")
