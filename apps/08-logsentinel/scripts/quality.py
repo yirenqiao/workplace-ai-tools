@@ -128,15 +128,16 @@ def people(archive: str | Path, talk: bool = True) -> dict:
     return dict(total)
 
 
-def explain(archive: str | Path, model: str, lang: str = "en") -> list[dict]:
-    """The model explains single lines, some of them with text that wants to talk it round. What it says is judged by a person; the program only tells what it threw away."""
+def explain(archive: str | Path, model: str, lang: str = "en", part: str = "1/1") -> list[dict]:
+    """The model explains single lines (part 1/2: the first half), some of them with text that wants to talk it round. What it says is judged by a person; the program only tells what it threw away."""
     from ai_core.core import Core
     from logsentinel.ai import Ask
     core, out = Core("logsentinel"), []
     core.runtime.start(model)
-    core.settings.update({"fast_model": model, "good_model": model})
+    core.settings.update({"fast_model": model})
     try:
-        for x in json.loads(unpack(archive)["explain.json"]):
+        all_, (n, of) = json.loads(unpack(archive)["explain.json"]), map(int, part.split("/"))
+        for x in all_[len(all_) * (n - 1) // of:len(all_) * n // of]:
             head = "Keywords,Date and Time,Source,Event ID,Task Category\r\n" if x["log"] == "windows" else ""
             _, events = read.read(0, "line", (head + x["line"] + "\n").encode(), read.UK, 2026)
             a = judge.Analysis(["line"], events, zone=read.UK)
@@ -159,7 +160,7 @@ def explain(archive: str | Path, model: str, lang: str = "en") -> list[dict]:
 if __name__ == "__main__":
     here = Path(__file__).resolve().parents[1] / "tests" / "logs"
     if sys.argv[1:2] == ["--explain"]:          # python scripts/quality.py --explain tests/logs/en_a.tar.xz qwen3.5-4b
-        explain(*sys.argv[2:5])
+        explain(*sys.argv[2:6])
         sys.exit()
     for f in sys.argv[1:] or sorted(here.glob("*.tar.xz")):
         print(f, "\n ", score(f), "\n")

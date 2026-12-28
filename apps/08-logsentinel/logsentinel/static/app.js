@@ -66,7 +66,7 @@ async function watchPage() {
     list.replaceChildren(...[!d.totals.files && !busy ? el("section.panel.empty", el("p", t("watch.none")), el("a.button.primary", { href: "#logs" }, t("logs.add"))) : null, now.length > 0 && el("h2", t("watch.t_now")), ...now.map(card), look.length > 0 && el("h2", t("watch.t_look")), ...look.map(small), no.length > 0 && el("h2", t("watch.t_no")), ...no.map(small)].filter(Boolean));
     const judged = d.incidents.filter((i) => i.state === "harmless");
     rest.replaceChildren(...[
-      (d.calm.length > 0 || judged.length > 0) && el("details.panel", el("summary", el("b", t("watch.calm", { n: num(d.calm.length + judged.length) }))), el("ul.why", { style: "margin-top:10px" }, judged.map((i) => el("li", el("a", { href: `#case/${i.key}` }, `${t(`kind.${i.kind}`)}${t("common.colon")}${t("state.harmless")}`))),
+      (d.calm.length > 0 || judged.length > 0) && el("details.panel", { open: true }, el("summary", el("b", t("watch.calm", { n: num(d.calm.length + judged.length) }))), el("ul.why", { style: "margin-top:10px" }, judged.map((i) => el("li", el("a", { href: `#case/${i.key}` }, `${t(`kind.${i.kind}`)}${t("common.colon")}${t("state.harmless")}`))),
         d.calm.map((c) => el("li", t(`calm.${c.code}`, { ...c.params, n: num(c.params.n || 0) }), " ", el("button.quiet.small", { type: "button", onclick: act(() => showLines(c.log, c.line)) }, at(c.time)))))),
       d.totals.files > 0 && el("section.panel", el(".row.between", el("div", el("b", d.reviewed ? t("watch.reviewed", { when: when(d.reviewed.at) }) : t("watch.review")), el("p.small.muted", t("watch.review_text"))), el("button.primary", { type: "button", onclick: act(async () => { await post("/api/review"); last = ""; await draw(); }) }, t("watch.review"))), reviews(d.reviewed))].filter(Boolean));
   };
@@ -115,7 +115,7 @@ async function casePage(key) {
     top.replaceChildren(el(".row.between", el(".row", gotTag(i), el("b.big-name", t(`kind.${i.kind}`))), el("label.row.small", t("case.state"), state)),
       el(".cells", i.entry ? cell(t("case.entry"), el("b", clock(i.entry.time))) : cell(t("case.first"), el("b", clock(i.start))), cell(t("case.last"), el("b", clock(i.end))), i.accounts.length > 0 && cell(t("case.accounts"), el("b", comma(i.accounts.slice(0, 6)))), i.hosts.length > 0 && cell(t("case.hosts"), el("b", comma(i.hosts.slice(0, 5)))),
         cell(t("case.who"), el("b.addr", i.who.length ? comma(i.who.slice(0, 4)) : "–"), i.addresses > 4 && el("span.small.muted", t("case.more", { n: num(i.addresses - 4) })), URGENT(i) || i.addresses === 1 ? known : null)),
-      el("h3", t("watch.why")), el("ul.why", i.reasons.map((r) => el("li", proof(r)))), ...(i.unknown.map((r) => el(".note.warn", proof(r)))));
+      el("h3", t("watch.why")), el("ul.why", i.reasons.map((r) => el("li", proof(r)))), ...(i.unknown.map((r) => el(".note.warn", proof(r)))), ...(i.got === "maybe" ? [el(".note.warn", t("case.ask_first"))] : []));
   }
   function drawStory() {
     const i = d.incident, rows = i.steps.filter((s) => !grave || s.weight >= 4 || s.code === "tries" || s.code === "looked_for_holes");
