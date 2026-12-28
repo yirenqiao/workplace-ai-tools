@@ -2,6 +2,8 @@
 html { font-size: 15px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.7; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3 { overflow-wrap: anywhere; }          /* a long file name without spaces must not make a phone page wider */
+p, li, dd { overflow-wrap: break-word; }
 h1 { font-size: 1.35rem; line-height: 1.4; font-weight: 700; }
 h2 { font-size: 1.1rem; line-height: 1.5; font-weight: 700; }
 h3 { font-size: 1rem; line-height: 1.5; font-weight: 700; }
