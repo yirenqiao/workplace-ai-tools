@@ -108,7 +108,7 @@ def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str
                         return
                     began = time.monotonic()
                     hint = ask.read(f["id"], x["n"], local_only=True)
-                    done[key] = {"quotes": [{k: q[k] for k in ("name", "text")} for q in hint["quotes"]], "missing": hint["missing"], "dropped": hint["dropped"], "answer": hint["answer"], "passages": [h["name"] for h in ask.passages(desk.material(pid), x["text"], g)], "seconds": round(time.monotonic() - began, 1)}
+                    done[key] = {"quotes": hint["quotes"], "missing": hint["missing"], "dropped": hint["dropped"], "answer": hint["answer"], "passages": [h["name"] for h in ask.passages(desk.material(pid), x["text"], g)], "seconds": round(time.monotonic() - began, 1)}
                     if word and g["evidence"] and not any(w[0] == "only_similar" for w in g["why"]):
                         began, events = time.monotonic(), list(ask.word(f["id"], x["n"]))
                         done[key]["worded"] = {"text": "".join(e["text"] for e in events if e["type"] == "delta"), "unknown_numbers": [n["number"] for n in events[-1].get("unknown_numbers", [])], "strong": events[-1].get("strong", []), "seconds": round(time.monotonic() - began, 1)}
@@ -118,15 +118,35 @@ def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str
         core.close()
 
 
-def report_model(rows: list[dict], done: dict) -> None:
-    part = [(r, done[k]) for r in rows if (k := f"{r['company']}|{r['form']}|{r['at']}") in done]
-    proof, empty = [(r, d) for r, d in part if r["files"]], [(r, d) for r, d in part if not r["files"]]
-    shown = [bool({q["name"] for q in d["quotes"]} & set(r["files"])) for r, d in proof]
-    print(f"read again by the model: {len(part)} questions, {sum(d['seconds'] for _, d in part) / max(1, len(part)):.0f} s each; quotes that stand in no paper, not shown: {sum(d['dropped'] for _, d in part)}")
-    print(f"  with evidence in the papers: {len(proof)}, right file by the rules {sum(r['right_file'] for r, _ in proof)}, by the model {sum(shown)}, by one of them {sum(s or r['right_file'] for (r, _), s in zip(proof, shown))}")
-    print(f"  without evidence in the papers: {len(empty)}, and the model still shows a sentence for {sum(bool(d['quotes']) for _, d in empty)}")
-    if worded := [d["worded"] for _, d in part if "worded" in d]:
-        print(f"answers worded by the model: {len(worded)}, {sum(w['seconds'] for w in worded) / len(worded):.0f} s each; pointed out on the screen: a number that stands in no source {sum(bool(w['unknown_numbers']) for w in worded)}, words that go further than the papers {sum(bool(w['strong']) for w in worded)}")
+def report_model(folders: list[Path], day: date, rows: list[dict], done: dict) -> list[dict]:
+    """The same rows with the model added, as the program shows them when the AI has read the papers."""
+    out = []
+    for folder in folders:
+        m = material(folder, day)
+        ids = {p.name: p.id for p in m.papers}
+        for r in rows:
+            if r["company"] == folder.name and (hint := done.get(f"{r['company']}|{r['form']}|{r['at']}")):
+                found = asked.with_model(r["found"], {**hint, "quotes": [{"label": "", **q, "doc_id": ids[q["name"]]} for q in hint["quotes"]]}, m)
+                named = {e["name"] for e in found["evidence"]} | {q["name"] for q in hint["quotes"]}
+                out.append({**r, "found": found, "got": STATUS[found["status"]], "right_file": bool(named & set(r["files"])), "shown_file": bool((named | {e["name"] for e in found["near"]}) & set(r["files"])), "hint": hint})
+    if out:
+        hints = [r["hint"] for r in out]
+        print(f"read by the model: {len(out)} questions, {sum(h['seconds'] for h in hints) / len(hints):.0f} s each; sentences that stand in no paper, not shown: {sum(h['dropped'] for h in hints)}; right paper among the passages it was given: {sum(bool(set(r['hint'].get('passages', [])) & set(r['files'])) for r in out if r['files'])}/{sum(bool(r['files']) for r in out)}")
+        if worded := [h["worded"] for h in hints if "worded" in h]:
+            print(f"answers worded by the model: {len(worded)}, {sum(w['seconds'] for w in worded) / len(worded):.0f} s each; pointed out on the screen: a number that stands in no source {sum(bool(w['unknown_numbers']) for w in worded)}, words that go further than the papers {sum(bool(w['strong']) for w in worded)}")
+    return out
+
+
+def table(title: str, rows: list[dict], folders: list[Path]) -> None:
+    count = Counter((r["status"], r["got"]) for r in rows)
+    print(f"\n{title}\nreader \\ program  " + " ".join(f"{k:>7}" for k in KINDS))
+    for want in KINDS:
+        print(f"{want:<17} " + " ".join(f"{count[want, got]:>7}" for got in KINDS))
+    for name, part in [*((f.name, [r for r in rows if r["company"] == f.name]) for f in folders), ("all", rows)]:
+        if part:
+            f = figures(part)
+            print(f"{name}: questions found {f['found']}/{f['questions']}, same status {f['exact']}/{f['questions']} = {f['exact'] / f['questions']:.0%}, yes or not yes {f['yes_or_not']}/{f['questions']} = {f['yes_or_not'] / f['questions']:.0%}, wrongly yes {f['wrongly_yes']} of {f['said_yes']}, "
+                  f"right file {f['right_file']}/{f['with_file']} = {f['right_file'] / max(1, f['with_file']):.0%}, with the closest passages {f['shown_file']}/{f['with_file']} = {f['shown_file'] / max(1, f['with_file']):.0%}")
 
 
 def main() -> None:
@@ -135,27 +155,23 @@ def main() -> None:
     p.add_argument("--day", type=date.fromisoformat, default=DAY)
     p.add_argument("--show", action="store_true")
     p.add_argument("--model")
-    p.add_argument("--keep", type=Path)
+    p.add_argument("--keep", type=Path, nargs="*", default=[], help="what the model said; a run with --model adds to the first file")
     p.add_argument("--form", default="")
     p.add_argument("--word", action="store_true", help="let the model word the answers as well")
     p.add_argument("--minutes", type=float, default=280)
     a = p.parse_args()
     if a.model:
-        with_model(a.folder, a.day, a.model, a.keep, a.form, a.minutes, a.word)
+        with_model(a.folder, a.day, a.model, a.keep[0], a.form, a.minutes, a.word)
     rows = [r for folder in a.folder for r in answers(folder, a.day)]
-    table = Counter((r["status"], r["got"]) for r in rows)
-    print("reader \\ program  " + " ".join(f"{k:>7}" for k in KINDS))
-    for want in KINDS:
-        print(f"{want:<17} " + " ".join(f"{table[want, got]:>7}" for got in KINDS))
-    for name, part in [*((f.name, [r for r in rows if r["company"] == f.name]) for f in a.folder), ("all", rows)]:
-        f = figures(part)
-        print(f"{name}: questions found {f['found']}/{f['questions']}, same status {f['exact']}/{f['questions']} = {f['exact'] / f['questions']:.0%}, yes or not yes {f['yes_or_not']}/{f['questions']} = {f['yes_or_not'] / f['questions']:.0%}, wrongly yes {f['wrongly_yes']} of {f['said_yes']}, right file {f['right_file']}/{f['with_file']} = {f['right_file'] / max(1, f['with_file']):.0%}, with the closest passages {f['shown_file']}/{f['with_file']} = {f['shown_file'] / max(1, f['with_file']):.0%}")
+    table("without AI", rows, a.folder)
+    if a.keep:
+        done = {k: v for p_ in a.keep for k, v in (json.loads(p_.read_text("utf-8")) if p_.is_file() else {}).items()}
+        rows = report_model(a.folder, a.day, rows, done)
+        table("with AI", rows, a.folder)
     for folder in a.folder:
         for path in sorted((folder / "questionnaires").iterdir()):
             wrote, back, other = untouched(path.name, path.read_bytes())
             print(f"{folder.name}/{path.name}: {back} of {wrote} cells written and read back, changed elsewhere: {other or 'nothing'}")
-    if a.keep and a.keep.is_file():
-        report_model(rows, json.loads(a.keep.read_text("utf-8")))
     for r in rows if a.show else ():
         if r["got"] != r["status"]:
             print(f"\n[{r['company']}] {r['question']}\n   reader: {r['status']} {r['files']} {r['quote'][:140]!r}\n   program: {r['got']} ({r['topic'] or 'search'}) {r['found']['why']}")

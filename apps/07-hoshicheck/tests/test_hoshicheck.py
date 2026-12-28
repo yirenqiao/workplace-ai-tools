@@ -222,6 +222,19 @@ def test_evidence_found_needs_two_signs():
     assert (d["group"], d["state"], d["choice"]) == ("look", "", "") and d["text"]          # it may well be a yes: a person says so
 
 
+@pytest.mark.parametrize("rules, why, verdict, status", [
+    ("met", [], "yes", "met"), ("met", [], "partly", "met"), ("met", [], "no", "partly"), ("none", [], "yes", "met"), ("none", [], "partly", "partly"), ("none", [], "no", "no"), ("none", [], "nothing", "none"),
+    ("partly", [["one_sign", {}]], "yes", "met"), ("partly", [["one_sign", {}]], "nothing", "none"), ("partly", [["count", {"ok": 3, "of": 4, "names": ["PC-2"]}]], "yes", "partly"), ("partly", [["old", {"day": "2025-01-01", "days": 712}]], "nothing", "partly")])
+def test_rules_and_model_together(rules, why, verdict, status):
+    """The "yes" of the model counts only where the rules have no objection. An objection of the rules always stays."""
+    m = company(Policy="# Policy\n\n1.1 The doors are locked in the evening by the last one who leaves.\n")
+    u = m.units[0]
+    found = {"status": rules, "why": why, "need": {}, "facts": {}, "near": [], "evidence": []}
+    got = asked.with_model(found, {"answer": verdict, "missing": [], "quotes": [{"doc_id": u.doc, "label": u.label, "name": u.name, "text": "The doors are locked in the evening"}]}, m)
+    assert got["status"] == status and ([w[0] for w in why if w[0] not in judge.SOFT] == [w[0] for w in got["why"]] or status in ("no", "partly"))
+    assert not got["evidence"] if status == "none" else got["evidence"][0]["ai"] and got["evidence"][0]["name"] == "Policy.md"
+
+
 def test_every_question_leads_to_passages():
     """Words that no rule knows still lead to the paper, and a question in a chat is never evidence."""
     m = company(Rota="# Winter plan\n\n1.1 When the road is closed the carers walk to the clients in their own street.\n", Chat="# Team chat\n\nHas everyone got the two step thing now?\n")
