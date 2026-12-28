@@ -18,7 +18,7 @@ textarea.sql { font-family: var(--mono); font-size: .9rem; line-height: 1.6; }
 tfoot td { font-weight: 700; background: var(--panel-2); }
 td.up::before { content: "▲ "; font-size: .75em; } td.down::before { content: "▼ "; font-size: .75em; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-.raw td { white-space: nowrap; font-size: .85rem; padding: 4px 8px; border: 1px solid var(--line); }
+.raw td { white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-size: .85rem; padding: 4px 8px; border: 1px solid var(--line); }
 .fixes { list-style: none; padding: 0; display: grid; gap: 10px; }
 .fixes li { border-left: 3px solid var(--line-strong); padding-left: 12px; }
 /* monthly report: also has to look right on paper */
