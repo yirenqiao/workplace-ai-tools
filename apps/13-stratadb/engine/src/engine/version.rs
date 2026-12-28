@@ -1,13 +1,13 @@
-//! 版本管理：每一层有哪些文件（Version），以及记录变更的清单文件（MANIFEST）。
+//! Versions: which files each level has (Version), and the file that records every change (MANIFEST).
 //!
-//! MANIFEST 是一个追加写的记录日志，每条记录是一个 VersionEdit；
-//! CURRENT 文件保存当前 MANIFEST 的文件名，通过“写临时文件再改名”原子切换。
+//! The MANIFEST is an append-only log in which every record is a VersionEdit.
+//! The file CURRENT holds the name of the current MANIFEST; it is switched atomically by writing a temporary file and renaming it.
 
 use super::env::{self, Faults};
 use super::format::{cmp_ikey, user_key, TRAILER};
 use super::logfile::{read_log, LogWriter, TailMode};
 use super::sstable::{sst_name, Table};
-use crate::i18n::{Error, Result};
+use crate::error::{Error, Result};
 use crate::util::codec::{put_len_prefixed, put_varint, Reader};
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
@@ -20,7 +20,7 @@ pub fn manifest_name(number: u64) -> String {
     format!("MANIFEST-{:06}", number)
 }
 
-/// 一个存活的 SSTable 及其元数据。
+/// A live SSTable and its metadata.
 pub struct FileMeta {
     pub id: u64,
     pub size: u64,
@@ -39,16 +39,16 @@ impl FileMeta {
     pub fn largest_user(&self) -> &[u8] {
         user_key(&self.largest)
     }
-    /// 用户键范围是否与 [lo, hi] 相交。
+    /// Whether the range of user keys overlaps [lo, hi].
     pub fn overlaps(&self, lo: &[u8], hi: &[u8]) -> bool {
         self.largest_user() >= lo && self.smallest_user() <= hi
     }
 }
 
-/// 某一时刻各层的文件集合。不可变；变更会生成新的 Version。
+/// The files of every level at one moment. Immutable; a change makes a new Version.
 #[derive(Default)]
 pub struct Version {
-    /// L0 按 max_seq 从新到旧；其余各层按键范围升序且互不重叠。
+    /// L0 is sorted by max_seq, newest first; the other levels are sorted by key range and do not overlap.
     pub levels: Vec<Vec<Arc<FileMeta>>>,
 }
 
@@ -83,24 +83,24 @@ impl Version {
         v
     }
 
-    /// L1 及以下：包含用户键 `user` 的那个文件（至多一个）。
+    /// L1 and below: the file that contains the user key `user` (at most one).
     pub fn find_in_level(&self, level: usize, user: &[u8]) -> Option<&Arc<FileMeta>> {
         let files = &self.levels[level];
         let idx = files.partition_point(|f| f.largest_user() < user);
         files.get(idx).filter(|f| f.smallest_user() <= user)
     }
 
-    /// 某一层里与用户键范围 [lo, hi] 相交的文件。
+    /// The files of a level that overlap the user key range [lo, hi].
     pub fn overlapping(&self, level: usize, lo: &[u8], hi: &[u8]) -> Vec<Arc<FileMeta>> {
         self.levels[level].iter().filter(|f| f.overlaps(lo, hi)).cloned().collect()
     }
 
-    /// 比 `level` 更深的层里是否可能存在用户键 `user`。
+    /// Whether a level deeper than `level` may hold the user key `user`.
     pub fn key_may_exist_below(&self, level: usize, user: &[u8]) -> bool {
         (level + 1..NUM_LEVELS).any(|l| self.find_in_level(l, user).is_some())
     }
 
-    /// 应用一次变更，得到新的 Version。
+    /// Applies a change and returns the new Version.
     pub fn apply(&self, edit: &VersionEdit, new_files: &[(usize, Arc<FileMeta>)]) -> Version {
         let mut levels: Vec<Vec<Arc<FileMeta>>> = if edit.clear_all { Version::empty().levels } else { self.levels.clone() };
         for (level, id) in &edit.deleted {
@@ -116,7 +116,7 @@ impl Version {
         Version { levels }
     }
 
-    /// 检查不变量：L1+ 层内文件互不重叠且有序。
+    /// Checks the invariant: from L1 on, the files of a level are sorted and do not overlap.
     pub fn check_invariants(&self) -> std::result::Result<(), String> {
         for (l, files) in self.levels.iter().enumerate().skip(1) {
             for w in files.windows(2) {
@@ -134,7 +134,7 @@ impl Version {
     }
 }
 
-/// 清单里描述一个文件的记录。
+/// The entry of one file in the manifest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileDesc {
     pub level: usize,
@@ -153,16 +153,16 @@ impl FileDesc {
     }
 }
 
-/// 对版本的一次增量修改。
+/// One incremental change of a version.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct VersionEdit {
-    /// 编号小于它的 WAL 已经不再需要。
+    /// WALs with a smaller number are no longer needed.
     pub log_number: Option<u64>,
     pub next_file: Option<u64>,
     pub last_seq: Option<u64>,
-    /// 时钟高水位（Unix 毫秒）：保证重启后时间不倒退、过期的键不会“复活”。
+    /// The highest clock value (Unix ms): after a restart, time does not go back and expired keys do not come back to life.
     pub clock: Option<u64>,
-    /// 先清空所有文件（FLUSHDB 与清单快照使用）。
+    /// Remove all files first (used by FLUSHDB and by a snapshot of the manifest).
     pub clear_all: bool,
     pub deleted: Vec<(usize, u64)>,
     pub added: Vec<FileDesc>,
@@ -253,7 +253,7 @@ impl VersionEdit {
     }
 }
 
-/// 回放清单得到的状态。
+/// The state after replaying a manifest.
 #[derive(Debug, Default)]
 pub struct ManifestState {
     pub files: Vec<FileDesc>,
@@ -265,7 +265,7 @@ pub struct ManifestState {
     pub edits: usize,
 }
 
-/// 读取 CURRENT 指向的清单文件名。目录里没有 CURRENT 时返回 None（新库）。
+/// Reads which manifest CURRENT names. None when the directory has no CURRENT (a new database).
 pub fn read_current(dir: &Path) -> Result<Option<String>> {
     let p = dir.join("CURRENT");
     let raw = match std::fs::read(&p) {
@@ -283,7 +283,7 @@ pub fn read_current(dir: &Path) -> Result<Option<String>> {
     Ok(Some(name.to_string()))
 }
 
-/// 回放清单。清单里只允许最后一条记录写了一半（崩溃时正在追加）；其他异常一律报损坏。
+/// Replays a manifest. Only its last record may be half written (the crash came during the append); anything else unusual is reported as damage.
 pub fn load_manifest(dir: &Path) -> Result<Option<ManifestState>> {
     let name = match read_current(dir)? {
         Some(n) => n,
@@ -297,7 +297,7 @@ pub fn load_manifest(dir: &Path) -> Result<Option<ManifestState>> {
     let bad = |detail: &str| Error::corruption("err.corrupt.manifest", vec![("file", name.clone()), ("detail", detail.to_string())]);
     let mut st = ManifestState { manifest_number: name[9..].parse().unwrap_or(0), ..Default::default() };
     if log.records.is_empty() {
-        // 切换 CURRENT 之前清单必然已经写入了完整快照
+        // before CURRENT was switched, the manifest must have received a full snapshot
         return Err(bad("no records"));
     }
     let mut files: std::collections::BTreeMap<u64, FileDesc> = std::collections::BTreeMap::new();
@@ -340,21 +340,21 @@ pub fn load_manifest(dir: &Path) -> Result<Option<ManifestState>> {
     Ok(Some(st))
 }
 
-/// 清单写入器。
+/// Writes a manifest.
 pub struct Manifest {
     writer: LogWriter,
     pub number: u64,
     path: PathBuf,
-    /// 切换 CURRENT 之后目录 fsync 失败（见 `create`）。
+    /// The fsync of the directory failed after CURRENT was switched (see `create`).
     pub dir_sync_error: Option<Error>,
 }
 
 impl Manifest {
-    /// 新建清单文件并写入一份完整快照，然后把 CURRENT 原子地指向它。
+    /// Creates a manifest file with a full snapshot and then makes CURRENT name it, atomically.
     ///
-    /// 改名（切换 CURRENT）之前的任何失败都会清理干净并返回 Err，磁盘上仍是旧清单。
-    /// 改名成功但目录 fsync 失败时返回 Ok，并把错误放在 `dir_sync_error` 里：
-    /// 此时 CURRENT 已经指向新清单，调用方必须改用新清单（旧清单不能删），并把这个错误当作严重故障处理。
+    /// Any failure before the rename (which switches CURRENT) is cleaned up and returns Err; the disk still has the old manifest.
+    /// When the rename succeeds but the fsync of the directory fails, it returns Ok with the error in `dir_sync_error`:
+    /// CURRENT names the new manifest already, so the caller must use the new one (and keep the old one), and treat the error as a serious fault.
     pub fn create(dir: &Path, number: u64, snapshot: &VersionEdit, faults: Option<Arc<Faults>>) -> Result<Manifest> {
         let path = dir.join(manifest_name(number));
         let current = dir.join("CURRENT");
@@ -365,7 +365,7 @@ impl Manifest {
         let prepared = writer.append(&snapshot.encode()).and_then(|_| writer.sync()).and_then(|_| {
             let mut f = env::WFile::create(&tmp, faults).map_err(|e| Error::io(tmp.display(), e))?;
             f.write_all(format!("{}\n", manifest_name(number)).as_bytes()).and_then(|_| f.sync()).map_err(|e| Error::io(tmp.display(), e))?;
-            // 清单文件本身的目录项先落盘，再切换 CURRENT
+            // the directory entry of the manifest itself reaches the disk first, then CURRENT is switched
             env::sync_dir(dir).map_err(|e| Error::io(dir.display(), e))?;
             std::fs::rename(&tmp, &current).map_err(|e| Error::io(current.display(), e))
         });
@@ -378,7 +378,7 @@ impl Manifest {
         Ok(Manifest { writer, number, path, dir_sync_error })
     }
 
-    /// 追加一条变更并 fsync。返回后变更即持久。
+    /// Appends a change and syncs. It is durable when this returns.
     pub fn append(&mut self, edit: &VersionEdit) -> Result<()> {
         self.writer.append(&edit.encode())?;
         self.writer.sync()
@@ -393,7 +393,7 @@ impl Manifest {
     }
 }
 
-/// 按清单记录打开一个表文件，并核对大小与记录数。
+/// Opens a table file as the manifest describes it, and checks its size and number of records.
 pub fn open_file(dir: &Path, d: &FileDesc, cache: Option<Arc<super::cache::BlockCache>>) -> Result<Arc<FileMeta>> {
     let path = dir.join(sst_name(d.id));
     let table = Table::open(&path, d.id, cache)?;
@@ -432,7 +432,7 @@ mod tests {
         assert_eq!(VersionEdit::decode(&enc), Some(e));
         assert_eq!(VersionEdit::decode(&[]), Some(VersionEdit::default()));
         for cut in 1..enc.len() {
-            // 截断后要么解码失败，要么（恰好在字段边界）得到一个前缀；不能 panic
+            // cut short, it either fails to decode or (exactly between two fields) gives a prefix; it must not panic
             let _ = VersionEdit::decode(&enc[..cut]);
         }
         let mut rng = Rng::new(1);
@@ -440,7 +440,7 @@ mod tests {
             let n = rng.below(80) as usize;
             let _ = VersionEdit::decode(&rng.bytes(n));
         }
-        // 层号越界
+        // a level that does not exist
         let mut bad = vec![TAG_DEL];
         put_varint(&mut bad, 7);
         put_varint(&mut bad, 1);
@@ -459,7 +459,7 @@ mod tests {
         assert_eq!(st.files, vec![desc(1, 4, "d", "f")]);
         assert_eq!((st.log_number, st.next_file, st.last_seq, st.clock, st.manifest_number, st.edits), (9, 11, 80, 123, 1, 3));
 
-        // 删除不存在的文件 = 损坏
+        // deleting a file that does not exist = damage
         m.append(&VersionEdit { deleted: vec![(3, 77)], ..Default::default() }).unwrap();
         assert!(load_manifest(d.path()).unwrap_err().is_corruption());
     }
@@ -473,11 +473,11 @@ mod tests {
         }
         std::fs::write(d.path().join("CURRENT"), "MANIFEST-000042\n").unwrap();
         assert_eq!(read_current(d.path()).unwrap().as_deref(), Some("MANIFEST-000042"));
-        // 回归：文件编号超过 999999 后名字变成 7 位，必须仍然能识别
+        // regression: after 999999 the names have 7 digits and must still be recognised
         std::fs::write(d.path().join("CURRENT"), "MANIFEST-1000000\n").unwrap();
         assert_eq!(read_current(d.path()).unwrap().as_deref(), Some("MANIFEST-1000000"));
         std::fs::write(d.path().join("CURRENT"), "MANIFEST-000042\n").unwrap();
-        // CURRENT 指向不存在的清单
+        // CURRENT names a manifest that does not exist
         assert!(load_manifest(d.path()).unwrap_err().is_corruption());
     }
 
@@ -491,16 +491,16 @@ mod tests {
         let path = m.path().to_path_buf();
         drop(m);
         let full = std::fs::read(&path).unwrap();
-        // 最后一条记录写了一半
+        // the last record is half written
         std::fs::write(&path, &full[..full.len() - 5]).unwrap();
         let st = load_manifest(d.path()).unwrap().unwrap();
         assert_eq!(st.files.len(), 1);
-        // 中间的记录被破坏
+        // a record in the middle is damaged
         let mut m2 = full.clone();
         m2[40] ^= 0x10;
         std::fs::write(&path, &m2).unwrap();
         assert!(load_manifest(d.path()).unwrap_err().is_corruption());
-        // 连快照都没有
+        // not even the snapshot is there
         std::fs::write(&path, &full[..16]).unwrap();
         assert!(load_manifest(d.path()).unwrap_err().is_corruption());
     }

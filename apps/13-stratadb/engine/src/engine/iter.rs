@@ -1,16 +1,16 @@
-//! 内部迭代器：统一接口、多路归并、层内串联、内存表迭代。
+//! Internal iterators: one interface, k-way merge, chaining within a level, iteration over a memtable.
 
 use super::format::{cmp_ikey, pack, split_ikey};
 use super::memtable::MemTable;
 use super::sstable::{Table, TableIter};
-use crate::i18n::Result;
+use crate::error::Result;
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-/// 按内部键顺序产出 (内部键, 已编码的值)。
+/// Yields (internal key, encoded value) in the order of the internal keys.
 pub trait InternalIter: Send {
     fn seek_to_first(&mut self) -> Result<()>;
-    /// 定位到第一条内部键 >= target 的记录。
+    /// Moves to the first record with an internal key >= target.
     fn seek(&mut self, target: &[u8]) -> Result<()>;
     fn valid(&self) -> bool;
     fn key(&self) -> &[u8];
@@ -18,7 +18,7 @@ pub trait InternalIter: Send {
     fn next(&mut self) -> Result<()>;
 }
 
-/// 内存表迭代器：分批拷贝，两批之间不持有锁，所以不会阻塞写入。
+/// Iterates over a memtable: it copies in batches and holds no lock in between, so it does not block writes.
 pub struct MemIter {
     mem: Arc<MemTable>,
     buf: Vec<(Vec<u8>, Vec<u8>)>,
@@ -88,9 +88,9 @@ impl InternalIter for MemIter {
     }
 }
 
-/// 层内迭代器：把一层里互不重叠、已排序的文件首尾相接。
+/// Iterates over a level: its files are sorted and do not overlap, so they are read one after the other.
 pub struct LevelIter {
-    files: Vec<(Vec<u8>, Arc<Table>)>, // (该文件最大的内部键, 表)
+    files: Vec<(Vec<u8>, Arc<Table>)>, // (the largest internal key of the file, table)
     idx: usize,
     cur: Option<TableIter>,
     fill_cache: bool,
@@ -159,8 +159,8 @@ impl InternalIter for LevelIter {
     }
 }
 
-/// 多路归并。来源数量很少（内存表 + L0 文件 + 每层一个），线性找最小值即可。
-/// 内部键全局唯一（序列号唯一），所以不需要处理相等的情况。
+/// K-way merge. There are few sources (memtables, L0 files, one per level), so a linear search for the smallest is enough.
+/// Internal keys are unique (sequence numbers are), so ties need no handling.
 pub struct MergingIter {
     children: Vec<Box<dyn InternalIter>>,
     cur: Option<usize>,
@@ -230,7 +230,7 @@ impl InternalIter for MergingIter {
     }
 }
 
-/// 测试用：基于向量的迭代器。
+/// For tests: an iterator over a Vec.
 pub struct VecIter {
     items: Vec<(Vec<u8>, Vec<u8>)>,
     pos: usize,
@@ -301,7 +301,7 @@ mod tests {
                 m.next().unwrap();
             }
             assert_eq!(got, all, "round {round}");
-            // seek 到随机位置
+            // seek to random positions
             let target = seek_ikey(format!("k{:02}", rng.below(32)).as_bytes(), rng.below(seq + 1));
             m.seek(&target).unwrap();
             let expect = all.iter().find(|(k, _)| cmp_ikey(k, &target) != Ordering::Less);
@@ -323,7 +323,7 @@ mod tests {
         let mut n = 0;
         while it.valid() {
             if n == 300 {
-                // 迭代途中插入：在当前位置之后的新记录可以被看到，之前的不影响顺序
+                // insert while iterating: a new record after the current position may be seen, one before it must not upset the order
                 mem.put(b"k0000a", 5000, encode_value(0, b"late"));
                 mem.put(b"k0999z", 5001, encode_value(0, b"late"));
             }

@@ -1,6 +1,6 @@
-//! 变长整数、定长整数、base64 与十六进制编解码。
+//! Encoding and decoding: varints, fixed-width integers, base64 and hexadecimal.
 
-/// 追加 LEB128 变长整数。
+/// Appends a LEB128 varint.
 pub fn put_varint(out: &mut Vec<u8>, mut v: u64) {
     while v >= 0x80 {
         out.push((v as u8) | 0x80);
@@ -9,13 +9,13 @@ pub fn put_varint(out: &mut Vec<u8>, mut v: u64) {
     out.push(v as u8);
 }
 
-/// 读取变长整数，返回 (值, 消耗的字节数)。越界或超长返回 None。
+/// Reads a varint and returns (value, bytes used). None when it runs past the end or is too long.
 pub fn get_varint(buf: &[u8]) -> Option<(u64, usize)> {
     let mut v = 0u64;
     for (i, &b) in buf.iter().enumerate().take(10) {
         let part = (b & 0x7f) as u64;
         if i == 9 && b > 1 {
-            return None; // 超出 64 位
+            return None; // more than 64 bits
         }
         v |= part << (7 * i);
         if b & 0x80 == 0 {
@@ -25,7 +25,7 @@ pub fn get_varint(buf: &[u8]) -> Option<(u64, usize)> {
     None
 }
 
-/// 顺序读取器：所有读取都做越界检查，损坏的输入只会得到 None。
+/// A sequential reader: every read checks the bounds, so damaged input only ever gives None.
 pub struct Reader<'a> {
     pub buf: &'a [u8],
     pub pos: usize,
@@ -69,7 +69,7 @@ impl<'a> Reader<'a> {
         self.pos += n;
         Some(s)
     }
-    /// 读取“变长长度 + 内容”。
+    /// Reads "varint length + content".
     pub fn len_prefixed(&mut self) -> Option<&'a [u8]> {
         let n = self.varint()?;
         if n > self.remaining() as u64 {
@@ -86,7 +86,7 @@ pub fn put_len_prefixed(out: &mut Vec<u8>, data: &[u8]) {
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/// 标准 base64（带填充）。
+/// Standard base64 (with padding).
 pub fn base64_encode(data: &[u8]) -> String {
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for ch in data.chunks(3) {
@@ -100,11 +100,11 @@ pub fn base64_encode(data: &[u8]) -> String {
     out
 }
 
-/// 解码 base64；同时接受标准字母表与 URL 安全字母表，填充可省略。
+/// Decodes base64; takes the standard and the URL-safe alphabet, and the padding may be left out.
 pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
     let bytes: Vec<u8> = s.bytes().filter(|b| *b != b'=').collect();
     if s.bytes().any(|b| b == b'=') {
-        // 填充只能出现在末尾
+        // padding may only stand at the end
         let first = s.bytes().position(|b| b == b'=')?;
         if !s.as_bytes()[first..].iter().all(|b| *b == b'=') || s.len() - first > 2 {
             return None;
@@ -134,7 +134,7 @@ pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
         }
     }
     if acc != 0 {
-        return None; // 末尾有多余的非零位
+        return None; // surplus bits at the end that are not zero
     }
     Some(out)
 }
@@ -157,12 +157,12 @@ mod tests {
             let mut b = Vec::new();
             put_varint(&mut b, v);
             assert_eq!(get_varint(&b), Some((v, b.len())));
-            // 截断的输入必须失败
+            // input that was cut off must fail
             for cut in 0..b.len() {
                 assert_eq!(get_varint(&b[..cut]), None);
             }
         }
-        // 超过 10 字节 / 溢出 64 位
+        // more than 10 bytes / more than 64 bits
         assert_eq!(get_varint(&[0xff; 11]), None);
         assert_eq!(get_varint(&[0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x02]), None);
     }
@@ -177,7 +177,7 @@ mod tests {
         assert_eq!(r.u32(), Some(7));
         assert!(r.is_empty());
         assert_eq!(r.u8(), None);
-        // 声明长度远超实际：不能 panic，也不能分配
+        // a stated length far beyond the data: neither panic nor allocate
         let mut bad = Vec::new();
         put_varint(&mut bad, u64::MAX);
         assert_eq!(Reader::new(&bad).len_prefixed(), None);

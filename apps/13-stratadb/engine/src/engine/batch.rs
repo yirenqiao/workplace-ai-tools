@@ -1,4 +1,4 @@
-//! 写批次：一组原子生效的写入 / 删除，对应 WAL 里的一条记录。
+//! A write batch: writes and deletes that take effect together. It is one record in the WAL.
 
 use super::format::{KIND_DEL, KIND_PUT};
 use crate::util::codec::{put_len_prefixed, put_varint, Reader};
@@ -28,7 +28,7 @@ impl WriteBatch {
         WriteBatch::default()
     }
 
-    /// `expire` 是过期时间（Unix 毫秒），0 表示永不过期。
+    /// `expire` is the time of expiry (Unix ms); 0 means never.
     pub fn put(&mut self, key: &[u8], value: &[u8], expire: u64) {
         self.bytes += key.len() + value.len() + 24;
         self.ops.push(Op::Put { key: key.to_vec(), value: value.to_vec(), expire });
@@ -51,8 +51,8 @@ impl WriteBatch {
         self.bytes
     }
 
-    /// 编码成 WAL 负载：起始序列号 u64 | 操作数 u32 | 操作…
-    /// 第 i 个操作的序列号是 `seq + i`。
+    /// Encodes the payload for the WAL: first sequence number u64 | number of operations u32 | operations...
+    /// Operation number i has the sequence number `seq + i`.
     pub fn encode(&self, seq: u64) -> Vec<u8> {
         let mut out = Vec::with_capacity(self.bytes + 12);
         out.extend_from_slice(&seq.to_le_bytes());
@@ -74,12 +74,12 @@ impl WriteBatch {
         out
     }
 
-    /// 解码；格式不对返回 None（不会 panic，也不会按声明的长度预分配）。
+    /// Decodes; None when the format is wrong (never panics, and never allocates by the stated length).
     pub fn decode(payload: &[u8]) -> Option<(u64, Vec<Op>)> {
         let mut r = Reader::new(payload);
         let seq = r.u64()?;
         let count = r.u32()? as usize;
-        // 每个操作至少 2 字节，据此拒绝荒谬的计数
+        // every operation takes at least 2 bytes: refuse absurd counts
         if count > r.remaining() / 2 + 1 {
             return None;
         }
@@ -134,13 +134,13 @@ mod tests {
         let mut extra = enc.clone();
         extra.push(0);
         assert!(WriteBatch::decode(&extra).is_none());
-        // 随机垃圾：只要求不 panic
+        // random garbage: it only must not panic
         let mut rng = Rng::new(7);
         for _ in 0..20_000 {
             let n = rng.below(64) as usize;
             let _ = WriteBatch::decode(&rng.bytes(n));
         }
-        // 声明 40 亿个操作
+        // claims 4 billion operations
         let mut huge = 1u64.to_le_bytes().to_vec();
         huge.extend_from_slice(&u32::MAX.to_le_bytes());
         assert!(WriteBatch::decode(&huge).is_none());
