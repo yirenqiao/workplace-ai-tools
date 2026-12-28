@@ -9,20 +9,30 @@ from __future__ import annotations
 import json
 import re
 
+from ai_core.answer import said
 from ai_core.errors import AIError
 
 from .desk import Desk, put
 from .words import Words
 
-_WRITE = """あなたは、データを扱う記事の書き手です。【事実】の文を、読みやすい記事の文に書き直します。
+_WRITE = {"en": """You write for an article about data. Rewrite the sentences under FACTS so that they read well.
+1. Copy numbers, units, periods and names exactly as they stand in the fact. Do not calculate, do not round, do not add a number.
+2. Every sentence says whose number it is and from when (for example "visitors at Harbour Market in June 2025"), even if the sentence before said so. Never turn a rise into a fall.
+3. Give no reason, no opinion and no forecast: they are not in the data. Write "highest", "record", "only" and the like only where the fact has it.
+4. Write one or two sentences for each numbered fact. Keep the numbering: do not add a fact and do not leave one out.
+5. Use plain words and do not exaggerate. Do not repeat the same phrase.
+The heading is one line of about eight words that says only what the facts say.
+Write in {lang}.""",
+          "ja": """あなたは、データを扱う記事の書き手です。【事実】の文を、読みやすい記事の文に書き直します。
 1. 数字、時期、名前は、事実のとおりに写します。計算をしません。新しい数字を書きません。丸めません。
 2. どの文にも、だれの、いつの数字かを書きます（例：「水族館の来場者数は」）。前の文にあるからといって、名前を省きません。増えたか減ったかを変えません。
 3. 理由や原因、感想、予想を書きません。データにないからです。
 4. 事実の番号ごとに、1～2文で書きます。番号を増やしたり、減らしたりしません。
 5. 大げさな言葉を使わず、同じ言い回しをくり返しません。
 見出しは、事実から言えることだけを、25字くらいの1文で書きます。
-答えは{lang}で書きます。"""
-LANG = {"ja": "日本語（だ・である調）", "zh": "中文（简体）", "en": "English"}
+答えは{lang}で書きます。"""}
+_FACTS = {"en": "HEADING: {head}\nFACTS:\n{facts}", "ja": "【見出し】{head}\n【事実】\n{facts}"}
+LANG = {"en": "British English", "ja": "日本語（だ・である調）", "zh": "Simplified Chinese (中文简体)"}
 # letters that exist only in simplified Chinese: small models slip into it in the middle of a Japanese sentence
 _SLIP = re.compile("[从这们为进对应时务发现过还说话给让议设证访问闻题业东车见观规视觉级红约纪细终经结绕统继续维网罗钥银铁错间闭闲远违连迟邮释钟险际陆阳阴阵隐难韩页顶项顺须预领频额风飞饭饮馆驱验鱼鸟龙减]")
 
@@ -43,11 +53,11 @@ class Ask:
             yield {"type": "progress", "at": i, "of": len(chapters), "chapter": c["id"]}
             facts = "\n".join(f"[{k + 1}] {s['text']}" for k, s in enumerate(c["steps"]))
             schema = {"type": "object", "properties": {"head": {"type": "string"}, **{f"s{k + 1}": {"type": "string"} for k in range(len(c["steps"]))}}, "required": ["head", *(f"s{k + 1}" for k in range(len(c["steps"])))]}
-            reply, info = self.core.gateway.text([{"role": "system", "content": _WRITE.replace("{lang}", LANG.get(w.lang, w("language.name")))}, {"role": "user", "content": f"【見出し】{c['head']}\n【事実】\n{facts}"}],
+            reply, info = self.core.gateway.text([{"role": "system", "content": said(_WRITE, w.lang).replace("{lang}", LANG.get(w.lang, w("language.name")))}, {"role": "user", "content": said(_FACTS, w.lang).replace("{head}", c["head"]).replace("{facts}", facts)}],
                                                  "write_story", floor=level, confirmed=confirmed, max_tokens=700, schema=schema, temperature=.3)
             model = info.get("model", "") or model
             try:
-                said = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
+                told = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
             except ValueError as exc:
                 raise AIError("model_error", status="JSON") from exc
             fresh, out = self.desk.row(story), []
@@ -55,7 +65,7 @@ class Ask:
             now = next((x for x in d["chapters"] if x["id"] == c["id"]), None)
             if now is None:
                 continue
-            for key, old, new in [(f"{c['id']}.head", c["head"], said.get("head")), *((f"{c['id']}.{k}", s["text"], said.get(f"s{k + 1}")) for k, s in enumerate(c["steps"]))]:
+            for key, old, new in [(f"{c['id']}.head", c["head"], told.get("head")), *((f"{c['id']}.{k}", s["text"], told.get(f"s{k + 1}")) for k, s in enumerate(c["steps"]))]:
                 part = key.split(".")[1]
                 current = now["head"] if part == "head" else now["steps"][int(part)]["text"]
                 new = " ".join(str(new or "").split())
@@ -84,7 +94,7 @@ class Ask:
         from .desk import why
         if len(new) < (6 if head else 10) or len(new) > 4 * len(old) + 60:
             return ui("drop.length")
-        if w.lang == "ja" and _SLIP.search(new) or "［" in new and "［" not in old:
+        if w.lang == "ja" and _SLIP.search(new) or w.lang == "en" and re.search(r"[\u3040-\u30ff\u3400-\u9fff]", new) or re.search(r"［|\[[a-z ]+\]", new) and not re.search(r"［|\[[a-z ]+\]", old):
             return ui("drop.language")
         got = judge.check(new, c["facts"], c["subject"], "" if head else c["head"])
         bad = next((n for n in got["numbers"] if n["status"] not in ("ok", "skip")), None)
@@ -92,6 +102,9 @@ class Ask:
             return ui("drop.number", n=bad["text"], why=why(bad, ui))
         if got["causes"]:
             return ui("drop.cause", text=new[got["causes"][0]["a"]:got["causes"][0]["b"]])
+        claim = next((m for m in judge.re["claim"].finditer(_flat(new)) if m.group().lower() not in _flat(old).lower()), None)
+        if claim:
+            return ui("drop.claim", text=claim.group())
         had = judge.check(old, c["facts"], c["subject"], "" if head else c["head"])["numbers"]
         if not head:
             have = {round(n["v"], 6) for n in judge.numbers_in(_flat(new), [])}
@@ -99,7 +112,7 @@ class Ask:
             if lost:
                 return ui("drop.lost", n=lost[0])
         named = {k for _a, _b, k in judge.groups_in(_flat(old))} - {k for _a, _b, k in judge.groups_in(_flat(new))}
-        if named and not head:          # 「来場者数は9,123人」 is right only for him who still remembers the heading
+        if named and not head:          # "There were 9,123 visitors" is right only for him who still remembers the heading
             d, g = next(iter(named))
             return ui("drop.name", name=judge.q.dims[d]["groups"][g])
         if turned(judge, old, new):
