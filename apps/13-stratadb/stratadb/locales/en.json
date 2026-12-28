@@ -51,6 +51,7 @@
  "csv.saved": "Saved ({currency}, estimate)",
  "home.hits": "Answered from memory",
  "home.times": "{n} times",
+ "home.times_one": "1 time",
  "home.of": "{p}% of {n} questions",
  "home.waited": "Waiting avoided",
  "home.seconds": "{n} s",

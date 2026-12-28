@@ -39,9 +39,9 @@ async function homePage() {
   return el(".stack", { style: "gap:18px" }, el("p.lead", { style: "margin:0" }, t("home.lead"), " ", d.sample && sample()),
     el("section.panel", el(".hero", el("div", el("h2", t("home.title")), el(".amount", cost(s.amount)), el("p.small.muted", t("home.period", { from: day(s.from), to: day(s.to) }))), chart)),
     formula,
-    el("section.panel", el(".facts", el("div", el("span.small.muted", t("home.hits")), el("b", t("home.times", { n: num(s.hits) })), el("span.small.muted", t("home.of", { n: num(s.asked), p: num(s.asked ? s.hits / s.asked * 100 : 0) }))),
+    el("section.panel", el(".facts", el("div", el("span.small.muted", t("home.hits")), el("b", t(s.hits === 1 ? "home.times_one" : "home.times", { n: num(s.hits) })), el("span.small.muted", t("home.of", { n: num(s.asked), p: num(s.asked ? s.hits / s.asked * 100 : 0) }))),
       el("div", el("span.small.muted", t("home.waited")), el("b", t(s.waited < 90 ? "home.seconds" : "home.minutes", { n: num(s.waited < 90 ? s.waited : s.waited / 60) })), el("span.small.muted", t("home.waited_text"))),
-      el("div", el("span.small.muted", t("home.local")), el("b", t("home.times", { n: num(s.local_hits) })), el("span.small.muted", t("home.local_text"))))),
+      el("div", el("span.small.muted", t("home.local")), el("b", t(s.local_hits === 1 ? "home.times_one" : "home.times", { n: num(s.local_hits) })), el("span.small.muted", t("home.local_text"))))),
     Object.keys(s.unknown).length > 0 && el(".note.warn", t("home.unknown", { models: comma(Object.keys(s.unknown)) }), " ", el("a", { href: "#connect" }, t("home.change"))),
     el("section.panel", el("h2", t("held.title")), el("p.small.muted", { style: "margin-bottom:8px" }, t("held.text")), held.length ? el("ul.held", held.map(heldRow)) : el("p.muted", t("held.none"))),
     el("p.small.muted", t("engine.line", { n: num(d.memory.ok), engine: t(`engine.${d.memory.engine.kind}`) }), spare(d.memory.engine) && ` ${spare(d.memory.engine)}`));
