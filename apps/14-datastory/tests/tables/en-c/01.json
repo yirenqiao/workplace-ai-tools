@@ -1,0 +1,219 @@
+{
+ "file": "01.xlsx",
+ "lang": "en",
+ "sheet": "Sales ledger",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "Pale Ale",
+   "other": null,
+   "measure": "Casks",
+   "period": "2026-03",
+   "direction": "up",
+   "importance": 1,
+   "note": "About 125 casks a month until February 2026, about 247 from March on; the net value moves the same way."
+  },
+  {
+   "type": "overtake",
+   "subject": "Pale Ale",
+   "other": "Best Bitter",
+   "measure": "Casks",
+   "period": "2026-03",
+   "direction": "up",
+   "importance": 1,
+   "note": "Ahead in every month from March 2026."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Golden Ale",
+   "other": null,
+   "measure": "Casks",
+   "period": "2025-08",
+   "direction": "up",
+   "importance": 1,
+   "note": "324 casks instead of about 95; large orders from festivals."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Casks",
+   "period": "2026",
+   "direction": "up",
+   "importance": 2,
+   "note": "January to November 2026 against the same months of 2025; December 2026 only runs to the 11th."
+  },
+  {
+   "type": "opposite",
+   "subject": "Mild",
+   "other": null,
+   "measure": "Casks",
+   "period": "2026",
+   "direction": "down",
+   "importance": 2,
+   "note": "Mild loses about a third while the total grows."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Pale Ale took off in March 2026: 251 casks went out that month, against 120 in February.",
+   "numbers": [
+    {
+     "written": "251",
+     "ok": true
+    },
+    {
+     "written": "120",
+     "ok": true
+    }
+   ],
+   "note": "casks per month"
+  },
+  {
+   "text": "Good news on the Mild: casks sold from January to November 2026 were up 32% on the same months of 2025.",
+   "numbers": [
+    {
+     "written": "32%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'32%' is wrong (direction); it fell; correct: 32% down (610 to 415 casks)"
+  },
+  {
+   "text": "From January to November 2026 the brewery sold 6,936 casks, 11.4% more than in the same eleven months of 2025.",
+   "numbers": [
+    {
+     "written": "6,936",
+     "ok": true
+    },
+    {
+     "written": "11.4%",
+     "ok": true
+    }
+   ],
+   "note": "casks, Jan to Nov"
+  },
+  {
+   "text": "Stout earned us £102,429 net between January and November 2026.",
+   "numbers": [
+    {
+     "written": "£102,429",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'£102,429' is wrong (subject); value given is Golden Ale; correct: £95,391"
+  },
+  {
+   "text": "Golden Ale had one extraordinary month, August 2025, when 324 casks were sold, more than three times the usual number.",
+   "numbers": [
+    {
+     "written": "324",
+     "ok": true
+    }
+   ],
+   "note": "one-off"
+  },
+  {
+   "text": "In April 2026 we sold 262 casks of Pale Ale.",
+   "numbers": [
+    {
+     "written": "262",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'262' is wrong (period); value given is October 2026; correct: 235"
+  },
+  {
+   "text": "Best Bitter hardly moves; it went from 2,075 casks in January to November 2025 to 2,281 in the same months of 2026.",
+   "numbers": [
+    {
+     "written": "2,075",
+     "ok": true
+    },
+    {
+     "written": "2,281",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'2,281' is wrong (value); correct: 2,081"
+  },
+  {
+   "text": "Net sales for October 2026 came out at just over £650,000, the best month since the summer of 2025.",
+   "numbers": [
+    {
+     "written": "£650,000",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'£650,000' is wrong (unit); ten times too high; correct: just over £65,000"
+  },
+  {
+   "text": "In June 2026 the gap was 68 casks: that is how far Pale Ale was ahead of Best Bitter.",
+   "numbers": [
+    {
+     "written": "68",
+     "ok": true
+    }
+   ],
+   "note": "260 less 192"
+  },
+  {
+   "text": "Pubs are what we live on, taking 74% of all casks sold in the first eleven months of 2026.",
+   "numbers": [
+    {
+     "written": "74%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'74%' is wrong (value); correct: 64%"
+  },
+  {
+   "text": "The ledger stops on 11 December 2026, with 219 casks booked for the month so far.",
+   "numbers": [
+    {
+     "written": "219",
+     "ok": true
+    }
+   ],
+   "note": "part month"
+  },
+  {
+   "text": "Festival customers bought 258 casks in August 2025, compared with a mere 20 casks in July.",
+   "numbers": [
+    {
+     "written": "258 casks",
+     "ok": true
+    },
+    {
+     "written": "20 casks",
+     "ok": true
+    }
+   ],
+   "note": "Sold to = Festivals"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Pale Ale took off in March 2026 because it had just won a medal.",
+   "reason": true
+  },
+  {
+   "text": "The huge August for Golden Ale in 2025 was down to the hot weather.",
+   "reason": true
+  },
+  {
+   "text": "Pale Ale overtook Best Bitter in March 2026 and has been in front ever since.",
+   "reason": false
+  },
+  {
+   "text": "The extra casks sold between January and November 2026 are all Pale Ale; the other four beers together sold fewer than a year earlier.",
+   "reason": false
+  }
+ ]
+}

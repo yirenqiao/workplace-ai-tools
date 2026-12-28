@@ -1,0 +1,219 @@
+{
+ "file": "04.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "Fare income (£)",
+   "measure": "Passenger journeys",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "More journeys, less fare income."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Route 5",
+   "other": null,
+   "measure": "Passenger journeys",
+   "period": "FY2024-Q3",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about 96,000 to about 51,000 journeys a quarter."
+  },
+  {
+   "type": "overtake",
+   "subject": "X40",
+   "other": "Route 2",
+   "measure": "Passenger journeys",
+   "period": "FY2025-Q1",
+   "direction": "up",
+   "importance": 1,
+   "note": "Ahead in every quarter from April to June 2025."
+  },
+  {
+   "type": "driver",
+   "subject": "X40",
+   "other": null,
+   "measure": "Passenger journeys",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "The X40 gains more than the network as a whole."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Fare income (£)",
+   "period": null,
+   "direction": "down",
+   "importance": 2,
+   "note": "Q1 2026/27 is 15% below Q1 2022/23."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Fare income grew by 11.0% between 2022/23 and 2025/26.",
+   "numbers": [
+    {
+     "written": "11.0%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'11.0%' is wrong (direction); it fell; correct: 11.0% down"
+  },
+  {
+   "text": "Passengers made 2,406,997 journeys in 2025/26, 4.5% more than three years earlier.",
+   "numbers": [
+    {
+     "written": "2,406,997",
+     "ok": true
+    },
+    {
+     "written": "4.5%",
+     "ok": true
+    }
+   ],
+   "note": "all routes"
+  },
+  {
+   "text": "Route 5 lost more than two fifths of its passengers from one quarter to the next: 93,293 journeys in Q2 2024/25, 53,558 in Q3.",
+   "numbers": [
+    {
+     "written": "93,293",
+     "ok": true
+    },
+    {
+     "written": "53,558",
+     "ok": true
+    }
+   ],
+   "note": "sudden change"
+  },
+  {
+   "text": "The X40 carried 120,232 passengers from April to June 2026.",
+   "numbers": [
+    {
+     "written": "120,232",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'120,232' is wrong (period); value given is April to June 2025; correct: 136,866"
+  },
+  {
+   "text": "Fares on Route 2 brought in £334,664 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£334,664",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'£334,664' is wrong (subject); value given is Route 5; correct: £732,615"
+  },
+  {
+   "text": "Route 1 is still the money-spinner, with fares of £15.2m in 2025/26.",
+   "numbers": [
+    {
+     "written": "£15.2m",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'£15.2m' is wrong (unit); correct: £1.52m"
+  },
+  {
+   "text": "In Q2 2026/27 the X40 was 19,356 journeys ahead of Route 2.",
+   "numbers": [
+    {
+     "written": "19,356",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'19,356' is wrong (value); 135,969 less 106,613; correct: 29,356"
+  },
+  {
+   "text": "The X40 went past Route 2 in the spring of 2025, with 120,232 journeys against 113,444 from April to June.",
+   "numbers": [
+    {
+     "written": "120,232",
+     "ok": true
+    },
+    {
+     "written": "113,444",
+     "ok": true
+    }
+   ],
+   "note": "Q1 2025/26"
+  },
+  {
+   "text": "Route 5 managed an on-time figure of 97.5% in July to September 2026.",
+   "numbers": [
+    {
+     "written": "97.5%",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'97.5%' is wrong (subject); value given is Park and Ride; correct: 85.5%"
+  },
+  {
+   "text": "On average we earned £1.69 per journey in 2025/26; in 2022/23 it was £1.99.",
+   "numbers": [
+    {
+     "written": "£1.69",
+     "ok": true
+    },
+    {
+     "written": "£1.99",
+     "ok": true
+    }
+   ],
+   "note": "Fare income divided by journeys"
+  },
+  {
+   "text": "Route 1 alone carries 38.7% of the network's passengers (2025/26).",
+   "numbers": [
+    {
+     "written": "38.7%",
+     "ok": true
+    }
+   ],
+   "note": "share of journeys"
+  },
+  {
+   "text": "July to September 2026 was the leanest quarter of all for fares, at £962,863.",
+   "numbers": [
+    {
+     "written": "£962,863",
+     "ok": true
+    }
+   ],
+   "note": "lowest of the 18 quarters"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The thinner timetable cost Route 5 its passengers in the autumn of 2024.",
+   "reason": true
+  },
+  {
+   "text": "People ride more but pay less, thanks to the new fare cap.",
+   "reason": true
+  },
+  {
+   "text": "While passenger numbers went up, fare income went down.",
+   "reason": false
+  },
+  {
+   "text": "Following the drop in October to December 2024, Route 5 has stayed at around half of its old level.",
+   "reason": false
+  }
+ ]
+}

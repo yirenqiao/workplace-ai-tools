@@ -1,0 +1,181 @@
+Month,Room or type,Number,Fees taken
+Apr-23,Rose Room,24,"£4,440.00"
+Apr-23,Council Chamber,9,"£2,340.00"
+Apr-23,Walled Garden,3,"£1,020.00"
+Apr-23,Licensed venues,30,"£16,350.00"
+Apr-23,Citizenship,8,£680.00
+May-23,Rose Room,32,"£5,920.00"
+May-23,Council Chamber,11,"£2,860.00"
+May-23,Walled Garden,9,"£3,060.00"
+May-23,Licensed venues,41,"£22,345.00"
+May-23,Citizenship,7,£595.00
+Jun-23,Rose Room,34,"£6,290.00"
+Jun-23,Council Chamber,15,"£3,900.00"
+Jun-23,Walled Garden,13,"£4,420.00"
+Jun-23,Licensed venues,47,"£25,615.00"
+Jun-23,Citizenship,8,£680.00
+Jul-23,Rose Room,36,"£6,660.00"
+Jul-23,Council Chamber,12,"£3,120.00"
+Jul-23,Walled Garden,16,"£5,440.00"
+Jul-23,Licensed venues,48,"£26,160.00"
+Jul-23,Citizenship,10,£850.00
+Aug-23,Rose Room,45,"£8,325.00"
+Aug-23,Council Chamber,16,"£4,160.00"
+Aug-23,Walled Garden,18,"£6,120.00"
+Aug-23,Licensed venues,56,"£30,520.00"
+Aug-23,Citizenship,10,£850.00
+Sep-23,Rose Room,35,"£6,475.00"
+Sep-23,Council Chamber,12,"£3,120.00"
+Sep-23,Walled Garden,11,"£3,740.00"
+Sep-23,Licensed venues,44,"£23,980.00"
+Sep-23,Citizenship,7,£595.00
+Oct-23,Rose Room,22,"£4,070.00"
+Oct-23,Council Chamber,10,"£2,600.00"
+Oct-23,Walled Garden,1,
+Oct-23,Licensed venues,32,"£17,440.00"
+Oct-23,Citizenship,8,£680.00
+Nov-23,Rose Room ,11,"£2,035.00"
+Nov-23,Council Chamber,4,"£1,040.00"
+Nov-23,Walled Garden,0,£0.00
+Nov-23,Licensed venues,14,"£7,630.00"
+Nov-23,Citizenship,9,£765.00
+Dec-23,Rose Room,14,"£2,590.00"
+Dec-23,Council Chamber,7,"£1,820.00"
+Dec-23,Walled Garden,0,£0.00
+Dec-23,Licensed venues,20,"£10,900.00"
+Dec-23,Citizenship,6,£510.00
+Jan-24,Rose Room,11,"£2,035.00"
+Jan-24,Council Chamber,2,£520.00
+Jan-24,Walled Garden,0,£0.00
+Jan-24,Licensed venues,13,"£7,085.00"
+Jan-24,Citizenship,13,"£1,105.00"
+Feb-24,Rose Room,14,"£2,590.00"
+Feb-24,Council Chamber,5,"£1,300.00"
+Feb-24,Walled Garden,0,£0.00
+Feb-24,Licensed venues,18,"£9,810.00"
+Feb-24,Citizenship,8,£680.00
+Mar-24,Rose Room,17,"£3,145.00"
+Mar-24,Council Chamber,8,"£2,080.00"
+Mar-24,Walled Garden,0,£0.00
+Mar-24,Licensed venues,22,"£11,990.00"
+Mar-24,Citizenship,11,£935.00
+Apr-24,Rose Room,23,"£4,485.00"
+Apr-24,Council Chamber,10,"£2,750.00"
+Apr-24,Walled Garden,3,"£1,080.00"
+Apr-24,Licensed venues,27,"£17,280.00"
+Apr-24,Citizenship,9,£792.00
+May-24,Rose Room,31,"£6,045.00"
+May-24,Council Chamber,12,"£3,300.00"
+May-24,Walled Garden,10,"£3,600.00"
+May-24,Licensed venues,37,"£23,680.00"
+May-24,Citizenship,11,£968.00
+Jun-24,Rose Room,34,"£6,630.00"
+Jun-24,Council Chamber,15,"£4,125.00"
+Jun-24,Walled Garden,15,"£5,400.00"
+Jun-24,Licensed venues,40,"£25,600.00"
+Jun-24,Citizenship,12,"£1,056.00"
+Jul-24,Rose Room,36,"£7,020.00"
+Jul-24,Council Chamber,12,"£3,300.00"
+Jul-24,Walled Garden,17,"£6,120.00"
+Jul-24,Licensed venues,44,"£28,160.00"
+Jul-24,Citizenship ,8,£704.00
+Aug-24,Rose Room,45,"£8,775.00"
+Aug-24,Council Chamber,17,"£4,675.00"
+Aug-24,Walled Garden,17,"£6,120.00"
+Aug-24,Licensed venues,50,"£32,000.00"
+Aug-24,Citizenship,10,£880.00
+Sep-24,Rose Room,32,"£6,240.00"
+Sep-24,Council Chamber,12,"£3,300.00"
+Sep-24,Walled Garden,10,"£3,600.00"
+Sep-24,Licensed venues,37,"£23,680.00"
+Sep-24,Citizenship,7,£616.00
+Oct-24,Rose Room,25,"£4,875.00"
+Oct-24,Council Chamber,7,"£1,925.00"
+Oct-24,Walled Garden,3,"£1,080.00"
+Oct-24,Licensed venues,24,"£15,360.00"
+Oct-24,Citizenship,23,"£2,024.00"
+Nov-24,Rose Room,13,"£2,535.00"
+Nov-24,Council Chamber,4,"£1,100.00"
+Nov-24,Walled Garden,0,£0.00
+Nov-24,Licensed venues,13,"£8,320.00"
+Nov-24,Citizenship,23,"£2,024.00"
+Dec-24,Rose Room,13,"£2,535.00"
+Dec-24,Council Chamber,5,"£1,375.00"
+Dec-24,Walled Garden,0,£0.00
+Dec-24,Licensed venues,19,"£12,160.00"
+Dec-24,Citizenship,21,"£1,848.00"
+Jan-25,Rose Room,9,"£1,755.00"
+Jan-25,Council Chamber,2,£550.00
+Jan-25,Walled Garden,0,£0.00
+Jan-25,Licensed venues,12,"£7,680.00"
+Jan-25,Citizenship,22,"£1,936.00"
+Feb-25,Rose Room,14,"£2,730.00"
+Feb-25,Council Chamber,6,"£1,650.00"
+Feb-25,Walled Garden,0,£0.00
+Feb-25,Licensed venues ,18,"£11,520.00"
+Feb-25,Citizenship,21,"£1,848.00"
+Mar-25,Rose Room,17,"£3,315.00"
+Mar-25,Council Chamber,6,"£1,650.00"
+Mar-25,Walled Garden,0,£0.00
+Mar-25,Licensed venues,18,"£11,520.00"
+Mar-25,Citizenship,22,"£1,936.00"
+Apr-25,Rose Room,25,"£5,250.00"
+Apr-25,Council Chamber,9,"£2,655.00"
+Apr-25,Walled Garden,4,"£1,540.00"
+Apr-25,Licensed venues,26,"£20,670.00"
+Apr-25,Citizenship,23,"£2,116.00"
+May-25,Rose Room,32,"£6,720.00"
+May-25,Council Chamber,9,"£2,655.00"
+May-25,Walled Garden,10,"£3,850.00"
+May-25,Licensed venues,32,"£25,440.00"
+May-25,Citizenship,21,"£1,932.00"
+Jun-25,Rose Room,5,"£1,050.00"
+Jun-25,Council Chamber,13,"£3,835.00"
+Jun-25,Walled Garden,15,"£5,775.00"
+Jun-25,Licensed venues,35,"£27,825.00"
+Jun-25,Citizenship,22,"£2,024.00"
+Jul-25,Rose Room,41,"£8,610.00"
+Jul-25,Council Chamber,13,"£3,835.00"
+Jul-25,Walled Garden,15,"£5,775.00"
+Jul-25,Licensed venues,41,"£32,595.00"
+Jul-25,Citizenship,20,"£1,840.00"
+Aug-25,Rose Room,43,"£9,030.00"
+Aug-25,Council Chamber,15,"£4,425.00"
+Aug-25,Walled Garden,18,"£6,930.00"
+Aug-25,Licensed venues,44,"£34,980.00"
+Aug-25,Citizenship,24,"£2,208.00"
+Sep-25,Rose Room,34,"£7,140.00"
+Sep-25,Council Chamber,13,"£3,835.00"
+Sep-25,Walled Garden,10,"£3,850.00"
+Sep-25,Licensed venues,32,"£25,440.00"
+Sep-25,Citizenship,23,"£2,116.00"
+Oct-25,Rose Room,23,"£4,830.00"
+Oct-25,Council Chamber,9,"£2,655.00"
+Oct-25,Walled Garden,2,£770.00
+Oct-25,Licensed venues,22,"£17,490.00"
+Oct-25,Citizenship,23,"£2,116.00"
+Nov-25,Rose Room,15,"£3,150.00"
+Nov-25,Council Chamber,3,£885.00
+Nov-25,Walled Garden,0,£0.00
+Nov-25,Licensed venues,10,"£7,950.00"
+Nov-25,Citizenship,24,"£2,208.00"
+Dec-25,Rose Room,18,"£3,780.00"
+Dec-25,Council Chamber,6,"£1,770.00"
+Dec-25,Walled Garden,0,£0.00
+Dec-25,Licensed venues,16,"£12,720.00"
+Dec-25,Citizenship,22,"£2,024.00"
+Jan-26,Rose Room,8,"£1,680.00"
+Jan-26,Council Chamber,4,"£1,180.00"
+Jan-26,Walled Garden,0,£0.00
+Jan-26,Licensed venues,10,"£7,950.00"
+Jan-26,Citizenship,19,"£1,748.00"
+Feb-26,Rose Room,17,"£3,570.00"
+Feb-26,Council Chamber,6,"£1,770.00"
+Feb-26,Walled Garden,0,£0.00
+Feb-26,Licensed venues,12,"£9,540.00"
+Feb-26,Citizenship,22,"£2,024.00"
+Mar-26,Rose Room,19,"£3,990.00"
+Mar-26,Council Chamber,6,"£1,770.00"
+Mar-26,Walled Garden,0,£0.00
+Mar-26,Licensed venues,17,"£13,515.00"
+Mar-26,Citizenship,22,"£2,024.00"
