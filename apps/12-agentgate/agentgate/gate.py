@@ -286,7 +286,7 @@ class Gate:
         run, before = self.run(r["run"]), [x for x in self.requests(r["run"]) if x["pos"] < r["pos"] and x["status"] == "done"]
         try:
             tool = await self.box.get(r["app"], r["tool"])
-            if tool.claimed == "undo":          # these run only when a person presses 「取り消す」
+            if tool.claimed == "undo":          # these run only when a person presses "Undo"
                 raise AIError("tool_missing")
         except AIError as exc:
             self._end(number, "failed", exc.code)
@@ -309,7 +309,7 @@ class Gate:
 
     async def _ask(self, number: int, tool: Tool, args: dict, run: dict, before: list[dict]) -> None:
         r, standing = self.request(number), self.standing(tool)
-        preview = await self._preview(tool, args, run["lang"])
+        preview = await self._preview(tool, args)
         earlier = [(x["pos"], flow.plain(x["result"])) for x in before]
         origin = {k: flow.origin(v, r["raw"].get(k) if run["kind"] == "ai" else None, run["words"], earlier) for k, v in args.items()} if run["kind"] != "manual" else {k: {"from": "hand", "steps": []} for k in args}
         verdict = self.judge(tool, standing, args, preview, run)
@@ -323,15 +323,15 @@ class Gate:
         elif verdict["do"] == "pass":
             await self._carry_out(number, tool, args, digest, None)
 
-    async def _preview(self, tool: Tool, args: dict, lang: str) -> str | None:
-        """What would be sent, read from the tool itself: 「下書き3を送る」 says nothing about what is in it."""
+    async def _preview(self, tool: Tool, args: dict) -> str | None:
+        """What would be sent, read from the tool itself: "send draft 3" says nothing about what is in it."""
         name = tool.claims.get("preview")
         if not name:
             return None
         look = await self.box.get(tool.app, name)
         if look.claimed != "read" or look.app != OFFICE and self.standing(look)["class"] != "read":
             raise AIError("preview_not_read", tool=name)
-        worked, value = await self.box.call(look, {k: v for k, v in args.items() if k in (look.schema.get("properties") or {})}, lang)
+        worked, value = await self.box.call(look, {k: v for k, v in args.items() if k in (look.schema.get("properties") or {})})
         if not worked:
             raise AIError("preview_failed", tool=name)
         if isinstance(value, dict) and isinstance(value.get("text"), str):
@@ -356,7 +356,7 @@ class Gate:
             if not name.strip():
                 raise AIError("name_missing")
             run, tool = self.run(r["run"]), await self.box.get(r["app"], r["tool"], fresh=True)
-            standing, preview = self.standing(tool), await self._preview(tool, r["args"], run["lang"])
+            standing, preview = self.standing(tool), await self._preview(tool, r["args"])
             verdict, fresh = self.judge(tool, standing, r["args"], preview, run), self.seal(number, tool, r["args"], preview, standing["class"])
             if fresh != digest or fresh != r["digest"]:
                 same_text = preview == r["preview"]
@@ -424,7 +424,7 @@ class Gate:
             raise AIError("not_waiting")
         self.ledger.add("started", number, digest=digest, args_hash=sha(args), stamp=stamp)          # before, not after: a crash must not hide it
         try:
-            worked, value = await self.box.call(tool, args, run["lang"])
+            worked, value = await self.box.call(tool, args)
         except Exception:  # noqa: BLE001 - the connection broke: it may have been carried out or not
             self._set(number, status="unclear", ended=now())
             self.ledger.add("unclear", number)
@@ -460,7 +460,7 @@ class Gate:
         self.ledger.add(status, number, **({"error": error} if error else {}), **data)
 
     async def undo(self, number: int, name: str, pin: str = "") -> dict:
-        """Pressing 「取り消す」 is the stamp for the undoing. Which tool does it was fixed when the tool was reviewed; the result only gives the values."""
+        """Pressing "Undo" is the stamp for the undoing. Which tool does it was fixed when the tool was reviewed; the result only gives the values."""
         r = self.request(number)
         async with self._locks[r["run"]]:
             self.person(pin)
@@ -509,7 +509,7 @@ class Gate:
     def outside_run(self) -> int:
         """All calls from outside share one run until a person closes it: what was read stays known, whatever the client calls itself."""
         found = self._rows("SELECT id FROM runs WHERE kind='outside' AND state='open' ORDER BY id DESC LIMIT 1")
-        return found[0]["id"] if found else self.new_run("outside", "", "ja", "MCP")
+        return found[0]["id"] if found else self.new_run("outside", "", "en", "MCP")
 
     def close_run(self, number: int) -> None:
         self._set(number, "runs", state="closed")

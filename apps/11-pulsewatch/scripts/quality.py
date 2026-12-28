@@ -3,6 +3,7 @@
     python scripts/quality.py [tests/records/a.json tests/records/b.json] [-v]
 
 a: used while the rules were written. b: was looked at only after the rules had stood still; the numbers of that first run are in the README.
+ja/a.json and ja/b.json are the same in Japanese, from the first version of the program.
 """
 from __future__ import annotations
 
@@ -40,6 +41,10 @@ def score(path: str | Path, talk: bool = False) -> dict:
                 total["false_strong"] += found and r["candidates"][0]["level"] == "strong"
             top = next((c for c in o["changes"] if found and c["id"] == order[0]), None)
             alike = [s["id"] for s in cause.similar(failure | {"changed": top["text"] if top else ""}, past, top["kind"] if top else "")]
+            if talk and bool(o["similar_past"]) != bool(set(alike) & set(o["similar_past"])):
+                print("    similar:", o["id"], o["service"], o["symptom"], o["error_text"][:60], "| wanted", o["similar_past"], "shown", alike)
+            elif talk and alike and not o["similar_past"]:
+                print("    similar:", o["id"], "| none wanted, shown", alike)
             if o["similar_past"]:
                 total["similar"] += 1
                 total["similar_found"] += bool(set(alike) & set(o["similar_past"]))

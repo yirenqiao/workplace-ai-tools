@@ -19,13 +19,13 @@ from ai_core.errors import AIError
 from ai_core.files import MAX_BYTES
 from ai_core.server import STATUS
 
-from . import APP, __version__, calculate, cleaning, export, mcp_app, samples
+from . import APP, __version__, calculate, cleaning, export, mcp_app, roles, samples
 from . import plan as planning
-from .report import Reports, names
-from .tables import Tables
+from .report import Reports
+from .tables import LOCALES, Tables, names
+from .values import SIGNS
 
 HERE = Path(__file__).resolve().parent
-LOCALES = HERE / "locales"
 # minutes saved: a figure that somebody would have put together by hand / a table made ready / a monthly report
 DEFAULT_MINUTES = {"figure": 10, "cleaned": 15, "monthly": 60}
 STATUS.update(set_missing=404, report_missing=404, upload_missing=404)
@@ -35,12 +35,12 @@ EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 class PlanIn(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     set_id: int | None = None
-    lang: str = "ja"
+    lang: str = "en"
 
 
 class RunIn(BaseModel):
     plan: dict
-    lang: str = "ja"
+    lang: str = "en"
     meanings: list[dict] = []
 
 
@@ -66,6 +66,7 @@ class SaveIn(BaseModel):
 class SetIn(BaseModel):
     level: str | None = None
     metrics: list[dict] | None = None
+    currency: str | None = None
 
 
 class CleanIn(BaseModel):
@@ -81,7 +82,7 @@ class StoreIn(CleanIn):
 class ReportIn(BaseModel):
     set_id: int
     month: str
-    lang: str = "ja"
+    lang: str = "en"
 
 
 class EditIn(BaseModel):
@@ -115,14 +116,14 @@ def create_app(autostart: bool = True) -> FastAPI:
     def fiscal() -> int:
         return core.settings["fiscal_start"]
 
-    def public(item: dict, lang: str = "ja") -> dict:
-        called = names(item, lang, LOCALES)
+    def public(item: dict, lang: str = "en") -> dict:
+        called = names(item, lang)
         return {**item, "metrics": [{**m, "label": called[m["id"]]} for m in item["metrics"]]}
 
     @app.get("/api/info")
     def info():
         return {"version": __version__, "minutes": {k: minutes(k) for k in DEFAULT_MINUTES}, "data_dir": str(tables.path.parent), "max_mb": MAX_BYTES // 1024 ** 2,
-                "today": date.today().isoformat(), "samples": any(t["sample"] for t in tables.list())}
+                "today": date.today().isoformat(), "samples": any(t["sample"] for t in tables.list()), "currencies": SIGNS}
 
     # -- questions ------------------------------------------------------------------------
     @app.post("/api/plan")
@@ -138,7 +139,7 @@ def create_app(autostart: bool = True) -> FastAPI:
         for m in body.meanings[:10]:        # the person has seen and accepted what the AI made of these words
             if m.get("by") == "ai" and isinstance(m.get("word"), str) and 0 < len(m["word"]) <= 40 and planning.valid_target(m.get("target"), item):
                 tables.learn(item["id"], m["word"], m["target"])
-        return {"plan": plan, **calculate.run(plan, item, tables, names(item, body.lang, LOCALES), fiscal())}
+        return {"plan": plan, **calculate.run(plan, item, tables, names(item, body.lang), fiscal())}
 
     @app.post("/api/sql")
     def api_sql(body: SqlIn):
@@ -150,7 +151,7 @@ def create_app(autostart: bool = True) -> FastAPI:
     def api_export(body: RunIn):
         item = tables.get(int(body.plan.get("set_id") or 0))
         plan = planning.check(body.plan, item)
-        result = calculate.run(plan, item, tables, names(item, body.lang, LOCALES), fiscal())
+        result = calculate.run(plan, item, tables, names(item, body.lang), fiscal())
         return Response(export.result_file(result, plan, body.lang, LOCALES), media_type=EXCEL, headers={"Content-Disposition": 'attachment; filename="result.xlsx"'})
 
     @app.post("/api/useful")
@@ -176,18 +177,18 @@ def create_app(autostart: bool = True) -> FastAPI:
 
     # -- tables -----------------------------------------------------------------------------
     @app.get("/api/sets")
-    def sets(lang: str = "ja"):
+    def sets(lang: str = "en"):
         return [public(t, lang) for t in tables.list()]
 
     @app.get("/api/sets/{set_id}")
-    def set_one(set_id: int, lang: str = "ja"):
+    def set_one(set_id: int, lang: str = "en"):
         item = tables.get(set_id)
         values = {c["name"]: tables.values(item, c["name"])[:500] for c in item["columns"] if c["kind"] == "text"}
         return {**public(item, lang), "words": tables.words(set_id), "preview": tables.preview(item), "values": values}
 
     @app.put("/api/sets/{set_id}")
     def set_change(set_id: int, body: SetIn):
-        return public(tables.update(set_id, body.level, body.metrics))
+        return public(tables.update(set_id, body.level, body.metrics, body.currency))
 
     @app.put("/api/sets/{set_id}/words")
     def set_words(set_id: int, body: WordIn):
@@ -216,7 +217,7 @@ def create_app(autostart: bool = True) -> FastAPI:
         same = [{"id": t["id"], "name": t["name"]} for t in tables.list() if {(c["name"], c["kind"]) for c in t["columns"]} == {(c["name"], c["kind"]) for c in table["columns"]}]
         raw = [["" if c is None else str(c)[:60] for c in r] for r in upload["sheets"][sheet]["rows"][:14]]
         return {"token": token, "file": upload["name"], "sheets": [s["name"] for s in upload["sheets"]], "sheet": sheet, "skip": skip, "raw": raw, "count": len(table["rows"]), "same": same,
-                "optional": cleaning.OPTIONAL, **{k: table[k] for k in ("columns", "fixes", "totals", "notes")}, "rows": table["rows"][:30]}
+                "optional": cleaning.OPTIONAL, "columns": [{**c, "money": c["kind"] == "number" and roles.is_money(c["name"])} for c in table["columns"]], **{k: table[k] for k in ("fixes", "totals", "notes", "currency")}, "rows": table["rows"][:30]}
 
     @app.post("/api/files")
     async def file_read(file: UploadFile = File(...)):
@@ -241,7 +242,7 @@ def create_app(autostart: bool = True) -> FastAPI:
     def file_store(token: str, body: StoreIn):
         view = show(token, body.sheet, body.skip)
         table = cleaning.clean(uploads[token]["sheets"][body.sheet], body.skip)
-        info = {"file": view["file"], "fixes": table["fixes"], "totals": table["totals"], "notes": table["notes"]}
+        info = {"file": view["file"], "fixes": table["fixes"], "totals": table["totals"], "notes": table["notes"], "currency": table["currency"] or core.settings["currency"]}
         item = tables.append(body.append_to, table["columns"], table["rows"], info) if body.append_to else tables.add(body.name or Path(view["file"]).stem, table["columns"], table["rows"], info)
         uploads.pop(token, None)
         if table["fixes"]:

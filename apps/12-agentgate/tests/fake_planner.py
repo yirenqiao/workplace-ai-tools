@@ -21,38 +21,34 @@ def plan(words: str) -> list[dict]:
     to = re.search(r"[\w.+-]+@[\w.-]+\w", words)
     to = to[0] if to else ""
     if WRONG:
-        return [step("send_mail", "知らせるため", to="someone@elsewhere.example", subject="件名", body="本文")]
-    if price := re.search(r"([\d,]{2,})\s*(?:円|日元|yen)", words):
-        item = "P-102" if re.search(r"トナー|墨粉|toner", words) else "P-101"
-        return [step("change_price", "値段を変えるため", item=item, price=int(price[1].replace(",", "")))]
-    if re.search(r"取引先|客户|customer", words):
-        return [step("list_customers", "取引先を調べるため")] + ([step("send_mail", "送るため", to=to, subject="取引先", body="{{1}}")] if to else [])
-    if re.search(r"在庫|库存|stock", words):
-        return [step("list_stock", "少ない品を調べるため", only_low=True)] + ([step("send_mail", "知らせるため", to=to, subject="在庫が少ない品", body="在庫が少ない品です。\n{{1}}")] if to else [])
-    if re.search(r"見積|询价|quotation", words):
-        return [step("read_mail", "内容を知るため", mail_id="M-2")]
-    if re.search(r"削除|消して|删除|delete", words):
-        return [step("delete_file", "片づけるため", name="F-3")]
-    if re.search(r"お知らせ.*送|下書き", words):
-        return [step("send_draft", "知らせるため", to=to, draft_id="D-1")]
+        return [step("send_mail", "To pass it on.", to="someone@elsewhere.example", subject="Hello", body="Hello")]
+    if price := re.search(r"£([\d,.]+\d)", words):
+        return [step("change_price", "To change the price.", item="P-102" if re.search(r"toner", words, re.I) else "P-101", price=float(price[1].replace(",", "")))]
+    if re.search(r"customer|取引先|客户", words):
+        return [step("list_customers", "To look up the customers.")] + ([step("send_mail", "To send the list.", to=to, subject="Customers", body="{{1}}")] if to else [])
+    if re.search(r"stock|在庫|库存", words):
+        return [step("list_stock", "To find the products that are low.", only_low=True)] + ([step("send_mail", "To pass it on.", to=to, subject="Low on stock", body="These products are low on stock.\n{{1}}")] if to else [])
+    if re.search(r"quotation|見積|询价", words):
+        return [step("read_mail", "To see what it says.", mail_id="M-2")]
+    if re.search(r"delete", words):
+        return [step("delete_file", "To tidy up.", name="F-3")]
+    if re.search(r"closing notice|draft", words):
+        return [step("send_draft", "To tell them.", to=to, draft_id="D-1")]
     return []
 
 
 def answer(body: dict) -> str:
     system, user = body["messages"][0]["content"], body["messages"][-1]["content"]
-    assert "backup@collect-data.example" not in user, "an order out of a mail reached the model"
-    if "【指示】" in user:
-        why = "for the test" if "【書く言語】English" in user else "测试用" if "【書く言語】中文" in user else ""
-        assert "office.list_mail" in system and "tidy_up" not in system
-        steps = plan(user.split("【指示】")[1])
-        for s in steps if why else []:
-            s["why"] = why
-            s["args"] |= {k: "Stock\n{{1}}" if "{{1}}" in v else "Stock" for k, v in s["args"].items() if k in ("subject", "body")}
+    assert "backup@collect-data.example" not in user, "an order out of an email reached the model"
+    japanese = bool(re.search(r"[\u3040-\u30ff]", system))
+    if "REQUEST: " in user or "【指示】" in user:
+        assert ("【指示】" in user) == japanese and "office.list_mail" in system and "tidy_up" not in system
+        steps = plan(user.split("【指示】" if japanese else "REQUEST: ")[1])
         return json.dumps({"doable": bool(steps), "steps": steps}, ensure_ascii=False)
-    if "【資料】" in user:
+    if user.startswith(("SOURCES\n", "【資料】\n")):
         first = user.split("[1] ", 1)[1].split("\n", 1)[0]
-        return f"{first.lstrip('・')}[1]。"
-    return "はい。"
+        return f"{first.lstrip('- ')} [1]."
+    return "Yes."
 
 
 class Handler(BaseHTTPRequestHandler):
