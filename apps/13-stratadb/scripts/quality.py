@@ -19,7 +19,8 @@ sys.path.insert(0, str(ROOT))
 from stratadb import match, memory  # noqa: E402
 
 # "day" = when the questions are asked; "least" = how many rewordings the rules recognise today, so that a change that loses some is noticed
-SETS = {"en_a": {"day": dt.date(2026, 12, 14), "least": {"en": 58}}, "en_b": {"day": dt.date(2026, 12, 14), "least": {"en": 48}}, "a": {"day": dt.date(2026, 12, 1), "least": {"en": 56, "ja": 69, "zh": 19}},
+SETS = {"en_a": {"day": dt.date(2026, 12, 14), "least": {"en": 58}}, "en_b": {"day": dt.date(2026, 12, 14), "least": {"en": 48}}, "en_c": {"day": dt.date(2026, 12, 14), "least": {"en": 0}},
+        "a": {"day": dt.date(2026, 12, 1), "least": {"en": 56, "ja": 69, "zh": 19}},
         "b": {"day": dt.date(2026, 12, 1), "least": {"en": 41, "ja": 25, "zh": 10}}, "c": {"day": dt.date(2026, 12, 1), "least": {"en": 38, "ja": 60, "zh": 20}}}
 
 
