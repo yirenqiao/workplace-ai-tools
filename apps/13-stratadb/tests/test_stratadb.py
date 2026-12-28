@@ -474,6 +474,13 @@ def test_new_answers_are_remembered_only_when_the_check_is_fine(client, monkeypa
     assert not any(x["type"] == "remembered" for x in e)
 
 
+def test_the_model_is_told_the_date_when_the_question_needs_it():
+    now = datetime(2026, 12, 28, 9, 0)
+    assert [ask.dated(q, "en", now) for q in ("When is the stocktake?", "What is the latest price list?", "When is the cut-off this month?", "Is the office open tomorrow?")] == \
+        ["When is the stocktake?", "What is the latest price list?", "When is the cut-off this month? (It is December 2026 now.)", "Is the office open tomorrow? (Today is 28 December 2026.)"]
+    assert ask.dated("今月の締め日はいつですか", "ja", now).endswith("（今月は2026年12月です。）") and ask.dated("明天上班吗", "zh", now).endswith("（今天是2026年12月28日。）")
+
+
 def test_changing_a_text_takes_its_answers_out_of_use(client):
     d = next(x for x in client.get("/api/docs").json()["rows"] if x["title"] == "Travel and Expenses Policy")
     assert client.put(f"/api/docs/{d['id']}", json={"title": d["title"], "text": d["text"], "readers": "all"}).json()["outdated"] == 0
