@@ -43,6 +43,8 @@ Full run on 28 December 2026 on GitHub's Linux machines: **3,267 passed, 0 faile
 | InvoiceLantern | 304 | | ChartLantern | 297 |
 | AnswerLantern | 123 | | **Total** | **3,267** |
 
+The same day on real Windows (GitHub Actions, all tests except those in the browser): **3,175 passed, 0 failed**, and all 74 tests of the storage engine.
+
 A few tests are skipped where something is missing, for example a real Windows or the Rust engine.
 
 ## Defects that the tests found
