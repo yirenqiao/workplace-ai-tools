@@ -128,7 +128,7 @@ def support(sentence: str, source: str, question: str = "") -> float:
 # ---- the same for English. The words are compared by their stems, and paraphrases are freer, so the limit is lower.
 SUPPORTED_EN = 0.5
 _GENERIC_EN = frozenset(words_en.stem(w) for w in "source document text section clause paragraph policy guide rule case need needed required require must according state stated say says answer question "
-                        "information detail details following first second then next also however both different differ depend include including make take use using within less than at least most only per each".split())
+                        "information detail details following first second then next also however both different differ disagree contradict conflict specific amount depend include including make take use using within less than at least most only per each".split())
 _EXEMPT_EN = re.compile(r"\b(?:(?:do|does|did|is|are|will)(?: not|n't) (?:need|have to|required?|necessary|be needed)|needn't|need not|no (?:need|approval|permission|receipt|form)\b[^.]{0,30}|not (?:required|necessary|needed)|without (?:any )?(?:approval|permission|asking|a receipt|receipts)|exempt|optional)\b", re.I)
 _NO_EN = re.compile(r"\b(?:cannot|can't|can not|may not|must not|mustn't|not (?:allowed|permitted|possible|paid|covered|reimbursed|accepted|eligible)|prohibited|forbidden|never)\b", re.I)
 _LIMIT_EN = re.compile(r"\b(?:not?|never|cannot|only|prohibited|forbidden|except|unless|other than|up to|at most|maximum|limit(?:ed)?|within|before|until|at least|minimum|no later|more than|less than|over|under)\b|n't\b", re.I)
