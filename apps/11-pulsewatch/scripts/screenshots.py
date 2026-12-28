@@ -1,7 +1,7 @@
-"""Takes the pictures of the manual from a running PulseWatch AI, in every language. The shop is really broken for them.
+"""Takes the pictures of the manual from a running PulseWatch AI, in English or in the languages named. The shop is really broken for them.
 
     python -m pulsewatch --no-browser      (with the sample, nothing recorded yet)
-    python scripts/screenshots.py [http://127.0.0.1:8775/] [ja zh en]
+    python scripts/screenshots.py [http://127.0.0.1:8775/] [en ja zh]
 """
 import json
 import os
@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8775/"
 OUT = Path(__file__).resolve().parents[1] / "docs/img"
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
+LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-GB"}
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -37,7 +37,7 @@ iid = broken()["id"]
 
 with sync_playwright() as p:
     def pictures(shots):
-        for lang in sys.argv[2:] or LOCALES:
+        for lang in sys.argv[2:] or ["en"]:
             (OUT / lang).mkdir(parents=True, exist_ok=True)
             browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=[f"--lang={LOCALES[lang]}"], env=dict(os.environ, LANGUAGE=LOCALES[lang].replace("-", "_")))
             page = browser.new_page(viewport={"width": 1280, "height": 800}, device_scale_factor=1.5, locale=LOCALES[lang])
@@ -57,5 +57,5 @@ with sync_playwright() as p:
     while broken():
         time.sleep(.5)
     time.sleep(1)
-    ask(f"api/incidents/{iid}", {"facts": {"affect": "お客様が、ご注文できませんでした。", "fix": "古いログを別の場所へ移し、空きを作った。"}}, "PUT")
+    ask(f"api/incidents/{iid}", {"facts": {"affect": "Customers could not place orders. Aisha took 14 orders by telephone.", "fix": "Moved the old logs to files01 to make room."}}, "PUT")
     pictures([("report", f"paper/{iid}-inner", "ul.checks", "textarea"), ("changes", "changes", "tbody tr", "tbody")])

@@ -204,8 +204,8 @@ class Shop:
             return "stock API: connection refused"
         finally:
             c.close()
-        if self.version == "2.4.1" and "tax_table" not in s:          # the new version needs a setting that nobody has made
-            return "KeyError: 'tax_table' (order.py, version 2.4.1)"
+        if self.version == "2.4.1" and "vat_table" not in s:          # the new version needs a setting that nobody has made
+            return "KeyError: 'vat_table' (order.py, version 2.4.1)"
         return self.log("GET /order 200")
 
     def log(self, line: str, size: int = 0) -> str:
@@ -238,7 +238,7 @@ class Shop:
     def _certificate(self, seconds: float) -> None:
         """A new certificate for the web server that ends after so many seconds."""
         key, now = ec.generate_private_key(ec.SECP256R1()), dt.datetime.now(dt.timezone.utc)
-        c = (x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "shop.example")])).issuer_name(self._ca_name).public_key(key.public_key())
+        c = (x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "shop.brackenmoor.example")])).issuer_name(self._ca_name).public_key(key.public_key())
              .serial_number(x509.random_serial_number()).not_valid_before(now - dt.timedelta(days=1)).not_valid_after(now + dt.timedelta(seconds=seconds))
              .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]), False).add_extension(x509.BasicConstraints(False, None), True)
              .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(self._ca_key.public_key()), False).sign(self._ca_key, hashes.SHA256()))
@@ -290,9 +290,9 @@ class Shop:
             self._bytes = int(DISK * .62)
         for name in ("db", "stock"):
             self._up(name)
-        want = {"db_port": self.ports["db"], "workers": 4, "mail_from": "order@shop.example", "banner": "winter", "db_password": "demo-only", "tax_table": None}
+        want = {"db_port": self.ports["db"], "workers": 4, "mail_from": "orders@brackenmoor.example", "banner": "winter", "db_password": "demo-only", "vat_table": None}
         have = self.settings()
-        if any(have.get(k) != v for k, v in want.items() if k != "tax_table"):
+        if any(have.get(k) != v for k, v in want.items() if k != "vat_table"):
             self._write(**want)
         if not hasattr(self, "context") or self._ends < time.time() + 86400:
             self._ends = time.time() + 90 * 86400
@@ -343,7 +343,7 @@ class Shop:
             "config": [(0, lambda: set_version("2.4.0-1")), (5, lambda: self._write(db_port=self.ports["db"] + 1000))],
             "cert": [(0, ending), (4, lambda: self._write(banner="spring"))],
             "disk": [(0, lambda: fill(.83)), (4, lambda: fill(.92)), (3, lambda: set_version("2.4.0-1")), (3, lambda: fill(1.0)), (0, lambda: self.log("x", DISK))],
-            "traffic": [(0, lambda: self._write(mail_from="info@shop.example")), (5, crowd)],
+            "traffic": [(0, lambda: self._write(mail_from="sales@brackenmoor.example")), (5, crowd)],
             "partner": [(0, lambda: self._down("stock"))],
             "stop": [(0, lambda: self._down("web"))],
             "slow": [(0, lambda: setattr(self, "drag", 1.6))],
