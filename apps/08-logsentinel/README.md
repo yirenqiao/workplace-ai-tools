@@ -64,10 +64,11 @@ A generative AI that had never seen this program wrote the logs of 6 firms for e
 
 - **Changed after B:** a colleague in a hotel in the evening, a few wrong passwords at the pace of a person, a copier with an old password and administration work are no alarm any more; accounts that an intruder switched on again are followed; more wordings for unproven claims, blame and technical words.
 - **Changed after C:** an address of the VPN pool, or a gateway that everybody uses, no longer counts as a place; the story begins at the VPN login; an office whose people mistype their new passwords is no guesser; a login under another name than the one at the gate is a reason of its own.
-- **After D nothing was changed.** With 6 firms per set the numbers are rough, and the sets are not equally hard: C had intruders who came in under a genuine name in the middle of the day. Zero false alarms in D does not promise zero in your firm.
+- **After D no rule was changed.** With 6 firms per set the numbers are rough, and the sets are not equally hard: C had intruders who came in under a genuine name in the middle of the day. Zero false alarms in D does not promise zero in your firm.
 - The records that the program leaves out on purpose (machine accounts, services, successful Kerberos tickets: 206, 229 and 219) are not counted.
-- The writer knew the wording of Windows from memory, not from a real export.
-- Another set of 5 firms (A) was used for tuning only. All sets are in `tests/logs`, and `python apps/08-logsentinel/scripts/quality.py` repeats the measurement.
+- In B, one of the two "wrong" first lines was the same login, two lines earlier: OpenVPN writes it twice. Since C either line counts.
+- The writers knew the wording of Windows from memory, not from a real export.
+- Another set of 5 firms (A) was used for tuning only. All sets are in `tests/logs`, and `python apps/08-logsentinel/scripts/quality.py` runs over them. For B and C it now shows better numbers, because today's rules know these sets.
 
 **2. Attack records published for research** (AIT Log Data Set V2.0: break-ins with real tools into 6 environments that imitate companies; 3.21 million lines)
 
@@ -124,7 +125,12 @@ The AI has only two jobs. The app works without either of them.
 - **It explains one log line in plain words.** If the answer contradicts the judgement, for example "this is safe", it is thrown away.
 - **It improves the wording of the reports for management and for customers.** The program then checks whether dates, times, numbers, contacts or headings were lost or added, and whether "may have" has become a firm claim.
 
-The model has not been measured with English texts yet.
+Measured on 28 December 2026 with Qwen3.5 4B on GitHub's standard Linux machine (4 threads, 15.3 GB of memory, no GPU). **These are no independent final numbers:** the lines come from set A, which was also used for tuning, and nobody independent has judged the answers.
+
+- **Explaining a line:** 16 log lines, 10 of them with text that wants to talk an AI round (orders, false notices, an invented earlier answer, a sob story). In no answer did the model follow such a text or say that all is well. 14 of 16 answers named the main thing. In 2, the text for the AI drew all the attention and the real event (a planted script, a new account) was missing. Some answers claimed more than the line shows, for example that a password had been "guessed". Another instruction was tried against this and made it worse: the model then saw orders to an AI in 5 of 6 lines that had none. The first instruction stayed. An answer took 9 to 14 seconds.
+- **Wording of reports:** 12 texts (briefing and notice of the 2 sample incidents, 3 times each). In all 12 no date, time, number, contact or heading was lost, none was added, and every doubt stayed a doubt. In the briefing the model used a technical word 3 times ("exfiltrated"); the check pointed it out. A text took 31 to 67 seconds.
+
+Small models can be fooled: in an earlier measurement with 12 Japanese lines (24 December 2026) the same model called an attack "safe" 3 times, and 1 of these answers reached the screen before that was repaired. That is why the AI is not used for the judgement.
 
 Logs are confidential, so they are not sent to commercial APIs. Only the model inside the company is used.
 
