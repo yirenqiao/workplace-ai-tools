@@ -6,12 +6,11 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
 from ai_core.textindex import tokenize
-from ai_core.verify import support
 
-from .desk import Desk
+from .desk import Desk, shared
 
 ALIKE = 0.24
-COVERED = 0.7       # share of the words of a reply that a manual contains
+COVERED = 0.8       # share of the words of a reply that a manual contains
 REVIEW_DAYS = 180
 
 
@@ -56,7 +55,7 @@ def report(desk: Desk, minutes_per_ticket: float) -> dict:
         weeks[i]["urgent" if t["urgent"] else "self" if t["status"] == "self" else "staff"] += 1
 
     recent = [t for t in tickets if t["created"] >= (today - timedelta(days=90)).isoformat() and t["answer"] and not t["manual_id"] and not t["urgent"]]
-    manuals = [f"{m['title']}\n{desk.manual(m['id'])['body']}" for m in desk.manuals() if m["state"] == "public"]
+    manuals = desk.published()
     uncovered = [t for t in recent if not _has_manual(t, manuals)]
     repeated = []
     for g in sorted(groups(uncovered, tickets), key=len, reverse=True):
@@ -79,4 +78,4 @@ def report(desk: Desk, minutes_per_ticket: float) -> dict:
 
 def _has_manual(ticket: dict, manuals: list[str]) -> bool:
     """Answered by hand, but the manuals say (nearly) the same by now."""
-    return any(support(ticket["answer"], text) >= COVERED for text in manuals)
+    return any(shared(ticket["answer"], text) >= COVERED for text in manuals)
