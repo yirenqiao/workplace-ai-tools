@@ -138,7 +138,7 @@ def _times(text: str, today: date, fiscal: int) -> tuple[list[str], str]:
     def before(m) -> str:
         word = (m[1] or "").lower()
         word = {"till": "until", "by": "until", "up to": "until", "through": "until", "to": "until", "-": "until", "and": "and"}.get(word, word)
-        if m[1] and m[1].lower() == "to" and not re.search(r"\bfrom\b", text, re.I):
+        if m[1] and m[1].lower() == "to" and re.search(r"\b(?:carry|move|postpone|change|roll|transfer|reschedule|shift|put)", text, re.I) and not re.search(r"\bfrom\b", text, re.I):
             word = ""
         for i in re.findall(r"\x01(\d+)\x01", m[2]):
             marked[int(i)] = f"{word} {found[int(i)]}".strip() if word in ("until", "since", "before", "after", "from") else found[int(i)]
@@ -264,15 +264,16 @@ def _asked(text: str) -> tuple[str, set[str], str]:
     elif re.match(r"(?:if|when) .*[,.]? (?:what|who|where|how)\b", text):
         text = re.sub(r"^(?:if|when) ", "", text)
     kinds: list[str] = []
-    modal = set()
+    modal = ""
+    must, can = (next((m.start() for p, k, _ in _KINDS if k == kind and (m := p.search(text))), 9999) for kind in ("must", "can"))
+    if min(must, can) < 9999:          # the first one counts: "how many days may I be ill before I need a note"
+        modal = "must" if must < can else "can"
     for pattern, kind, put in _KINDS:
         m = pattern.search(text)
         if not m:
             continue
         k = kind(m) if callable(kind) else kind
-        if k in ("must", "can"):
-            modal.add(k)
-        elif k == "howmuch?":
+        if k == "howmuch?":
             if kinds and kinds != ["what"]:
                 continue
             k = "howmuch"
@@ -285,7 +286,9 @@ def _asked(text: str) -> tuple[str, set[str], str]:
         main = [k for k in main if k not in ("who", "when", "where")]
     if task:
         main = ["do"]
-    return text, set(main or kinds or (["yesno"] if closed else [])), "must" if "must" in modal else "can" if modal else ""
+    elif first and first.group().endswith("where"):
+        main = ["where"]
+    return text, set(main or kinds or (["yesno"] if closed else [])), modal
 
 
 # ---------------------------------------------------------------- taking a question apart
@@ -339,7 +342,8 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
     text = " " + re.sub(r"(?<=[a-z])/(?=[a-z])", " ", text.lower()) + " "
     helped = re.search(r"\b(?:do|does|is|are|am|be|been|has|have|had|can|could|may|must|should|will|would|need|needs)\b", text)
     past = bool(re.search(r"\b(?:did|was|were)\b", text) or not helped and re.search(r"\b(?:who|which|what|how many)\b(?: \w+){0,3}? (?:\w{2,}(?<!e)(?<!spe)ed|sold|sent|bought|paid|went|took|got|gave|made|left|came|spent|ran|won|lost|wrote)\b", text))
-    present = bool(re.search(r"\b(?:do|does|is|are|am)\b", text))
+    early = re.match(r" (?:\w+ ){0,3}(?:did|was|were)\b", text)
+    present = bool(re.search(r"\b(?:does|is|are|am)\b|\bdo (?:i|we|you|they|the|our|my|\w+s)\b", text))
     whose = {(m[2], m[1]) for m in re.finditer(r"\b(my|our) (\w+)", text)} | {(m[2], "mr" if m[1] == "mr" else "ms") for m in re.finditer(r"\b(mr|mrs|ms|miss)\.? (\w+)", text)}
     if re.search(r"\b(?:do|does|did|will|can|must|should|is) (?:the |our |my )?(?:company|firm|employer|business)\b", text):          # "how much does the company pay" and "how much do I pay"
         actor = "company"
@@ -350,8 +354,8 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
     text = re.sub(r"\b(?:currently|right now|at the moment|at present|presently|as of now|nowadays|now|current)\b|(?:(?<=if)|(?<=when)) (?:someone|somebody|a person)\b", " ", text)
     text = re.sub(r"(?<=[a-z])-(?=[a-z])", " ", re.sub(r"\be-(?=[a-z])", "e", text))
     text = re.sub(r"\b(to|for|from|with|by) (?:someone|somebody|a person)\b", r"\1 other person", text)
-    if not subject:          # "may visitors bring their own"; but "how do I reset their password" is about somebody else
-        text = re.sub(r"\btheir\b", " ", text)
+    # "may visitors bring their own": they were named before. "How do I reset their password" is about somebody else
+    text = re.sub(r"\b(?:they|them|their)\b", lambda m: " " if any(concept(w) in _ACTORS for w in re.findall(r"[a-z]+", text[:m.start()])) else "they", text)
     hidden = {}          # what the question itself says where a rule put another word
     for pattern, put in SAME:
         def shown(m, put=put):
@@ -443,7 +447,7 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
     kinds, modal, words = _settle(kinds, modal, words, needs)
     show = {w: show.get(w, w) for w in words}
     return {"lang": "en", "times": when + ([f"now {today}"] if now else []), "day": today, "numbers": sorted(x["n"] for x in numbers), "order": [x["n"] for x in numbers], "marks": sorted(f"{x['mark']} {x['n']}" for x in numbers if x["mark"]), "beside": beside, "counts": counts, "quotes": quotes, "whole": whole,
-            "negation": negation % 2, "denied": denied, "kinds": kinds, "modal": modal, "words": words, "show": show, "light": light, "roles": roles, "pairs": pairs, "names": names, "actor": actor, "whose": whose, "of": of, "near": near, "tail": tail[1] if tail else "", "counted": counted, "tense": "past" if past and not present else "perfect" if not past and re.search(r"\b(?:has|have) (?!to\b)", text) else ""}
+            "negation": negation % 2, "denied": denied, "kinds": kinds, "modal": modal, "words": words, "show": show, "light": light, "roles": roles, "pairs": pairs, "names": names, "actor": actor, "whose": whose, "of": of, "near": near, "tail": tail[1] if tail else "", "counted": counted, "tense": "past" if past and (early or not present) else "perfect" if not past and re.search(r"\b(?:has|have) (?!to\b)", text) else ""}
 
 
 def _settle(kinds: set[str], modal: str, words: list[str], needs: bool) -> tuple[set[str], str, list[str]]:
@@ -463,7 +467,7 @@ def _settle(kinds: set[str], modal: str, words: list[str], needs: bool) -> tuple
     if "claim" in words:          # "is it reimbursed", "can I claim the cost of it"
         words, modal = [w for w in words if w not in _COST], "" if modal == "can" and kind <= {"yesno"} else modal
     if {"holiday", "leaveday"} & set(words) and (kind & {"howlong", "many", "howmuch"} or kind == {"what"} and _ENTITLED & set(words)):
-        words, kinds = [w for w in words if w not in _ENTITLED], {"many:day"}
+        return {"many:day"}, modal, [w for w in words if w not in _ENTITLED]
     if kind == {"howlong"}:
         words = [w for w in words if w != "last"]
     if kind == {"where"}:
@@ -607,11 +611,11 @@ def compare(a: dict, b: dict) -> dict:
     turned = _turned(a, b)
     if turned:
         (hard if turned == "hard" else soft).append("direction" if turned == "hard" else "order")
-    mine, theirs = a["light"] - {"have"}, b["light"] - {"have"}
+    mine, theirs = a["light"] - b["light"] - {"have"}, b["light"] - a["light"] - {"have"}
     kinds = {k.split(":")[0] for k in a["kinds"] | b["kinds"]} or {""}
-    if mine and theirs and not mine & theirs and not (kinds == {"where"} and mine | theirs <= {"get", "find"}) or (mine ^ theirs if not mine & theirs else set()) - {"get", "find", "make"}.union(*(UNSAID.get(k, ()) for k in kinds)) or kinds == {"how"} and not mine & theirs and mine ^ theirs & {"get", "find"}:
+    if mine and theirs and not (kinds == {"where"} and mine | theirs <= {"get", "find"}) or (mine | theirs) - {"get", "find", "make"}.union(*(UNSAID.get(k, ()) for k in kinds)) or kinds == {"how"} and (mine | theirs) & {"get", "find"}:
         soft.append("words")
-    elif mine ^ theirs and any(a["show"][w].endswith("ed") != b["show"][w].endswith("ed") for w in sa & sb):          # "reserve a desk" and "use a reserved desk"
+    elif mine | theirs and any(a["show"][w].endswith("ed") != b["show"][w].endswith("ed") for w in sa & sb):          # "reserve a desk" and "use a reserved desk"
         soft.append("words")
     elif a["kinds"] == {"what"} and any(a["show"][w] != b["show"][w] and {a["show"][w], b["show"][w]} & _DONE for w in sa & sb):          # "which invoices are paid" and "which invoices do we pay"
         soft.append("words")
@@ -626,6 +630,8 @@ def compare(a: dict, b: dict) -> dict:
     if asked == {"howmuch", "what"} and any(w.startswith("per_") for w in sa & sb):          # "how much is it per week" and "what is the weekly rate"
         unsaid = unsaid | _RATE
     only = [[w for w in dict.fromkeys(x["words"]) if w not in other and w not in unsaid] for x, other in ((a, sb), (b, sa))]
+    if any(a["words"].count(w) != b["words"].count(w) for w in _ACTORS & sa & sb):          # "what do I offer the customer" and "what does the customer offer the customer"
+        soft.append("order")
     # a name is compared letter by letter: "Marks" is not "Mark", SUMIFS is not SUMIF
     for w in sa & sb:
         if w not in GROUPS.values() and a["show"].get(w, w) != b["show"].get(w, w) and " " not in a["show"][w] + b["show"][w] and {a["show"].get(w), b["show"].get(w)} & (a["names"] | b["names"]):

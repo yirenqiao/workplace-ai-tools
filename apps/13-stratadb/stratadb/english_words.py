@@ -295,11 +295,11 @@ use uses using used
 go goes going gone went
 put puts putting
 have
-find finds finding found see sees seeing seen saw view views viewing check checks checking checked look looks looking looked locate located
+find finds finding found see sees seeing seen view views viewing check checks checking checked look looks looking looked locate located
 submit submits submitted submitting
 """)
 EXTRA = frozenset("function term abbreviation acronym official officially normally usually generally ever really quite simply correct right proper properly".split())          # say nothing by themselves
-STOP = frozenset("""a an the of in on at to into onto for from by with within as and or but nor so than then also while throughout be is are was were been being am do does did done doing has had having i we you one it its they them there here this that these those
+STOP = frozenset("""a an the of in on at to into onto for from by with within as and or but nor so than then also while throughout be is are was were been being am do does did done doing has had having i we you one it its there here this that these those
 my our your me us mine ours yours any some about regarding concerning re via if whether when which who whom whose what how would will shall could because please just still yet already such s t d ll ve m e g ie eg etc mr mrs ms miss dr
 actual actually thing things something anything someone somebody maybe perhaps roughly approximately upon toward towards rather myself ourselves yourself themselves""".split())
 
