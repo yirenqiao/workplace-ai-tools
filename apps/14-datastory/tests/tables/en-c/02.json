@@ -1,0 +1,223 @@
+{
+ "file": "02.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "Damp and mould",
+   "other": null,
+   "measure": "Cost",
+   "period": "2025-07",
+   "direction": "up",
+   "importance": 1,
+   "note": "About £1,440 a month until June 2025, more than £5,000 from July; the number of jobs goes from 5 to about 20 a month."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Roofing",
+   "other": null,
+   "measure": "Cost",
+   "period": "2025-11",
+   "direction": "up",
+   "importance": 1,
+   "note": "£12,830 in one month, normally about £1,700."
+  },
+  {
+   "type": "season",
+   "subject": "Heating",
+   "other": null,
+   "measure": "Cost",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "November to February are the expensive months in both winters."
+  },
+  {
+   "type": "driver",
+   "subject": "Damp and mould",
+   "other": null,
+   "measure": "Cost",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "About three quarters of the rise from 2024/25 to 2025/26."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "Days to complete",
+   "measure": "Cost",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "Cost goes up while the average time to complete a job goes down."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Repairs cost the association £168,503.50 in 2025/26, up from £122,769.50 the year before.",
+   "numbers": [
+    {
+     "written": "£168,503.50",
+     "ok": true
+    },
+    {
+     "written": "£122,769.50",
+     "ok": true
+    }
+   ],
+   "note": "sum of Cost, April to March"
+  },
+  {
+   "text": "Damp and mould went from five jobs in June 2025 to 21 in July, and the numbers have not come down since.",
+   "numbers": [
+    {
+     "written": "21",
+     "ok": true
+    }
+   ],
+   "note": "jobs reported per month"
+  },
+  {
+   "text": "Tenants had to be more patient: a repair reported in 2025/26 took 23% longer on average than one reported in 2024/25.",
+   "numbers": [
+    {
+     "written": "23%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'23%' is wrong (direction); it was quicker; correct: 23% less time (14.0 to 10.8 days)"
+  },
+  {
+   "text": "The roofers' bill for November 2025 was £12,830, over seven times the average of all the other months.",
+   "numbers": [
+    {
+     "written": "£12,830",
+     "ok": true
+    }
+   ],
+   "note": "one-off"
+  },
+  {
+   "text": "In 2025/26 the association spent £29,511.50 on damp and mould.",
+   "numbers": [
+    {
+     "written": "£29,511.50",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'£29,511.50' is wrong (subject); value given is Heating; correct: £51,132.50"
+  },
+  {
+   "text": "Heating repairs reported in January 2026 cost £3,941.",
+   "numbers": [
+    {
+     "written": "£3,941",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'£3,941' is wrong (period); value given is January 2025; correct: £5,320"
+  },
+  {
+   "text": "Canal Side is where the money goes, with a bill of about £730,000 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£730,000",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'£730,000' is wrong (unit); ten times too high; correct: about £73,000"
+  },
+  {
+   "text": "Of the 1,047 repairs reported in 2025/26, 542 were at Canal Side.",
+   "numbers": [
+    {
+     "written": "1,047",
+     "ok": true
+    },
+    {
+     "written": "542",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'542' is wrong (value); correct: 442"
+  },
+  {
+   "text": "Over the two and a half years a roofing job cost £343 on average and a joinery job £83.",
+   "numbers": [
+    {
+     "written": "£343",
+     "ok": true
+    },
+    {
+     "written": "£83",
+     "ok": true
+    }
+   ],
+   "note": "average of Cost"
+  },
+  {
+   "text": "Plumbing keeps the team busiest: 681 jobs since April 2024, more than any other trade.",
+   "numbers": [
+    {
+     "written": "681",
+     "ok": true
+    }
+   ],
+   "note": "count of jobs"
+  },
+  {
+   "text": "Jobs reported between June and August 2026 were finished in 8.4 days on average; two summers earlier the figure was 11.4 days.",
+   "numbers": [
+    {
+     "written": "8.4",
+     "ok": true
+    },
+    {
+     "written": "11.4",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'11.4' is wrong (value); correct: 14.4 days"
+  },
+  {
+   "text": "The electricians cost us £18,446 in 2025/26, which is 2.7% less than in 2024/25.",
+   "numbers": [
+    {
+     "written": "£18,446",
+     "ok": true
+    },
+    {
+     "written": "2.7%",
+     "ok": true
+    }
+   ],
+   "note": "Electrical"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The letter we sent to every tenant is what caused the flood of damp and mould jobs in July 2025.",
+   "reason": true
+  },
+  {
+   "text": "The gales are to blame for the enormous roofing bill of November 2025.",
+   "reason": true
+  },
+  {
+   "text": "Heating repairs go up every winter and come down again in spring.",
+   "reason": false
+  },
+  {
+   "text": "After the peak in November 2025, spending on roofing was back at its usual level in December.",
+   "reason": false
+  }
+ ]
+}

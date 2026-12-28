@@ -94,7 +94,7 @@ class Desk:
         """How the file was read: for the page on which a person checks it."""
         source, table = self.source(sid), self.table(sid, n)
         config = tidy(config, table) if config else guess(table, w("calc.money"), source["name"])
-        q = self.build(table, config, w)
+        q, w = self.build(table, config, w), w.like(table)
         cells = q.cells[q.main]
         return {"source": source, "sheets": [s["name"] for s in self.sheets(sid)], "sheet": n, "config": config, "title": table["title"], "unit": table["unit"], "fixes": table["fixes"], "totals": table["totals"], "notes": table["notes"], "blanks": table["blanks"],
                 "columns": [{**c, "letter": read.column(c["col"])} for c in table["columns"]], "preview": [{"row": r + 1, "cells": [table["raw"].get((r, c["col"]), v) for c, v in zip(table["columns"], line)]} for r, line in table["rows"][:6]], "rows": len(table["rows"]),
@@ -171,7 +171,7 @@ class Desk:
             if len(self._cubes) > 6:
                 self._cubes.clear()
             have = self._cubes[r["id"]] = (key, q, Checker(q, w))
-        return have[1], have[2], w
+        return have[1], have[2], have[2].w
 
     # -- the blocks of an article, checked -----------------------------------------------------------------------------------------
     @staticmethod
@@ -192,7 +192,7 @@ class Desk:
         vouched = data["vouched"].get(key, {})
         marks = [{**n, "note": vouched.get(n["text"])} for n in found["numbers"] if n["status"] != "skip"]
         marks += [{**c, "cause": True, "text": text[c["a"]:c["b"]]} for c in found["causes"] if not any(c["a"] < n["b"] and n["a"] < c["b"] for n in marks)]
-        parts, exprs, at, numbers = [], {}, 0, []
+        parts, exprs, at, numbers, unsure = [], {}, 0, [], []
         for m in sorted(marks, key=lambda m: m["a"]):
             if m["a"] < at:
                 continue
@@ -208,13 +208,16 @@ class Desk:
                 exprs[part["x"]] = m["x"]
             elif m["note"] is not None:
                 part["note"] = m["note"]
+            elif m["status"] == "unsure":
+                part |= {"unsure": True, "why": why(m, ui)}
+                unsure.append({"text": m["text"], "why": part["why"], "a": m["a"], "b": m["b"]})
             else:
                 part |= {"bad": m["status"], "why": why(m, ui)}
                 numbers.append({"text": m["text"], "status": m["status"], "right": m.get("right", ""), "why": part["why"], "a": m["a"], "b": m["b"]})
             parts.append(part)
         if at < len(text):
             parts.append(text[at:])
-        return {"text": text, "parts": parts, "exprs": exprs, "bad": numbers, "causes": [c["text"] for c in marks if c.get("cause")], "own": list(vouched.items()), "count": sum(m.get("status") == "ok" for m in marks)}
+        return {"text": text, "parts": parts, "exprs": exprs, "bad": numbers, "unsure": unsure, "causes": [c["text"] for c in marks if c.get("cause")], "own": list(vouched.items()), "count": sum(m.get("status") == "ok" for m in marks)}
 
     def checked(self, r: dict, ui: Words) -> dict[str, dict]:
         _q, judge, _w = self.tools(r)
@@ -223,7 +226,7 @@ class Desk:
     def sending(self, r: dict, blocks: dict) -> dict:
         """For the editor: the pieces, and the calculations with their values, for the preview."""
         q, _judge, _w = self.tools(r)
-        return {k: {**{x: b[x] for x in ("text", "parts", "bad", "causes", "own", "count")}, "exprs": [[key, page.full(q, x)] for key, x in b["exprs"].items()]} for k, b in blocks.items()}
+        return {k: {**{x: b[x] for x in ("text", "parts", "bad", "unsure", "causes", "own", "count")}, "exprs": [[key, page.full(q, x)] for key, x in b["exprs"].items()]} for k, b in blocks.items()}
 
     def view(self, story: int, ui: Words) -> dict:
         r = self.row(story)
@@ -231,8 +234,8 @@ class Desk:
         on = {c["id"] for c in d["chapters"] if c["on"]} | {"title", "lead", "figure"}
         live = {k: b for k, b in blocks.items() if k.split(".")[0] in on}
         return {"id": story, "lang": r["lang"], "source": self.source(r["source"]), "by": d["by"], "author": d["author"], "day": d["day"], "kicker": d["kicker"], "no_rows": d["no_rows"], "dropped": d["dropped"], "hand": d["hand"],
-                "chapters": [{"id": c["id"], "kind": c["kind"], "on": c["on"], "steps": len(c["steps"])} for c in d["chapters"]], "blocks": {k: {x: b[x] for x in ("text", "parts", "bad", "causes", "own", "count")} for k, b in blocks.items()},
-                "numbers": sum(b["count"] for b in live.values()), "bad": sum(len(b["bad"]) for b in live.values()), "own": sum(sum("note" in p for p in b["parts"] if isinstance(p, dict)) for b in live.values()), "causes": sum(len(b["causes"]) for b in live.values())}
+                "chapters": [{"id": c["id"], "kind": c["kind"], "on": c["on"], "steps": len(c["steps"])} for c in d["chapters"]], "blocks": {k: {x: b[x] for x in ("text", "parts", "bad", "unsure", "causes", "own", "count")} for k, b in blocks.items()},
+                "numbers": sum(b["count"] for b in live.values()), "bad": sum(len(b["bad"]) for b in live.values()), "unsure": sum(len(b["unsure"]) for b in live.values()), "own": sum(sum("note" in p for p in b["parts"] if isinstance(p, dict)) for b in live.values()), "causes": sum(len(b["causes"]) for b in live.values())}
 
     def change(self, story: int, key: str, text: str, by_hand: bool = True) -> dict:
         """Another text for one block. Its numbers are checked again at once."""
@@ -253,7 +256,7 @@ class Desk:
         return r
 
     def settle(self, story: int, key: str, number: str, note: str) -> dict:
-        """A number that is not in the data (「創業50年」): a person says where it comes from."""
+        """A number that is not in the data ("founded 50 years ago"): a person says where it comes from."""
         with self._lock:
             r = self.row(story)
             if key not in self.texts(r["data"]) or not note.strip():
@@ -288,7 +291,8 @@ class Desk:
         fixes = [w(f"page.fixed.{k}", n=v["count"]) for k, v in table["fixes"].items() if w.has(f"page.fixed.{k}")]
         return {"file": source["name"], "sheet": self.sheets(r["source"])[r["sheet"]]["name"], "sha": source["sha"], "sample": bool(source["sample"]), "left_out": left, "repaired": fixes, "notes": table["notes"][:4]}
 
-    def html(self, story: int, ui: Words, edit: bool = False) -> str:
+    def html(self, story: int, ui: Words, edit: bool = False, unsure: bool = False) -> str:
+        """``unsure``: a person has seen the numbers that could not be checked, and wants the file all the same."""
         r = self.row(story)
         q, _judge, w = self.tools(r)
         blocks = self.checked(r, ui if edit else w)
@@ -297,8 +301,11 @@ class Desk:
             left = [n["text"] for k, b in blocks.items() if k.split(".")[0] in on for n in b["bad"]]
             if left:
                 raise AIError("numbers_left", n=len(left), numbers=w("common.comma").join(left[:5]))
-            for b in blocks.values():          # the marks of the editor do not belong into the finished article
-                b["parts"] = [p["text"] if isinstance(p, dict) and p.get("cause") else p for p in b["parts"]]
+            open_ = [n["text"] for k, b in blocks.items() if k.split(".")[0] in on for n in b["unsure"]]
+            if open_ and not unsure:
+                raise AIError("numbers_open", n=len(open_), numbers=w("common.comma").join(open_[:5]))
+            for b in blocks.values():          # the marks of the editor do not belong into the finished article; what nobody could check says so
+                b["parts"] = [p["text"] if isinstance(p, dict) and p.get("cause") else {"text": p["text"], "note": "", "why": w("page.unchecked")} if isinstance(p, dict) and p.get("unsure") else p for p in b["parts"]]
         return page.build(q, w, r["data"], blocks, self.about(r, w), edit)
 
     def proof(self, story: int, ui: Words) -> list[list]:
@@ -317,17 +324,17 @@ class Desk:
                     x = page.full(q, b["exprs"][p["x"]])
                     rows.append([k, b["text"], p["text"], ui("proof.ok"), x["v"], x["op"], " / ".join(leaf["where"] for leaf in _leaves(x))])
                 else:
-                    rows.append([k, b["text"], p["text"], ui("proof.own") if p.get("note") else ui("proof.bad"), "", p.get("note") or p.get("why", ""), ""])
+                    rows.append([k, b["text"], p["text"], ui("proof.own") if p.get("note") else ui("proof.open") if p.get("unsure") else ui("proof.bad"), "", p.get("note") or p.get("why", ""), ""])
         return rows
 
     # -- samples ----------------------------------------------------------------------------------------------------------------------------
-    def sample(self, name: str, lang: str) -> int:
+    def sample(self, name: str) -> int:
         if name not in samples.NAMES:
             raise AIError("bad_input", field="sample")
-        file, raw = samples.table(name, words(lang))
+        file, raw = samples.table(name)
         with self._open() as db:          # the file is written anew every time and never has the same bytes
-            old = db.execute("SELECT id FROM sources WHERE sample=? AND name=?", (f"{name}.{lang}", file)).fetchone()
-        return old["id"] if old else self.add(file, raw, f"{name}.{lang}")
+            old = db.execute("SELECT id FROM sources WHERE sample=? AND name=?", (name, file)).fetchone()
+        return old["id"] if old else self.add(file, raw, name)
 
 
 def _leaves(x: dict) -> list[dict]:
@@ -347,7 +354,7 @@ def put(d: dict, key: str, text: str) -> None:
 
 
 def why(n: dict, ui: Words) -> str:
-    text = ui(f"why.{n['status']}", whose=n.get("whose", ""))
+    text = ui(f"why.{n['status']}", whose=n.get("whose", "")) + (ui("why.fits", whose=n["whose"]) if n["status"] == "unsure" and n.get("whose") else "")
     return text + (ui("why.right", right=n["right"]) if n.get("right") and n["status"] not in ("direction",) else "")
 
 

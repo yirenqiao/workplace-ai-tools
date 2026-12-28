@@ -10,106 +10,123 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from ai_core import verify
+from ai_core import i18n, verify
 from ai_core.wordfile import Word
 
-from .desk import Desk, say
+from .desk import Desk
 
 KINDS = ("inner", "notice")
-TITLE = {"inner": "障害報告書", "notice": "お客様へのお知らせ"}
-BLANK = "（書いてください）"
+FACE = {"en": "Calibri", "ja": "Yu Gothic", "zh": "Microsoft YaHei"}
 _LOCALES = Path(__file__).resolve().parent / "locales"
+_texts = lru_cache(maxsize=8)(lambda lang: i18n.bundle(lang, _LOCALES))
+_MONTHS = "January February March April May June July August September October November December".split()
 
 
-@lru_cache(maxsize=1)
-def _texts() -> dict:
-    return json.loads((_LOCALES / "ja.json").read_text(encoding="utf-8"))
-
-
-def ja(key: str, /, **params) -> str:
-    text = _texts().get(key, key)
+def say(lang: str, key: str, /, **params) -> str:
+    text = _texts(lang).get(key, key)
     for k, v in params.items():
         text = text.replace("{" + k + "}", str(v))
     return text
 
 
-def clock(at: float, seconds: bool = True) -> str:
+def clock(at: float, lang: str = "en", seconds: bool = True, long: bool = False) -> str:
+    """14 Dec, 09:12:31; long: 14 December 2026, 09:12:31. In Japanese and Chinese always 12月14日 09:12:31."""
     d = dt.datetime.fromtimestamp(at)
-    return f"{d.month}月{d.day}日 {d:%H:%M:%S}" if seconds else f"{d.month}月{d.day}日 {d:%H:%M}"
+    time = f"{d:%H:%M:%S}" if seconds else f"{d:%H:%M}"
+    if lang != "en":
+        return f"{d.month}月{d.day}日 {time}"
+    return f"{d.day} {_MONTHS[d.month - 1]} {d.year}, {time}" if long else f"{d.day} {_MONTHS[d.month - 1][:3]}, {time}"
 
 
-def span(seconds: float) -> str:
+def period(i: dict, lang: str, seconds: bool = True) -> str:
+    """From when to when. The day of the end is only written when it is another one, and nothing when it is the same minute."""
+    a, b = clock(i["start"], lang, seconds, True), clock(i["end"], lang, seconds, True)
+    if a == b:
+        return a
+    day = lambda t: t.rsplit(" ", 1)          # noqa: E731
+    return say(lang, "rep.period", start=a, end=day(b)[1] if lang == "en" and day(a)[0] == day(b)[0] else b)
+
+
+def span(seconds: float, lang: str = "en") -> str:
     seconds = max(0, round(seconds))
     if seconds < 90:
-        return f"{seconds}秒"
+        return say(lang, "span.s", n=seconds)
     m = round(seconds / 60)
-    return f"{m}分" if m < 90 else f"{m // 60}時間{m % 60}分" if m % 60 else f"{m // 60}時間"
+    if m < 90:
+        return say(lang, "span.m", n=m)
+    if m >= 2880:
+        return say(lang, "span.d", n=round(m / 1440))
+    return say(lang, "span.hm", h=m // 60, m=m % 60) if m % 60 else say(lang, "span.h", h=m // 60)
 
 
-def words(c: dict) -> str:
-    """A change as a Japanese sentence. The page does the same in its own language."""
-    if c["code"]:
-        p = dict(c["params"])
-        code = c["code"]
-        if code == "setting":
-            code = "setting_new" if p.get("from") is None else "setting_gone" if p.get("to") is None else code
-        if isinstance(p.get("until"), (int, float)):
-            p["until"] = clock(p["until"])
-        if "symptom" in p:
-            p["symptom"] = ja(f"symptom.{p['symptom']}")
-        if isinstance(p.get("percent"), float):
-            p["percent"] = f"{p['percent']:g}"
-        return ja(f"chg.{code}", **p)
-    return say(c["text"])
-
-
-def reason(w: dict, c: dict) -> str:
-    p = dict(w["params"])
-    if "kind" in p:
-        p["kind"] = ja(f"kind.{p['kind']}")
+def words(c: dict, lang: str = "en") -> str:
+    """A change as a sentence. The page does the same itself; the rules in cause.py read the English one."""
+    if not c["code"]:
+        return c["text"]
+    p, code = dict(c["params"]), c["code"]
+    if code == "setting":
+        code = "setting_new" if p.get("from") is None else "setting_gone" if p.get("to") is None else code
+    if isinstance(p.get("until"), (int, float)):
+        p["until"] = clock(p["until"], lang)
     if "symptom" in p:
-        p["symptom"] = ja(f"symptom.{p['symptom']}")
-    if "topic" in p:
-        p["topic"] = ja(f"topic.{p['topic']}")
+        p["symptom"] = say(lang, f"symptom.{p['symptom']}")
+    if isinstance(p.get("percent"), float):
+        p["percent"] = f"{p['percent']:g}"
+    return say(lang, f"chg.{code}", **p)
+
+
+def reason(w: dict, c: dict, lang: str = "en") -> str:
+    p = dict(w["params"])
+    for k in ("kind", "symptom", "topic"):
+        if k in p:
+            p[k] = say(lang, f"{k}.{p[k]}")
     if "words" in p:
-        p["words"] = "、".join(p["words"])
+        p["words"] = say(lang, "common.comma").join(p["words"])
     if "minutes" in p:
-        p["ago"] = span(abs(c["minutes"]) * 60 if w["code"] in ("near", "before") else max(1, abs(p["minutes"]) * 60))
+        p["ago"] = span(abs(c["minutes"]) * 60 if w["code"] in ("near", "before") else max(1, abs(p["minutes"]) * 60), lang)
     if "target" in p:
-        p["target"] = say(c["change"]["target"]) or "―"
+        p["target"] = c["change"]["target"] or "–"
     if w["code"] == "near" and abs(c["minutes"]) < .02:
-        return ja("why.near_now")
+        return say(lang, "why.near_now")
     if "at" in p:
-        p["at"] = clock(dt.datetime.fromisoformat(p["at"]).timestamp())
-    return ja(f"why.{w['code']}", **p)
+        p["at"] = clock(dt.datetime.fromisoformat(p["at"]).timestamp(), lang)
+    if "date" in p:
+        p["date"] = clock(dt.datetime.fromisoformat(p["date"]).timestamp(), lang).split(", " if lang == "en" else " ")[0]
+    return say(lang, f"why.{w['code']}", **p)
 
 
 SHOWN = 0.5          # reasons that weigh less than this are not worth a line
 
 
-def reasons(c: dict) -> list[str]:
-    return [reason(w, c) for w in c["why"] if w["points"] >= SHOWN and w["code"] != "fit_weak"]
+def reasons(c: dict, lang: str = "en") -> list[str]:
+    return [reason(w, c, lang) for w in c["why"] if w["points"] >= SHOWN and w["code"] != "fit_weak"]
 
 
-def doubts(c: dict) -> list[str]:
-    return [reason(w, c) for w in c["why"] if w["points"] <= -SHOWN]
+def doubts(c: dict, lang: str = "en") -> list[str]:
+    return [reason(w, c, lang) for w in c["why"] if w["points"] <= -SHOWN]
 
 
-def effect(x: dict) -> str:
-    return ja(f"effect.{x['symptom']}", name=say(x["name"]))
+def effect(x: dict, lang: str = "en") -> str:
+    return say(lang, f"effect.{x['symptom']}", name=x["name"])
 
 
-def events(i: dict, back: dict) -> list[tuple[float, str]]:
+def _what(x: dict, lang: str) -> str:
+    """Without a verb: it may be over when somebody reads it."""
+    return f"{x['name']}{say(lang, 'common.colon')}{say(lang, 'symptom.' + x['symptom'])}"
+
+
+def events(i: dict, back: dict, lang: str = "en") -> list[tuple[float, str]]:
     """Everything with a time, in order: changes, stops, what people did, the return."""
-    rows = [(c["change"]["at"], f"［変化］{say(c['change']['target'])}{'：' if c['change']['target'] else ''}{words(c['change'])}") for c in back["candidates"] if c["level"] != "weak" or c["minutes"] < 60]
-    rows += [(r["at"], f"［変化］{say(r['target'])}{'：' if r['target'] else ''}{words(r)}") for r in back["after"]]
+    changed = lambda r: say(lang, "rep.change", what=(r["target"] + say(lang, "common.colon") if r["target"] else "") + words(r, lang))          # noqa: E731
+    rows = [(c["change"]["at"], changed(c["change"])) for c in back["candidates"] if c["level"] != "weak" or c["minutes"] < 60]
+    rows += [(r["at"], changed(r)) for r in back["after"]]
     for x in i["members"]:
-        rows.append((x["start"], effect(x) + (f"（{say(x['text'])}）" if x["text"] else "")))
+        rows.append((x["start"], _what(x, lang) + (say(lang, "rep.error", text=x["text"]) if x["text"] else "")))
         if x["end"]:
-            rows.append((x["end"], f"{say(x['name'])}が元に戻った"))
+            rows.append((x["end"], say(lang, "rep.back", name=x["name"])))
     if not i["sample"]:
-        rows.append((i["told"], "PulseWatch AI が知らせた"))
-    rows += [(a["at"], f"［対応］{a['note'] or ja('act.' + a['code'])}") for a in i["acts"]]
+        rows.append((i["told"], say(lang, "rep.told")))
+    rows += [(a["at"], say(lang, "rep.act", what=a["note"] or say(lang, "act." + a["code"]))) for a in i["acts"]]
     return sorted(rows, key=lambda r: r[0])
 
 
@@ -118,119 +135,136 @@ def _chosen(i: dict, back: dict) -> dict | None:
     return c or (back["candidates"][0] if back["found"] and not i["cause"].get("confirmed") else None)
 
 
-def inner(i: dict, back: dict) -> str:
+def inner(i: dict, back: dict, lang: str = "en") -> str:
     f, first, sure = i["facts"], back["root"], i["cause"].get("confirmed")
-    names = "、".join(say(x["name"]) for x in i["members"])
-    out = ["■ 概要"]
-    out.append(f"{clock(i['start'])} から {clock(i['end'])} まで（{span(i['end'] - i['start'])}）、障害がありました。" if i["end"] else f"{clock(i['start'])} から障害が続いています。まだ復旧していません。")
-    out.append(f"症状：{effect(first)}。")
+    t = lambda key, **p: say(lang, f"rep.{key}", **p)          # noqa: E731
+    item = lambda text, at=None, seconds=True: t("item", text=f"{clock(at, lang, seconds)}  {text}" if at else text)          # noqa: E731
+    out = [t("h_summary"), f"{_what(first, lang)}{t('stop')}"]
+    out.append(t("was", period=period(i, lang), span=span(i["end"] - i["start"], lang)) if i["end"] else t("still", start=clock(i["start"], lang, long=True)))
     if len(i["members"]) > 1:
-        out.append(f"影響を受けたもの：{names}")
+        out.append(t("members", names=say(lang, "common.comma").join(x["name"] for x in i["members"])))
     if len(back["chain"]) > 1:
-        out.append(f"最初に止まったのは{say(first['name'])}で、{say(back['chain'][0]['name'])}はこれを使っています。")
+        out.append(t("chain", root=first["name"], name=back["chain"][0]["name"]))
     if not i["sample"]:
-        out.append(f"最初の失敗から {span(i['told'] - i['start'])}後に、PulseWatch AI が知らせました。" + (f"利用者からの最初の連絡：{f['noticed']}" if f.get("noticed") else ""))
-    out += ["", "■ 影響", f.get("affect") or f"影響の範囲：{BLANK}"]
+        out.append(t("told_after", span=span(i["told"] - i["start"], lang)) + (t("noticed", text=f["noticed"]) if f.get("noticed") else ""))
+    out += ["", t("h_effect"), f.get("affect") or t("blank")]
     if f.get("people"):
-        out.append(f"影響した人数・件数：{f['people']}")
-    out += ["", "■ 経過", *(f"・{clock(t)}　{text}" for t, text in events(i, back))]
+        out.append(t("people", text=f["people"]))
+    out += ["", t("h_course"), *(item(text, at) for at, text in events(i, back, lang))]
     c = _chosen(i, back)
     if sure:
-        out += ["", "■ 原因（人が確認済み）", say(i["cause"].get("text", "")) or (words(c["change"]) if c else BLANK)]
+        out += ["", t("h_cause_sure"), i["cause"].get("text", "") or (words(c["change"], lang) if c else t("blank"))]
         if c:
-            out += ["止まる前の変化との関係：", *(f"・{r}" for r in reasons(c))]
+            out += [t("fits"), *(item(r) for r in reasons(c, lang))]
     elif c:
-        out += ["", "■ 原因（推測。まだ確認していません）", f"「{words(c['change'])}」（{clock(c['change']['at'])}）が原因だった可能性があります。", "そう考えた根拠：", *(f"・{r}" for r in reasons(c))]
-        if doubts(c):
-            out += ["合わない点：", *(f"・{r}" for r in doubts(c))]
+        out += ["", t("h_cause_guess"), t("maybe", what=words(c["change"], lang), at=clock(c["change"]["at"], lang)), t("because"), *(item(r) for r in reasons(c, lang))]
+        if doubts(c, lang):
+            out += [t("against"), *(item(r) for r in doubts(c, lang))]
         others = [x for x in back["candidates"] if x is not c and x["level"] != "weak"][:3]
         if others:
-            out += ["ほかの候補：", *(f"・{words(x['change'])}（{clock(x['change']['at'])}）" for x in others)]
+            out += [t("others"), *(item(words(x["change"], lang), x["change"]["at"]) for x in others)]
     else:
-        out += ["", "■ 原因", "見つかりませんでした。", f"止まる前の7日間の変化{back['looked_at']}件を調べましたが、原因と考えられるものはありませんでした。機器の故障や、少しずつ進む不具合、記録されていない変更の可能性があります。"]
-    done = [f"・{clock(a['at'], False)}　{a['note'] or ja('act.' + a['code'])}" for a in i["acts"]]
-    out += ["", "■ 対応", *([say(f["fix"])] if f.get("fix") else []), *(done or ([] if f.get("fix") else [BLANK]))]
+        out += ["", t("h_cause"), t("nothing", n=back["looked_at"])]
+    done = [item(a["note"] or say(lang, "act." + a["code"]), a["at"], False) for a in i["acts"]]
+    out += ["", t("h_done"), *([f["fix"]] if f.get("fix") else []), *(done or ([] if f.get("fix") else [t("blank")]))]
     if back["similar"]:
-        out += ["", "■ 過去の似た障害"]
+        out += ["", t("h_similar")]
         for s in back["similar"]:
             p = s["case"]
-            out.append(f"・{clock(p['start'], False)}　{effect(p['members'][0])}（{span((p['end'] or p['start']) - p['start'])}）。原因：{say(p['cause'].get('text', ''))}　当時の対応：{say(p['facts'].get('fix', '')) or '記録なし'}")
-    out += ["", "■ 再発防止", say(f.get("prevent", "")) or BLANK]
+            out.append(item(t("case", what=_what(p["members"][0], lang), span=span((p["end"] or p["start"]) - p["start"], lang), cause=p["cause"].get("text", ""), fix=p["facts"].get("fix", "") or say(lang, "inc.no_record")), p["start"], False))
+    out += ["", t("h_prevent"), f.get("prevent") or t("blank")]
     return "\n".join(out)
 
 
-def notice(i: dict, back: dict) -> str:
+def notice(i: dict, back: dict, lang: str = "en") -> str:
     """Outside, only what the users need: since when, what does not work, when the next word comes. Causes only when confirmed, in plain words."""
-    f, face = i["facts"], i["members"][0]
-    system = next((say(x["name"]) for x in back["chain"]), say(face["name"]))
-    slow = all(x["status"] == "slow" for x in i["members"])
-    state = "つながりにくく" if slow else "ご利用いただけなく"
-    out = [f"【{'復旧' if i['end'] else '障害'}のお知らせ】{system}", ""]
-    out.append(f"いつも{system}をご利用いただき、ありがとうございます。")
-    if i["end"]:
-        out.append(f"下記の時間、{system}が{state}なっていました。現在は復旧しています。ご迷惑をおかけし、申し訳ございませんでした。")
-    else:
-        out.append(f"現在、{system}が{state}なっています。ご迷惑をおかけし、申し訳ございません。")
-    out += ["", "■ 日時", f"{clock(i['start'], False)}ごろから" + (f" {clock(i['end'], False)}ごろまで" if i["end"] else "、現在も続いています"), "", "■ 影響", f.get("affect") or BLANK, "", "■ 原因"]
-    out.append(BLANK if i["cause"].get("confirmed") else "調査中です。" if not i["end"] else "調査中です。分かりしだい、お知らせします。")
+    f, system = i["facts"], back["chain"][0]["name"]
+    t = lambda key, **p: say(lang, f"rep.{key}", **p)          # noqa: E731
+    how = f"{'over' if i['end'] else 'open'}_{'slow' if all(x['status'] == 'slow' for x in i['members']) else 'down'}"
+    out = [t("title_over" if i["end"] else "title_open", name=system), "", t(how, name=system)]
+    out += ["", t("h_when"), t("about", period=period(i, lang, False)) if i["end"] else t("since", start=clock(i["start"], lang, False, True)), "", t("h_effect"), f.get("affect") or t("blank"), "", t("h_cause")]
+    out.append(t("blank") if i["cause"].get("confirmed") else t("looking_over") if i["end"] else t("looking"))
     if not i["end"]:
-        out += ["", "■ 次のお知らせ", f.get("next") or BLANK]
-    out += ["", "■ お問い合わせ", f.get("contact") or BLANK]
+        out += ["", t("h_next"), f.get("next") or t("blank")]
+    out += ["", t("h_contact"), f.get("contact") or t("blank")]
     return "\n".join(out)
 
 
-def draft(kind: str, i: dict, back: dict) -> str:
-    return {"inner": inner, "notice": notice}[kind](i, back)
+def draft(kind: str, i: dict, back: dict, lang: str = "en") -> str:
+    return {"inner": inner, "notice": notice}[kind](i, back, lang)
 
 
-_FIRM = re.compile(r"原因は[^。\n]{0,80}(?:です|でした|だった|である|と判明|と断定|と特定)|(?:が|の)(?:原因です|原因でした|せいです|せいでした)|によるものです|によるものでした")
-_SOFT = re.compile(r"推測|可能性|と見て|と考え|おそれ|思われ|調査中|かもしれ")
-_JARGON = re.compile(r"データベース|\bDB\b|サーバー|\bAPI\b|デプロイ|リリース|ポート|証明書|\bSSL\b|\bTLS\b|ディスク|\bログ\b|設定ファイル|再起動|\bHTTP\b|\b50\d\b|エラーコード|バッチ", re.A)
-_PLACE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b|localhost|https?://\S+|[A-Za-z]:\\\S+|(?<![\w/])/(?:var|etc|home|usr|opt|srv)/\S+", re.A)
+# a heading is a short line after an empty one, with the text right under it
+_HEAD = re.compile(r"(?m)(?:\A|(?<=\n\n))(?![-•・])([^\n]{2,70})(?<![.:。：])(?=\n[^\n])")
 
 
-def check(kind: str, text: str, i: dict, back: dict) -> list[dict]:
+def headings(text: str) -> list[str]:
+    return [m[1].strip() for m in _HEAD.finditer(text)]
+
+
+# somebody is sure about the cause; and the words that take the certainty back
+_FIRM = {"en": re.compile(r"(?i)\b(?:cause|reason) (?:of [^.\n]{1,60} |for [^.\n]{1,60} )?(?:is|was|were|turned out to be)\b|\b(?:is|was|were) (?:\w+ ){0,2}(?:root |real |actual )?cause\b|\bcaused (?:by|the|it|this)\b|\b(?:is|was|were) (?:due to|down to|the result of|because of|the fault of)\b"),
+         "ja": re.compile(r"原因は[^。\n]{0,80}(?:です|でした|だった|である|と判明|と断定|と特定)|(?:が|の)(?:原因です|原因でした|せいです|せいでした)|によるものです|によるものでした"),
+         "zh": re.compile(r"原因(?:就)?是|是[^。\n]{0,30}(?:原因|造成的|引起的|导致的)|由[^。\n]{0,40}(?:造成|引起|导致)|已(?:确认|查明|断定)")}
+_SOFT = {"en": re.compile(r"(?i)\b(?:may|might|could|perhaps|maybe|possibl[ey]|probabl[ey]|likely|guess(?:ed)?|suspect(?:ed|s)?|seems?|appears?|looks like|think|believe|unknown|unclear|investigat\w+)\b|\blook(?:ing|ed)? into\b|\bnot (?:yet )?(?:been )?(?:known|clear|confirmed|found|checked|(?:the |a )?(?:\w+ )?cause)\b"),
+         "ja": re.compile(r"推測|可能性|と見て|と考え|おそれ|思われ|調査中|かもしれ"),
+         "zh": re.compile(r"推测|可能|或许|也许|怀疑|尚未|未确认|调查中|不明")}
+_JARGON = {"en": re.compile(r"(?i)\b(?:databases?|DB|servers?|API|deploy(?:ed|ment|s)?|releases?d?|rolled back|roll-?back|ports?|certificates?|SSL|TLS|disks?|log files?|logs|settings? files?|config(?:uration)?|reboot(?:ed)?|restart(?:ed)?|HTTPS?|50\d|error codes?|batch jobs?|DNS|firewalls?|routers?)\b"),
+           "ja": re.compile(r"データベース|\bDB\b|サーバー|\bAPI\b|デプロイ|リリース|ポート|証明書|\bSSL\b|\bTLS\b|ディスク|\bログ\b|設定ファイル|再起動|\bHTTP\b|\b50\d\b|エラーコード|バッチ", re.A),
+           "zh": re.compile(r"数据库|\bDB\b|服务器|\bAPI\b|部署|发布版本|端口|证书|\bSSL\b|\bTLS\b|磁盘|日志|设置文件|重启|\bHTTP\b|\b50\d\b|错误代码|批处理", re.A)}
+_PLACE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b|localhost|https?://\S+|[A-Za-z]:\\\S+|\\\\[\w.-]+\\\S*|(?<![\w/])/(?:var|etc|home|usr|opt|srv)/\S+", re.A)
+
+
+def firm(text: str, lang: str = "en") -> list[str]:
+    """The sentences that are certain about a cause."""
+    return [s.strip() for s in re.split(r"(?<=。)|(?<=[.!?])\s|\n", text) if _FIRM[lang].search(s) and not _SOFT[lang].search(s)]
+
+
+def check(kind: str, text: str, i: dict, back: dict, lang: str = "en") -> list[dict]:
     """What a person should look at before the text goes out."""
-    out = []
-    if text.count(BLANK):
-        out.append({"code": "blank", "n": text.count(BLANK)})
+    out, blank = [], say(lang, "rep.blank")
+    if text.count(blank):
+        out.append({"code": "blank", "n": text.count(blank)})
     if not i["cause"].get("confirmed"):
-        for s in re.split(r"(?<=。)|\n", text):
-            if _FIRM.search(s) and not _SOFT.search(s):
-                out.append({"code": "firm", "text": s.strip()[:80]})
+        ours = text
+        for s in back["similar"]:          # what somebody has confirmed about an earlier outage may stand there
+            ours = ours.replace(s["case"]["cause"].get("text") or "\0", "")
+        out += [{"code": "firm", "text": s[:80]} for s in firm(ours, lang)]
     if kind == "notice":
-        for m in dict.fromkeys(_PLACE.findall(text)):
-            out.append({"code": "place", "text": m[:80]})
-        hidden = [say(x["name"]) for x in i["members"] if x["mid"] != back["chain"][0]["mid"]] + [c["change"]["params"]["key"] for c in back["candidates"] if c["change"]["params"].get("key")]
-        hidden += [say(x["text"]) for x in i["members"] if len(say(x["text"])) > 5]
-        for h in dict.fromkeys(hidden):
-            if h and h in text:
-                out.append({"code": "inside", "text": h[:80]})
-        for w in dict.fromkeys(_JARGON.findall(text)):
-            out.append({"code": "jargon", "text": w})
-    new = [n["number"] for n in verify.check_numbers(text, [draft(kind, i, back), json.dumps(i["facts"], ensure_ascii=False)])]
+        out += [{"code": "place", "text": m[:80]} for m in dict.fromkeys(_PLACE.findall(text))]
+        hidden = [x["name"] for x in i["members"] if x["mid"] != back["chain"][0]["mid"]] + [c["change"]["params"]["key"] for c in back["candidates"] if c["change"]["params"].get("key")] + [x["text"] for x in i["members"] if len(x["text"]) > 5]
+        out += [{"code": "inside", "text": h[:80]} for h in dict.fromkeys(hidden) if h and h.lower() in text.lower()]
+        out += [{"code": "jargon", "text": w} for w in {m.lower(): m for m in _JARGON[lang].findall(text)}.values()]
+    new = [n["number"] for n in verify.check_numbers(text, [draft(kind, i, back, lang), json.dumps(i["facts"], ensure_ascii=False)])]
     if new:
-        out.append({"code": "numbers", "text": "、".join(new[:8])})
+        out.append({"code": "numbers", "text": say(lang, "common.comma").join(new[:8])})
     return out
 
 
-def word(kind: str, text: str, i: dict, back: dict) -> bytes:
-    w = Word("Yu Gothic", TITLE[kind], i["facts"].get("writer") or "")
-    w.heading(TITLE[kind], 0)
+def title(kind: str, lang: str = "en") -> str:
+    return say(lang, f"rep.title_{kind}")
+
+
+def word(kind: str, text: str, i: dict, back: dict, lang: str = "en") -> bytes:
+    t = lambda key, **p: say(lang, f"rep.{key}", **p)          # noqa: E731
+    writer, today = i["facts"].get("writer") or "", dt.date.today()
+    w = Word(FACE[lang], title(kind, lang), writer)
+    w.heading(title(kind, lang), 0)
     if kind == "inner":
-        w.paragraph(f"作成：{dt.date.today():%Y年%m月%d日}" + (f"　{i['facts']['writer']}" if i["facts"].get("writer") else ""))
-    if any(m for m in i["members"] if i["sample"] or i.get("demo")):
-        w.paragraph("架空データ：実在の会社やシステムではありません。")
+        w.paragraph(t("made", day=f"{today.day} {_MONTHS[today.month - 1]} {today.year}" if lang == "en" else f"{today:%Y年%m月%d日}") + (t("by", name=writer) if writer else ""))
+    if i["sample"] or i.get("demo"):
+        w.paragraph(t("sample"))
+    heads = set(headings(text))
     for line in text.split("\n"):
-        if line.startswith("■"):
-            w.heading(line.lstrip("■ ").strip(), 1)
+        if line.strip() in heads:
+            w.heading(line.strip().lstrip("■ "), 1)
         elif line.strip():
             w.paragraph(line)
     if kind == "inner" and back["candidates"]:
         w.page_break()
-        w.heading("付録：止まる前の7日間の変化", 1)
-        w.paragraph("点は、原因らしさをプログラムが決まった規則で数えたものです。確率ではありません。")
-        w.table(["日時", "対象", "変化", "点", "点の内訳"], [[clock(c["change"]["at"]), say(c["change"]["target"]), words(c["change"]), f"{c['points']:.1f}", "\n".join(f"{x['points']:+.1f} {reason(x, c)}" for x in c["why"])] for c in back["candidates"][:25]], [2.6, 2.4, 4.6, 1.2, 6.4])
+        w.heading(t("appendix"), 1)
+        w.paragraph(t("appendix_note"))
+        w.table([t(k) for k in ("col_at", "col_target", "col_change", "col_points", "col_why")], [[clock(c["change"]["at"], lang), c["change"]["target"], words(c["change"], lang), f"{c['points']:.1f}", "\n".join(f"{x['points']:+.1f} {reason(x, c, lang)}" for x in c["why"])] for c in back["candidates"][:25]], [2.6, 2.4, 4.6, 1.3, 6.3])
     return w.save()
 
 

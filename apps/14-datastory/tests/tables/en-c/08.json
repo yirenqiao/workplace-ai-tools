@@ -1,0 +1,209 @@
+{
+ "file": "08.xlsx",
+ "lang": "en",
+ "sheet": "Visits",
+ "stories": [
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "The third quarter is the highest in every year."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Special exhibitions",
+   "other": null,
+   "measure": null,
+   "period": "2025-Q2",
+   "direction": "up",
+   "importance": 1,
+   "note": "11,613 visits instead of about 3,100."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "School groups",
+   "other": null,
+   "measure": null,
+   "period": "2024-Q4",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about 6,500 to about 2,900 visits a quarter."
+  },
+  {
+   "type": "concentration",
+   "subject": "General admission",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": null,
+   "importance": 2,
+   "note": "About 60% of all visits."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Summer is when the museum fills up: 45,994 visits in July to September 2026, against 25,039 in January to March.",
+   "numbers": [
+    {
+     "written": "45,994",
+     "ok": true
+    },
+    {
+     "written": "25,039",
+     "ok": true
+    }
+   ],
+   "note": "All visits"
+  },
+  {
+   "text": "Special exhibitions drew 11,613 visitors in the second quarter of 2025; in the first quarter it had been 3,316.",
+   "numbers": [
+    {
+     "written": "11,613",
+     "ok": true
+    },
+    {
+     "written": "3,316",
+     "ok": true
+    }
+   ],
+   "note": "one-off"
+  },
+  {
+   "text": "School groups accounted for 6,581 visits in the last quarter of 2024.",
+   "numbers": [
+    {
+     "written": "6,581",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'6,581' is wrong (period); value given is Q3 2024; correct: 2,856"
+  },
+  {
+   "text": "Members came through the door 3,328 times between July and September 2026.",
+   "numbers": [
+    {
+     "written": "3,328",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'3,328' is wrong (subject); value given is Special exhibitions; correct: 4,260"
+  },
+  {
+   "text": "General admission in the third quarter of 2026 was 3.5% up on the same quarter of 2025.",
+   "numbers": [
+    {
+     "written": "3.5%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'3.5%' is wrong (direction); it was down; correct: 3.5% down"
+  },
+  {
+   "text": "In 2025 the museum welcomed 1.39 million visitors in all.",
+   "numbers": [
+    {
+     "written": "1.39 million",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'1.39 million' is wrong (unit); ten times too high; correct: 139,184"
+  },
+  {
+   "text": "Taken over the full year, visits have hardly changed, from 138,408 in 2023 to 139,184 in 2025.",
+   "numbers": [
+    {
+     "written": "138,408",
+     "ok": true
+    },
+    {
+     "written": "139,184",
+     "ok": true
+    }
+   ],
+   "note": "All visits, four quarters"
+  },
+  {
+   "text": "Special exhibitions were behind 38.5% of all visits in the second quarter of 2025.",
+   "numbers": [
+    {
+     "written": "38.5%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'38.5%' is wrong (value); correct: 28.5%"
+  },
+  {
+   "text": "Visits by school groups fell by 57% from the third to the fourth quarter of 2024, and they have not recovered.",
+   "numbers": [
+    {
+     "written": "57%",
+     "ok": true
+    }
+   ],
+   "note": "6,581 to 2,856"
+  },
+  {
+   "text": "The third quarter of 2025 brought 48,431 visits in total.",
+   "numbers": [
+    {
+     "written": "48,431",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'48,431' is wrong (period); value given is Q3 2024; correct: 46,358"
+  },
+  {
+   "text": "Nearly 34,000 general admission visits were counted from July to September 2026, roughly three quarters of the total.",
+   "numbers": [
+    {
+     "written": "34,000",
+     "ok": true
+    }
+   ],
+   "note": "33,926 of 45,994"
+  },
+  {
+   "text": "Members are coming a little more often, with 3,921 visits in the first quarter of 2026 compared with 3,436 three years before.",
+   "numbers": [
+    {
+     "written": "3,921",
+     "ok": true
+    },
+    {
+     "written": "3,436",
+     "ok": true
+    }
+   ],
+   "note": "Q1 2026 and Q1 2023"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Fewer school groups have come since autumn 2024 because coach hire has become too dear.",
+   "reason": true
+  },
+  {
+   "text": "A clever poster campaign pulled in the crowds for the special exhibition in spring 2025.",
+   "reason": true
+  },
+  {
+   "text": "Visits peak in the third quarter of each year, after a quieter spring.",
+   "reason": false
+  },
+  {
+   "text": "Special exhibitions were back at their old level in the quarter after the peak.",
+   "reason": false
+  }
+ ]
+}

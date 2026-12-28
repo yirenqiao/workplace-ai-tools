@@ -14,14 +14,15 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
-from ai_core import sensitivity
+from ai_core import i18n, sensitivity
 from ai_core.errors import AIError
 from ai_core.paths import data_dir
 
+from . import roles, values
+
+LOCALES = Path(__file__).resolve().parent / "locales"
 QUERY_SECONDS, MAX_RESULT = 15, 5000
-_NOT_ADDED = re.compile(r"単価|(?<!原)価格?$|率|割合|平均|年齢|時給|気温|温度|price|rate|ratio|age", re.I)
-_MONEY = re.compile(r"金額|売上|売り上げ|原価|粗利|利益|費用|経費|支払|単価|価格|予算|目標|給与|円|amount|sales|price|cost|profit|revenue", re.I)
-_MAIN = re.compile(r"^(?:売上(?:金額|高|額)?|金額|受注(?:金額|額)|費用|支払(?:金額|額)|amount|sales|revenue)$", re.I)
+USUAL = tuple(f"own:{key}" for key in ("gross_profit", "gross_margin", "average_price", "order_value", "sales_per_customer"))         # called in the locale files
 _BAD_FUNCTIONS = {"load_extension", "readfile", "writefile", "edit", "fts3_tokenizer", "zipfile", "fsdir", "sqlite_dbpage"}
 
 _DB = """
@@ -50,40 +51,67 @@ def now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
-def metrics_for(columns: list[dict]) -> list[dict]:
-    """What can be measured without anybody defining anything. a, b: {agg, column}; ratio = a / b, diff = a - b,
-    margin = (a - b) / a."""
-    out, by_name = [], {c["name"]: c for c in columns}
-    numbers = [c["name"] for c in columns if c["kind"] == "number"]
+def metrics_for(columns: list[dict], table: str = "") -> list[dict]:
+    """What can be measured without anybody defining anything. a, b: {agg, column}; ratio = a / b, diff = a - b, margin = (a - b) / a.
 
-    def fmt(name: str) -> str:
-        return "yen" if _MONEY.search(name) else "number"
-    for name in sorted(numbers, key=lambda n: (not _MAIN.search(n), not _MONEY.search(n))):
-        if not _NOT_ADDED.search(name):
-            out.append({"id": f"sum:{name}", "kind": "agg", "a": {"agg": "sum", "column": name}, "format": fmt(name)})
+    format: money (whole pounds), price (with pence), number, percent. The usual figures of a trading company have no name here but only
+    an id, own:gross_profit; what they are called is in the locale files."""
+    out, numbers, found = [], [c["name"] for c in columns if c["kind"] == "number"], roles.of(columns, table)
+    main, units = found.get("sales") or found.get("spend"), {c["name"]: c.get("unit") for c in columns}
+    for name in sorted(numbers, key=lambda n: (n != main, not roles.is_money(n))):
+        if roles.role(name, "number") not in ("price", "share") and units[name] != "%":       # nobody adds up prices or rates
+            out.append({"id": f"sum:{name}", "kind": "agg", "a": {"agg": "sum", "column": name}, "format": "money" if roles.is_money(name) else "number"})
     out.append({"id": "count", "kind": "agg", "a": {"agg": "count", "column": ""}, "format": "number"})
     for name in numbers:
-        out.append({"id": f"avg:{name}", "kind": "agg", "a": {"agg": "avg", "column": name}, "format": fmt(name)})
+        out.append({"id": f"avg:{name}", "kind": "agg", "a": {"agg": "avg", "column": name}, "format": "percent" if units.get(name) == "%" else "price" if roles.is_money(name) else "number"})
     for c in columns:
         if c["kind"] == "text":
             out.append({"id": f"distinct:{c['name']}", "kind": "agg", "a": {"agg": "distinct", "column": c["name"]}, "format": "number"})
 
-    def first(pattern: str, kind: str = "number") -> str | None:
-        return next((n for n, c in by_name.items() if c["kind"] == kind and re.search(pattern, n)), None)
-    sales, cost, profit = first(r"^(?:売上(?:金額|高|額)?|金額)$"), first(r"原価|仕入"), first(r"粗利|利益(?!率)")
-    amount, customer = first(r"数量|個数"), first(r"顧客|得意先|取引先|お客", "text")
+    def own(key: str, kind: str, a: tuple, b: tuple, form: str) -> None:
+        if all(column in [c["name"] for c in columns] for _, column in (a, b)):
+            out.append({"id": f"own:{key}", "kind": kind, "a": {"agg": a[0], "column": a[1]}, "b": {"agg": b[0], "column": b[1]}, "format": form})
+    sales, cost, profit = found.get("sales"), found.get("cost"), found.get("profit")
+    if profit:
+        own("gross_margin", "ratio", ("sum", profit), ("sum", sales), "percent")
+    else:
+        own("gross_profit", "diff", ("sum", sales), ("sum", cost), "money")
+        own("gross_margin", "margin", ("sum", sales), ("sum", cost), "percent")
+    own("average_price", "ratio", ("sum", sales), ("sum", found.get("units")), "price")
+    own("order_value", "ratio", ("sum", sales), ("distinct", found.get("order")), "price")
+    own("sales_per_customer", "ratio", ("sum", sales), ("distinct", found.get("customer")), "price")
+    return out
 
-    def add(name: str, kind: str, a: tuple, b: tuple, form: str) -> None:
-        out.append({"id": f"own:{name}", "name": name, "kind": kind, "a": {"agg": a[0], "column": a[1]}, "b": {"agg": b[0], "column": b[1]}, "format": form})
-    if sales and cost and not profit:
-        add("粗利", "diff", ("sum", sales), ("sum", cost), "yen")
-        add("粗利率", "margin", ("sum", sales), ("sum", cost), "percent")
-    if sales and profit:
-        add("粗利率" if "粗利" in profit else "利益率", "ratio", ("sum", profit), ("sum", sales), "percent")
-    if sales and amount:
-        add("平均単価", "ratio", ("sum", sales), ("sum", amount), "yen")
-    if sales and customer:
-        add("客単価", "ratio", ("sum", sales), ("distinct", customer), "yen")
+
+def inside(name: str, lang: str) -> str:
+    """The name of a column in the middle of an English sentence: "net amount", but "VAT"."""
+    return name[:1].lower() + name[1:] if lang == "en" and re.match(r"[A-Z][a-z]", name) else name
+
+
+def _many(name: str) -> str:
+    """"Customer" -> "customers", "Sales person" -> "sales people", "Order no." -> "orders": for "Number of ..." in English."""
+    word = re.sub(r"\s*\b(?:no|number|id|code|ref|reference)\b\.?$", "", name, flags=re.I) or name
+    word = inside(word, "en")
+    if re.search(r"[^a-z]$", word):
+        return word
+    return re.sub(r"person$", "people", word) if word.endswith("person") else re.sub(r"(?<=[^aeiou])y$", "ie", re.sub(r"(s|x|ch|sh)$", r"\1e", word)) + "s"
+
+
+def names(item: dict, lang: str = "en") -> dict[str, str]:
+    """metric id -> what it is called on the screen, in the files, and to the model"""
+    texts, out, units = i18n.bundle(lang, LOCALES), {}, {c["name"]: f" ({c['unit']})" for c in item["columns"] if c.get("unit", "%") != "%"}
+    orders, spend = (roles.of(item["columns"], item["name"]).get(k) for k in ("order", "spend"))
+    for m in item["metrics"]:
+        agg, column = m["a"]["agg"], m["a"]["column"]
+        if agg == "distinct" and m["kind"] == "agg" and column == orders:
+            out[m["id"]] = texts["metric.orders"]
+            continue
+        if agg == "sum" and column == spend and re.fullmatch(r"(?:net |total )?(?:amount|value|total|sum)|金額", column, re.I):         # "Total amount" of what?
+            out[m["id"]] = texts["metric.spend"]
+            continue
+        if lang == "en" and column and not roles.is_japanese(column):
+            column = _many(column) if agg == "distinct" else inside(column, lang)
+        out[m["id"]] = m.get("name") or texts.get(f"metric.{m['id'][4:]}" if m["id"].startswith("own:") else f"metric.{agg}", "{name}").replace("{name}", column) + units.get(m["a"]["column"], "")
     return out
 
 
@@ -113,7 +141,7 @@ class Tables:
             if item["sample"]:
                 self.delete(item["id"])
         for item in samples.tables(datetime.now().date()):
-            self.add(item["name"], item["columns"], item["rows"], {"fixes": {}, "totals": [], "notes": []}, sample=True)
+            self.add(item["name"], item["columns"], item["rows"], {"fixes": {}, "totals": [], "notes": [], "currency": item["currency"]}, sample=True)
         with self._open() as db:
             db.execute("INSERT OR REPLACE INTO meta VALUES ('samples', '1')")
             db.commit()
@@ -132,7 +160,9 @@ class Tables:
     # -- data sets --------------------------------------------------------------------
     @staticmethod
     def _row(row) -> dict:
-        return {**dict(row), "columns": json.loads(row["columns"]), "metrics": json.loads(row["metrics"]), "info": json.loads(row["info"])}
+        """The first version knew no other money than yen and wrote no currency down."""
+        info = {"currency": "JPY", **json.loads(row["info"])}
+        return {**dict(row), "columns": json.loads(row["columns"]), "metrics": json.loads(row["metrics"].replace('"format": "yen"', '"format": "money"')), "info": info}
 
     def list(self) -> list[dict]:
         with self._open() as db:
@@ -146,7 +176,7 @@ class Tables:
         return self._row(row)
 
     def add(self, name: str, columns: list[dict], rows: list[list], info: dict, sample: bool = False) -> dict:
-        name = re.sub(r"[\x00-\x1f\"]", "", name).strip()[:60] or "表"
+        name = re.sub(r"[\x00-\x1f\"]", "", name).strip()[:60] or "Table"
         taken = {s["name"].lower() for s in self.list()}
         base, n = name, 2
         while name.lower() in taken or name.lower().startswith("sqlite"):
@@ -156,7 +186,7 @@ class Tables:
             self._write(name, columns, rows, create=True)
             with self._open() as db:
                 set_id = db.execute("INSERT INTO sets (name,level,columns,metrics,info,rows,added,sample) VALUES (?,?,?,?,?,?,?,?)",
-                                    (name, level, json.dumps(columns, ensure_ascii=False), json.dumps(metrics_for(columns), ensure_ascii=False),
+                                    (name, level, json.dumps(columns, ensure_ascii=False), json.dumps(metrics_for(columns, name), ensure_ascii=False),
                                      json.dumps(info, ensure_ascii=False), len(rows), now(), int(sample))).lastrowid
                 db.commit()
         return self.get(set_id)
@@ -190,8 +220,10 @@ class Tables:
             self._values.clear()
         return self.get(set_id)
 
-    def update(self, set_id: int, level: str | None = None, metrics: list[dict] | None = None) -> dict:
+    def update(self, set_id: int, level: str | None = None, metrics: list[dict] | None = None, currency: str | None = None) -> dict:
         item = self.get(set_id)
+        if currency is not None and currency not in values.SIGNS:
+            raise AIError("bad_setting", name="currency")
         if level is not None and level not in sensitivity.LEVELS:
             raise AIError("bad_setting", name="level")
         if metrics is not None:
@@ -202,7 +234,8 @@ class Tables:
                                                                       or (p["agg"] != "count" and p.get("column") not in names) for p in parts):
                     raise AIError("bad_input")
         with self._open() as db:
-            db.execute("UPDATE sets SET level=?, metrics=? WHERE id=?", (level or item["level"], json.dumps(metrics if metrics is not None else item["metrics"], ensure_ascii=False), set_id))
+            db.execute("UPDATE sets SET level=?, metrics=?, info=? WHERE id=?", (level or item["level"], json.dumps(metrics if metrics is not None else item["metrics"], ensure_ascii=False),
+                                                                                 json.dumps({**item["info"], "currency": currency or item["info"]["currency"]}, ensure_ascii=False), set_id))
             db.commit()
         return self.get(set_id)
 
@@ -292,7 +325,7 @@ class Tables:
 
     def save(self, name: str, set_id: int, plan: dict) -> list[dict]:
         with self._open() as db:
-            db.execute("INSERT INTO saved (name,set_id,plan,added) VALUES (?,?,?,?)", (name.strip()[:120] or "集計", set_id, json.dumps(plan, ensure_ascii=False), now()))
+            db.execute("INSERT INTO saved (name,set_id,plan,added) VALUES (?,?,?,?)", (name.strip()[:120] or "Question", set_id, json.dumps(plan, ensure_ascii=False), now()))
             db.commit()
         return self.saved()
 

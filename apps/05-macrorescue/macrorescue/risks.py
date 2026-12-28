@@ -39,7 +39,7 @@ def find(macros: Macros, result: Result) -> list[dict]:
         if len(old) >= 3:
             add("old_code", "low", m, old[0], n=len(old))
         for p in m.procs:
-            _procedure(m, p, add)
+            _procedure(m, p, add, macros.region == "ja-JP")
             if p.private and p.what == "sub" and p.name.lower() not in called | started and m.kind == "standard":
                 add("unused", "low", m, p.line, p.name, a=p.name)
         _undeclared(m, add, macros)
@@ -51,7 +51,7 @@ def find(macros: Macros, result: Result) -> list[dict]:
     return out
 
 
-def _procedure(m, p: Node, add) -> None:
+def _procedure(m, p: Node, add, japan: bool) -> None:
     name = p.name
     words = source_of(m, p).lower()
     integers = {v["name"].lower() for s in walk(p.body) if s.kind == "Dim" for v in s.vars if v["type"].lower() == "integer"} | {v["name"].lower() for d in m.vars for v in d.vars if v["type"].lower() == "integer"}
@@ -71,8 +71,10 @@ def _procedure(m, p: Node, add) -> None:
             low = s.func.name.lower()
             if low == "round" and not source(s.func).lower().startswith(("worksheetfunction", "application.")):
                 add("bankers", "mid", m, s.line, name)
-            elif low in ("sort", "apply"):
+            elif low in ("sort", "apply") and japan:
                 add("sort_kana", "mid", m, s.line, name)
+            elif low == "datediff" and s.args and s.args[0][1].kind == "Str" and s.args[0][1].value.lower() in ("yyyy", "m"):
+                add("years_counted" if s.args[0][1].value.lower() == "yyyy" else "months_counted", "mid", m, s.line, name)
             elif low in ("protect", "unprotect") and any(a.kind == "Str" and a.value for _, a in s.args[:1]) or any((n or "").lower() == "password" and a.kind == "Str" and a.value for n, a in s.args):
                 add("password", "high", m, s.line, name)
             elif low == "delete" and alerts and "sheets" in source(s.func).lower():
@@ -90,6 +92,8 @@ def _procedure(m, p: Node, add) -> None:
                 add("integer_row", "mid", m, s.line, name, a=source(s.var))
         elif k == "Let":
             t = source(s.target).lower()
+            if not japan and _day_first(s.value) and s.target.kind != "Name" and re.search(r"\b(?:cells|range|offset|activecell|resize)\b", t) and not t.endswith("numberformat"):
+                add("date_text", "high", m, s.line, name)
             if t.startswith("application.") and t.split(".")[1] in ("displayalerts", "enableevents", "screenupdating", "calculation"):
                 what = t.split(".")[1]
                 is_off = s.value.kind == "Bool" and not s.value.value or source(s.value).lower() == "xlcalculationmanual"
@@ -107,6 +111,11 @@ def _procedure(m, p: Node, add) -> None:
     for what, line in off.items():
         if what not in on and what in ("enableevents", "calculation"):
             add("left_off", "mid", m, line, name, a={"enableevents": "EnableEvents", "calculation": "Calculation"}[what])
+
+
+def _day_first(n: Node) -> bool:
+    """Format(x, "dd/mm/yyyy"): Excel reads such a text month first when a macro puts it into a cell"""
+    return n.kind == "Call" and n.func.kind in ("Name", "Member") and n.func.name.lower().rstrip("$") == "format" and len(n.args) > 1 and n.args[1][1].kind == "Str" and bool(re.fullmatch(r"dd?[/-]mm?[/-]yy(?:yy)?|short date", n.args[1][1].value, re.I))
 
 
 def _undeclared(m, add, macros: Macros) -> None:

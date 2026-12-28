@@ -1,0 +1,213 @@
+{
+ "file": "11.xlsx",
+ "lang": "en",
+ "sheet": "Storage",
+ "stories": [
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "down",
+   "importance": 1,
+   "note": "The average falls to its low point at the end of September every year and is highest in February or March."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "High Brackle",
+   "other": null,
+   "measure": null,
+   "period": "2025-03",
+   "direction": "down",
+   "importance": 1,
+   "note": "From 96% to 34%, and never above 36% since."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Ferncleugh",
+   "other": null,
+   "measure": null,
+   "period": "2026-04",
+   "direction": "down",
+   "importance": 1,
+   "note": "41% in one month, 92% before and 85% after."
+  },
+  {
+   "type": "gap",
+   "subject": "Stanewath",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "Never below 89%, while all the others are under 60% every September."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "High Brackle was 96% full at the end of February 2025 and 34% full one month later.",
+   "numbers": [
+    {
+     "written": "96%",
+     "ok": true
+    },
+    {
+     "written": "34%",
+     "ok": true
+    }
+   ],
+   "note": "High Brackle"
+  },
+  {
+   "text": "Mossgarth Water had fallen to 29% of capacity by the end of September 2026.",
+   "numbers": [
+    {
+     "written": "29%",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is High Brackle; '29%' is wrong (subject); correct: 46%"
+  },
+  {
+   "text": "From 98.6% in March 2024, average storage drained away to 57.7% by the end of that September.",
+   "numbers": [
+    {
+     "written": "98.6%",
+     "ok": true
+    },
+    {
+     "written": "57.7%",
+     "ok": true
+    }
+   ],
+   "note": "Average"
+  },
+  {
+   "text": "Ferncleugh bounced back in May 2026, climbing from 41% to 85%, a gain of 44 per cent.",
+   "numbers": [
+    {
+     "written": "41%",
+     "ok": true
+    },
+    {
+     "written": "85%",
+     "ok": true
+    },
+    {
+     "written": "44 per cent",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "per cent instead of percentage points (the relative gain is 107%); '44 per cent' is wrong (unit); correct: 44 percentage points"
+  },
+  {
+   "text": "At the end of June 2025, Old Harl held just 44% of what it can store.",
+   "numbers": [
+    {
+     "written": "44%",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is September 2025; '44%' is wrong (period); correct: 70%"
+  },
+  {
+   "text": "Average storage hit its low for 2025 at the end of September, with the reservoirs 62.4% full.",
+   "numbers": [
+    {
+     "written": "62.4%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "Average; '62.4%' is wrong (value); correct: 52.4%"
+  },
+  {
+   "text": "Customers will be glad to hear that average storage gained 3.6 percentage points over the course of September 2025.",
+   "numbers": [
+    {
+     "written": "3.6 percentage points",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "Average fell from August to September; '3.6 percentage points' is wrong (direction); correct: 3.6 percentage points lost"
+  },
+  {
+   "text": "High Brackle has not been more than 36% full at any month end since March 2025.",
+   "numbers": [
+    {
+     "written": "36%",
+     "ok": true
+    }
+   ],
+   "note": "highest value since"
+  },
+  {
+   "text": "Dunnerhope stood at 94% at the end of July 2024.",
+   "numbers": [
+    {
+     "written": "94%",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Stanewath; '94%' is wrong (subject); correct: 68%"
+  },
+  {
+   "text": "Stanewath hardly notices the summer; its lowest month-end reading in three years is 89%.",
+   "numbers": [
+    {
+     "written": "89%",
+     "ok": true
+    }
+   ],
+   "note": "minimum"
+  },
+  {
+   "text": "Dunnerhope filled up nicely over the winter, from 53% in September 2024 to 95% in February 2025.",
+   "numbers": [
+    {
+     "written": "53%",
+     "ok": true
+    },
+    {
+     "written": "95%",
+     "ok": true
+    }
+   ],
+   "note": "Dunnerhope"
+  },
+  {
+   "text": "The most recent reading for Old Harl, taken at the end of November 2026, is 65%.",
+   "numbers": [
+    {
+     "written": "65%",
+     "ok": true
+    }
+   ],
+   "note": "last column"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "High Brackle is being kept low so that engineers can work on the dam.",
+   "reason": true
+  },
+  {
+   "text": "Levels bottom out at the end of September and recover over the winter.",
+   "reason": false
+  },
+  {
+   "text": "A hot, dry summer explains the low levels of September 2026.",
+   "reason": true
+  },
+  {
+   "text": "Ferncleugh lost more than half its water in April 2026 and had most of it back a month later.",
+   "reason": false
+  }
+ ]
+}

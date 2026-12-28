@@ -12,7 +12,7 @@ from .search import Search
 
 
 def create(library: Library, search: Search) -> MCPServer:
-    server = MCPServer("ShiruBase", version=__version__, log_level="WARNING", instructions="Clauses of the company's regulations. Documents for single departments and confidential ones are not available.")
+    server = MCPServer("ShiruBase", version=__version__, log_level="WARNING", instructions="Clauses of the company's policies. Documents for single departments and confidential ones are not available.")
 
     def open_docs(day: str) -> list[dict]:
         everybody = {d["id"] for d in library.all() if d["scope"] is None and d["level"] != "confidential"}
@@ -27,7 +27,7 @@ def create(library: Library, search: Search) -> MCPServer:
 
     @server.tool()
     def list_rules() -> list[dict]:
-        """Titles, numbers and versions of the regulations that are valid today."""
+        """Titles, numbers and versions of the policies that are valid today."""
         return [{"title": d["title"], "number": d["number"], "version": d["version"], "owner": d["owner"], "valid_from": d["effective"]} for d in open_docs(library.today().isoformat())]
 
     return server

@@ -39,7 +39,7 @@ Pin = Header(default="", alias="X-Pin", max_length=12)
 
 class SayIn(BaseModel):
     words: str = Field(min_length=1, max_length=1000)
-    lang: str = Field(default="ja", pattern=r"^[A-Za-z-]{2,8}$")
+    lang: str = Field(default="en", pattern=r"^[A-Za-z-]{2,8}$")
 
 
 class AskIn(BaseModel):
@@ -48,7 +48,7 @@ class AskIn(BaseModel):
     args: dict = {}
     why: str = Field(default="", max_length=300)
     run: int | None = None
-    lang: str = Field(default="ja", pattern=r"^[A-Za-z-]{2,8}$")
+    lang: str = Field(default="en", pattern=r"^[A-Za-z-]{2,8}$")
 
 
 class StampIn(BaseModel):
@@ -79,7 +79,7 @@ class SettingsIn(BaseModel):
 
 
 class LangIn(BaseModel):
-    lang: str = Field(default="ja", pattern=r"^[A-Za-z-]{2,8}$")
+    lang: str = Field(default="en", pattern=r"^[A-Za-z-]{2,8}$")
 
 
 class ReceiptIn(BaseModel):
@@ -288,8 +288,8 @@ def create_app(autostart: bool = True) -> FastAPI:
         return await getattr(drills, name)(gate, office, tongue(body.lang))
 
     @app.get("/api/office")
-    def office_view(lang: str = "ja"):
-        return office.view(tongue(lang))
+    def office_view():
+        return office.view()
 
     @app.post("/api/office/reset")
     def office_reset():
@@ -310,7 +310,7 @@ def create_app(autostart: bool = True) -> FastAPI:
             gate.ledger.add("name_set", None, name=name, before=gate.meta("name"))
             gate.set_meta("name", name)
         if body.domains is not None:
-            found = [d.strip().lower().lstrip("@") for d in re.split(r"[\s,、]+", body.domains) if d.strip()]
+            found = [d.strip().lower().lstrip("@") for d in re.split(r"[\s,;、]+", body.domains) if d.strip()]
             if any(not re.fullmatch(r"(?:[a-z0-9-]{1,63}\.)+[a-z]{2,24}", d) for d in found):
                 raise AIError("bad_input", field="domains")
             gate.ledger.add("domains_set", None, domains=found)

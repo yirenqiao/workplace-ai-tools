@@ -2,6 +2,7 @@
 
 It answers from the text it is given, so the code around it (streaming, citations, number checks,
 night analysis) is exercised for real. FAKE_LLAMA selects a behaviour:
+An app can add answers of its own: FAKE_REPLIES names a Python file with reply(user, schema, mode, body) -> text or None. It is asked first.
   crash = exits while loading, wrong = invents a number, slow = one word every 0.2 s
 """
 import argparse
@@ -23,6 +24,21 @@ if MODE == "crash":
     sys.exit(3)
 
 
+OWN = None
+if os.environ.get("FAKE_REPLIES"):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fake_replies", os.environ["FAKE_REPLIES"])
+    OWN = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(OWN)
+
+
+def english_sentence(block: str, question: str) -> str:
+    """The sentence of the source that shares most words with the question."""
+    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\n", block) if p.strip()]
+    asked = {w[:5] for w in re.findall(r"[a-z]{3,}", question.lower())}
+    return max(parts, key=lambda p: len(asked & {w[:5] for w in re.findall(r"[a-z]{3,}", p.lower())}), default="")
+
+
 def sentence(block: str, question: str) -> str:
     parts = [p.strip() for p in re.split(r"(?<=。)|\n", block) if p.strip()]
     return max(parts, key=lambda p: sum(p.count(a + b) for a, b in zip(question, question[1:])), default="")
@@ -31,6 +47,12 @@ def sentence(block: str, question: str) -> str:
 def embedding(text: str) -> list[float]:
     """Pairs of characters, counted into 768 boxes. A few words count as the same, as a real model would see it."""
     text = text.split("text: ", 1)[-1].split("query: ", 1)[-1]
+    if text.isascii() or not re.search(r"[\u3040-\u9fff]", text):          # English: words by their first letters
+        v = [0.0] * 768
+        for w in re.findall(r"[a-z]{3,}", text.lower()):
+            v[zlib.crc32({"hotel": "accom", "weddi": "marri", "holid": "leave", "vacat": "leave"}.get(w[:5], w[:5]).encode()) % 255] += 1
+        v[255] = sum(x * x for x in v) ** .5 or 1.0
+        return v
     for word, same in (("ホテル代", "宿泊費"), ("結婚", "婚姻"), ("休み", "休暇")):
         text = text.replace(word, same)
     v = [0.0] * 768
@@ -43,6 +65,8 @@ def embedding(text: str) -> list[float]:
 def answer(body: dict) -> str:
     user = body["messages"][-1]["content"]
     schema = (body.get("response_format") or {}).get("json_schema", {}).get("schema", {}).get("properties", {})
+    if OWN and (own := OWN.reply(user, schema, MODE, body)) is not None:
+        return own
     if "cannot" in schema:      # FlowForge: PDFs of the first folder go into a new one. The wrong mode invents a wish and a step that does not exist.
         said, folders = re.search(r"<request>(.*)</request>", user, re.S)[1], re.findall(r"^(.+?)/ \(", user, re.M)
         folder = next((f for f in folders if f in said), folders[0])
@@ -107,13 +131,18 @@ def answer(body: dict) -> str:
         return json.dumps({w: next((c for c in v["enum"] if w in known and c.endswith(known[w])), "この表にはないもの" if w == "在庫" else "意味に関係しない言葉") for w, v in schema.items()}, ensure_ascii=False)
     if "summary" in schema:
         return json.dumps({"summary": "テスト用の要点です。", "check": "期限を確認してください。"}, ensure_ascii=False)
+    if user.startswith("SOURCES\n"):
+        context, question = user[len("SOURCES\n"):].rsplit("\n\nQUESTION\n", 1)
+        if MODE == "wrong":
+            return "The limit is £98,765 [1]."
+        return english_sentence(re.split(r"\n\n(?=\[\d+\] )", context)[0].split("\n", 1)[1], question).rstrip(".") + " [1]."
     if "【資料】" in user:
         context, question = user.split("【質問】")
         blocks = re.split(r"\n\n(?=\[\d+\] )", context.replace("【資料】\n", "", 1))
         if MODE == "wrong":
             return "上限は98,765円です[1]。"
         return sentence(blocks[0].split("\n", 1)[1], question).rstrip("。") + "[1]。"
-    return "テストの返事です。" + user[-20:]
+    return "テストの返事です。" + user[-20:] if re.search(r"[\u3040-\u30ff]", user) else "This is a test answer. " + user[-20:]
 
 
 class Handler(BaseHTTPRequestHandler):

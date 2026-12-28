@@ -1,4 +1,4 @@
-LogSentinel AI reads the logs of web sites, servers, Windows and VPN gateways and tells you **whether an attack got through**. If someone got in, it puts what they did in order and drafts four reports: for engineers, for managers, for customers, and in the common form of the Japanese government. The logs stay on the PC.
+LogSentinel AI reads the logs of websites, servers, Windows and VPN gateways and tells you **whether an attack got through**. If someone got in, it puts what they did in order and drafts four reports: for engineers, for management, for customers, and the notes for a report to the ICO (UK GDPR, 72 hours). On the Japanese screen the reports are in Japanese and follow Japanese law. The logs stay on the PC.
 
 - Extract `LogSentinelAI-windows.zip` and double-click `Start_LogSentinelAI.bat`. Nothing else has to be installed.
 - User guide: `LogSentinelAI_manual_en.pdf`. The interface is in English, Japanese and Chinese.

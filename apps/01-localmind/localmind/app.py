@@ -26,7 +26,7 @@ DEFAULT_MINUTES = {"ask": 5, "night": 10}   # minutes saved per useful answer / 
 
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
-    lang: str = "ja"
+    lang: str = "en"
     history: list[dict] = []
     use_docs: bool = True
     confirmed: bool = False
@@ -42,7 +42,7 @@ class UsefulIn(BaseModel):
 
 
 class NightIn(BaseModel):
-    lang: str = "ja"
+    lang: str = "en"
     docs: list[int] | None = None
     resume: int | None = None
 
@@ -50,7 +50,7 @@ class NightIn(BaseModel):
 class ScheduleIn(BaseModel):
     enabled: bool
     at: str
-    lang: str = "ja"
+    lang: str = "en"
 
 
 class ConfirmIn(BaseModel):

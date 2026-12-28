@@ -13,6 +13,11 @@ SECRETS = ["田中太郎", "090-1234-5678", "tanaka@example.co.jp", "東京都�
            "sk-abcdefghijklmnopqrstuvwx", "4111 1111 1111 1111"]
 PERSONAL = ("氏名：田中太郎、電話 090-1234-5678、メール tanaka@example.co.jp、住所 東京都千代田区丸の内1-2-3、"
             "生年月日 1985年4月12日。APIキーは sk-abcdefghijklmnopqrstuvwx、カードは 4111 1111 1111 1111。")
+SECRETS_EN = ["Karen Whitfield", "01632 960 145", "karen.whitfield@example.com", "14 Mill Lane, Ashcombe", "ZZ99 1AB", "14 March 1985", "QQ 12 34 56 C",
+              "sk-abcdefghijklmnopqrstuvwx", "4111 1111 1111 1111"]
+PERSONAL_EN = ("Name: Karen Whitfield, phone 01632 960 145, e-mail karen.whitfield@example.com, address 14 Mill Lane, Ashcombe ZZ99 1AB, date of birth 14 March 1985, "
+               "National Insurance number QQ 12 34 56 C. The API key is sk-abcdefghijklmnopqrstuvwx and the card 4111 1111 1111 1111.")
+PUBLIC_EN = "Please describe the public holidays in the United Kingdom in two sentences."
 PUBLIC = "日本の祝日について、短く説明してください。"
 
 
@@ -43,23 +48,26 @@ def test_public_text_reaches_every_provider(core, api, provider):
     assert PUBLIC in api.sent
 
 
+@pytest.mark.parametrize("language", ["en", "ja"])
 @pytest.mark.parametrize("engine", ["local", "auto", "none"])
 @pytest.mark.parametrize("limit", ["public", "internal"])
 @pytest.mark.parametrize("confirm", [True, False])
 @pytest.mark.parametrize("provider", ["anthropic", "openai", "gemini", "compatible"])
-def test_personal_data_never_leaves_under_any_setting(core, api, engine, limit, confirm, provider):
+def test_personal_data_never_leaves_under_any_setting(core, api, engine, limit, confirm, provider, language):
     core.settings.update({"engine": engine, "external_max": limit, "confirm_external": confirm, "provider": provider})
-    conversations = [user(PERSONAL), user(PERSONAL + PUBLIC),
-                     [*user(PERSONAL), {"role": "assistant", "content": "承知しました。"}, *user(PUBLIC)],       # in the history
-                     [{"role": "system", "content": "担当は " + PERSONAL}, *user(PUBLIC)],                     # in the system text
-                     *[user(f"次の文を直してください。{s}") for s in SECRETS]]
+    personal, public, secrets, please = (PERSONAL_EN, PUBLIC_EN, SECRETS_EN, "Please correct this sentence: ") if language == "en" else (PERSONAL, PUBLIC, SECRETS, "次の文を直してください。")
+    conversations = [user(personal), user(personal + " " + public),
+                     [*user(personal), {"role": "assistant", "content": "OK."}, *user(public)],       # in the history
+                     [{"role": "system", "content": "The contact is: " + personal}, *user(public)],   # in the system text
+                     *[user(please + s) for s in secrets]]
     for messages in conversations:
         list(core.gateway.run(messages, "t", confirmed=True))
-    for secret in SECRETS:
+    for secret in secrets:
         assert secret not in api.sent
 
 
-def test_guard_stops_text_that_masking_missed(core, api, monkeypatch):
+@pytest.mark.parametrize("text", [PERSONAL, PERSONAL_EN])
+def test_guard_stops_text_that_masking_missed(core, api, monkeypatch, text):
     """Second line of defence: classification and masking both fail, the last check still stops it."""
     real, calls = sensitivity.classify, []
 
@@ -69,7 +77,7 @@ def test_guard_stops_text_that_masking_missed(core, api, monkeypatch):
     monkeypatch.setattr(sensitivity, "classify", broken)
     monkeypatch.setattr(sensitivity, "mask", lambda t: (t, 0))
     with pytest.raises(AIError) as e:
-        core.gateway.text(user(PERSONAL), "t")
+        core.gateway.text(user(text), "t")
     assert e.value.code == "egress_blocked" and not api.requests
 
 

@@ -1,0 +1,10 @@
+{
+  "entry": "CalcOvertime",
+  "topic": "Timesheets: basic hours, time and a half, double time, payroll summary",
+  "lines": 129,
+  "today": "2026-05-12",
+  "external": false,
+  "dialogs": [{"kind": "MsgBox", "text": "Done - 5 people on the summary"}],
+  "features": ["User-defined Type", "module-level array", "ReDim Preserve", "WeekdayName/Weekday", "Select Case True", "Val", "WorksheetFunction.CountIf", "WorksheetFunction.Trim", "Application.VLookup with IsError", "FormulaR1C1", "Sheet delete and add", "On Error Resume Next", "times over midnight"],
+  "libreoffice": "could not run: error 9 at ReDim Preserve after Erase of an array that has no size yet, which VBA allows; without the Erase line all cells are the same"
+}

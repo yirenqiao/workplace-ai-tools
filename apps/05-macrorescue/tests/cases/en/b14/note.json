@@ -1,0 +1,19 @@
+{
+ "entry": "PromiseDates",
+ "topic": "despatch dates in working days with bank holidays",
+ "lines": 53,
+ "today": "2023-12-20",
+ "external": false,
+ "dialogs": [],
+ "features": [
+  "WorksheetFunction.WorkDay",
+  "NetworkDays",
+  "range name",
+  "TimeValue",
+  "On Error GoTo",
+  "function called from sub",
+  "IsDate",
+  "IIf"
+ ],
+ "libreoffice": "same"
+}

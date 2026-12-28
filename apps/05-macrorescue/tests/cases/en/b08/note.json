@@ -1,0 +1,24 @@
+{
+ "entry": "ElectricRecharge",
+ "topic": "meter readings and electricity recharge to tenants",
+ "lines": 52,
+ "today": "2026-12-03",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "Recharge worked out, please look at the yellow ones."
+  }
+ ],
+ "features": [
+  "With",
+  "DateDiff",
+  "Currency type",
+  "VBA Round",
+  "Len/CStr",
+  "RGB",
+  "formulas A1 over a range",
+  "Format"
+ ],
+ "libreoffice": "could not run: LibreOffice stops at a number kept as text minus a number. With CDbl in a scratch copy only the total row differs, because LibreOffice does not move the references of a relative formula put into a whole range."
+}

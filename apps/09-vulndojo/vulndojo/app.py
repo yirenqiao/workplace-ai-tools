@@ -23,6 +23,7 @@ from . import APP, __version__, mcp_app, report, watch
 from .ai import Ask
 from .checks import CHECKS
 from .desk import FIELDS, Desk
+from .words import say
 from .zap import MAX_BYTES
 
 HERE = Path(__file__).resolve().parent
@@ -52,7 +53,7 @@ class TextIn(Strict):
 
 class AskIn(Strict):
     confirmed: bool = False
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
     text: str = Field(default="", max_length=6000)
 
 
@@ -137,9 +138,9 @@ def create_app(autostart: bool = True) -> FastAPI:
         return {"id": rid}
 
     @app.get("/api/reports/{rid}")
-    def report_get(rid: int):
+    def report_get(rid: int, lang: str = "en"):
         d = desk.report(rid)
-        return d | {"draft": report.draft(d)}
+        return d | {"draft": report.draft(d, lang)}
 
     @app.delete("/api/reports/{rid}")
     def report_remove(rid: int):
@@ -155,16 +156,16 @@ def create_app(autostart: bool = True) -> FastAPI:
         return desk.decide(rid, key, body.verdict, body.note)
 
     @app.put("/api/reports/{rid}/summary")
-    def summary(rid: int, body: TextIn):
+    def summary(rid: int, body: TextIn, lang: str = "en"):
         desk.summary(rid, "".join(ch for ch in body.text.replace("\r\n", "\n") if ch in "\n\t" or ord(ch) >= 32))
-        return report_get(rid)
+        return report_get(rid, lang)
 
     @app.get("/api/reports/{rid}/word")
-    def report_word(rid: int):
+    def report_word(rid: int, lang: str = "en"):
         d = desk.report(rid, full=True)
         core.store.add_saving(APP, "alert_sorted", minutes("alert_sorted"), f"report-{d['sha'][:16]}", d["counts"]["places"])
         core.store.add_saving(APP, "report_written", minutes("report_written"), f"word-{d['sha'][:16]}")
-        return Response(report.word(d, desk.company()), media_type=WORD, headers=attachment(f"脆弱性診断書_{d['name']}_{dt.date.today().isoformat()}.docx"))
+        return Response(report.word(d, desk.company(), lang), media_type=WORD, headers=attachment(say("doc.file", lang, name=d["name"], day=dt.date.today().isoformat()) + ".docx"))
 
     @app.get("/api/company")
     def company_get():
@@ -207,7 +208,7 @@ def create_app(autostart: bool = True) -> FastAPI:
     @app.post("/api/reports/{rid}/polish")
     def polish(rid: int, body: AskIn):
         desk._row(rid)
-        return events(lambda: ask.polish(rid, body.text or report.draft(desk.report(rid)), body.confirmed))
+        return events(lambda: ask.polish(rid, body.text or report.draft(desk.report(rid), body.lang), body.lang, body.confirmed))
 
     # -- samples -------------------------------------------------------------------------------------------------------------
     @app.post("/api/samples")

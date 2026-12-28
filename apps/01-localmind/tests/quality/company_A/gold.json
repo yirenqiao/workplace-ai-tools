@@ -1,0 +1,42 @@
+{"conflicts": [
+  {"a": {"doc": "Staff handbook 2026.md", "quote": "Ask your team leader for holiday at least four weeks before the first day you want off."},
+   "b": {"doc": "Guide for team leaders.md", "quote": "Anyone who wants time off has to give you two weeks' notice, so that you can plan the jobs."},
+   "topic": "notice for holiday", "number": true},
+  {"a": {"doc": "Van and tool rules.md", "quote": "Any dent, scratch or broken light has to be reported to the yard within 24 hours."},
+   "b": {"doc": "Yard meeting 16 December.md", "quote": "Damage to a van goes on the damage form within three days, with a photo."},
+   "topic": "time limit for reporting damage to a van", "number": true},
+  {"a": {"doc": "Staff handbook 2026.md", "quote": "If you are moving house or need to shift something bulky, you can borrow a van at the weekend as long as you pay for the diesel."},
+   "b": {"doc": "Van and tool rules.md", "quote": "Vans are for company work only, and private trips are not allowed at any time."},
+   "topic": "private use of the vans", "number": false},
+  {"a": {"doc": "Van and tool rules.md", "quote": "Machines that we do not own are hired by the yard manager, and nobody else places orders with the hire firm."},
+   "b": {"doc": "Guide for team leaders.md", "quote": "If the job needs a mini digger or a turf cutter, book it yourself with the hire firm and pass the order number on to the office."},
+   "topic": "who hires machines", "number": false}
+ ],
+ "tasks": [
+  {"doc": "Yard meeting 16 December.md", "text": "Callum to get the chipper serviced", "due": "2027-01-08", "done": false},
+  {"doc": "Yard meeting 16 December.md", "text": "Priya: send out the new rota", "due": "2026-12-22", "done": false},
+  {"doc": "Yard meeting 16 December.md", "text": "Joss to take the scaffold tower back to Quennerly Hire", "due": "2026-12-18", "done": false},
+  {"doc": "Yard meeting 16 December.md", "text": "Priya to pay the skip invoice", "due": "2026-12-15", "done": true},
+  {"doc": "Yard meeting 16 December.md", "text": "Dilys has already had the winter tyres fitted", "due": "2026-12-11", "done": true},
+  {"doc": "Yard meeting 16 December.md", "text": "Tom to let the college have the reports on both apprentices", "due": "2027-01-18", "done": false},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "text": "Sign the lease", "due": "2026-11-27", "done": true},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "text": "Get three quotes for the fence", "due": "2026-12-09", "done": true},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "text": "Order the containers for the tools", "due": "2027-01-07", "done": false},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "text": "Have the electrics checked", "due": "2027-01-15", "done": false},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "text": "Mark out the bays for the vans", "due": "2027-01-29", "done": false},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "text": "Give customers and suppliers the new address", "due": "2027-02-01", "done": false},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "text": "Dilys has to give notice on the old yard", "due": "2026-12-31", "done": false},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "text": "Priya sees to that by 12 February 2027 at the latest", "due": "2027-02-12", "done": false}
+ ],
+ "totals": [
+  {"doc": "Staff handbook 2026.md", "column": "Cost", "written": "222.65", "right": "222.65", "ok": true},
+  {"doc": "Van and tool rules.md", "column": "Number", "written": "13", "right": "13", "ok": true},
+  {"doc": "Van and tool rules.md", "column": "New price (£)", "written": "1452.40", "right": "1452.40", "ok": true},
+  {"doc": "Yard meeting 16 December.md", "column": "Normal hours", "written": "1949.5", "right": "1949.5", "ok": true},
+  {"doc": "Yard meeting 16 December.md", "column": "Overtime", "written": "76", "right": "67", "ok": false},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "column": "Planned", "written": "14150.50", "right": "14870.50", "ok": false},
+  {"doc": "Plan for the move to Cobbler's Lane.md", "column": "Paid so far", "written": "3491.25", "right": "3491.25", "ok": true},
+  {"doc": "Job costs autumn 2026.csv", "column": "Labour (£)", "written": "16360.75", "right": "16360.75", "ok": true},
+  {"doc": "Job costs autumn 2026.csv", "column": "Materials (£)", "written": "8144.50", "right": "8577.70", "ok": false},
+  {"doc": "Job costs autumn 2026.csv", "column": "Machine hire (£)", "written": "1690.50", "right": "1690.50", "ok": true}
+ ]}

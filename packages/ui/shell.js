@@ -1,5 +1,5 @@
 // The frame around every app: menu, title bar, language, first start, pages by address (#name/argument).
-import { act, api, el, errorText, lang, loadLanguage, report, savedLanguage, t } from "./core.js";
+import { act, api, el, errorText, lang, loadLanguage, report, savedLanguage, setCurrency, t } from "./core.js";
 import { aiSettings, auditPage, modelsPage, savingsPage, statusChips, wizard } from "./ai.js";
 
 const root = document.getElementById("root");
@@ -14,7 +14,9 @@ export async function startApp(options) {
     await loadLanguage(savedLanguage(languages.map((l) => l.code)));
     const info = await api("/api/info");
     app.pages = { models: () => modelsPage(refreshStatus), savings: () => savingsPage(info.minutes), audit: auditPage, settings: () => settingsPage(info), ...app.pages(info) };
-    (await api("/core/settings")).setup_done ? frame() : showWizard();
+    const settings = await api("/core/settings");
+    setCurrency(settings.currency);
+    settings.setup_done ? frame() : showWizard();
     history.scrollRestoration = "manual";
     history.replaceState({ place: last = history.state?.place ?? 0 }, "");
     place = last;

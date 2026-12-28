@@ -152,9 +152,9 @@ Function MR_MsgBox(text, Optional kind, Optional title) As Long
   MR_MsgBox = 1
   If (k And 7) = 3 Or (k And 7) = 4 Then MR_MsgBox = 6
   If (k And 7) <> 0 Then
-    a = MR_Answer("")
-    If a = "いいえ" Or a = "no" Then MR_MsgBox = 7
-    If a = "キャンセル" Or a = "cancel" Then MR_MsgBox = 2
+    a = LCase(MR_Answer(""))
+    If a = "no" Then MR_MsgBox = 7
+    If a = "cancel" Then MR_MsgBox = 2
   End If
 End Function
 Function MR_InputBox(text, Optional title, Optional default) As Variant

@@ -153,7 +153,7 @@ def start_without_ai(page, server, delay=500):
     import re
     page.add_init_script(SLOW_SAVES)
     page.goto(server)
-    page.get_by_role("button", name=re.compile("AIなし")).first.click(timeout=60000)
+    page.get_by_role("button", name=re.compile("Start without AI|AIなし")).first.click(timeout=60000)
     page.locator(".nav").wait_for()
     page.evaluate(f"puts.length = 0, delay = {delay}")
 
@@ -162,6 +162,6 @@ def type_date(page, field, year, month, day, rest="") -> None:
     """Key by key, as a person types it. Which part comes first depends on the language of the browser."""
     page.evaluate("() => { const x = document.createElement('input'); x.type = 'date'; x.id = 'probe'; x.value = '2026-01-01'; document.body.append(x); x.focus(); }")
     page.keyboard.type("3")
-    year_first = page.evaluate("() => { const v = probe.value; probe.remove(); return !v.startsWith('2026'); }")
+    got = page.evaluate("() => { const v = probe.value; probe.remove(); return v; }")
     field.focus()
-    page.keyboard.type((f"{year}{month:02d}{day:02d}" if year_first else f"{month:02d}{day:02d}{year}") + rest, delay=60)
+    page.keyboard.type((f"{year}{month:02d}{day:02d}" if not got.startswith("2026") else f"{day:02d}{month:02d}{year}" if got.endswith("-03") else f"{month:02d}{day:02d}{year}") + rest, delay=60)

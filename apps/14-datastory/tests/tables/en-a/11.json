@@ -1,0 +1,223 @@
+{
+ "file": "11.xlsx",
+ "lang": "en",
+ "sheet": "Premises",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "Electricity",
+   "other": null,
+   "measure": null,
+   "period": "2025-05",
+   "direction": "down",
+   "importance": 1,
+   "note": "The electricity bill falls by almost half from May 2025 and stays low."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 1,
+   "note": "Premises costs are 18% lower than the year before."
+  },
+  {
+   "type": "driver",
+   "subject": "Electricity",
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 1,
+   "note": "Electricity accounts for almost nine tenths of the saving."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Water",
+   "other": null,
+   "measure": null,
+   "period": "2024-11",
+   "direction": "up",
+   "importance": 1,
+   "note": "One water bill of £2,591 instead of about £400."
+  },
+  {
+   "type": "season",
+   "subject": "Gas",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "Gas is dear from December to February and cheap in summer."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The bills for 2025/26 added up to £71,963, a good £16,000 less than the year before.",
+   "numbers": [
+    {
+     "written": "£71,963",
+     "ok": true
+    },
+    {
+     "written": "£16,000",
+     "ok": true
+    }
+   ],
+   "note": "column Total by financial year"
+  },
+  {
+   "text": "In November 2024 the school was charged £3,591 for water, against £409 in October.",
+   "numbers": [
+    {
+     "written": "£3,591",
+     "ok": false,
+     "error": "value"
+    },
+    {
+     "written": "£409",
+     "ok": true
+    }
+   ],
+   "note": "Water by month; '£3,591' is wrong (value); correct: £2,591"
+  },
+  {
+   "text": "Electricity is where the money was saved: £21,947 in 2025/26 after £36,386 in 2024/25.",
+   "numbers": [
+    {
+     "written": "£21,947",
+     "ok": true
+    },
+    {
+     "written": "£36,386",
+     "ok": true
+    }
+   ],
+   "note": "Electricity by financial year"
+  },
+  {
+   "text": "Governors may wish to note that cleaning cost £1,894 over the whole of 2025/26.",
+   "numbers": [
+    {
+     "written": "£1,894",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too little; '£1,894' is wrong (unit); correct: £18,941"
+  },
+  {
+   "text": "Our electricity bill was 39.7% higher in 2025/26 than in 2024/25.",
+   "numbers": [
+    {
+     "written": "39.7%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "Electricity by financial year; '39.7%' is wrong (direction); correct: 39.7% lower"
+  },
+  {
+   "text": "Gas hardly moved: at £26,311 it was 1.1% cheaper in 2025/26 than the year before.",
+   "numbers": [
+    {
+     "written": "£26,311",
+     "ok": true
+    },
+    {
+     "written": "1.1%",
+     "ok": true
+    }
+   ],
+   "note": "Gas by financial year"
+  },
+  {
+   "text": "The dearest month for gas in the winter of 2025/26 was January, at £1,921.",
+   "numbers": [
+    {
+     "written": "£1,921",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Electricity; '£1,921' is wrong (subject); correct: £4,316"
+  },
+  {
+   "text": "In the summer holidays the heating rests, and the gas bill for August 2025 was a mere £313.",
+   "numbers": [
+    {
+     "written": "£313",
+     "ok": true
+    }
+   ],
+   "note": "Gas by month"
+  },
+  {
+   "text": "April 2025 was the last month with a high electricity bill; in May 2025 it came down to £3,021.",
+   "numbers": [
+    {
+     "written": "£3,021",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is May 2024; '£3,021' is wrong (period); correct: £1,599"
+  },
+  {
+   "text": "No month in the three years was as expensive as November 2024, when the four bills together came to £10,721.",
+   "numbers": [
+    {
+     "written": "£10,721",
+     "ok": true
+    }
+   ],
+   "note": "column Total"
+  },
+  {
+   "text": "Energy (gas and electricity) took 57% of the premises budget in 2025/26, down from 71% in 2024/25.",
+   "numbers": [
+    {
+     "written": "57%",
+     "ok": false,
+     "error": "value"
+    },
+    {
+     "written": "71%",
+     "ok": true
+    }
+   ],
+   "note": "share of Total; '57%' is wrong (value); correct: 67%"
+  },
+  {
+   "text": "On average the school paid just under £6,000 a month in 2025/26 for gas, electricity, water and cleaning.",
+   "numbers": [
+    {
+     "written": "£6,000",
+     "ok": true
+    }
+   ],
+   "note": "71,963 / 12"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The solar panels on the annexe roof are clearly paying off.",
+   "reason": true
+  },
+  {
+   "text": "From September on the gas bill climbs, and it does so every year.",
+   "reason": false
+  },
+  {
+   "text": "A burst pipe ran up the water bill in November 2024.",
+   "reason": true
+  },
+  {
+   "text": "The saving in 2025/26 was made mostly on electricity.",
+   "reason": false
+  }
+ ]
+}

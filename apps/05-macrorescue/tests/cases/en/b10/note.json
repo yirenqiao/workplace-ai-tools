@@ -1,0 +1,18 @@
+{
+ "entry": "Tidy_Nominal",
+ "topic": "tidying a nominal activity export",
+ "lines": 21,
+ "today": "2026-12-07",
+ "external": false,
+ "dialogs": [],
+ "features": [
+  "delete rows backwards",
+  "SpecialCells blanks",
+  "FormulaR1C1",
+  "Value = Value",
+  "AutoFilter arrows",
+  "NumberFormat",
+  "CountA"
+ ],
+ "libreoffice": "differs: LibreOffice does not work out the formulas put into the blank cells before the values are read back. A scratch copy that fills the gaps in a loop gives the same cells."
+}
