@@ -234,6 +234,20 @@ ACTION - Tom to test the alarm by 5 January|2027-01-05 open
 **Action:** Priya to pay the deposit by 19 December. Paid 18/12.|2026-12-19 done
 - The training was run by Aisha on 14 December|None
 - Expenses are sent in by 5 January every year|None
+- [ ] Order lead aprons (Bethan, 05.01.2027)|2027-01-05 open
+The machine comes on 9 February. Imran still has to sign the contract, by 23/12/26 please, because the offer runs out.|2026-12-23 soon
+Deadline for the application: 5 February 2027 (Imran).|2027-02-05 open
+Lewis to put a notice in the newsletter by 15 Feb 2027.|2027-02-15 open
+Karen and Tom to clear the store by 20 December. This has been done.|2026-12-20 done
+Can you let Priya have the figures by Wednesday 6 January?|2027-01-06 open
+Return your locker key by 31 December.|2026-12-31 open
+I want the draft on my desk on 8 January at the latest.|2027-01-08 open
+The parcel should arrive by 5 January.|None
+By 10 December we had sold 300 trees.|None
+- Chase the credit note (Tom, deadline moved from 18 December to 8 January)|2027-01-08 open
+- First aid course: book by 18/12, booked on 15/12|2026-12-18 done
+The builders are here from 11 to 29 January 2027, and we are closed until 4 January.|None
+The notice period was changed to four weeks on 1 April 2025.|None
 Tom will be back by 18 December.|None"""
 
 

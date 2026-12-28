@@ -85,17 +85,28 @@ _DAY = (rf"{_WEEKDAY}(?:the )?(?P<day>\d{{4}}-\d{{1,2}}-\d{{1,2}}|\d{{1,2}}(?:st
         rf"|\d{{1,2}}[/.]\d{{1,2}}[/.](?:\d{{4}}|\d{{2}})\b|\d{{1,2}}/\d{{1,2}}(?![\d/])|(?:the )?end of (?P<end>{MONTH})(?: (?P<end_year>\d{{4}}))?)")
 _DAY_ONLY = re.compile(_DAY, re.I)
 _TIME = r"(?:(?:\d{1,2}(?:[.:]\d{2})? ?(?:am|pm)|\d{1,2}[:.]\d{2}|noon|midday|midnight|close of (?:business|play)|cob|lunchtime|the end of|end of day|eod)\b,? ?(?:on )?)?"
-_BY = re.compile(rf"\b(?:(?:due|deadline|target date|finish date)\b[^\d.;]{{0,40}}?|(?:by|before|no later than|not later than|(?:have|has|got) (?:until|till))[: ]+(?:latest )?){_TIME}{_DAY}", re.I)
-_MOVED = re.compile(rf"\b(?:now|moved to|extended to|put back to|postponed to|new date:?|new deadline:?) {_DAY}", re.I)
+_BY = re.compile(rf"\b(?:(?:due|deadline|target date|finish date|closing date|cut-off(?: date)?)\b[^.;\n]{{0,50}}?|(?:by|before|no later than|not later than|ready for|(?:have|has|got) (?:until|till))[: ]+(?:latest )?){_TIME}{_DAY}", re.I)
+_LATEST = re.compile(rf"{_DAY},? (?:at the (?:very )?latest|latest)\b", re.I)
+_MOVED = re.compile(rf"\b(?:now|(?:moved|extended|postponed|changed|put back|pushed back)\b[^.;\n]{{0,40}}? ?(?:to|until)|new date:?|new deadline:?) (?:due )?(?:by |on )?{_DAY}", re.I)
 _AT_THE_END = re.compile(rf"(?P<on>\bon )?{_DAY}[).\s*_]*$", re.I)
+_CHECKBOX = re.compile(r"^\s*[-*•]?\s*\[[ xX]\]")
 _STILL_TO_DO = re.compile(r"\b(?:to|will|shall|must)\b", re.I)
-_REPEATED = re.compile(r"\b(?:every|each) (?:year|month|quarter|week)\b|\b(?:monthly|quarterly|annually)\b", re.I)          # a rule, not a task
+# In running text a date counts only in a sentence that says what somebody has to do: "Imran still has to sign it by 23/12", "Lewis to write a notice by 15 Feb",
+# "Please send me your dates by 8 January", "Deadline for the application: 5 February". Not "The parcel will arrive by 5 January".
+_NO_TASK = r"(?!be (?:back|here|ready|finished|open|closed|with us)|arrive|come|open|reopen|close|start|begin|end|last|run out|expire)"
+_MUST = re.compile(rf"\b(?:must|shall|(?:should|will|would) {_NO_TASK}|needs?\b|(?:has|have|had|is|are|was|were|asked|agreed|promised|remember|(?:don't|do not) forget) to|(?:can|could|would) (?:you|everyone|somebody|someone)|make sure|please|deadline|due|closing date|cut-off|latest)\b"
+                   r"|^\W*(?-i:[A-Z][\w'’-]+,? (?:(?:and|&) )?){1,4}to (?-i:[a-z])"
+                   r"|^\W*(?:send|return|hand|give|check|book|order|complete|fill|reply|let|sign|pay|submit|put|tell|ask|bring|collect|finish|renew|update|print|post|email|ring|call|get|find|write|clear|move|confirm|arrange|prepare|remind|chase|cancel|upload|replace|register|apply)\b", re.I)
+_REPEATED = re.compile(r"\b(?:every|each) (?:year|month|quarter|week|spring|summer|autumn|winter|january|april|christmas)\b|\b(?:monthly|quarterly|annually)\b", re.I)          # a rule, not a task
+_DID = (r"(?:paid|sent|fixed|ordered|booked|signed|resolved|delivered|received|cancelled|submitted|returned|replaced|repaired|collected|renewed|updated|printed|posted|emailed|filed|bought|installed|cleared|checked|counted|confirmed|arranged|written|put up|"
+        r"dealt with|taken care of|handed (?:in|over|out))")
 _DONE = re.compile(r"^\s*(?:[-*•]\s*)?\[x\]|~~|[✓✔☑]|(?<!not )\b(?:has|have|had|is|are|was|were) already\b|(?:^|[(\[|–—:;,.*-]\s*|\b(?:now|already|all|been|is|are|was) )(?:done|completed?|finished|closed|sorted)\b(?! (?:by (?!\w+ on\b)|before|the|all|an?|your|our)\b)|"
-                   r"[(\[|–—:;,.*-]\s*(?:paid|sent|fixed|ordered|booked|signed|resolved|delivered|received|cancelled|handed (?:in|over))\b(?=\s*(?:$|[.,;)|]|on\b|\d|today|yesterday|last|this))|完了|済み?[)）]|対応済|已完成", re.I)
-_NOT_DONE = re.compile(r"\b(?:not|to be|half|partly|nearly|almost|yet to be)(?: yet)?(?: been)? (?:done|complete|finished|closed|sorted)|\bincomplete", re.I)
-_TODO_LINE = re.compile(r"^\s*(?:[-・*•]?\s*\[[ x]\]|[-・*•]|\d+[.)．）]|\**action(?: point)?s?\b[^:|]{0,20}(?::\**|\s[–-]\s))\s*", re.I)
+                   rf"(?:^|[(\[|–—:;,.*-])\s*{_DID}\b(?=\s*(?:$|[.,;)|]|on\b|\d|today|yesterday|last|this))|\b(?:has|have)(?: now| all| both)* been {_DID}\b|\b(?:did|got) (?:this|that|it|so)\b|\bwent out (?:on|yesterday|last|this)\b|完了|済み?[)）]|対応済|已完成", re.I)
+_NOT_DONE = re.compile(r"\b(?:not|to be|half|partly|nearly|almost|yet to be)(?: yet)?(?: been)? (?:done|complete|finished|closed|sorted)|\bincomplete|\bstill (?:has|have|needs?|to|open|waiting|outstanding|not)\b|\bnot started\b|\bin progress\b", re.I)
+_CARRIES_ON = re.compile(r"(?:this|that|it|these|they|she|he|both|all|now|already|done|sorted|finished|completed?)\b", re.I)          # "Karen to clear the store by 20 December. That has been done."
+_TODO_LINE = re.compile(r"^\s*(?:[-・*•]?\s*\[[ x]\]|[-・*•]|\d+[.)．）](?!\d)|\d+(?:\.\d+)+(?=\s)|\**action(?: point)?s?\b[^:|]{0,20}(?::\**|\s[–-]\s))\s*", re.I)
 _TODO_PART = re.compile(r"^(?:actions?|action (?:points|items|list|log)|to[ -]?do(?:s| list)?|tasks?|next steps|follow[ -]?ups?|who does what)\b", re.I)
-_DUE_COLUMN, _DATE_COLUMN = re.compile(r"\bdue\b|deadline|by when|^by$|complete by|finish by|target|期限|締切", re.I), re.compile(r"^(?:date|when)\b", re.I)
+_DUE_COLUMN, _DATE_COLUMN = re.compile(r"\bdue\b|deadline|by when|(?<!written )(?<!approved )(?<!prepared )(?<!checked )(?<!agreed )(?<!paid )\bby$|target|期限|締切", re.I), re.compile(r"^(?:date|when)\b", re.I)
 _TASK_COLUMN = re.compile(r"\b(?:action|task|to[ -]?do|what|job|step)s?\b|宿題|作業", re.I)
 _DONE_COLUMN = re.compile(r"^(?:done|completed?|finished)\b", re.I)
 _JA_DATE = re.compile(r"(?:(\d{4})\s*[年/\-.]\s*)?(\d{1,2})\s*[月/\-]\s*(\d{1,2})\s*日?")
@@ -144,7 +155,7 @@ def _deadline(line: str, base: date, listed: bool) -> date | None:
     last = _AT_THE_END.search(line) if listed else None
     if last and last["on"] and not _STILL_TO_DO.search(line):          # "Helen signed off the budget on 10 December"
         last = None
-    m = first and _MOVED.search(line) or first or last
+    m = first and _MOVED.search(line) or first or _LATEST.search(line) or last
     return _read_day(m, base) if m else _japanese(line, base)
 
 
@@ -164,7 +175,7 @@ def _column(header: list[str]) -> int | None:
 
 
 def find_due(text: str, today: date) -> list[dict]:
-    """Tasks with a deadline: list items, "Action:" lines and rows of a table with a column for the deadline."""
+    """Tasks with a deadline: list items, "Action:" lines, rows of a table with a column for the deadline, and sentences that say who has to do something."""
     base, out, listed, header = _written_on(text, today), [], False, []
 
     def add(line: str, due: date | None, done: bool) -> None:
@@ -185,6 +196,13 @@ def find_due(text: str, today: date) -> list[dict]:
         header = []
         if heading := re.match(r"#{1,6}\s+(?:\d+[.)]?\s*)?(.+)", line):
             listed = bool(_TODO_PART.match(heading[1]))
-        elif (listed or _TODO_LINE.match(line)) and not _REPEATED.search(line):
-            add(_TODO_LINE.sub("", raw).strip(), _deadline(line, base, listed), bool(_DONE.search(line)) and not _NOT_DONE.search(line))
+        elif listed or _TODO_LINE.match(line):
+            if not _REPEATED.search(line):
+                add(_TODO_LINE.sub("", raw).strip(), _deadline(line, base, listed or bool(_CHECKBOX.match(line))), bool(_DONE.search(line)) and not _NOT_DONE.search(line))
+        else:
+            sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", line.strip())
+            for i, sentence in enumerate(sentences):
+                if _MUST.search(sentence) and not _REPEATED.search(sentence):
+                    told = " ".join([sentence, *(x for x in sentences[i + 1:i + 2] if _CARRIES_ON.match(x))])
+                    add(sentence, _deadline(sentence, base, False), bool(_DONE.search(told)) and not _NOT_DONE.search(told))
     return out
