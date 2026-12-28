@@ -413,6 +413,7 @@ def test_report_finds_what_happened(reports):
 def test_costs_name_the_kind_that_rose(reports):
     d = reports.create(2, "2026-11", "en", TODAY, 4)["data"]
     assert d["drivers"][0]["path"] == [{"column": "Expense type", "value": "Delivery"}] and any(len(x["path"]) == 2 for x in d["drivers"])
+    assert [k["name"] for k in d["kpis"]] == ["Total costs"] and d["facts"][0].startswith("Total costs in November 2026: £")
 
 
 def test_month_that_is_not_over_is_compared_fairly(reports, tables):
@@ -482,6 +483,13 @@ def test_invented_causes_and_cut_sentences_are_left_out(core, monkeypatch):
     monkeypatch.setattr(core.gateway, "text", lambda *a, **k: (json.dumps(out), {"model": "x"}))
     seen = report.write(core, {"level": "internal"}, lines, "en", 2)
     assert [d["why"] for d in seen["dropped"]] == ["mixed", "cut"] and len(seen["summary"]) == 1
+
+
+def test_costs_are_not_called_sales(tables, core, monkeypatch):
+    lines = ["Total costs in November 2026: £103,707. The figure for the month before was £99,528, so this is an increase of 4.2%."]
+    for text, why in (("Total sales in November 2026 reached £103,707.", ["name"]), ("Total costs in November 2026 reached £103,707.", [])):
+        monkeypatch.setattr(core.gateway, "text", lambda *a, **k: (json.dumps({"summary": [{"text": text, "facts": [1]}], "guesses": []}), {"model": "x"}))
+        assert [d["why"] for d in report.write(core, tables.get(2), lines, "en", 1)["dropped"]] == why
 
 
 def test_the_model_is_asked_in_the_language_of_the_report(reports, core, monkeypatch):
