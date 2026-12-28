@@ -1,0 +1,10 @@
+{
+  "entry": "RaiseInvoices",
+  "topic": "Invoices from a template sheet for all jobs not invoiced yet",
+  "lines": 109,
+  "today": "2026-12-04",
+  "external": false,
+  "dialogs": [{"kind": "InputBox", "text": "Invoice date?", "answer": "04/12/2026"}, {"kind": "MsgBox", "text": "5 invoices made, next number is 4192"}],
+  "features": ["Sheet.Copy", "ActiveSheet", "InputBox with IsDate/CDate", "WorksheetFunction.CountIfs with blanks", "DateSerial with month overflow", "DateAdd", "IIf", "Rows.Delete with formulas that shrink", "module-level variables", "constants", "ByVal arguments"],
+  "libreoffice": "same"
+}

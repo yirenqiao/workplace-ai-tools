@@ -379,6 +379,7 @@ class Parser:
             node.d["rtype"] = self._typename()
             if self.take("("):
                 self.need(")")
+                node.d["rarray"] = True
         self.end()
         self.at += 1
         node.d["body"] = self._block(lambda: self.word() == "end" and self.word(1) == kind)

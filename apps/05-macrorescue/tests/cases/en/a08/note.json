@@ -1,0 +1,10 @@
+{
+  "entry": "HolidayAllowance",
+  "topic": "Holiday allowance pro rata for part-timers, starters and leavers",
+  "lines": 57,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": ["date literals #m/d/yyyy#", "constants", "Do Until", "With", "Offset", "IsDate", "Function called from Function", "Exit Function without a value", "Int with negative numbers", "ClearContents", "Font.Color", "NumberFormat"],
+  "libreoffice": "same"
+}

@@ -1151,7 +1151,17 @@
  },
  {
   "vba": "Sub T()\nRange(\"C2:C6\").Copy\nRange(\"B2\").PasteSpecial Paste:=xlPasteValues, Operation:=xlPasteSpecialOperationAdd\nEnd Sub",
-  "status": "unknown"
+  "status": "ok",
+  "cells": {
+   "Sheet1!B2": "110",
+   "Sheet1!B3": "270",
+   "Sheet1!B4": "315",
+   "Sheet1!B5": "440",
+   "Sheet1!B6": "115"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
  },
  {
   "vba": "Sub T()\nRange(\"G1\") = InStrRev(\"a/b/c\", \"/\") & Right(\"abc\", 2) & String(3, \"-\") & StrReverse(\"xyz\") & Hex(255)\nMid(Range(\"A2\").Value, 1, 1) = \"Q\"\nEnd Sub",
@@ -1190,7 +1200,11 @@
  },
  {
   "vba": "Sub T()\nRange(\"A2:A6\").TextToColumns DataType:=xlDelimited, Comma:=True\nEnd Sub",
-  "status": "unknown"
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": []
  },
  {
   "vba": "Sub T()\nRange(\"G1\").Value = Now\nRange(\"G2\").Value = Time\nRange(\"G3\").Value = Date\nRange(\"G4\").Value = Date & \"\"\nRange(\"G5\").Value = Now & \"\"\nEnd Sub",
@@ -1428,6 +1442,91 @@
    "Sheet1!G1": "53",
    "Sheet1!G2": "4",
    "Sheet1!G3": "April/Apr"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G2:G6\").FormulaR1C1 = \"=RC[-4]*1.2\"\nRange(\"G2:G6\").Style = \"Currency\"\nRange(\"H1\") = \"is \" & Trim(Range(\"G2\").Text)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "=C2*1.2",
+   "Sheet1!G3": "=C3*1.2",
+   "Sheet1!G4": "=C4*1.2",
+   "Sheet1!G5": "=C5*1.2",
+   "Sheet1!G6": "=C6*1.2",
+   "Sheet1!H1": "is £120.00"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim n As Integer\nn = 2\nagain:\nIf Cells(n, 1) = \"\" Then GoTo finish\nCells(n, 7) = n * 10\nn = n + 1\nGoTo again\nfinish:\nCells(n, 7) = \"end\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "20",
+   "Sheet1!G3": "30",
+   "Sheet1!G4": "40",
+   "Sheet1!G5": "50",
+   "Sheet1!G6": "60",
+   "Sheet1!G7": "end"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i, tries\nretry:\ntries = tries + 1\nFor i = 1 To 3\nIf tries < 3 And i = 2 Then GoTo retry\nNext i\nRange(\"G1\") = tries & \" and \" & i\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "3 and 4"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim parts() As String, v\nparts = Split(\"a;b;c\", \";\")\nv = parts\nv(0) = \"z\"\nRange(\"G1\") = parts(0) & v(0) & Letters(2)(1)\nEnd Sub\nFunction Letters(n) As String()\nDim a() As String\nReDim a(1 To n)\na(1) = \"q\"\nLetters = a\nEnd Function\nSub U()\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "azq"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = \"'04/12/2026\"\nRange(\"G2\") = \"'13/12/2026\"\nRange(\"G1:G2\").TextToColumns DataType:=xlDelimited, FieldInfo:=Array(1, xlDMYFormat)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "04/12/2026",
+   "Sheet1!G2": "13/12/2026"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nNames.Add Name:=\"VATRate\", RefersTo:=\"=0.2\"\nRange(\"G1\").Formula = \"=C2*VATRate\"\nRange(\"G2\") = Range(\"G1\").Value\nRange(\"G3\") = Application.Trim(\"  Jo   Lowe \")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "=C2*VATRate",
+   "Sheet1!G2": "20",
+   "Sheet1!G3": "Jo Lowe"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = 2\nRange(\"G2\") = \"'15\"\nRange(\"G3\") = \"x\"\nRange(\"G1\").Copy\nRange(\"G2:G3\").PasteSpecial Paste:=xlPasteValues, Operation:=xlMultiply\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "2",
+   "Sheet1!G2": "30",
+   "Sheet1!G3": "x"
   },
   "looks": null,
   "new": [],
