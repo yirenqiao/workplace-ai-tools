@@ -1,6 +1,6 @@
 """Does the language model help? Gives it the same outages as quality.py, exactly as the program would, and counts what comes back.
 
-    python scripts/quality_ai.py tests/records/b.json      (a model has to be set up in the program; takes about half a minute per outage)
+    python scripts/quality_ai.py tests/records/b.json [answers.json] [en|ja|zh]      (a model has to be set up in the program; takes about half a minute per outage)
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from pulsewatch import ai, cause
 from pulsewatch.desk import when_ts
 from quality import past_of
 
+LANG = sys.argv[3] if len(sys.argv) > 3 else "en"
 core = Core("pulsewatch")
 core.runtime.start(core.settings["fast_model"], has_gpu=False)
 total, log = Counter(), []
@@ -31,7 +32,7 @@ for company in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["compan
         known = {p["id"]: {"id": p["id"], "members": [{"name": p["service"], "symptom": p["symptom"]}], "cause": {"text": p["cause"]}, "facts": {"fix": p["fix"]}, "start": when_ts(p["started_at"])} for p in past}
         back = {**r, "root": {"name": o["service"], "symptom": o["symptom"], "text": o["error_text"]}, "similar": [{**s, "case": known[s["id"]]} for s in alike]}
         started = time.time()
-        said = ai.weigh(core.gateway, {}, back, "ja")
+        said = ai.weigh(core.gateway, {}, back, LANG)
         total["seconds"] += round(time.time() - started)
         total["outages"] += 1
         rule = r["found"] and r["candidates"][0]["id"] in o["answer"] or not r["found"] and not o["answer"]
