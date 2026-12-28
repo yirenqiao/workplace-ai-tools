@@ -69,7 +69,7 @@ function answerCard(item) {
       item.check.unsupported?.length && t("ask.un_sentences", { list: item.check.unsupported.join(" ") })].filter(Boolean)) })));
     const answered = item.state === "done", used = answered ? item.sources.filter((s) => cites.includes(s.n)) : [], rest = item.sources.filter((s) => !used.includes(s));
     if (used.length) parts.push(el("h3.small.muted", t("ask.the_clauses")), used.map((s) => clauseCard(s, { n: s.n })));
-    if (item.state !== "running") for (const n of item.notices.filter((x, i, all) => answered && cites.includes(x.n) && (x.code !== "conflict" || all.findIndex((y) => y.key === x.key && cites.includes(y.n)) === i))) parts.push(      // both sides may be cited
+    if (item.state !== "running") for (const n of item.notices.filter((x, i, all) => answered && cites.includes(x.n) && (x.code !== "conflict" || all.findIndex((y) => y.code === "conflict" && (y.key === x.key || y.other.clause === x.other.clause) && cites.includes(y.n)) === i))) parts.push(      // both sides may be cited, or two paragraphs that the same clause contradicts
       noticeBox({ ...n, title: item.sources[n.n - 1]?.title }));
     if (["not_found", "no_ai"].includes(item.state)) parts.push(rest.slice(0, 3).map((s) => clauseCard(s, { other: true })));
     else if (rest.length && item.state !== "failed") parts.push(el("details", el("summary.small", t("ask.nearest")), el(".stack", { style: "margin-top:10px" }, rest.map((s) => clauseCard(s, { n: s.n, other: true })))));

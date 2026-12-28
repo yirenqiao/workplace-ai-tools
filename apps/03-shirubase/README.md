@@ -35,7 +35,44 @@ Your browser opens `http://127.0.0.1:8767/`. 25 documents of Brackenmoor Trading
 
 ## Measured results
 
-The program was changed from Japanese to English documents. The measurement with English material is under way.
+Measured on 28 December 2026 on GitHub's standard Linux machine: 4 threads, 15.3 GB of memory, no GPU. The models are Qwen3.5 4B (2.7 GB) and, for the search by meaning, EmbeddingGemma 2 (0.3 GB). All material is English.
+
+Who wrote the material:
+
+- **Set A and set B** were written by generative AI that had not seen the program, its rules or its prompts: 50 questions about the sample policies and one made-up company with 9 documents in each set. Set A was used to improve the program. Set B was used once, after the rules had been fixed.
+- **An earlier set** (102 questions, two more companies) was written by the generative AI that worked on the program, before the rules for English existed. It was only used to improve the program.
+
+**Answers to questions**, including casual wording, typing mistakes, past and future dates, documents of one department only, and things that the policies do not cover:
+
+| | Set B (one final run) | Set A (used for tuning) |
+|---|---|---|
+| Gave the right answer and named the right clause, or rightly said that nothing was found | **42 of 50** (84%) | 46 of 50 |
+| Found the right clause among the first 3 (questions that have an answer) | 38 of 43 | 37 of 43 |
+| Said that nothing was found when the policies do not cover it | 4 of 7 | 7 of 7 |
+| Right clause in first place, search by meaning | 31 of 43 | 31 of 43 |
+| Right clause in first place when only words are compared (no search model) | 16 of 43 | not measured |
+
+- 8 answers in set B were wrong. In 2 cases the app said that nothing was found although the answer is there. In 3 cases the answer came from the wrong clause or was incomplete. In 3 cases it answered something although the policies do not deal with it.
+- The check of sentences finds statements that nobody wrote, for example an invented date in one answer of set B. It does not notice an answer from the wrong clause: none of the 6 wrong answers in set B was marked. The clauses always appear word for word below the answer, so please look at them.
+- One question takes about 8 to 11 seconds on average. On the cloud PC used for development, where other programs were running as well, it was 9 to 28 seconds.
+
+**Contradictions between policies.** Each company has 9 documents with 12 planted contradictions: 5 in figures (amounts, days, times) and 7 only in words, for example who pays or whether something is allowed. It also has 19 pairs that look similar but do not contradict each other.
+
+| | Set B (one final run) | Set A (used for tuning) |
+|---|---|---|
+| Found, together | **6 of 12**, with 4 wrong findings | 12 of 12, with 4 wrong findings |
+| ... of the 5 contradictions in figures | 4 | 5 |
+| ... of the 7 contradictions in words | 2 | 7 |
+| Shown as "Contradiction" | 3 real, 0 wrong | 4 real, 1 wrong |
+| Shown as "Suspicion" | 3 real, 4 wrong | 8 real, 3 wrong |
+
+- The gap between the two sets is large: the good result for set A does not carry over to a new company. Expect that about half of the contradictions are missed, above all those without figures.
+- In set B, 5 of the 6 missed contradictions were never read by the model: they were not among the 75 pairs that the program chose. In the sixth the model named the difference, but its quotation does not stand in the clause, so the program did not show the finding.
+- The first version of the English prompt called two of three pairs a contradiction (117 wrong findings in four companies used for tuning). Worked examples in the prompt, and the question which case each of the two clauses is about, brought this down to between 2 and 9 for each company.
+- That a company contains no contradiction beyond the 12 was only checked by the generative AI that wrote it.
+- The model needed 19 to 35 seconds for each pair, so 75 pairs take about 25 to 45 minutes. The most promising pairs come first, so the result is useful even if you stop early.
+
+**The checks of versions and references** are pure calculation. They find all the problems planted in the sample (a section with new content, a missing section, a renamed policy, an expired document). But this is a result on a self-made sample. Reading Japanese policies was not measured again; the rules for it are the same as before, but the comparison of clauses by the model has a new prompt.
 
 ## How it works
 
@@ -83,7 +120,7 @@ The tests check that:
 ## What it cannot do
 
 - The check of whole sentences compares words, so it works only when the answer and the policies are in the same language (English or Japanese). When an English policy is answered in Japanese or Chinese, the program checks the source numbers and the figures, but not the sentences.
-- It does not find every contradiction. It is good at figures and much weaker when only the words differ. Contradictions that involve three or more documents are also hard for it.
+- It does not find every contradiction: 6 of 12 in the final run. It is better at figures than at differences in words. Contradictions that involve three or more documents are also hard for it.
 - An answer points to a clause. It is not legal advice, and it is not the final decision of the company.
 - It does not calculate amounts or combine conditions.
 - It cannot read PDFs that are only scans. It may read fine conditions in tables wrongly.

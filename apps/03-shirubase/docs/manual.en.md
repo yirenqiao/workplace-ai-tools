@@ -125,13 +125,13 @@ Documents, checks, logs and models are in one folder. You can also see it at the
 | A document you added is not used | Under “Documents”, check that it is “Valid” and open to the department. If the text does not say who may read it, only your department can |
 | Wrong start date or version | Correct it with “Correct what was read”. Corrections stay when the file is read again |
 | Clauses that have nothing to do with the question | Check under “Settings” that “Search by meaning” is installed |
-| The comparison takes long | A pair takes 10 to 20 seconds. The most similar pairs come first, so you can stop early and go on later |
+| The comparison takes long | A pair takes 20 to 35 seconds without a graphics card, 75 pairs about 25 to 45 minutes. The most promising pairs come first, so you can stop early and go on later |
 | No text was found | The PDF is only a scan. Add a file that contains text |
 | Not enough free memory | Close other programs, or quit LocalMind and the other apps |
 
 ## What it cannot do
 
-- It does not find every contradiction. It is best at figures. Differences in other words are often missed. Rules spread over three or more documents are hard for it as well.
+- It does not find every contradiction: in the final test 6 of 12. It is better at figures; differences in words are often missed. Rules spread over three or more documents are hard for it as well.
 - Answers point to clauses. They are not legal advice or the final decision of the company.
 - It does not calculate amounts or combine conditions. It shows what is written.
 - It cannot read PDFs that are only scans. There is no text recognition.
