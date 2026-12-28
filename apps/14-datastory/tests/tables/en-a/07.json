@@ -1,0 +1,237 @@
+{
+ "file": "07.xlsx",
+ "lang": "en",
+ "sheet": "Sales by beer",
+ "stories": [
+  {
+   "type": "overtake",
+   "subject": "Tin Whistle Pale",
+   "other": "Grumbling Badger Bitter",
+   "measure": null,
+   "period": "2024-Q4",
+   "direction": "up",
+   "importance": 1,
+   "note": "The pale becomes the best-selling beer at the end of 2024."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Long Furrow Mild",
+   "other": null,
+   "measure": null,
+   "period": "2025-Q1",
+   "direction": "down",
+   "importance": 1,
+   "note": "The mild falls from about 250 to about 90 barrels a quarter."
+  },
+  {
+   "type": "season",
+   "subject": "Low Tide Lager",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "The lager peaks from July to September every year."
+  },
+  {
+   "type": "share_change",
+   "subject": "Keg total",
+   "other": null,
+   "measure": null,
+   "period": "2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "Keg goes from 44% to 60% of all barrels."
+  },
+  {
+   "type": "overtake",
+   "subject": "Keg total",
+   "other": "Cask total",
+   "measure": null,
+   "period": "2024",
+   "direction": "up",
+   "importance": 2,
+   "note": "Over the year keg sells more than cask from 2024 on."
+  },
+  {
+   "type": "season",
+   "subject": "Midnight Ferryman Porter",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "The porter peaks in the fourth quarter every year."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "We sold 7,473 barrels in 2025, 1.8% down on 2024.",
+   "numbers": [
+    {
+     "written": "7,473 barrels",
+     "ok": true
+    },
+    {
+     "written": "1.8%",
+     "ok": true
+    }
+   ],
+   "note": "All beers, sum of four quarters"
+  },
+  {
+   "text": "Long Furrow Mild sold 506 barrels in the final quarter of 2025.",
+   "numbers": [
+    {
+     "written": "506 barrels",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Grumbling Badger Bitter; '506 barrels' is wrong (subject); correct: 89 barrels"
+  },
+  {
+   "text": "Tin Whistle Pale has more than doubled in two years, to 2,747 barrels in 2025.",
+   "numbers": [
+    {
+     "written": "2,747 barrels",
+     "ok": true
+    }
+   ],
+   "note": "sum of four quarters"
+  },
+  {
+   "text": "Sales of Grumbling Badger Bitter crept up by 12.0% between 2023 and 2025.",
+   "numbers": [
+    {
+     "written": "12.0%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "sum of four quarters; '12.0%' is wrong (direction); correct: 12.0% down"
+  },
+  {
+   "text": "Low Tide Lager is a summer drink: 525 barrels went out from July to September 2025, and less than half as many in the three months after that.",
+   "numbers": [
+    {
+     "written": "525 barrels",
+     "ok": true
+    }
+   ],
+   "note": "by quarter"
+  },
+  {
+   "text": "Midnight Ferryman Porter sells best as the nights draw in; in the last quarter of 2025 it reached 146 barrels.",
+   "numbers": [
+    {
+     "written": "146 barrels",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is the first quarter of 2025; '146 barrels' is wrong (period); correct: 190 barrels"
+  },
+  {
+   "text": "Keg's part in our sales has grown by 16.0%, from 44.2% of all barrels in 2023 to 60.2% in 2025.",
+   "numbers": [
+    {
+     "written": "16.0%",
+     "ok": false,
+     "error": "unit"
+    },
+    {
+     "written": "44.2%",
+     "ok": true
+    },
+    {
+     "written": "60.2%",
+     "ok": true
+    }
+   ],
+   "note": "share of Keg total; per cent instead of percentage points; '16.0%' is wrong (unit); correct: 36.3% (16.0 percentage points)"
+  },
+  {
+   "text": "In the last three months of 2024 Tin Whistle Pale outsold Grumbling Badger Bitter for the first time, by 590 barrels to 549.",
+   "numbers": [
+    {
+     "written": "590 barrels",
+     "ok": true
+    },
+    {
+     "written": "549",
+     "ok": true
+    }
+   ],
+   "note": "by quarter"
+  },
+  {
+   "text": "Cask sales for the whole of 2025 came to 2,373 barrels, the lowest of the three years.",
+   "numbers": [
+    {
+     "written": "2,373 barrels",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "Cask total; '2,373 barrels' is wrong (value); correct: 2,973 barrels"
+  },
+  {
+   "text": "The three cask beers together sold 762 barrels in the first quarter of 2025; one quarter earlier it had been 991.",
+   "numbers": [
+    {
+     "written": "762 barrels",
+     "ok": true
+    },
+    {
+     "written": "991",
+     "ok": true
+    }
+   ],
+   "note": "Cask total by quarter"
+  },
+  {
+   "text": "At the turn of the year 2024/25 the mild went from 252 barrels a quarter to 118.",
+   "numbers": [
+    {
+     "written": "252 barrels",
+     "ok": true
+    },
+    {
+     "written": "118",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "Long Furrow Mild, fourth quarter of 2024 and first of 2025; '118' is wrong (value); correct: 88"
+  },
+  {
+   "text": "Halfpenny Wheat is still a small beer for us, at just over 400 barrels in 2025.",
+   "numbers": [
+    {
+     "written": "400 barrels",
+     "ok": true
+    }
+   ],
+   "note": "sum of four quarters"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Drinkers have lost their taste for dark beer, and the mild is paying for it.",
+   "reason": true
+  },
+  {
+   "text": "Tin Whistle took off once the big pub chains put it on the bar.",
+   "reason": true
+  },
+  {
+   "text": "Since 2024 we have sold more keg than cask over the year.",
+   "reason": false
+  },
+  {
+   "text": "Without the mild, sales would have risen in 2025.",
+   "reason": false
+  }
+ ]
+}

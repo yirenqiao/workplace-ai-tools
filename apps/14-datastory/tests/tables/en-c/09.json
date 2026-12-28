@@ -1,0 +1,213 @@
+{
+ "file": "09.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "one_off_spike",
+   "subject": "Drinks",
+   "other": null,
+   "measure": null,
+   "period": "2026-07",
+   "direction": "up",
+   "importance": 1,
+   "note": "£518.8k instead of about £237k."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Household",
+   "other": null,
+   "measure": null,
+   "period": "2026-04",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about £216k to about £92k a month."
+  },
+  {
+   "type": "overtake",
+   "subject": "Frozen",
+   "other": "Dairy",
+   "measure": null,
+   "period": "2026-06",
+   "direction": "up",
+   "importance": 1,
+   "note": "Ahead in every month from June 2026."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Frozen",
+   "other": null,
+   "measure": null,
+   "period": "2026-06",
+   "direction": "up",
+   "importance": 2,
+   "note": "From £370.7k to £446.2k, and higher ever since."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Drinks went through the roof in July 2026: £518.8k, against £233.1k in June.",
+   "numbers": [
+    {
+     "written": "£518.8k",
+     "ok": true
+    },
+    {
+     "written": "£233.1k",
+     "ok": true
+    }
+   ],
+   "note": "one-off"
+  },
+  {
+   "text": "Frozen food moved ahead of dairy in June 2026, with sales of £446,200 to dairy's £414,500.",
+   "numbers": [
+    {
+     "written": "£446,200",
+     "ok": true
+    },
+    {
+     "written": "£414,500",
+     "ok": true
+    }
+   ],
+   "note": "in full pounds"
+  },
+  {
+   "text": "Our bakery lines sold £231,300 in November 2026.",
+   "numbers": [
+    {
+     "written": "£231,300",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'£231,300' is wrong (subject); value given is Drinks; correct: £182,400"
+  },
+  {
+   "text": "Household goods brought in £219.7k in May 2026.",
+   "numbers": [
+    {
+     "written": "£219.7k",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'£219.7k' is wrong (period); value given is March 2026; correct: £92.2k"
+  },
+  {
+   "text": "April 2026 was a great month for household goods, which sold 58% more than in March.",
+   "numbers": [
+    {
+     "written": "58%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'58%' is wrong (direction); they fell; correct: 58% less"
+  },
+  {
+   "text": "Total sales in July 2026 came to £235,000.",
+   "numbers": [
+    {
+     "written": "£235,000",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'£235,000' is wrong (unit); ten times too low; correct: £2.35m"
+  },
+  {
+   "text": "Fresh produce remains our largest group, at £652.1k in November 2026.",
+   "numbers": [
+    {
+     "written": "£652.1k",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'£652.1k' is wrong (value); digits swapped; correct: £625.1k"
+  },
+  {
+   "text": "Frozen food was 16% of total sales in December 2025 and 23% in November 2026, a gain of 7%.",
+   "numbers": [
+    {
+     "written": "16%",
+     "ok": true
+    },
+    {
+     "written": "23%",
+     "ok": true
+    },
+    {
+     "written": "7%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'7%' is wrong (unit); correct: 7 percentage points"
+  },
+  {
+   "text": "Dairy is as steady as a rock, never below £403.5k and never above £425.4k in the twelve months.",
+   "numbers": [
+    {
+     "written": "£403.5k",
+     "ok": true
+    },
+    {
+     "written": "£425.4k",
+     "ok": true
+    }
+   ],
+   "note": "lowest May, highest August"
+  },
+  {
+   "text": "The drinks boom was over by August 2026, when sales were back at £240.5k.",
+   "numbers": [
+    {
+     "written": "£240.5k",
+     "ok": true
+    }
+   ],
+   "note": "Drinks"
+  },
+  {
+   "text": "The weakest month was April 2026, with £1.91m for all groups together.",
+   "numbers": [
+    {
+     "written": "£1.91m",
+     "ok": true
+    }
+   ],
+   "note": "lowest total"
+  },
+  {
+   "text": "Compared with December 2025, frozen food sold 42% more in November 2026.",
+   "numbers": [
+    {
+     "written": "42%",
+     "ok": true
+    }
+   ],
+   "note": "£328.6k to £465.5k"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "We lost our biggest household customer in April 2026, and it shows in the figures.",
+   "reason": true
+  },
+  {
+   "text": "The heatwave sent drinks sales soaring in July 2026.",
+   "reason": true
+  },
+  {
+   "text": "Since April 2026 household goods have been selling at less than half their earlier level.",
+   "reason": false
+  },
+  {
+   "text": "The jump in total sales in July 2026 consists mainly of drinks.",
+   "reason": false
+  }
+ ]
+}

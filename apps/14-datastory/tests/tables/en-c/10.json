@@ -1,0 +1,223 @@
+{
+ "file": "10.xlsx",
+ "lang": "en",
+ "sheet": "Loans",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "down",
+   "importance": 1,
+   "note": "481,413 loans in 2014/15, 408,853 in 2025/26."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": "FY2020",
+   "direction": "down",
+   "importance": 1,
+   "note": "The total falls to 172,852 for one year."
+  },
+  {
+   "type": "overtake",
+   "subject": "E-loans",
+   "other": "Adult fiction",
+   "measure": null,
+   "period": "FY2023",
+   "direction": "up",
+   "importance": 1,
+   "note": "Ahead in every year from 2023/24."
+  },
+  {
+   "type": "opposite",
+   "subject": "E-loans",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "E-loans grow while the total falls."
+  },
+  {
+   "type": "share_change",
+   "subject": "E-loans",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "From 1% to 31% of all loans."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The library lent 408,853 items in 2025/26, 15% fewer than in 2014/15.",
+   "numbers": [
+    {
+     "written": "408,853",
+     "ok": true
+    },
+    {
+     "written": "15%",
+     "ok": true
+    }
+   ],
+   "note": "Total"
+  },
+  {
+   "text": "E-loans passed adult fiction in 2023/24, with 118,829 loans to 110,155.",
+   "numbers": [
+    {
+     "written": "118,829",
+     "ok": true
+    },
+    {
+     "written": "110,155",
+     "ok": true
+    }
+   ],
+   "note": "overtake"
+  },
+  {
+   "text": "Lending collapsed in 2020/21, from 415,562 items the year before to 172,852.",
+   "numbers": [
+    {
+     "written": "415,562",
+     "ok": true
+    },
+    {
+     "written": "172,852",
+     "ok": true
+    }
+   ],
+   "note": "Total"
+  },
+  {
+   "text": "Readers are rediscovering novels: adult fiction loans grew by 48% between 2014/15 and 2025/26.",
+   "numbers": [
+    {
+     "written": "48%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'48%' is wrong (direction); they fell; correct: 48% down"
+  },
+  {
+   "text": "Children's books went out 94,316 times in 2025/26.",
+   "numbers": [
+    {
+     "written": "94,316",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'94,316' is wrong (subject); value given is Adult fiction; correct: 131,787"
+  },
+  {
+   "text": "CDs and DVDs are on their way out, with 32,619 loans in 2025/26.",
+   "numbers": [
+    {
+     "written": "32,619",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'32,619' is wrong (period); value given is 2019/20; correct: 9,504"
+  },
+  {
+   "text": "The number of e-loans climbed to 1.28 million in 2025/26.",
+   "numbers": [
+    {
+     "written": "1.28 million",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'1.28 million' is wrong (unit); ten times too high; correct: 0.128 million (128,229)"
+  },
+  {
+   "text": "In 2025/26 children's books made up 42% of everything the library lent.",
+   "numbers": [
+    {
+     "written": "42%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'42%' is wrong (value); correct: 32%"
+  },
+  {
+   "text": "In 2019/20 e-loans were just 7% of all loans; by 2025/26 they were 31%.",
+   "numbers": [
+    {
+     "written": "7%",
+     "ok": true
+    },
+    {
+     "written": "31%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "Adult non-fiction slid from 92,300 loans in 2014/15 to 54,017 in 2025/26.",
+   "numbers": [
+    {
+     "written": "92,300",
+     "ok": true
+    },
+    {
+     "written": "54,017",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'54,017' is wrong (value); correct: 45,017"
+  },
+  {
+   "text": "The library made nearly 25 times as many e-loans in 2025/26 as in 2014/15.",
+   "numbers": [
+    {
+     "written": "25 times",
+     "ok": true
+    }
+   ],
+   "note": "128,229 against 5,191"
+  },
+  {
+   "text": "Among the printed books, the children's shelves have held up best, losing only 14% of their loans between 2014/15 and 2025/26.",
+   "numbers": [
+    {
+     "written": "14%",
+     "ok": true
+    }
+   ],
+   "note": "153,254 to 131,787"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Hardly anyone borrows CDs now because everybody streams their music.",
+   "reason": true
+  },
+  {
+   "text": "Loans collapsed in 2020/21 as a consequence of the branches having to shut their doors.",
+   "reason": true
+  },
+  {
+   "text": "E-loans have been ahead of adult fiction since 2023/24.",
+   "reason": false
+  },
+  {
+   "text": "Total loans recovered in 2021/22, following the slump of the year before.",
+   "reason": false
+  }
+ ]
+}

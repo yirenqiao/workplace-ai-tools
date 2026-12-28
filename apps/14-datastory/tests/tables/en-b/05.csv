@@ -1,0 +1,2057 @@
+Sale date,Ticket no,Category,Sold through,Items,Amount (GBP)
+01/02/2023,20118,Floorboards,Trade account,1,350.50
+01/03/2023,20120,Bricks,Online,1,150.00
+01/03/2023,20121,Floorboards,Yard,1,197.50
+01/04/2023,20122,Fireplaces,Trade account,1,513.00
+01/04/2023,20124,Floorboards,Trade account,1,237.50
+01/04/2023,20125,Doors,Yard,3,130.00
+01/04/2023,20127,Garden stone,Yard,1,170.50
+01/05/2023,20128,Garden stone,Online,2,146.50
+01/06/2023,20129,Doors,Online,1,119.50
+01/06/2023,20130,Garden stone,Trade account,3,130.50
+01/06/2023,20132,Baths and sinks,Trade account,1,174.50
+01/07/2023,20133,Bricks,Yard,1,116.50
+01/07/2023,20134,Radiators,Trade account,3,194.50
+01/08/2023,20135,Fireplaces,Trade account,1,364.50
+01/08/2023,20136,Baths and sinks,Trade account,1,275.00
+01/09/2023,20137,Bricks,Online,1,146.00
+01/09/2023,20139,Bricks,Trade account,1,115.50
+01/11/2023,20140,Doors,Yard,3,133.00
+01/11/2023,20141,Baths and sinks,Online,1,186.50
+01/11/2023,20142,Baths and sinks,Yard,1,185.50
+01/13/2023,20143,Doors,Online,2,128.00
+01/14/2023,20145,Floorboards,Online,1,180.50
+01/14/2023,20146,Floorboards,Yard,1,229.00
+01/15/2023,20147,Fireplaces,Yard,1,422.00
+01/15/2023,20148,Fireplaces,Yard,1,346.00
+01/15/2023,20149,Floorboards,Yard,1,319.00
+01/15/2023,20151,Doors,Online,2,77.00
+01/15/2023,20153,Radiators,Yard,2,174.50
+01/16/2023,20155,Bricks,Yard,1,129.00
+01/16/2023,20156,Doors,Yard,3,129.00
+01/17/2023,20158,Bricks,Yard,1,234.00
+01/18/2023,20159,Bricks,Trade account,1,192.50
+01/18/2023,20160,Radiators,Yard,1,155.00
+01/19/2023,20161,Doors,Trade account,2,112.00
+01/19/2023,20162,Doors,Online,1,120.00
+01/20/2023,20163,Radiators,Yard,2,225.00
+01/20/2023,20164,Radiators,Trade account,1,204.50
+01/23/2023,20165,Fireplaces,Yard,1,481.50
+01/23/2023,20166,Radiators,Yard,2,132.00
+01/24/2023,20168,Floorboards,Trade account,1,301.50
+01/24/2023,20169,Doors,Yard,1,125.00
+01/24/2023,20170,Radiators,Yard,3,210.00
+01/24/2023,20171,Baths and sinks,Yard,1,148.50
+01/25/2023,20172,Doors,Yard,2,109.00
+01/25/2023,20173,Garden stone,Yard,3,141.00
+01/26/2023,20174,Floorboards,Trade account,1,301.00
+01/27/2023,20175,Fireplaces,Yard,1,414.00
+01/28/2023,20176,Bricks,Yard,1,225.50
+01/28/2023,20177,Baths and sinks,Yard,1,206.50
+01/29/2023,20178,Radiators,Yard,1,186.50
+01/30/2023,20180,Fireplaces,Yard,1,529.00
+01/30/2023,20182,Fireplaces,Online,1,403.50
+01/30/2023,20184,Garden stone,Yard,1,108.00
+01/31/2023,20186,Bricks,Yard,1,121.50
+02/01/2023,20187,Radiators,Online,3,131.00
+02/02/2023,20188,Fireplaces,Yard,1,313.50
+02/02/2023,20189,Radiators,Yard,3,242.50
+02/03/2023,20190,Doors,Trade account,2,77.50
+02/04/2023,20192,Bricks,Yard,1,141.50
+02/04/2023,20193,Baths and sinks,Yard,1,188.00
+02/05/2023,20195,Floorboards,Yard,1,280.50
+02/05/2023,20196,Doors,Yard,1,89.50
+02/06/2023,20197,Garden stone,Online,1,103.50
+02/07/2023,20199,Doors,Yard,2,98.00
+02/07/2023,20200,Radiators,Trade account,3,185.00
+02/07/2023,20201,Garden stone,Yard,3,195.50
+02/07/2023,20202,Garden stone,Yard,3,98.00
+02/08/2023,20203,Doors,Yard,2,149.50
+02/09/2023,20205,Fireplaces,Yard,1,539.00
+02/09/2023,20207,Floorboards,Yard,1,207.50
+02/09/2023,20208,Doors,Yard,1,90.00
+02/09/2023,20209,Garden stone,Trade account,2,173.00
+02/10/2023,20210,Fireplaces,Yard,1,276.50
+02/10/2023,20211,Doors,Yard,2,126.50
+02/11/2023,20213,Fireplaces,Online,1,425.00
+02/11/2023,20214,Floorboards,Online,1,206.50
+02/11/2023,20215,Doors,Yard,3,89.00
+02/11/2023,20216,Doors,Trade account,3,103.50
+02/11/2023,20217,Garden stone,Online,2,166.50
+02/12/2023,20219,Bricks,Trade account,1,153.50
+02/12/2023,20220,Baths and sinks,Trade account,1,273.00
+02/14/2023,20222,Bricks,Yard,1,176.00
+02/14/2023,20223,Bricks,Trade account,1,133.00
+02/15/2023,20225,Garden stone,Yard,2,129.50
+02/16/2023,20227,Fireplaces,Trade account,1,331.50
+02/16/2023,20229,Fireplaces,Yard,1,539.00
+02/16/2023,20231,Fireplaces,Yard,1,359.00
+02/17/2023,20233,Bricks,Yard,1,137.50
+02/17/2023,20234,Bricks,Yard,1,211.00
+02/17/2023,20236,Floorboards,Yard,1,335.50
+02/17/2023,20237,Doors,Yard,1,76.00
+02/18/2023,20238,Doors,Trade account,3,84.00
+02/18/2023,20239,Garden stone,Yard,2,151.00
+02/19/2023,20241,Bricks,Trade account,1,236.00
+02/20/2023,20242,Floorboards,Yard,1,359.50
+02/20/2023,20243,Garden stone,Online,3,100.00
+02/20/2023,20244,Baths and sinks,Trade account,1,256.00
+02/21/2023,20245,Radiators,Yard,1,177.50
+02/22/2023,20246,Fireplaces,Online,1,415.50
+02/22/2023,20247,Radiators,Yard,1,151.50
+02/22/2023,20248,Radiators,Yard,2,174.00
+02/22/2023,20249,Baths and sinks,Yard,1,184.00
+02/23/2023,20251,Floorboards,Yard,1,329.00
+02/23/2023,20253,Doors,Yard,2,130.50
+02/23/2023,20254,Doors,Online,3,86.00
+02/23/2023,20255,Radiators,Online,3,149.00
+02/24/2023,20257,Bricks,Online,1,197.00
+02/25/2023,20258,Floorboards,Yard,1,206.50
+02/25/2023,20260,Radiators,Yard,3,192.50
+02/26/2023,20261,Radiators,Online,1,237.50
+02/27/2023,20262,Bricks,Online,1,161.00
+02/27/2023,20263,Bricks,Online,1,184.50
+02/27/2023,20264,Doors,Online,2,140.00
+02/28/2023,20265,Radiators,Yard,1,182.00
+02/28/2023,20266,Baths and sinks,Online,1,223.00
+03/01/2023,20267,Garden stone,Online,1,129.00
+03/03/2023,20268,Doors,Trade account,1,134.50
+03/03/2023,20269,Radiators,Yard,2,219.50
+03/03/2023,20271,Radiators,Trade account,2,233.00
+03/04/2023,20272,Floorboards,Trade account,1,231.00
+03/04/2023,20273,Doors,Trade account,2,89.00
+03/05/2023,20274,Bricks,Trade account,1,122.00
+03/06/2023,20275,Floorboards,Yard,1,310.00
+03/06/2023,20276,Radiators,Yard,2,237.50
+03/06/2023,20278,Garden stone,Yard,2,145.50
+03/07/2023,20279,Radiators,Yard,2,204.50
+03/07/2023,20280,Garden stone,Yard,1,119.00
+03/08/2023,20281,Fireplaces,Online,1,512.00
+03/08/2023,20282,Bricks,Trade account,1,127.50
+03/11/2023,20284,Doors,Yard,2,120.50
+03/12/2023,20285,Doors,Yard,3,117.00
+03/12/2023,20286,Radiators,Trade account,1,139.00
+03/13/2023,20288,Doors,Yard,2,90.50
+03/13/2023,20289,Baths and sinks,Online,1,245.50
+03/14/2023,20290,Bricks,Online,1,167.50
+03/14/2023,20291,Floorboards,Trade account,1,318.50
+03/14/2023,20293,Radiators,Online,2,260.50
+03/14/2023,20295,Garden stone,Yard,1,165.00
+03/15/2023,20297,Floorboards,Trade account,1,352.00
+03/16/2023,20299,Floorboards,Yard,1,186.00
+03/17/2023,20301,Doors,Yard,1,84.00
+03/17/2023,20302,Doors,Yard,3,149.00
+03/17/2023,20303,Radiators,Yard,3,250.50
+03/17/2023,20305,Garden stone,Yard,1,146.50
+03/18/2023,20306,Fireplaces,Yard,1,376.00
+03/18/2023,20307,Bricks,Online,1,114.50
+03/19/2023,20308,Floorboards,Yard,1,251.00
+03/19/2023,20310,Doors,Trade account,2,92.50
+03/19/2023,20312,Radiators,Yard,1,206.50
+03/22/2023,20314,Fireplaces,Yard,1,289.00
+03/22/2023,20316,Floorboards,Yard,1,285.00
+03/23/2023,20318,Doors,Online,1,102.50
+03/23/2023,20319,Garden stone,Trade account,2,133.00
+03/23/2023,20320,Baths and sinks,Yard,1,245.50
+03/24/2023,20322,Fireplaces,Yard,1,559.00
+03/24/2023,20324,Bricks,Online,1,134.00
+03/25/2023,20326,Doors,Yard,1,132.50
+03/26/2023,20327,Floorboards,Yard,1,254.00
+03/27/2023,20328,Bricks,Yard,1,218.50
+03/27/2023,20329,Bricks,Yard,1,163.00
+03/27/2023,20330,Radiators,Yard,2,223.50
+03/28/2023,20332,Fireplaces,Yard,1,373.50
+03/29/2023,20333,Fireplaces,Yard,1,270.50
+03/29/2023,20334,Fireplaces,Yard,1,521.50
+03/29/2023,20336,Doors,Yard,3,127.50
+03/29/2023,20338,Garden stone,Yard,1,99.00
+03/30/2023,20339,Bricks,Yard,1,223.00
+03/30/2023,20340,Doors,Yard,1,111.00
+03/30/2023,20341,Radiators,Yard,1,245.50
+03/31/2023,20342,Bricks,Yard,1,190.50
+03/31/2023,20343,Baths and sinks,Trade account,1,160.50
+03/31/2023,20344,Baths and sinks,Online,1,249.50
+04/02/2023,20346,Baths and sinks,Yard,1,290.00
+04/03/2023,20347,Fireplaces,Yard,1,484.00
+04/03/2023,20348,Floorboards,Trade account,1,252.50
+04/03/2023,20350,Radiators,Trade account,3,157.50
+04/04/2023,20351,Floorboards,Trade account,1,300.00
+04/05/2023,20352,Bricks,Yard,1,233.50
+04/05/2023,20353,Bricks,Yard,1,223.00
+04/05/2023,20354,Radiators,Yard,2,256.50
+04/06/2023,20355,Bricks,Yard,1,203.50
+04/06/2023,20356,Floorboards,Trade account,1,337.00
+04/06/2023,20357,Floorboards,Yard,1,218.50
+04/06/2023,20358,Doors,Yard,3,74.00
+04/07/2023,20359,Fireplaces,Yard,1,331.50
+04/07/2023,20361,Doors,Yard,2,85.00
+04/07/2023,20362,Radiators,Online,3,230.50
+04/08/2023,20364,Garden stone,Yard,2,107.50
+04/09/2023,20366,Floorboards,Trade account,1,204.50
+04/10/2023,20367,Radiators,Yard,3,190.50
+04/11/2023,20368,Fireplaces,Yard,1,278.00
+04/12/2023,20370,Floorboards,Yard,1,258.50
+04/13/2023,20371,Bricks,Yard,1,176.50
+04/13/2023,20372,Floorboards,Online,1,192.00
+04/13/2023,20374,Baths and sinks,Yard,1,211.00
+04/14/2023,20375,Floorboards,Yard,1,343.00
+04/14/2023,20377,Baths and sinks,Trade account,1,254.00
+04/15/2023,20378,Doors,Yard,3,92.00
+04/15/2023,20380,Baths and sinks,Trade account,1,195.50
+04/17/2023,20382,Garden stone,Online,3,193.00
+04/18/2023,20383,Radiators,Online,3,197.00
+04/19/2023,20384,Doors,Online,3,150.50
+04/19/2023,20385,Radiators,Trade account,3,204.00
+04/20/2023,20386,Fireplaces,Yard,1,295.50
+04/20/2023,20388,Doors,Yard,1,116.00
+04/21/2023,20389,Doors,Trade account,3,94.50
+04/21/2023,20390,Garden stone,Yard,1,129.50
+04/22/2023,20391,Doors,Yard,3,81.50
+04/22/2023,20392,Radiators,Yard,2,251.50
+04/22/2023,20394,Radiators,Online,3,239.00
+04/23/2023,20395,Radiators,Yard,1,260.50
+04/24/2023,20396,Bricks,Trade account,1,133.00
+04/24/2023,20397,Radiators,Yard,2,198.50
+04/25/2023,20398,Floorboards,Yard,1,356.00
+04/25/2023,20399,Baths and sinks,Online,1,213.50
+04/26/2023,20400,Fireplaces,Online,1,360.00
+04/26/2023,20401,Bricks,Yard,1,192.00
+04/26/2023,20403,Doors,Online,1,105.00
+04/26/2023,20404,Garden stone,Yard,2,147.00
+04/27/2023,20406,Doors,Online,2,106.50
+04/27/2023,20407,Doors,Trade account,1,120.50
+04/27/2023,20408,Radiators,Trade account,1,167.50
+04/27/2023,20409,Garden stone,Yard,1,115.00
+04/28/2023,20410,Fireplaces,Yard,1,420.50
+04/29/2023,20411,Bricks,Yard,1,193.00
+04/29/2023,20412,Garden stone,Trade account,2,147.00
+04/29/2023,20413,Baths and sinks,Online,1,276.00
+05/02/2023,20414,Bricks,Yard,1,211.00
+05/02/2023,20415,Floorboards,Trade account,1,299.00
+05/02/2023,20416,Doors,Yard,3,106.00
+05/02/2023,20417,Garden stone,Trade account,3,177.50
+05/02/2023,20418,Garden stone,Online,1,138.50
+05/03/2023,20419,Baths and sinks,Online,1,230.50
+05/04/2023,20420,Floorboards,Yard,1,188.50
+05/04/2023,20421,Floorboards,Trade account,1,356.00
+05/05/2023,20423,Fireplaces,Yard,1,329.50
+05/05/2023,20425,Garden stone,Online,1,131.00
+05/06/2023,20426,Radiators,Trade account,3,243.00
+05/08/2023,20427,Fireplaces,Yard,1,470.00
+05/08/2023,20428,Baths and sinks,Yard,1,223.00
+05/09/2023,20429,Floorboards,Online,1,343.00
+05/09/2023,20430,Doors,Yard,3,144.00
+05/10/2023,20431,Fireplaces,Trade account,1,382.00
+05/10/2023,20433,Bricks,Yard,1,130.00
+05/11/2023,20435,Bricks,Online,1,211.00
+05/11/2023,20436,Bricks,Yard,1,162.00
+05/11/2023,20438,Radiators,Yard,3,130.50
+05/13/2023,20439,Fireplaces,Yard,1,552.50
+05/13/2023,20440,Bricks,Yard,1,185.00
+05/14/2023,20441,Fireplaces,Yard,1,428.00
+05/15/2023,20443,Floorboards,Yard,1,283.50
+05/15/2023,20445,Radiators,Online,1,197.00
+05/15/2023,20446,Garden stone,Online,2,99.00
+05/16/2023,20447,Doors,Yard,1,151.00
+05/16/2023,20448,Doors,Online,2,124.00
+05/16/2023,20449,Radiators,Yard,1,223.00
+05/16/2023,20450,Radiators,Yard,3,196.50
+05/17/2023,20451,Radiators,Trade account,2,128.00
+05/17/2023,20452,Garden stone,Yard,3,162.50
+05/17/2023,20453,Garden stone,Yard,1,111.50
+05/18/2023,20454,Floorboards,Yard,1,273.50
+05/18/2023,20455,Baths and sinks,Yard,1,230.00
+05/19/2023,20456,Bricks,Yard,1,156.50
+05/19/2023,20458,Garden stone,Yard,1,184.00
+05/20/2023,20459,Radiators,Yard,1,134.50
+05/21/2023,20460,Baths and sinks,Trade account,1,151.00
+05/23/2023,20461,Floorboards,Yard,1,360.50
+05/23/2023,20463,Doors,Trade account,3,98.50
+05/25/2023,20464,Bricks,Yard,1,197.00
+05/25/2023,20466,Doors,Yard,2,135.00
+05/26/2023,20467,Doors,Yard,3,81.00
+05/26/2023,20468,Baths and sinks,Yard,1,156.50
+05/27/2023,20469,Fireplaces,Yard,1,414.00
+05/27/2023,20471,Bricks,Yard,1,163.00
+05/27/2023,20472,Floorboards,Yard,1,201.00
+05/28/2023,20473,Doors,Trade account,1,79.50
+05/28/2023,20474,Radiators,Yard,2,248.00
+05/29/2023,20476,Floorboards,Online,1,179.50
+05/29/2023,20478,Radiators,Trade account,2,136.50
+05/30/2023,20479,Garden stone,Online,2,125.00
+05/30/2023,20481,Garden stone,Yard,1,96.50
+06/01/2023,20482,Bricks,Yard,1,116.50
+06/01/2023,20483,Radiators,Online,1,215.50
+06/02/2023,20484,Garden stone,Yard,1,148.00
+06/02/2023,20485,Garden stone,Yard,1,149.00
+06/03/2023,20486,Bricks,Yard,1,196.00
+06/05/2023,20487,Fireplaces,Yard,1,417.50
+06/05/2023,20489,Floorboards,Yard,1,208.00
+06/05/2023,20491,Doors,Yard,2,116.50
+06/05/2023,20493,Radiators,Online,2,142.50
+06/06/2023,20494,Garden stone,Online,3,172.50
+06/07/2023,20495,Floorboards,Yard,1,214.00
+06/07/2023,20496,Garden stone,Yard,2,148.50
+06/08/2023,20498,Doors,Trade account,3,144.00
+06/08/2023,20500,Radiators,Yard,3,226.00
+06/08/2023,20501,Garden stone,Trade account,1,101.00
+06/09/2023,20502,Fireplaces,Trade account,1,493.00
+06/09/2023,20503,Fireplaces,Online,1,274.00
+06/09/2023,20504,Doors,Yard,3,113.50
+06/09/2023,20505,Radiators,Yard,1,143.50
+06/10/2023,20506,Floorboards,Trade account,1,316.50
+06/11/2023,20507,Doors,Trade account,2,73.00
+06/11/2023,20508,Radiators,Yard,3,217.50
+06/11/2023,20510,Radiators,Online,3,135.50
+06/12/2023,20511,Fireplaces,Yard,1,404.00
+06/13/2023,20512,Floorboards,Yard,1,186.00
+06/14/2023,20514,Floorboards,Yard,1,254.50
+06/16/2023,20515,Baths and sinks,Yard,1,227.50
+06/17/2023,20517,Bricks,Trade account,1,149.00
+06/17/2023,20518,Doors,Yard,3,122.00
+06/17/2023,20519,Doors,Online,3,93.50
+06/18/2023,20521,Fireplaces,Yard,1,401.50
+06/18/2023,20523,Bricks,Trade account,1,192.50
+06/18/2023,20525,Garden stone,Yard,3,162.50
+06/18/2023,20526,Baths and sinks,Trade account,1,245.00
+06/20/2023,20527,Floorboards,Trade account,1,291.00
+06/20/2023,20529,Doors,Yard,1,121.00
+06/20/2023,20531,Doors,Trade account,3,120.00
+06/21/2023,20532,Floorboards,Yard,1,288.50
+06/21/2023,20533,Floorboards,Yard,1,309.50
+06/21/2023,20534,Baths and sinks,Trade account,1,197.50
+06/22/2023,20535,Bricks,Yard,1,189.50
+06/23/2023,20537,Doors,Yard,1,111.00
+06/23/2023,20538,Garden stone,Online,3,195.00
+06/24/2023,20539,Radiators,Yard,3,176.50
+06/25/2023,20540,Bricks,Trade account,1,151.50
+06/25/2023,20541,Floorboards,Yard,1,288.50
+06/26/2023,20543,Radiators,Yard,3,197.50
+06/26/2023,20544,Radiators,Yard,3,215.00
+06/27/2023,20545,Bricks,Yard,1,131.00
+06/29/2023,20546,Fireplaces,Yard,1,368.50
+06/29/2023,20548,Doors,Online,3,109.00
+06/29/2023,20550,Garden stone,Trade account,1,190.50
+06/30/2023,20552,Fireplaces,Trade account,1,526.50
+06/30/2023,20554,Floorboards,Online,1,330.50
+07/01/2023,20555,Fireplaces,Yard,1,464.50
+07/01/2023,20557,Floorboards,Yard,1,271.00
+07/02/2023,20559,Floorboards,Yard,1,238.00
+07/02/2023,20560,Doors,Yard,3,74.00
+07/02/2023,20562,Garden stone,Online,3,175.50
+07/03/2023,20564,Floorboards,Yard,1,362.50
+07/04/2023,20565,Doors,Trade account,2,124.50
+07/04/2023,20566,Radiators,Online,2,190.00
+07/04/2023,20568,Radiators,Yard,2,160.00
+07/05/2023,20570,Doors,Yard,3,144.00
+07/05/2023,20571,Radiators,Yard,1,166.50
+07/05/2023,20572,Baths and sinks,Yard,1,256.50
+07/09/2023,20573,Doors,Yard,2,87.00
+07/09/2023,20574,Doors,Trade account,3,83.50
+07/09/2023,20576,Garden stone,Yard,3,99.50
+07/10/2023,20577,Fireplaces,Yard,1,500.50
+07/10/2023,20578,Floorboards,Online,1,350.50
+07/10/2023,20579,Garden stone,Online,1,134.50
+07/10/2023,20581,Garden stone,Yard,2,163.50
+07/11/2023,20582,Bricks,Yard,1,228.00
+07/12/2023,20584,Doors,Online,3,119.00
+07/13/2023,20585,Bricks,Yard,1,133.50
+07/13/2023,20586,Bricks,Yard,1,169.00
+07/13/2023,20588,Doors,Online,3,108.00
+07/13/2023,20590,Baths and sinks,Yard,1,197.00
+07/17/2023,20591,Baths and sinks,Yard,1,157.00
+07/18/2023,20593,Bricks,Yard,1,216.50
+07/18/2023,20594,Floorboards,Yard,1,311.00
+07/18/2023,20596,Baths and sinks,Online,1,198.50
+07/19/2023,20597,Radiators,Yard,2,166.50
+07/20/2023,20599,Fireplaces,Trade account,1,276.00
+07/20/2023,20600,Garden stone,Yard,1,158.50
+07/20/2023,20601,Baths and sinks,Yard,1,161.00
+07/21/2023,20602,Bricks,Yard,1,213.00
+07/21/2023,20603,Radiators,Yard,2,234.50
+07/21/2023,20604,Radiators,Trade account,1,200.00
+07/22/2023,20605,Floorboards,Yard,1,249.50
+07/23/2023,20607,Radiators,Yard,2,244.50
+07/24/2023,20608,Garden stone,Online,1,189.00
+07/26/2023,20609,Doors,Yard,1,93.50
+07/27/2023,20611,Floorboards,Yard,1,236.50
+07/27/2023,20612,Garden stone,Yard,2,189.50
+07/28/2023,20613,Fireplaces,Yard,1,361.00
+07/30/2023,20614,Fireplaces,Online,1,519.00
+07/30/2023,20615,Bricks,Online,1,229.00
+07/30/2023,20616,Doors,Online,1,101.00
+07/30/2023,20617,Doors,Trade account,2,87.50
+07/30/2023,20618,Radiators,Yard,2,175.50
+07/31/2023,20620,Fireplaces,Trade account,1,446.50
+07/31/2023,20621,Floorboards,Online,1,186.50
+07/31/2023,20622,Doors,Online,2,97.00
+08/01/2023,20623,Bricks,Yard,1,173.50
+08/01/2023,20624,Doors,Trade account,1,79.50
+08/02/2023,20625,Doors,Yard,2,148.00
+08/02/2023,20626,Radiators,Yard,1,162.00
+08/03/2023,20627,Fireplaces,Online,1,471.50
+08/03/2023,20628,Floorboards,Yard,1,196.50
+08/03/2023,20629,Radiators,Trade account,1,200.00
+08/04/2023,20630,Fireplaces,Online,1,439.00
+08/05/2023,20631,Fireplaces,Online,1,383.50
+08/05/2023,20632,Floorboards,Trade account,1,183.00
+08/05/2023,20633,Baths and sinks,Yard,1,220.00
+08/06/2023,20634,Bricks,Yard,1,219.00
+08/06/2023,20635,Garden stone,Trade account,1,139.00
+08/07/2023,20637,Fireplaces,Online,1,386.00
+08/07/2023,20638,Fireplaces,Yard,1,525.00
+08/07/2023,20639,Fireplaces,Yard,1,308.50
+08/08/2023,20640,Bricks,Yard,1,187.00
+08/09/2023,20641,Bricks,Yard,1,222.00
+08/09/2023,20643,Baths and sinks,Online,1,187.00
+08/09/2023,20644,Baths and sinks,Trade account,1,240.50
+08/10/2023,20645,Floorboards,Online,1,248.00
+08/11/2023,20647,Fireplaces,Yard,1,271.00
+08/12/2023,20648,Fireplaces,Trade account,1,511.50
+08/12/2023,20650,Radiators,Trade account,3,230.00
+08/13/2023,20651,Bricks,Yard,1,212.50
+08/14/2023,20652,Radiators,Trade account,2,142.50
+08/14/2023,20654,Radiators,Yard,3,201.00
+08/15/2023,20655,Radiators,Online,1,217.00
+08/15/2023,20656,Garden stone,Online,1,140.00
+08/16/2023,20657,Floorboards,Yard,1,183.50
+08/17/2023,20658,Bricks,Trade account,1,140.00
+08/18/2023,20659,Doors,Yard,3,114.50
+08/18/2023,20660,Radiators,Online,3,219.00
+08/19/2023,20662,Doors,Online,2,121.00
+08/19/2023,20663,Garden stone,Trade account,1,185.50
+08/19/2023,20664,Garden stone,Yard,1,127.00
+08/20/2023,20665,Doors,Trade account,1,112.50
+08/21/2023,20666,Fireplaces,Trade account,1,525.50
+08/21/2023,20668,Doors,Yard,2,79.00
+08/21/2023,20669,Garden stone,Yard,1,136.00
+08/22/2023,20671,Doors,Yard,1,94.50
+08/22/2023,20672,Radiators,Yard,1,210.50
+08/23/2023,20673,Doors,Yard,3,111.00
+08/23/2023,20674,Garden stone,Yard,1,193.50
+08/24/2023,20675,Bricks,Trade account,1,183.00
+08/24/2023,20676,Doors,Online,2,85.00
+08/25/2023,20678,Radiators,Yard,2,162.00
+08/26/2023,20679,Doors,Yard,1,147.50
+08/26/2023,20681,Radiators,Online,2,215.00
+08/26/2023,20682,Garden stone,Yard,2,182.50
+08/26/2023,20683,Baths and sinks,Yard,1,297.00
+08/27/2023,20684,Garden stone,Trade account,2,139.00
+08/28/2023,20685,Baths and sinks,Online,1,298.00
+08/29/2023,20687,Floorboards,Trade account,1,285.50
+08/30/2023,20688,Bricks,Yard,1,225.50
+08/30/2023,20689,Floorboards,Trade account,1,257.00
+08/30/2023,20690,Radiators,Yard,3,214.00
+09/01/2023,20691,Baths and sinks,Online,1,249.00
+09/02/2023,20692,Bricks,Online,1,210.50
+09/03/2023,20693,Radiators,Yard,2,154.00
+09/03/2023,20694,Garden stone,Online,2,152.00
+09/04/2023,20695,Baths and sinks,Yard,1,288.00
+09/05/2023,20696,Doors,Yard,3,129.50
+09/06/2023,20698,Floorboards,Yard,1,352.00
+09/06/2023,20699,Floorboards,Yard,1,203.00
+09/06/2023,20700,Garden stone,Yard,2,161.00
+09/07/2023,20702,Radiators,Yard,3,239.50
+09/07/2023,20703,Garden stone,Trade account,1,110.50
+09/08/2023,20704,Fireplaces,Yard,1,323.00
+09/08/2023,20705,Fireplaces,Trade account,1,541.50
+09/08/2023,20706,Floorboards,Online,1,199.50
+09/08/2023,20707,Floorboards,Yard,1,323.00
+09/08/2023,20708,Doors,Yard,3,109.50
+09/09/2023,20709,Doors,Online,1,82.00
+09/10/2023,20710,Floorboards,Trade account,1,219.50
+09/10/2023,20711,Garden stone,Yard,3,142.00
+09/12/2023,20712,Fireplaces,Trade account,1,337.00
+09/12/2023,20714,Floorboards,Yard,1,243.50
+09/13/2023,20715,Fireplaces,Online,1,307.00
+09/13/2023,20716,Bricks,Yard,1,232.00
+09/13/2023,20718,Doors,Trade account,1,125.00
+09/13/2023,20720,Radiators,Yard,3,198.50
+09/14/2023,20721,Radiators,Trade account,3,232.00
+09/14/2023,20722,Garden stone,Yard,1,109.00
+09/15/2023,20723,Fireplaces,Yard,1,392.50
+09/15/2023,20724,Doors,Yard,1,119.00
+09/16/2023,20725,Bricks,Yard,1,161.00
+09/16/2023,20726,Radiators,Yard,3,213.00
+09/17/2023,20727,Radiators,Yard,1,142.00
+09/18/2023,20729,Bricks,Online,1,114.00
+09/18/2023,20731,Garden stone,Yard,2,151.50
+09/19/2023,20732,Floorboards,Yard,1,199.50
+09/19/2023,20733,Doors,Yard,1,85.00
+09/19/2023,20734,Radiators,Yard,3,177.50
+09/19/2023,20736,Radiators,Yard,2,127.00
+09/20/2023,20737,Floorboards,Yard,1,324.50
+09/20/2023,20738,Doors,Online,1,145.00
+09/21/2023,20739,Doors,Online,2,135.00
+09/21/2023,20740,Doors,Yard,2,141.50
+09/22/2023,20742,Fireplaces,Trade account,1,296.00
+09/22/2023,20743,Bricks,Yard,1,174.50
+09/22/2023,20744,Garden stone,Yard,3,96.50
+09/24/2023,20745,Doors,Yard,3,78.00
+09/25/2023,20746,Fireplaces,Yard,1,420.00
+09/25/2023,20747,Bricks,Yard,1,160.50
+09/27/2023,20749,Radiators,Yard,2,260.50
+09/27/2023,20750,Baths and sinks,Yard,1,258.00
+09/28/2023,20752,Doors,Yard,1,85.00
+09/28/2023,20753,Garden stone,Yard,3,163.00
+09/29/2023,20754,Floorboards,Trade account,1,344.50
+09/30/2023,20755,Radiators,Yard,3,163.00
+09/30/2023,20756,Baths and sinks,Yard,1,287.50
+10/02/2023,20758,Doors,Online,2,84.50
+10/04/2023,20759,Garden stone,Online,1,114.00
+10/07/2023,20761,Radiators,Trade account,3,246.50
+10/08/2023,20762,Bricks,Yard,1,157.50
+10/08/2023,20764,Garden stone,Online,2,120.00
+10/09/2023,20765,Radiators,Online,2,166.50
+10/10/2023,20766,Radiators,Yard,1,144.00
+10/10/2023,20767,Radiators,Yard,1,196.50
+10/11/2023,20768,Fireplaces,Yard,1,558.00
+10/11/2023,20769,Floorboards,Yard,1,235.00
+10/12/2023,20771,Radiators,Online,2,233.00
+10/13/2023,20772,Fireplaces,Online,1,441.00
+10/13/2023,20773,Doors,Trade account,1,88.50
+10/13/2023,20774,Garden stone,Online,3,193.50
+10/15/2023,20775,Floorboards,Yard,1,298.00
+10/16/2023,20776,Doors,Yard,2,131.50
+10/16/2023,20777,Doors,Yard,1,83.00
+10/16/2023,20779,Doors,Online,3,124.00
+10/17/2023,20780,Radiators,Yard,3,142.00
+10/17/2023,20781,Radiators,Yard,3,177.50
+10/17/2023,20782,Garden stone,Trade account,1,192.00
+10/17/2023,20783,Bricks,Trade account,1,"13,850.00"
+10/18/2023,20784,Bricks,Yard,1,179.00
+10/18/2023,20786,Floorboards,Yard,1,236.00
+10/18/2023,20787,Doors,Online,3,101.50
+10/19/2023,20788,Fireplaces,Trade account,1,290.00
+10/19/2023,20789,Bricks,Yard,1,125.50
+10/19/2023,20790,Doors,Yard,1,75.00
+10/19/2023,20792,Doors,Online,2,79.50
+10/19/2023,20794,Baths and sinks,Yard,1,287.00
+10/20/2023,20796,Bricks,Yard,1,214.00
+10/20/2023,20797,Floorboards,Yard,1,355.50
+10/21/2023,20798,Bricks,Yard,1,185.50
+10/21/2023,20800,Bricks,Yard,1,123.00
+10/21/2023,20801,Floorboards,Online,1,216.50
+10/22/2023,20802,Fireplaces,Online,1,335.50
+10/22/2023,20803,Bricks,Online,1,202.00
+10/22/2023,20804,Doors,Yard,3,145.50
+10/23/2023,20806,Baths and sinks,Yard,1,218.50
+10/26/2023,20807,Fireplaces,Yard,1,455.50
+10/26/2023,20808,Floorboards,Yard,1,236.00
+10/26/2023,20809,Radiators,Online,1,173.50
+10/26/2023,20810,Baths and sinks,Yard,1,190.00
+10/27/2023,20812,Radiators,Trade account,1,180.00
+10/27/2023,20814,Radiators,Yard,2,223.00
+10/28/2023,20816,Fireplaces,Trade account,1,500.00
+10/28/2023,20817,Floorboards,Online,1,363.50
+10/28/2023,20818,Doors,Yard,2,87.00
+10/28/2023,20819,Doors,Trade account,2,126.50
+10/28/2023,20820,Garden stone,Yard,1,160.50
+10/28/2023,20822,Baths and sinks,Yard,1,164.00
+10/29/2023,20823,Fireplaces,Yard,1,499.50
+10/29/2023,20824,Doors,Yard,3,105.00
+10/29/2023,20825,Radiators,Online,3,212.50
+10/29/2023,20827,Baths and sinks,Yard,1,178.00
+10/30/2023,20828,Bricks,Online,1,162.50
+10/31/2023,20830,Garden stone,Yard,1,199.00
+11/01/2023,20832,Radiators,Online,3,235.00
+11/01/2023,20834,Garden stone,Online,2,134.50
+11/02/2023,20835,Floorboards,Yard,1,300.00
+11/02/2023,20837,Radiators,Online,3,158.00
+11/04/2023,20838,Doors,Yard,3,116.00
+11/05/2023,20839,Floorboards,Yard,1,178.50
+11/06/2023,20841,Radiators,Trade account,3,202.00
+11/07/2023,20843,Bricks,Yard,1,126.50
+11/07/2023,20845,Floorboards,Yard,1,220.50
+11/07/2023,20846,Radiators,Yard,2,215.00
+11/08/2023,20847,Fireplaces,Trade account,1,489.50
+11/08/2023,20849,Floorboards,Online,1,318.00
+11/09/2023,20850,Fireplaces,Yard,1,440.50
+11/10/2023,20852,Fireplaces,Yard,1,288.00
+11/10/2023,20854,Doors,Trade account,2,80.50
+11/10/2023,20855,Radiators,Online,3,205.00
+11/11/2023,20856,Doors,Online,3,119.00
+11/12/2023,20857,Fireplaces,Yard,1,479.00
+11/12/2023,20858,Doors,Yard,3,116.00
+11/12/2023,20859,Garden stone,Online,1,122.50
+11/13/2023,20860,Bricks,Yard,1,171.50
+11/13/2023,20861,Doors,Yard,3,98.00
+11/13/2023,20862,Garden stone,Yard,3,121.00
+11/14/2023,20864,Bricks,Yard,1,177.00
+11/14/2023,20865,Doors,Yard,2,82.50
+11/14/2023,20866,Garden stone,Online,1,113.50
+11/14/2023,20867,Garden stone,Trade account,2,97.50
+11/16/2023,20868,Radiators,Trade account,3,139.50
+11/16/2023,20869,Garden stone,Online,1,112.00
+11/18/2023,20871,Fireplaces,Trade account,1,338.00
+11/18/2023,20872,Floorboards,Yard,1,193.00
+11/18/2023,20873,Baths and sinks,Trade account,1,288.50
+11/19/2023,20875,Floorboards,Yard,1,242.50
+11/19/2023,20876,Doors,Yard,1,132.00
+11/19/2023,20877,Doors,Yard,2,150.50
+11/20/2023,20878,Doors,Yard,1,140.00
+11/21/2023,20879,Doors,Yard,3,134.50
+11/22/2023,20880,Garden stone,Yard,3,179.00
+11/23/2023,20881,Baths and sinks,Yard,1,227.00
+11/24/2023,20882,Fireplaces,Online,1,382.00
+11/24/2023,20883,Baths and sinks,Online,1,303.00
+11/25/2023,20884,Bricks,Yard,1,141.00
+11/25/2023,20886,Floorboards,Yard,1,302.50
+11/25/2023,20887,Baths and sinks,Yard,1,295.50
+11/26/2023,20888,Bricks,Yard,1,129.50
+11/26/2023,20889,Floorboards,Yard,1,238.50
+11/26/2023,20890,Baths and sinks,Yard,1,181.50
+11/30/2023,20891,Doors,Yard,2,114.00
+11/30/2023,20892,Radiators,Online,1,220.50
+12/01/2023,20893,Floorboards,Trade account,1,261.50
+12/01/2023,20894,Radiators,Online,3,183.50
+12/02/2023,20895,Fireplaces,Online,1,275.50
+12/03/2023,20896,Radiators,Yard,1,262.50
+12/04/2023,20897,Doors,Yard,2,92.00
+12/05/2023,20898,Doors,Yard,2,106.00
+12/06/2023,20899,Garden stone,Yard,3,112.00
+12/07/2023,20900,Floorboards,Trade account,1,177.00
+12/07/2023,20901,Garden stone,Yard,2,122.00
+12/07/2023,20902,Baths and sinks,Online,1,294.50
+12/08/2023,20903,Baths and sinks,Yard,1,260.00
+12/09/2023,20904,Fireplaces,Yard,1,475.00
+12/09/2023,20905,Bricks,Yard,1,148.00
+12/09/2023,20906,Bricks,Trade account,1,123.00
+12/09/2023,20907,Doors,Online,1,114.00
+12/09/2023,20909,Radiators,Online,3,180.00
+12/10/2023,20910,Bricks,Trade account,1,168.50
+12/10/2023,20912,Bricks,Yard,1,223.50
+12/10/2023,20914,Bricks,Yard,1,197.50
+12/10/2023,20916,Doors,Yard,1,112.00
+12/11/2023,20917,Floorboards,Yard,1,212.00
+12/11/2023,20919,Doors,Yard,3,140.50
+12/11/2023,20920,Doors,Yard,2,75.00
+12/11/2023,20922,Baths and sinks,Yard,1,261.00
+12/12/2023,20924,Doors,Yard,3,136.00
+12/13/2023,20926,Radiators,Yard,3,142.00
+12/13/2023,20927,Garden stone,Yard,2,144.00
+12/13/2023,20928,Baths and sinks,Trade account,1,177.00
+12/15/2023,20929,Garden stone,Yard,3,154.50
+12/16/2023,20930,Floorboards,Online,1,226.00
+12/16/2023,20932,Garden stone,Trade account,2,175.00
+12/17/2023,20933,Fireplaces,Yard,1,538.00
+12/17/2023,20934,Fireplaces,Yard,1,389.00
+12/17/2023,20935,Doors,Yard,1,146.50
+12/17/2023,20936,Radiators,Online,3,193.50
+12/18/2023,20938,Fireplaces,Yard,1,319.50
+12/18/2023,20939,Fireplaces,Trade account,1,506.00
+12/18/2023,20941,Bricks,Yard,1,130.00
+12/18/2023,20942,Doors,Online,3,128.50
+12/20/2023,20944,Floorboards,Online,1,333.50
+12/20/2023,20945,Doors,Yard,2,104.50
+12/21/2023,20946,Fireplaces,Yard,1,503.50
+12/21/2023,20947,Radiators,Online,2,175.50
+12/23/2023,20948,Floorboards,Online,1,257.00
+12/23/2023,20949,Radiators,Yard,2,201.50
+12/23/2023,20950,Baths and sinks,Online,1,298.50
+12/24/2023,20951,Fireplaces,Yard,1,421.00
+12/24/2023,20952,Floorboards,Online,1,258.00
+12/25/2023,20953,Floorboards,Online,1,180.00
+12/25/2023,20954,Doors,Yard,2,85.50
+12/26/2023,20955,Garden stone,Yard,2,192.50
+12/28/2023,20956,Bricks,Online,1,190.00
+12/28/2023,20957,Floorboards,Trade account,1,353.00
+12/28/2023,20958,Floorboards,Online,1,321.00
+12/28/2023,20960,Radiators,Online,1,245.00
+12/29/2023,20961,Fireplaces,Yard,1,335.00
+12/29/2023,20962,Bricks,Yard,1,216.00
+12/31/2023,20964,Bricks,Yard,1,144.50
+12/31/2023,20966,Garden stone,Online,1,142.50
+01/01/2024,20967,Bricks,Yard,1,231.00
+01/01/2024,20969,Floorboards,Online,1,348.50
+01/01/2024,20970,Radiators,Yard,1,182.00
+01/02/2024,20972,Floorboards,Yard,1,288.00
+01/04/2024,20973,Fireplaces,Yard,1,434.50
+01/04/2024,20974,Fireplaces,Online,1,499.50
+01/04/2024,20975,Baths and sinks,Trade account,1,266.50
+01/05/2024,20976,Bricks,Yard,1,133.50
+01/05/2024,20977,Doors,Trade account,3,81.00
+01/05/2024,20978,Doors,Yard,1,105.50
+01/06/2024,20979,Bricks,Trade account,1,171.00
+01/06/2024,20980,Radiators,Yard,2,139.00
+01/06/2024,20981,Garden stone,Yard,3,171.50
+01/07/2024,20983,Floorboards,Yard,1,339.50
+01/07/2024,20984,Radiators,Online,1,149.00
+01/08/2024,20985,Floorboards,Yard,1,256.00
+01/10/2024,20986,Radiators,Yard,3,152.50
+01/10/2024,20988,Baths and sinks,Yard,1,186.00
+01/11/2024,20990,Doors,Yard,2,105.50
+01/12/2024,20992,Fireplaces,Yard,1,366.00
+01/12/2024,20993,Bricks,Yard,1,142.00
+01/13/2024,20995,Doors,Yard,2,83.00
+01/13/2024,20996,Garden stone,Yard,1,184.00
+01/14/2024,20997,Fireplaces,Online,1,352.00
+01/14/2024,20998,Doors,Online,2,148.50
+01/15/2024,21000,Bricks,Trade account,1,212.50
+01/17/2024,21001,Doors,Yard,1,73.50
+01/18/2024,21002,Floorboards,Online,1,186.50
+01/18/2024,21003,Doors,Online,3,130.00
+01/18/2024,21004,Baths and sinks,Online,1,214.50
+01/19/2024,21005,Fireplaces,Yard,1,380.00
+01/19/2024,21006,Floorboards,Online,1,275.00
+01/20/2024,21008,Bricks,Online,1,195.50
+01/20/2024,21009,Garden stone,Yard,3,188.50
+01/21/2024,21011,Doors,Yard,2,122.50
+01/21/2024,21012,Radiators,Yard,3,236.00
+01/22/2024,21013,Garden stone,Trade account,2,174.00
+01/23/2024,21015,Doors,Trade account,3,82.50
+01/24/2024,21016,Floorboards,Yard,1,335.00
+01/24/2024,21017,Radiators,Yard,3,128.50
+01/25/2024,21019,Fireplaces,Yard,1,413.50
+01/25/2024,21020,Doors,Online,2,145.50
+01/25/2024,21021,Radiators,Yard,1,146.50
+01/26/2024,21023,Fireplaces,Yard,1,532.50
+01/26/2024,21024,Bricks,Yard,1,164.00
+01/26/2024,21025,Baths and sinks,Yard,1,237.00
+01/27/2024,21026,Bricks,Trade account,1,202.50
+01/27/2024,21027,Floorboards,Yard,1,203.00
+01/27/2024,21029,Radiators,Trade account,2,237.50
+01/27/2024,21031,Baths and sinks,Yard,1,270.00
+01/28/2024,21032,Bricks,Yard,1,219.50
+01/28/2024,21033,Floorboards,Online,1,307.50
+01/28/2024,21034,Garden stone,Yard,1,186.00
+01/28/2024,21035,Garden stone,Yard,1,157.50
+01/28/2024,21036,Baths and sinks,Trade account,1,293.00
+01/30/2024,21038,Fireplaces,Yard,1,437.50
+01/30/2024,21039,Doors,Trade account,3,93.00
+01/30/2024,21040,Radiators,Online,2,185.50
+01/31/2024,21041,Bricks,Online,1,132.50
+02/02/2024,21042,Fireplaces,Yard,1,339.00
+02/02/2024,21043,Bricks,Yard,1,202.50
+02/02/2024,21044,Doors,Yard,2,132.50
+02/03/2024,21045,Floorboards,Yard,1,270.50
+02/03/2024,21047,Radiators,Trade account,2,141.50
+02/03/2024,21049,Radiators,Online,1,214.50
+02/03/2024,21050,Baths and sinks,Yard,1,187.00
+02/04/2024,21051,Doors,Trade account,1,85.50
+02/05/2024,21052,Fireplaces,Yard,1,461.50
+02/05/2024,21053,Floorboards,Yard,1,295.50
+02/07/2024,21054,Bricks,Trade account,1,172.50
+02/07/2024,21055,Doors,Online,2,90.00
+02/08/2024,21057,Fireplaces,Yard,1,420.00
+02/08/2024,21058,Floorboards,Yard,1,212.00
+02/09/2024,21059,Bricks,Yard,1,203.50
+02/09/2024,21060,Doors,Trade account,1,104.00
+02/09/2024,21061,Radiators,Yard,3,224.00
+02/09/2024,21062,Garden stone,Yard,3,196.50
+02/10/2024,21063,Doors,Yard,1,138.50
+02/10/2024,21065,Baths and sinks,Yard,1,175.50
+02/11/2024,21066,Fireplaces,Trade account,1,354.50
+02/11/2024,21067,Fireplaces,Online,1,419.50
+02/13/2024,21069,Floorboards,Online,1,215.00
+02/13/2024,21070,Radiators,Online,2,148.50
+02/14/2024,21071,Radiators,Yard,1,231.00
+02/14/2024,21072,Radiators,Yard,1,232.50
+02/14/2024,21074,Garden stone,Online,1,192.00
+02/14/2024,21075,Garden stone,Yard,3,195.50
+02/15/2024,21077,Radiators,Trade account,2,189.50
+02/16/2024,21078,Bricks,Yard,1,120.00
+02/16/2024,21079,Bricks,Trade account,1,152.00
+02/16/2024,21080,Radiators,Yard,3,138.00
+02/17/2024,21081,Garden stone,Online,1,145.00
+02/18/2024,21083,Doors,Yard,1,133.50
+02/18/2024,21084,Radiators,Yard,3,207.50
+02/18/2024,21085,Baths and sinks,Trade account,1,233.50
+02/18/2024,21086,Baths and sinks,Yard,1,231.50
+02/19/2024,21088,Fireplaces,Yard,1,352.00
+02/20/2024,21089,Bricks,Yard,1,215.00
+02/20/2024,21091,Garden stone,Online,3,99.00
+02/20/2024,21092,Baths and sinks,Trade account,1,289.50
+02/21/2024,21094,Bricks,Yard,1,157.50
+02/21/2024,21095,Bricks,Yard,1,168.50
+02/21/2024,21097,Floorboards,Yard,1,297.00
+02/21/2024,21099,Floorboards,Yard,1,296.00
+02/21/2024,21101,Doors,Online,3,81.50
+02/22/2024,21102,Doors,Online,2,141.50
+02/22/2024,21104,Garden stone,Trade account,2,170.50
+02/23/2024,21106,Fireplaces,Yard,1,491.00
+02/24/2024,21108,Bricks,Yard,1,160.50
+02/25/2024,21109,Doors,Yard,2,140.00
+02/25/2024,21110,Radiators,Yard,1,261.00
+02/25/2024,21112,Garden stone,Yard,3,132.50
+02/26/2024,21114,Doors,Yard,1,85.50
+02/26/2024,21115,Garden stone,Yard,2,133.50
+02/28/2024,21117,Doors,Online,3,108.50
+03/01/2024,21118,Floorboards,Yard,1,208.00
+03/02/2024,21119,Radiators,Yard,2,193.50
+03/03/2024,21120,Floorboards,Yard,1,363.00
+03/03/2024,21121,Floorboards,Yard,1,310.00
+03/03/2024,21123,Garden stone,Yard,2,159.50
+03/05/2024,21124,Bricks,Trade account,1,192.50
+03/05/2024,21125,Bricks,Yard,1,132.50
+03/05/2024,21127,Floorboards,Online,1,351.50
+03/05/2024,21129,Garden stone,Yard,2,172.50
+03/06/2024,21130,Doors,Yard,3,109.00
+03/08/2024,21131,Bricks,Yard,1,163.50
+03/08/2024,21132,Floorboards,Trade account,1,245.00
+03/08/2024,21134,Floorboards,Yard,1,246.50
+03/08/2024,21136,Radiators,Trade account,1,258.50
+03/09/2024,21137,Fireplaces,Yard,1,419.50
+03/09/2024,21138,Doors,Yard,3,119.00
+03/09/2024,21139,Baths and sinks,Yard,1,238.00
+03/10/2024,21140,Doors,Yard,3,79.50
+03/10/2024,21141,Radiators,Yard,2,152.00
+03/11/2024,21142,Doors,Online,3,117.50
+03/11/2024,21143,Doors,Yard,1,86.00
+03/11/2024,21145,Baths and sinks,Online,1,209.50
+03/13/2024,21147,Fireplaces,Trade account,1,547.00
+03/14/2024,21149,Floorboards,Yard,1,240.50
+03/14/2024,21150,Baths and sinks,Yard,1,205.50
+03/15/2024,21151,Bricks,Yard,1,182.50
+03/15/2024,21153,Radiators,Yard,3,190.50
+03/15/2024,21154,Garden stone,Online,3,107.00
+03/17/2024,21155,Fireplaces,Yard,1,292.50
+03/17/2024,21156,Fireplaces,Yard,1,373.50
+03/19/2024,21158,Radiators,Yard,1,197.50
+03/19/2024,21160,Radiators,Trade account,2,226.00
+03/20/2024,21161,Fireplaces,Online,1,482.50
+03/20/2024,21162,Doors,Trade account,1,126.00
+03/20/2024,21163,Baths and sinks,Yard,1,196.00
+03/22/2024,21164,Bricks,Yard,1,232.50
+03/23/2024,21165,Garden stone,Yard,2,134.00
+03/24/2024,21166,Doors,Yard,1,113.50
+03/25/2024,21167,Fireplaces,Yard,1,280.50
+03/25/2024,21168,Doors,Yard,2,74.50
+03/25/2024,21170,Radiators,Yard,2,174.00
+03/26/2024,21171,Bricks,Yard,1,139.00
+03/26/2024,21172,Doors,Yard,1,83.50
+03/26/2024,21173,Garden stone,Yard,3,169.00
+03/27/2024,21174,Doors,Yard,2,87.50
+03/28/2024,21175,Floorboards,Online,1,331.00
+03/30/2024,21176,Fireplaces,Online,1,320.00
+03/30/2024,21177,Garden stone,Trade account,3,180.50
+03/31/2024,21178,Bricks,Yard,1,209.50
+04/02/2024,21179,Floorboards,Trade account,1,284.00
+04/02/2024,21181,Baths and sinks,Yard,1,208.00
+04/03/2024,21182,Doors,Yard,2,122.50
+04/03/2024,21184,Garden stone,Yard,2,115.00
+04/05/2024,21185,Baths and sinks,Yard,1,222.00
+04/06/2024,21186,Bricks,Online,1,134.50
+04/06/2024,21187,Bricks,Trade account,1,218.00
+04/06/2024,21189,Floorboards,Online,1,308.50
+04/06/2024,21191,Radiators,Yard,2,234.00
+04/07/2024,21192,Bricks,Yard,1,151.00
+04/07/2024,21193,Floorboards,Online,1,196.00
+04/07/2024,21195,Radiators,Yard,3,176.50
+04/07/2024,21196,Radiators,Yard,3,200.50
+04/09/2024,21197,Bricks,Online,1,209.00
+04/10/2024,21198,Fireplaces,Trade account,1,278.00
+04/10/2024,21199,Floorboards,Online,1,279.50
+04/10/2024,21201,Doors,Yard,2,108.00
+04/10/2024,21202,Radiators,Trade account,3,249.50
+04/11/2024,21203,Doors,Yard,1,108.50
+04/12/2024,21204,Doors,Trade account,1,83.00
+04/12/2024,21205,Radiators,Yard,3,222.00
+04/13/2024,21206,Garden stone,Yard,3,106.00
+04/14/2024,21207,Fireplaces,Online,1,532.50
+04/15/2024,21208,Floorboards,Trade account,1,354.50
+04/15/2024,21209,Radiators,Yard,3,212.50
+04/16/2024,21210,Floorboards,Trade account,1,190.50
+04/16/2024,21211,Baths and sinks,Yard,1,161.00
+04/17/2024,21212,Doors,Yard,3,120.00
+04/17/2024,21213,Garden stone,Online,3,108.00
+04/18/2024,21214,Doors,Yard,2,135.50
+04/18/2024,21216,Doors,Yard,2,140.00
+04/18/2024,21217,Doors,Online,1,111.50
+04/19/2024,21219,Radiators,Yard,3,203.50
+04/20/2024,21221,Bricks,Yard,1,193.50
+04/21/2024,21223,Floorboards,Yard,1,256.00
+04/21/2024,21224,Doors,Yard,1,106.50
+04/21/2024,21225,Garden stone,Yard,2,107.00
+04/21/2024,21226,Garden stone,Yard,1,120.50
+04/22/2024,21227,Baths and sinks,Trade account,1,146.50
+04/23/2024,21229,Fireplaces,Trade account,1,389.50
+04/23/2024,21230,Doors,Online,1,106.50
+04/24/2024,21231,Fireplaces,Yard,1,438.50
+04/24/2024,21232,Fireplaces,Yard,1,554.50
+04/24/2024,21233,Floorboards,Trade account,1,295.00
+04/26/2024,21234,Bricks,Online,1,148.00
+04/26/2024,21235,Bricks,Online,1,221.50
+04/26/2024,21236,Radiators,Online,2,232.00
+04/27/2024,21237,Floorboards,Yard,1,237.00
+04/28/2024,21238,Fireplaces,Yard,1,292.00
+04/28/2024,21239,Garden stone,Yard,3,109.50
+04/29/2024,21240,Doors,Trade account,2,112.00
+04/29/2024,21241,Baths and sinks,Trade account,1,274.00
+04/30/2024,21242,Bricks,Trade account,1,160.50
+04/30/2024,21243,Radiators,Yard,3,198.50
+04/30/2024,21244,Baths and sinks,Online,1,184.00
+05/01/2024,21245,Bricks,Trade account,1,176.00
+05/02/2024,21246,Bricks,Trade account,1,187.00
+05/02/2024,21248,Floorboards,Trade account,1,198.50
+05/02/2024,21250,Radiators,Yard,1,204.00
+05/02/2024,21251,Garden stone,Yard,3,176.00
+05/03/2024,21252,Fireplaces,Yard,1,300.50
+05/03/2024,21253,Floorboards,Online,1,321.50
+05/05/2024,21254,Floorboards,Yard,1,267.00
+05/05/2024,21256,Radiators,Yard,3,171.00
+05/06/2024,21257,Floorboards,Yard,1,289.50
+05/07/2024,21258,Bricks,Yard,1,157.00
+05/07/2024,21259,Bricks,Trade account,1,159.50
+05/07/2024,21260,Doors,Yard,1,108.50
+05/11/2024,21262,Radiators,Yard,3,243.00
+05/11/2024,21264,Garden stone,Yard,1,156.00
+05/12/2024,21265,Doors,Online,2,85.00
+05/13/2024,21266,Radiators,Yard,2,254.50
+05/13/2024,21267,Garden stone,Yard,3,108.50
+05/14/2024,21268,Bricks,Yard,1,160.00
+05/14/2024,21269,Doors,Yard,2,78.50
+05/14/2024,21270,Doors,Yard,3,143.00
+05/14/2024,21271,Radiators,Trade account,1,180.50
+05/14/2024,21273,Radiators,Online,3,208.50
+05/15/2024,21274,Bricks,Yard,1,196.00
+05/15/2024,21275,Radiators,Yard,3,210.00
+05/15/2024,21276,Garden stone,Yard,2,142.00
+05/16/2024,21278,Doors,Trade account,1,94.00
+05/16/2024,21279,Doors,Yard,2,147.50
+05/18/2024,21280,Floorboards,Trade account,1,224.00
+05/18/2024,21281,Doors,Online,3,116.00
+05/19/2024,21283,Floorboards,Yard,1,228.00
+05/19/2024,21284,Doors,Online,3,91.00
+05/22/2024,21285,Floorboards,Yard,1,243.00
+05/22/2024,21287,Doors,Yard,3,75.50
+05/22/2024,21288,Garden stone,Yard,3,122.50
+05/23/2024,21290,Fireplaces,Yard,1,443.00
+05/23/2024,21292,Bricks,Trade account,1,127.00
+05/23/2024,21293,Doors,Yard,2,117.50
+05/23/2024,21294,Radiators,Yard,1,227.00
+05/23/2024,21296,Baths and sinks,Yard,1,151.00
+05/24/2024,21297,Fireplaces,Yard,1,274.50
+05/24/2024,21298,Fireplaces,Yard,1,271.00
+05/25/2024,21300,Fireplaces,Online,1,549.00
+05/25/2024,21301,Radiators,Yard,1,256.00
+05/25/2024,21302,Garden stone,Trade account,2,144.00
+05/26/2024,21304,Fireplaces,Yard,1,491.50
+05/26/2024,21305,Floorboards,Online,1,251.50
+05/26/2024,21306,Doors,Yard,2,86.50
+05/26/2024,21307,Doors,Online,3,88.50
+05/26/2024,21308,Baths and sinks,Trade account,1,214.50
+05/29/2024,21309,Bricks,Online,1,171.50
+05/29/2024,21310,Floorboards,Online,1,254.00
+05/29/2024,21311,Garden stone,Online,3,107.50
+05/30/2024,21312,Fireplaces,Yard,1,385.00
+05/30/2024,21313,Radiators,Yard,3,130.50
+05/30/2024,21315,Baths and sinks,Online,1,236.00
+05/30/2024,21316,Baths and sinks,Trade account,1,209.50
+05/31/2024,21317,Fireplaces,Yard,1,301.50
+05/31/2024,21319,Floorboards,Yard,1,294.50
+05/31/2024,21320,Doors,Online,3,138.50
+06/01/2024,21321,Floorboards,Yard,1,340.50
+06/02/2024,21322,Bricks,Yard,1,126.50
+06/02/2024,21323,Floorboards,Trade account,1,271.50
+06/02/2024,21324,Doors,Online,2,84.50
+06/02/2024,21325,Doors,Yard,1,119.00
+06/02/2024,21326,Doors,Trade account,1,79.50
+06/03/2024,21327,Fireplaces,Online,1,372.50
+06/03/2024,21328,Radiators,Online,2,208.50
+06/04/2024,21329,Bricks,Online,1,150.00
+06/04/2024,21330,Bricks,Yard,1,205.50
+06/04/2024,21332,Bricks,Yard,1,216.50
+06/04/2024,21333,Floorboards,Yard,1,362.00
+06/05/2024,21334,Doors,Yard,3,99.50
+06/05/2024,21336,Doors,Online,2,84.00
+06/09/2024,21337,Radiators,Yard,3,131.00
+06/09/2024,21338,Garden stone,Online,2,117.50
+06/10/2024,21339,Bricks,Yard,1,199.00
+06/10/2024,21341,Bricks,Yard,1,198.00
+06/10/2024,21342,Floorboards,Yard,1,238.00
+06/11/2024,21344,Fireplaces,Online,1,437.00
+06/11/2024,21345,Radiators,Trade account,3,133.00
+06/12/2024,21346,Floorboards,Yard,1,299.00
+06/12/2024,21347,Garden stone,Yard,1,145.50
+06/13/2024,21349,Fireplaces,Online,1,434.50
+06/15/2024,21350,Floorboards,Yard,1,283.50
+06/16/2024,21351,Fireplaces,Yard,1,337.00
+06/18/2024,21352,Doors,Yard,1,147.00
+06/19/2024,21353,Doors,Yard,2,108.50
+06/20/2024,21355,Fireplaces,Online,1,479.50
+06/20/2024,21356,Radiators,Online,2,251.00
+06/20/2024,21357,Garden stone,Yard,2,119.00
+06/20/2024,21358,Baths and sinks,Trade account,1,268.00
+06/21/2024,21359,Bricks,Yard,1,152.00
+06/21/2024,21360,Doors,Yard,3,85.00
+06/22/2024,21361,Floorboards,Yard,1,273.00
+06/22/2024,21362,Doors,Yard,3,89.00
+06/22/2024,21363,Radiators,Online,3,130.50
+06/23/2024,21364,Radiators,Yard,3,165.50
+06/23/2024,21365,Garden stone,Yard,1,157.00
+06/23/2024,21366,Baths and sinks,Yard,1,154.00
+06/24/2024,21367,Baths and sinks,Yard,1,147.00
+06/25/2024,21369,Doors,Yard,1,104.50
+06/25/2024,21371,Radiators,Trade account,2,134.00
+06/25/2024,21372,Garden stone,Yard,2,111.50
+06/26/2024,21374,Fireplaces,Yard,1,445.50
+06/27/2024,21375,Doors,Trade account,2,86.50
+06/27/2024,21376,Garden stone,Online,1,117.50
+06/28/2024,21378,Bricks,Trade account,1,138.00
+06/28/2024,21379,Doors,Yard,3,113.00
+06/28/2024,21380,Radiators,Trade account,2,227.50
+06/28/2024,21382,Baths and sinks,Yard,1,234.00
+06/29/2024,21383,Fireplaces,Yard,1,516.00
+06/29/2024,21384,Radiators,Yard,3,163.00
+06/30/2024,21386,Floorboards,Yard,1,279.50
+07/01/2024,21387,Doors,Yard,1,98.50
+07/02/2024,21388,Floorboards,Online,1,274.00
+07/02/2024,21389,Radiators,Trade account,1,244.50
+07/03/2024,21390,Bricks,Yard,1,165.50
+07/03/2024,21391,Bricks,Online,1,214.50
+07/03/2024,21392,Radiators,Online,2,232.50
+07/04/2024,21393,Bricks,Online,1,151.00
+07/04/2024,21394,Floorboards,Yard,1,194.50
+07/05/2024,21395,Fireplaces,Trade account,1,559.50
+07/05/2024,21396,Fireplaces,Yard,1,359.50
+07/05/2024,21397,Floorboards,Online,1,288.50
+07/06/2024,21398,Floorboards,Yard,1,241.50
+07/06/2024,21399,Doors,Trade account,2,138.50
+07/06/2024,21400,Radiators,Online,3,169.50
+07/06/2024,21401,Baths and sinks,Online,1,153.00
+07/07/2024,21403,Doors,Yard,2,136.50
+07/08/2024,21405,Floorboards,Online,1,227.00
+07/09/2024,21406,Floorboards,Online,1,358.00
+07/09/2024,21407,Doors,Trade account,2,115.50
+07/09/2024,21409,Garden stone,Trade account,2,195.50
+07/10/2024,21410,Floorboards,Online,1,180.50
+07/10/2024,21411,Radiators,Yard,2,210.50
+07/12/2024,21413,Bricks,Yard,1,229.00
+07/12/2024,21414,Radiators,Trade account,2,187.00
+07/13/2024,21415,Bricks,Online,1,149.50
+07/13/2024,21416,Garden stone,Online,2,184.00
+07/14/2024,21417,Doors,Online,2,89.00
+07/15/2024,21418,Fireplaces,Online,1,376.50
+07/16/2024,21420,Doors,Yard,1,77.50
+07/16/2024,21421,Radiators,Online,1,131.00
+07/16/2024,21422,Radiators,Online,2,234.00
+07/16/2024,21424,Garden stone,Online,2,101.00
+07/16/2024,21425,Baths and sinks,Online,1,227.50
+07/17/2024,21426,Bricks,Trade account,1,201.50
+07/18/2024,21427,Baths and sinks,Online,1,299.50
+07/19/2024,21429,Garden stone,Online,2,194.00
+07/22/2024,21430,Fireplaces,Trade account,1,414.50
+07/23/2024,21431,Doors,Trade account,1,90.00
+07/23/2024,21432,Doors,Online,1,147.50
+07/23/2024,21434,Radiators,Online,2,261.00
+07/24/2024,21435,Bricks,Trade account,1,222.00
+07/24/2024,21437,Baths and sinks,Online,1,264.50
+07/25/2024,21439,Floorboards,Online,1,317.50
+07/25/2024,21441,Garden stone,Online,2,147.50
+07/26/2024,21443,Fireplaces,Online,1,517.50
+07/26/2024,21444,Fireplaces,Online,1,430.00
+07/26/2024,21445,Bricks,Yard,1,125.50
+07/26/2024,21447,Baths and sinks,Online,1,231.00
+07/27/2024,21449,Floorboards,Online,1,181.50
+07/27/2024,21450,Radiators,Trade account,3,205.50
+07/28/2024,21451,Doors,Yard,3,101.50
+07/29/2024,21452,Fireplaces,Online,1,522.00
+07/29/2024,21454,Floorboards,Yard,1,245.50
+07/30/2024,21455,Garden stone,Yard,3,99.00
+07/31/2024,21456,Doors,Online,1,128.00
+07/31/2024,21457,Radiators,Online,2,191.00
+08/01/2024,21459,Bricks,Trade account,1,135.50
+08/01/2024,21461,Radiators,Trade account,3,172.50
+08/01/2024,21463,Garden stone,Yard,2,138.50
+08/02/2024,21464,Bricks,Yard,1,225.00
+08/02/2024,21466,Bricks,Online,1,151.00
+08/02/2024,21468,Floorboards,Online,1,227.00
+08/02/2024,21470,Radiators,Trade account,1,235.00
+08/03/2024,21471,Doors,Yard,3,143.50
+08/03/2024,21472,Doors,Online,1,146.00
+08/04/2024,21474,Radiators,Yard,1,207.50
+08/04/2024,21476,Baths and sinks,Yard,1,268.00
+08/04/2024,21477,Baths and sinks,Yard,1,222.50
+08/05/2024,21479,Doors,Online,2,108.50
+08/05/2024,21480,Radiators,Trade account,3,258.00
+08/07/2024,21481,Bricks,Yard,1,188.50
+08/07/2024,21483,Floorboards,Online,1,332.00
+08/07/2024,21484,Radiators,Yard,3,190.50
+08/07/2024,21485,Garden stone,Trade account,2,160.00
+08/08/2024,21486,Doors,Online,2,73.00
+08/09/2024,21488,Bricks,Yard,1,213.50
+08/09/2024,21489,Radiators,Yard,2,152.50
+08/11/2024,21490,Bricks,Trade account,1,224.00
+08/11/2024,21492,Doors,Online,3,97.00
+08/11/2024,21494,Doors,Online,3,75.00
+08/12/2024,21495,Doors,Yard,1,75.00
+08/12/2024,21496,Radiators,Online,2,138.50
+08/12/2024,21498,Garden stone,Trade account,1,185.00
+08/13/2024,21499,Bricks,Online,1,226.50
+08/14/2024,21500,Fireplaces,Online,1,373.50
+08/16/2024,21501,Fireplaces,Online,1,294.00
+08/16/2024,21503,Fireplaces,Trade account,1,327.50
+08/16/2024,21504,Doors,Online,1,75.50
+08/16/2024,21505,Radiators,Online,2,230.00
+08/18/2024,21506,Bricks,Trade account,1,120.00
+08/18/2024,21507,Radiators,Online,3,179.50
+08/19/2024,21508,Radiators,Online,2,146.00
+08/21/2024,21509,Fireplaces,Online,1,457.00
+08/21/2024,21510,Fireplaces,Yard,1,355.00
+08/21/2024,21512,Floorboards,Yard,1,362.50
+08/21/2024,21514,Doors,Trade account,2,82.50
+08/21/2024,21515,Doors,Trade account,1,96.00
+08/22/2024,21516,Floorboards,Online,1,182.50
+08/22/2024,21517,Garden stone,Trade account,1,125.00
+08/23/2024,21518,Floorboards,Online,1,238.50
+08/23/2024,21520,Floorboards,Online,1,319.00
+08/24/2024,21522,Doors,Yard,2,108.50
+08/25/2024,21523,Garden stone,Online,3,112.50
+08/26/2024,21525,Floorboards,Yard,1,211.00
+08/27/2024,21526,Fireplaces,Yard,1,353.00
+08/28/2024,21528,Floorboards,Yard,1,359.50
+08/28/2024,21529,Doors,Online,3,124.00
+08/28/2024,21531,Baths and sinks,Online,1,293.00
+08/29/2024,21532,Doors,Yard,2,105.00
+08/30/2024,21533,Garden stone,Online,3,96.50
+08/30/2024,21534,Baths and sinks,Trade account,1,146.50
+08/31/2024,21535,Fireplaces,Online,1,425.50
+08/31/2024,21536,Floorboards,Yard,1,287.50
+08/31/2024,21537,Garden stone,Online,3,109.00
+08/31/2024,21539,Baths and sinks,Trade account,1,204.50
+09/01/2024,21541,Bricks,Online,1,115.50
+09/03/2024,21542,Bricks,Online,1,181.00
+09/03/2024,21543,Doors,Yard,1,142.00
+09/03/2024,21544,Garden stone,Yard,2,131.50
+09/04/2024,21545,Radiators,Online,2,215.00
+09/05/2024,21547,Fireplaces,Yard,1,423.50
+09/05/2024,21549,Baths and sinks,Online,1,255.00
+09/08/2024,21550,Radiators,Yard,3,249.50
+09/08/2024,21551,Garden stone,Yard,3,139.50
+09/08/2024,21552,Garden stone,Yard,2,165.00
+09/09/2024,21554,Fireplaces,Online,1,450.50
+09/09/2024,21555,Fireplaces,Online,1,369.50
+09/09/2024,21556,Floorboards,Online,1,310.00
+09/10/2024,21558,Doors,Yard,2,137.50
+09/10/2024,21559,Radiators,Yard,3,192.50
+09/10/2024,21560,Garden stone,Online,1,188.00
+09/11/2024,21561,Radiators,Trade account,3,192.50
+09/12/2024,21562,Floorboards,Trade account,1,234.00
+09/14/2024,21563,Bricks,Online,1,232.50
+09/14/2024,21564,Radiators,Online,1,202.00
+09/16/2024,21565,Fireplaces,Online,1,350.00
+09/16/2024,21567,Doors,Online,1,132.00
+09/16/2024,21568,Doors,Online,1,79.50
+09/16/2024,21569,Baths and sinks,Online,1,201.00
+09/17/2024,21570,Doors,Online,1,86.50
+09/18/2024,21572,Fireplaces,Yard,1,462.50
+09/18/2024,21573,Doors,Trade account,1,96.50
+09/19/2024,21574,Fireplaces,Online,1,529.50
+09/19/2024,21576,Doors,Trade account,1,136.50
+09/19/2024,21577,Doors,Online,2,102.00
+09/19/2024,21578,Radiators,Yard,1,193.50
+09/19/2024,21579,Baths and sinks,Yard,1,221.00
+09/20/2024,21581,Bricks,Online,1,230.50
+09/20/2024,21582,Bricks,Online,1,174.50
+09/20/2024,21583,Bricks,Online,1,185.50
+09/20/2024,21584,Garden stone,Trade account,1,119.50
+09/21/2024,21585,Doors,Online,1,75.50
+09/21/2024,21586,Garden stone,Yard,1,129.50
+09/21/2024,21587,Baths and sinks,Online,1,235.50
+09/23/2024,21588,Bricks,Online,1,120.00
+09/23/2024,21589,Bricks,Online,1,202.00
+09/23/2024,21590,Floorboards,Yard,1,250.00
+09/23/2024,21591,Radiators,Online,2,250.00
+09/25/2024,21592,Garden stone,Online,2,96.50
+09/26/2024,21593,Fireplaces,Online,1,496.50
+09/26/2024,21594,Floorboards,Online,1,323.50
+09/27/2024,21595,Radiators,Online,2,240.00
+09/28/2024,21596,Floorboards,Online,1,337.50
+09/28/2024,21597,Radiators,Yard,1,262.00
+09/30/2024,21598,Bricks,Online,1,229.50
+09/30/2024,21599,Floorboards,Online,1,321.00
+09/30/2024,21600,Floorboards,Trade account,1,200.00
+09/30/2024,21602,Doors,Online,1,138.50
+09/30/2024,21603,Doors,Yard,1,92.50
+10/01/2024,21604,Bricks,Online,1,189.00
+10/01/2024,21605,Doors,Yard,1,82.50
+10/01/2024,21606,Doors,Online,1,87.50
+10/01/2024,21608,Radiators,Yard,2,144.50
+10/02/2024,21609,Floorboards,Online,1,239.00
+10/02/2024,21610,Doors,Yard,1,87.50
+10/02/2024,21611,Radiators,Online,2,214.00
+10/03/2024,21612,Fireplaces,Online,1,419.50
+10/04/2024,21614,Doors,Yard,1,117.00
+10/06/2024,21615,Baths and sinks,Yard,1,196.50
+10/07/2024,21616,Fireplaces,Online,1,473.00
+10/07/2024,21617,Floorboards,Yard,1,179.00
+10/08/2024,21618,Baths and sinks,Yard,1,280.00
+10/09/2024,21619,Bricks,Online,1,115.00
+10/10/2024,21620,Garden stone,Trade account,2,191.00
+10/10/2024,21621,Baths and sinks,Online,1,196.50
+10/11/2024,21622,Fireplaces,Online,1,495.00
+10/11/2024,21624,Radiators,Yard,1,173.50
+10/12/2024,21625,Fireplaces,Online,1,301.00
+10/12/2024,21626,Baths and sinks,Online,1,207.00
+10/13/2024,21628,Garden stone,Online,2,132.00
+10/15/2024,21629,Bricks,Online,1,129.00
+10/15/2024,21631,Radiators,Yard,1,156.50
+10/16/2024,21633,Doors,Online,1,94.00
+10/17/2024,21634,Floorboards,Trade account,1,296.00
+10/17/2024,21636,Doors,Yard,3,118.00
+10/18/2024,21637,Bricks,Trade account,1,117.50
+10/18/2024,21638,Doors,Yard,3,146.00
+10/18/2024,21639,Radiators,Trade account,2,243.00
+10/20/2024,21640,Radiators,Yard,1,135.50
+10/21/2024,21642,Fireplaces,Yard,1,543.50
+10/21/2024,21644,Floorboards,Online,1,314.00
+10/21/2024,21645,Doors,Online,1,111.50
+10/22/2024,21646,Bricks,Yard,1,139.50
+10/22/2024,21647,Garden stone,Online,3,187.50
+10/23/2024,21649,Doors,Online,2,150.50
+10/24/2024,21650,Bricks,Online,1,159.50
+10/24/2024,21651,Floorboards,Online,1,363.00
+10/24/2024,21652,Garden stone,Online,1,126.00
+10/25/2024,21654,Doors,Online,3,105.50
+10/26/2024,21656,Fireplaces,Online,1,528.00
+10/26/2024,21657,Bricks,Trade account,1,217.50
+10/26/2024,21658,Radiators,Trade account,2,174.00
+10/27/2024,21659,Bricks,Online,1,158.00
+10/27/2024,21660,Floorboards,Online,1,248.50
+10/28/2024,21661,Doors,Online,1,76.50
+10/28/2024,21663,Garden stone,Trade account,3,186.50
+10/29/2024,21664,Radiators,Trade account,1,212.00
+10/30/2024,21665,Fireplaces,Online,1,274.50
+10/30/2024,21666,Fireplaces,Online,1,457.50
+10/30/2024,21667,Garden stone,Yard,3,128.00
+10/30/2024,21669,Garden stone,Online,1,192.00
+11/01/2024,21670,Doors,Yard,3,126.50
+11/01/2024,21671,Radiators,Yard,1,147.00
+11/01/2024,21673,Garden stone,Online,2,197.50
+11/02/2024,21674,Baths and sinks,Trade account,1,211.50
+11/04/2024,21675,Fireplaces,Yard,1,538.00
+11/05/2024,21677,Fireplaces,Trade account,1,344.50
+11/06/2024,21678,Fireplaces,Online,1,458.50
+11/06/2024,21679,Bricks,Yard,1,214.50
+11/06/2024,21680,Floorboards,Yard,1,227.50
+11/07/2024,21682,Fireplaces,Online,1,413.00
+11/07/2024,21683,Baths and sinks,Online,1,164.00
+11/08/2024,21685,Doors,Yard,3,95.50
+11/08/2024,21686,Radiators,Yard,3,153.00
+11/08/2024,21687,Garden stone,Online,1,180.50
+11/08/2024,21688,Garden stone,Yard,3,198.50
+11/09/2024,21689,Doors,Trade account,2,83.00
+11/09/2024,21691,Radiators,Online,2,137.00
+11/09/2024,21692,Radiators,Online,1,143.50
+11/10/2024,21693,Fireplaces,Yard,1,435.50
+11/11/2024,21695,Fireplaces,Trade account,1,519.50
+11/11/2024,21696,Bricks,Yard,1,186.00
+11/11/2024,21697,Doors,Online,1,131.00
+11/11/2024,21698,Doors,Online,3,103.50
+11/11/2024,21700,Radiators,Online,2,198.00
+11/14/2024,21702,Doors,Trade account,2,111.00
+11/14/2024,21703,Baths and sinks,Online,1,285.00
+11/15/2024,21704,Fireplaces,Online,1,480.00
+11/15/2024,21705,Doors,Online,1,113.50
+11/15/2024,21706,Garden stone,Yard,3,115.00
+11/15/2024,21707,Garden stone,Online,3,140.50
+11/16/2024,21708,Floorboards,Trade account,1,208.00
+11/16/2024,21709,Doors,Online,1,82.00
+11/17/2024,21710,Bricks,Online,1,214.50
+11/18/2024,21711,Floorboards,Yard,1,243.50
+11/19/2024,21712,Bricks,Online,1,169.50
+11/20/2024,21713,Baths and sinks,Yard,1,297.50
+11/21/2024,21714,Floorboards,Yard,1,247.00
+11/23/2024,21715,Garden stone,Online,1,113.00
+11/24/2024,21716,Floorboards,Yard,1,302.50
+11/24/2024,21718,Garden stone,Online,1,148.00
+11/25/2024,21719,Bricks,Yard,1,143.50
+11/25/2024,21720,Garden stone,Online,3,116.50
+11/26/2024,21721,Radiators,Online,1,214.50
+11/26/2024,21722,Baths and sinks,Yard,1,259.50
+11/28/2024,21723,Bricks,Yard,1,214.50
+11/28/2024,21724,Floorboards,Online,1,238.50
+11/28/2024,21726,Doors,Trade account,2,84.50
+11/28/2024,21727,Radiators,Trade account,3,198.00
+11/29/2024,21729,Fireplaces,Trade account,1,544.00
+11/29/2024,21730,Radiators,Online,2,132.50
+11/30/2024,21732,Bricks,Online,1,120.50
+11/30/2024,21734,Doors,Trade account,3,123.50
+12/01/2024,21735,Floorboards,Trade account,1,235.00
+12/02/2024,21736,Radiators,Online,1,139.00
+12/03/2024,21737,Fireplaces,Yard,1,485.50
+12/03/2024,21738,Bricks,Online,1,221.50
+12/03/2024,21739,Floorboards,Online,1,191.00
+12/03/2024,21740,Garden stone,Yard,1,193.00
+12/04/2024,21741,Doors,Trade account,2,151.00
+12/04/2024,21743,Radiators,Yard,3,193.00
+12/05/2024,21744,Fireplaces,Trade account,1,273.00
+12/05/2024,21746,Radiators,Online,1,144.50
+12/05/2024,21747,Baths and sinks,Online,1,163.50
+12/07/2024,21748,Doors,Online,1,120.00
+12/07/2024,21749,Garden stone,Online,2,170.00
+12/09/2024,21750,Garden stone,Trade account,2,177.50
+12/10/2024,21751,Floorboards,Online,1,235.00
+12/10/2024,21752,Floorboards,Trade account,1,242.00
+12/10/2024,21753,Doors,Yard,2,109.00
+12/10/2024,21755,Radiators,Online,2,252.50
+12/11/2024,21756,Radiators,Trade account,2,127.00
+12/11/2024,21758,Baths and sinks,Yard,1,155.50
+12/12/2024,21760,Fireplaces,Trade account,1,422.50
+12/12/2024,21761,Baths and sinks,Online,1,159.00
+12/13/2024,21762,Doors,Yard,2,147.00
+12/13/2024,21764,Radiators,Online,3,127.50
+12/13/2024,21765,Garden stone,Online,1,161.00
+12/13/2024,21767,Garden stone,Yard,1,182.00
+12/16/2024,21768,Doors,Online,2,98.00
+12/16/2024,21769,Radiators,Online,2,261.00
+12/16/2024,21771,Radiators,Online,3,170.00
+12/17/2024,21773,Bricks,Yard,1,173.50
+12/17/2024,21775,Bricks,Trade account,1,132.50
+12/17/2024,21777,Floorboards,Online,1,275.50
+12/17/2024,21778,Doors,Yard,3,130.00
+12/17/2024,21780,Baths and sinks,Trade account,1,152.50
+12/19/2024,21781,Bricks,Trade account,1,140.00
+12/19/2024,21783,Doors,Trade account,1,120.50
+12/19/2024,21784,Doors,Yard,1,107.50
+12/20/2024,21785,Fireplaces,Trade account,1,383.50
+12/20/2024,21786,Baths and sinks,Trade account,1,221.50
+12/21/2024,21787,Floorboards,Yard,1,179.50
+12/21/2024,21788,Garden stone,Yard,2,150.00
+12/22/2024,21789,Garden stone,Online,3,123.50
+12/23/2024,21790,Bricks,Trade account,1,130.00
+12/23/2024,21791,Radiators,Online,3,129.50
+12/23/2024,21792,Garden stone,Online,3,130.00
+12/25/2024,21793,Bricks,Online,1,155.00
+12/25/2024,21794,Baths and sinks,Online,1,164.50
+12/26/2024,21796,Bricks,Online,1,132.50
+12/27/2024,21797,Fireplaces,Trade account,1,521.00
+12/27/2024,21798,Floorboards,Online,1,308.50
+12/29/2024,21799,Doors,Yard,3,94.00
+12/29/2024,21800,Doors,Online,3,94.50
+12/31/2024,21801,Fireplaces,Trade account,1,348.50
+12/31/2024,21802,Floorboards,Online,1,342.00
+01/01/2025,21803,Floorboards,Trade account,1,281.50
+01/02/2025,21804,Doors,Trade account,1,77.00
+01/03/2025,21805,Doors,Trade account,3,112.00
+01/03/2025,21806,Garden stone,Trade account,3,138.00
+01/04/2025,21807,Fireplaces,Yard,1,418.00
+01/04/2025,21809,Floorboards,Online,1,357.00
+01/04/2025,21811,Doors,Trade account,3,117.00
+01/04/2025,21812,Radiators,Online,2,180.00
+01/05/2025,21813,Doors,Yard,3,140.00
+01/05/2025,21814,Doors,Yard,2,94.50
+01/06/2025,21815,Radiators,Online,3,195.50
+01/06/2025,21817,Baths and sinks,Trade account,1,303.50
+01/07/2025,21818,Bricks,Yard,1,151.50
+01/07/2025,21819,Doors,Yard,2,134.00
+01/07/2025,21820,Radiators,Online,1,257.00
+01/08/2025,21821,Fireplaces,Yard,1,361.00
+01/09/2025,21822,Bricks,Online,1,232.50
+01/09/2025,21823,Floorboards,Online,1,250.50
+01/09/2025,21824,Doors,Yard,1,75.00
+01/09/2025,21825,Radiators,Online,2,255.00
+01/10/2025,21826,Doors,Trade account,3,133.00
+01/10/2025,21827,Radiators,Yard,2,207.50
+01/11/2025,21828,Floorboards,Trade account,1,285.00
+01/11/2025,21829,Floorboards,Trade account,1,282.50
+01/12/2025,21831,Bricks,Yard,1,235.00
+01/12/2025,21832,Garden stone,Online,1,171.50
+01/12/2025,21833,Baths and sinks,Yard,1,302.50
+01/12/2025,21834,Baths and sinks,Yard,1,281.00
+01/13/2025,21836,Bricks,Online,1,137.00
+01/13/2025,21837,Floorboards,Yard,1,284.00
+01/13/2025,21838,Doors,Online,2,134.50
+01/13/2025,21839,Garden stone,Yard,2,119.00
+01/13/2025,21841,Garden stone,Yard,3,118.50
+01/13/2025,21842,Garden stone,Online,1,163.00
+01/14/2025,21843,Fireplaces,Trade account,1,533.50
+01/14/2025,21844,Floorboards,Online,1,186.00
+01/14/2025,21845,Doors,Online,1,95.50
+01/14/2025,21846,Doors,Online,3,111.00
+01/15/2025,21847,Baths and sinks,Yard,1,204.50
+01/16/2025,21848,Fireplaces,Online,1,439.00
+01/16/2025,21849,Floorboards,Yard,1,297.50
+01/17/2025,21850,Fireplaces,Online,1,507.50
+01/17/2025,21852,Floorboards,Online,1,306.50
+01/18/2025,21853,Bricks,Yard,1,139.00
+01/18/2025,21854,Floorboards,Yard,1,338.50
+01/18/2025,21855,Floorboards,Online,1,305.00
+01/18/2025,21857,Doors,Yard,3,114.00
+01/20/2025,21858,Fireplaces,Online,1,383.00
+01/20/2025,21860,Bricks,Online,1,224.00
+01/21/2025,21862,Floorboards,Trade account,1,336.50
+01/21/2025,21863,Radiators,Online,2,153.50
+01/22/2025,21864,Fireplaces,Online,1,280.00
+01/22/2025,21865,Bricks,Online,1,136.00
+01/24/2025,21866,Floorboards,Yard,1,191.00
+01/24/2025,21867,Garden stone,Online,1,149.50
+01/25/2025,21868,Floorboards,Trade account,1,211.00
+01/25/2025,21869,Floorboards,Online,1,321.00
+01/25/2025,21870,Garden stone,Yard,3,176.50
+01/26/2025,21872,Floorboards,Online,1,357.00
+01/26/2025,21873,Radiators,Online,2,249.50
+01/27/2025,21875,Fireplaces,Online,1,473.00
+01/27/2025,21876,Radiators,Trade account,3,241.50
+01/28/2025,21878,Baths and sinks,Yard,1,170.00
+01/29/2025,21879,Bricks,Online,1,147.00
+01/29/2025,21880,Floorboards,Online,1,184.50
+01/31/2025,21881,Bricks,Online,1,120.50
+01/31/2025,21883,Bricks,Trade account,1,173.50
+01/31/2025,21884,Floorboards,Trade account,1,313.50
+02/01/2025,21885,Fireplaces,Online,1,461.00
+02/01/2025,21886,Radiators,Online,1,186.00
+02/02/2025,21888,Garden stone,Yard,1,169.50
+02/04/2025,21890,Bricks,Online,1,204.50
+02/04/2025,21891,Bricks,Online,1,140.00
+02/05/2025,21892,Floorboards,Trade account,1,179.50
+02/05/2025,21893,Baths and sinks,Yard,1,199.00
+02/06/2025,21894,Radiators,Online,3,129.50
+02/07/2025,21895,Floorboards,Trade account,1,350.00
+02/07/2025,21896,Floorboards,Online,1,244.50
+02/07/2025,21897,Doors,Online,3,147.50
+02/08/2025,21898,Fireplaces,Trade account,1,410.50
+02/09/2025,21900,Doors,Online,1,101.50
+02/10/2025,21902,Bricks,Trade account,1,220.50
+02/11/2025,21903,Baths and sinks,Online,1,217.00
+02/12/2025,21905,Bricks,Online,1,210.50
+02/12/2025,21906,Floorboards,Online,1,185.00
+02/12/2025,21908,Baths and sinks,Yard,1,194.00
+02/13/2025,21909,Bricks,Online,1,200.00
+02/13/2025,21911,Floorboards,Yard,1,255.50
+02/13/2025,21912,Floorboards,Online,1,274.00
+02/13/2025,21913,Garden stone,Trade account,2,108.50
+02/13/2025,21914,Garden stone,Yard,1,146.00
+02/14/2025,21915,Floorboards,Online,1,271.00
+02/16/2025,21917,Fireplaces,Online,1,484.00
+02/16/2025,21918,Doors,Online,1,141.50
+02/16/2025,21919,Garden stone,Online,1,129.50
+02/16/2025,21920,Garden stone,Online,1,126.00
+02/16/2025,21922,Garden stone,Online,3,152.00
+02/17/2025,21923,Floorboards,Online,1,213.50
+02/17/2025,21924,Floorboards,Online,1,212.00
+02/17/2025,21925,Doors,Online,2,136.50
+02/17/2025,21926,Baths and sinks,Online,1,147.00
+02/18/2025,21927,Fireplaces,Online,1,362.50
+02/18/2025,21928,Floorboards,Yard,1,199.00
+02/19/2025,21929,Floorboards,Online,1,309.00
+02/19/2025,21930,Floorboards,Yard,1,236.00
+02/19/2025,21931,Floorboards,Yard,1,296.00
+02/20/2025,21932,Fireplaces,Online,1,534.50
+02/20/2025,21933,Bricks,Online,1,202.00
+02/20/2025,21934,Floorboards,Online,1,270.50
+02/21/2025,21935,Floorboards,Trade account,1,211.50
+02/22/2025,21936,Floorboards,Online,1,314.00
+02/22/2025,21937,Doors,Online,2,134.50
+02/23/2025,21938,Fireplaces,Yard,1,326.00
+02/23/2025,21939,Bricks,Yard,1,190.50
+02/24/2025,21941,Radiators,Online,1,242.50
+02/25/2025,21942,Floorboards,Trade account,1,232.50
+02/25/2025,21943,Floorboards,Yard,1,194.50
+02/26/2025,21945,Floorboards,Online,1,318.00
+02/26/2025,21946,Doors,Yard,2,105.00
+02/26/2025,21948,Doors,Yard,2,138.50
+02/27/2025,21949,Floorboards,Online,1,341.50
+02/27/2025,21950,Floorboards,Online,1,317.50
+02/27/2025,21951,Floorboards,Online,1,240.00
+02/27/2025,21952,Doors,Online,3,143.50
+02/28/2025,21953,Doors,Trade account,3,147.00
+02/28/2025,21954,Garden stone,Yard,2,123.50
+03/01/2025,21956,Floorboards,Yard,1,250.50
+03/01/2025,21958,Baths and sinks,Trade account,1,213.50
+03/03/2025,21959,Baths and sinks,Yard,1,281.50
+03/04/2025,21960,Doors,Online,3,80.00
+03/04/2025,21961,Garden stone,Online,1,117.00
+03/05/2025,21962,Fireplaces,Yard,1,438.00
+03/05/2025,21964,Bricks,Yard,1,147.00
+03/05/2025,21966,Floorboards,Yard,1,290.50
+03/05/2025,21967,Doors,Online,1,147.00
+03/06/2025,21969,Fireplaces,Online,1,397.50
+03/06/2025,21970,Doors,Online,3,121.00
+03/06/2025,21972,Radiators,Online,2,145.50
+03/07/2025,21973,Doors,Yard,2,75.00
+03/07/2025,21975,Doors,Online,3,126.50
+03/08/2025,21977,Floorboards,Online,1,230.50
+03/08/2025,21978,Garden stone,Online,3,145.50
+03/09/2025,21980,Fireplaces,Yard,1,489.00
+03/09/2025,21982,Bricks,Online,1,235.00
+03/09/2025,21983,Bricks,Online,1,133.00
+03/09/2025,21985,Floorboards,Yard,1,316.00
+03/09/2025,21986,Doors,Online,1,100.50
+03/09/2025,21987,Doors,Online,2,134.50
+03/11/2025,21989,Fireplaces,Trade account,1,488.00
+03/11/2025,21990,Floorboards,Yard,1,206.00
+03/12/2025,21991,Floorboards,Online,1,342.50
+03/12/2025,21992,Floorboards,Online,1,333.00
+03/13/2025,21993,Bricks,Online,1,114.50
+03/13/2025,21994,Garden stone,Trade account,3,120.50
+03/14/2025,21995,Floorboards,Trade account,1,260.50
+03/14/2025,21996,Floorboards,Online,1,234.50
+03/15/2025,21998,Bricks,Online,1,167.00
+03/15/2025,22000,Floorboards,Online,1,213.00
+03/16/2025,22001,Fireplaces,Online,1,549.00
+03/16/2025,22002,Garden stone,Online,2,133.00
+03/16/2025,22003,Baths and sinks,Yard,1,211.50
+03/17/2025,22004,Fireplaces,Online,1,459.50
+03/17/2025,22005,Bricks,Online,1,223.00
+03/17/2025,22006,Floorboards,Online,1,276.00
+03/17/2025,22008,Floorboards,Online,1,330.00
+03/18/2025,22009,Floorboards,Online,1,329.50
+03/18/2025,22011,Floorboards,Yard,1,316.00
+03/18/2025,22012,Floorboards,Online,1,319.50
+03/18/2025,22013,Baths and sinks,Online,1,248.50
+03/19/2025,22014,Doors,Online,1,151.00
+03/19/2025,22016,Doors,Yard,2,87.50
+03/19/2025,22017,Radiators,Yard,2,142.00
+03/19/2025,22018,Garden stone,Yard,3,173.00
+03/21/2025,22019,Radiators,Yard,3,165.00
+03/22/2025,22020,Floorboards,Yard,1,189.00
+03/23/2025,22021,Fireplaces,Yard,1,457.50
+03/24/2025,22022,Fireplaces,Trade account,1,304.50
+03/24/2025,22023,Bricks,Trade account,1,236.00
+03/25/2025,22024,Doors,Online,1,126.00
+03/27/2025,22025,Floorboards,Online,1,180.00
+03/28/2025,22026,Bricks,Online,1,188.50
+03/28/2025,22027,Doors,Online,3,96.00
+03/28/2025,22028,Baths and sinks,Yard,1,291.50
+03/29/2025,22029,Floorboards,Online,1,216.00
+03/29/2025,22030,Floorboards,Yard,1,270.50
+03/29/2025,22031,Doors,Trade account,2,89.00
+03/29/2025,22033,Garden stone,Online,1,199.50
+03/29/2025,22034,Baths and sinks,Online,1,152.00
+03/30/2025,22036,Floorboards,Trade account,1,257.50
+03/30/2025,22037,Doors,Online,1,77.50
+03/30/2025,22038,Garden stone,Yard,1,141.50
+03/31/2025,22039,Garden stone,Yard,1,119.00
+04/01/2025,22040,Bricks,Online,1,156.50
+04/01/2025,22041,Baths and sinks,Online,1,187.00
+04/02/2025,22042,Doors,Yard,1,141.00
+04/02/2025,22043,Garden stone,Yard,3,115.00
+04/03/2025,22045,Floorboards,Online,1,259.50
+04/04/2025,22046,Fireplaces,Trade account,1,398.50
+04/04/2025,22047,Floorboards,Online,1,238.00
+04/04/2025,22049,Floorboards,Online,1,334.50
+04/04/2025,22051,Floorboards,Online,1,325.50
+04/04/2025,22053,Doors,Online,3,89.50
+04/05/2025,22054,Floorboards,Online,1,176.00
+04/05/2025,22055,Baths and sinks,Online,1,283.00
+04/06/2025,22056,Garden stone,Online,3,142.00
+04/07/2025,22057,Floorboards,Online,1,308.50
+04/08/2025,22058,Fireplaces,Online,1,499.50
+04/08/2025,22059,Bricks,Online,1,231.00
+04/08/2025,22061,Doors,Yard,3,79.00
+04/08/2025,22062,Garden stone,Yard,1,166.50
+04/09/2025,22063,Floorboards,Online,1,245.50
+04/10/2025,22064,Floorboards,Yard,1,204.00
+04/11/2025,22066,Bricks,Online,1,231.50
+04/11/2025,22067,Floorboards,Trade account,1,215.00
+04/12/2025,22068,Fireplaces,Online,1,539.00
+04/12/2025,22069,Fireplaces,Online,1,436.00
+04/12/2025,22071,Floorboards,Online,1,302.00
+04/13/2025,22072,Fireplaces,Online,1,517.50
+04/13/2025,22073,Floorboards,Online,1,195.00
+04/18/2025,22074,Bricks,Online,1,209.00
+04/18/2025,22075,Doors,Yard,1,124.50
+04/18/2025,22076,Baths and sinks,Online,1,260.50
+04/19/2025,22077,Doors,Yard,2,141.50
+04/20/2025,22078,Floorboards,Online,1,358.00
+04/21/2025,22079,Floorboards,Online,1,193.50
+04/21/2025,22080,Doors,Online,3,74.50
+04/21/2025,22081,Doors,Yard,1,140.50
+04/22/2025,22082,Fireplaces,Yard,1,360.00
+04/22/2025,22084,Floorboards,Online,1,184.50
+04/22/2025,22086,Doors,Online,3,109.00
+04/22/2025,22088,Doors,Online,1,83.50
+04/22/2025,22089,Baths and sinks,Online,1,188.00
+04/23/2025,22090,Fireplaces,Online,1,301.50
+04/23/2025,22091,Bricks,Trade account,1,210.00
+04/23/2025,22092,Floorboards,Yard,1,338.00
+04/23/2025,22093,Doors,Yard,2,89.50
+04/23/2025,22095,Doors,Online,3,84.00
+04/25/2025,22096,Fireplaces,Yard,1,346.00
+04/25/2025,22098,Floorboards,Online,1,263.00
+04/25/2025,22099,Floorboards,Online,1,335.00
+04/26/2025,22100,Bricks,Online,1,196.50
+04/26/2025,22102,Bricks,Trade account,1,213.50
+04/26/2025,22103,Radiators,Online,3,172.00
+04/26/2025,22104,Garden stone,Online,1,181.00
+04/26/2025,22106,Garden stone,Yard,2,168.00
+04/26/2025,22107,Garden stone,Trade account,3,165.00
+04/26/2025,22108,Baths and sinks,Online,1,219.50
+04/27/2025,22109,Floorboards,Online,1,192.00
+04/29/2025,22110,Bricks,Online,1,195.00
+04/29/2025,22111,Floorboards,Online,1,347.00
+04/29/2025,22113,Floorboards,Online,1,252.00
+04/30/2025,22114,Fireplaces,Online,1,407.50
+04/30/2025,22116,Doors,Yard,3,85.50
+05/01/2025,22117,Fireplaces,Trade account,1,340.50
+05/01/2025,22118,Floorboards,Online,1,295.00
+05/01/2025,22119,Doors,Trade account,2,138.50
+05/02/2025,22120,Floorboards,Online,1,231.00
+05/03/2025,22121,Floorboards,Yard,1,323.00
+05/03/2025,22122,Garden stone,Online,1,120.50
+05/04/2025,22123,Doors,Trade account,3,139.50
+05/04/2025,22124,Doors,Online,1,139.00
+05/04/2025,22126,Garden stone,Yard,1,140.00
+05/05/2025,22127,Baths and sinks,Online,1,258.00
+05/06/2025,22128,Bricks,Yard,1,168.00
+05/06/2025,22129,Doors,Yard,2,101.50
+05/07/2025,22131,Fireplaces,Yard,1,473.50
+05/07/2025,22132,Garden stone,Trade account,3,147.00
+05/08/2025,22133,Floorboards,Online,1,321.50
+05/08/2025,22134,Floorboards,Online,1,225.50
+05/08/2025,22136,Doors,Trade account,1,80.00
+05/10/2025,22138,Floorboards,Online,1,283.00
+05/10/2025,22139,Doors,Online,1,145.00
+05/10/2025,22141,Baths and sinks,Online,1,241.50
+05/11/2025,22142,Fireplaces,Yard,1,545.50
+05/11/2025,22143,Floorboards,Yard,1,293.50
+05/12/2025,22144,Floorboards,Trade account,1,281.00
+05/12/2025,22145,Doors,Trade account,1,120.50
+05/13/2025,22146,Bricks,Yard,1,148.00
+05/14/2025,22147,Fireplaces,Yard,1,468.50
+05/16/2025,22149,Fireplaces,Online,1,500.50
+05/16/2025,22150,Baths and sinks,Online,1,301.50
+05/17/2025,22152,Floorboards,Online,1,211.50
+05/17/2025,22153,Radiators,Online,1,148.50
+05/18/2025,22154,Bricks,Trade account,1,214.50
+05/18/2025,22156,Floorboards,Yard,1,345.00
+05/19/2025,22157,Bricks,Online,1,209.00
+05/19/2025,22158,Floorboards,Trade account,1,261.00
+05/19/2025,22159,Garden stone,Online,1,199.00
+05/20/2025,22161,Floorboards,Yard,1,343.00
+05/20/2025,22163,Floorboards,Online,1,201.00
+05/20/2025,22164,Radiators,Yard,2,149.50
+05/21/2025,22165,Fireplaces,Online,1,416.00
+05/21/2025,22166,Bricks,Online,1,192.50
+05/21/2025,22167,Bricks,Trade account,1,179.50
+05/22/2025,22168,Floorboards,Yard,1,199.00
+05/22/2025,22169,Doors,Online,3,114.00
+05/22/2025,22171,Radiators,Online,1,167.50
+05/22/2025,22172,Baths and sinks,Trade account,1,214.50
+05/25/2025,22173,Bricks,Online,1,171.00
+05/25/2025,22174,Garden stone,Trade account,2,115.00
+05/26/2025,22176,Bricks,Online,1,177.50
+05/26/2025,22177,Floorboards,Online,1,364.50
+05/26/2025,22178,Garden stone,Online,3,120.00
+05/28/2025,22179,Baths and sinks,Yard,1,232.00
+05/30/2025,22181,Floorboards,Online,1,259.00
+05/30/2025,22182,Floorboards,Online,1,273.00
+05/31/2025,22184,Fireplaces,Online,1,319.00
+05/31/2025,22185,Bricks,Online,1,225.50
+05/31/2025,22186,Floorboards,Online,1,254.50
+05/31/2025,22188,Floorboards,Trade account,1,333.50
+05/31/2025,22189,Floorboards,Online,1,357.50
+05/31/2025,22191,Doors,Yard,1,98.50
+06/02/2025,22192,Floorboards,Yard,1,357.50
+06/03/2025,22194,Doors,Online,3,136.50
+06/03/2025,22195,Garden stone,Yard,3,98.00
+06/04/2025,22196,Fireplaces,Yard,1,310.50
+06/05/2025,22197,Bricks,Online,1,206.50
+06/05/2025,22198,Garden stone,Yard,1,188.50
+06/06/2025,22200,Doors,Online,2,81.50
+06/06/2025,22201,Baths and sinks,Yard,1,235.00
+06/07/2025,22202,Doors,Online,1,107.00
+06/08/2025,22203,Floorboards,Online,1,346.00
+06/08/2025,22204,Floorboards,Online,1,218.00
+06/08/2025,22205,Doors,Trade account,2,92.00
+06/09/2025,22206,Floorboards,Online,1,335.00
+06/09/2025,22207,Doors,Trade account,1,123.00
+06/10/2025,22208,Garden stone,Trade account,1,175.50
+06/11/2025,22210,Fireplaces,Trade account,1,493.00
+06/11/2025,22211,Garden stone,Online,1,138.50
+06/12/2025,22212,Bricks,Trade account,1,144.50
+06/12/2025,22213,Floorboards,Online,1,186.00
+06/12/2025,22214,Floorboards,Online,1,315.50
+06/13/2025,22215,Fireplaces,Online,1,515.00
+06/13/2025,22216,Floorboards,Online,1,288.00
+06/13/2025,22217,Floorboards,Online,1,303.50
+06/13/2025,22218,Floorboards,Online,1,290.50
+06/14/2025,22219,Floorboards,Online,1,181.00
+06/15/2025,22220,Floorboards,Yard,1,202.00
+06/15/2025,22221,Floorboards,Trade account,1,228.50
+06/15/2025,22222,Doors,Trade account,1,144.00
+06/15/2025,22223,Doors,Trade account,2,133.00
+06/15/2025,22224,Doors,Yard,3,86.00
+06/16/2025,22226,Bricks,Online,1,117.00
+06/16/2025,22228,Bricks,Yard,1,143.00
+06/16/2025,22229,Doors,Online,1,148.00
+06/16/2025,22231,Radiators,Yard,3,238.50
+06/16/2025,22232,Radiators,Online,2,253.00
+06/17/2025,22234,Doors,Yard,1,95.00
+06/17/2025,22236,Radiators,Online,1,233.00
+06/17/2025,22237,Baths and sinks,Online,1,220.50
+06/17/2025,22239,Baths and sinks,Online,1,263.00
+06/18/2025,22240,Floorboards,Trade account,1,241.50
+06/18/2025,22242,Floorboards,Yard,1,294.50
+06/19/2025,22243,Fireplaces,Yard,1,470.00
+06/19/2025,22245,Bricks,Online,1,122.50
+06/19/2025,22246,Garden stone,Online,1,180.00
+06/20/2025,22247,Fireplaces,Trade account,1,436.00
+06/20/2025,22248,Fireplaces,Trade account,1,408.50
+06/20/2025,22249,Floorboards,Online,1,252.00
+06/21/2025,22250,Bricks,Online,1,131.50
+06/21/2025,22251,Floorboards,Online,1,322.00
+06/22/2025,22252,Bricks,Online,1,115.00
+06/22/2025,22253,Floorboards,Trade account,1,352.50
+06/22/2025,22254,Floorboards,Yard,1,214.00
+06/23/2025,22256,Doors,Trade account,3,105.00
+06/24/2025,22258,Baths and sinks,Yard,1,277.50
+06/25/2025,22259,Garden stone,Trade account,1,122.50
+06/25/2025,22261,Baths and sinks,Online,1,149.50
+06/26/2025,22262,Bricks,Trade account,1,231.00
+06/28/2025,22263,Fireplaces,Yard,1,309.50
+06/28/2025,22264,Garden stone,Online,2,167.00
+06/29/2025,22265,Floorboards,Online,1,197.00
+06/29/2025,22267,Garden stone,Online,2,179.50
+06/30/2025,22268,Floorboards,Online,1,225.00
+07/01/2025,22269,Garden stone,Yard,2,129.00
+07/01/2025,22270,Baths and sinks,Yard,1,275.00
+07/02/2025,22271,Floorboards,Online,1,183.50
+07/04/2025,22273,Fireplaces,Trade account,1,417.50
+07/04/2025,22275,Floorboards,Trade account,1,250.50
+07/04/2025,22276,Garden stone,Yard,3,134.50
+07/06/2025,22277,Floorboards,Online,1,240.50
+07/07/2025,22278,Bricks,Yard,1,220.00
+07/07/2025,22279,Floorboards,Online,1,344.00
+07/07/2025,22280,Floorboards,Online,1,340.00
+07/08/2025,22281,Garden stone,Trade account,1,168.50
+07/09/2025,22282,Fireplaces,Online,1,395.50
+07/09/2025,22284,Floorboards,Online,1,284.50
+07/11/2025,22285,Floorboards,Online,1,201.00
+07/12/2025,22287,Fireplaces,Yard,1,361.50
+07/12/2025,22288,Floorboards,Online,1,190.50
+07/12/2025,22290,Doors,Online,1,110.00
+07/13/2025,22292,Bricks,Yard,1,193.00
+07/13/2025,22293,Bricks,Online,1,206.00
+07/13/2025,22294,Floorboards,Online,1,279.50
+07/14/2025,22295,Bricks,Online,1,230.50
+07/14/2025,22296,Floorboards,Yard,1,182.00
+07/14/2025,22298,Floorboards,Online,1,330.00
+07/15/2025,22300,Doors,Online,1,130.50
+07/16/2025,22301,Garden stone,Online,3,108.00
+07/16/2025,22303,Baths and sinks,Online,1,261.00
+07/17/2025,22304,Doors,Yard,3,147.50
+07/17/2025,22305,Garden stone,Trade account,2,145.50
+07/17/2025,22306,Baths and sinks,Online,1,252.50
+07/18/2025,22307,Fireplaces,Yard,1,469.50
+07/20/2025,22308,Floorboards,Yard,1,263.50
+07/21/2025,22310,Fireplaces,Online,1,293.50
+07/21/2025,22311,Fireplaces,Yard,1,498.00
+07/21/2025,22312,Bricks,Yard,1,193.50
+07/21/2025,22313,Doors,Trade account,2,119.50
+07/22/2025,22314,Floorboards,Online,1,245.50
+07/22/2025,22315,Floorboards,Yard,1,180.50
+07/22/2025,22316,Floorboards,Online,1,263.00
+07/22/2025,22317,Garden stone,Yard,1,145.50
+07/22/2025,22318,Baths and sinks,Yard,1,216.00
+07/23/2025,22320,Floorboards,Trade account,1,356.00
+07/23/2025,22321,Doors,Online,3,120.50
+07/25/2025,22323,Floorboards,Trade account,1,342.00
+07/25/2025,22324,Doors,Trade account,3,91.50
+07/25/2025,22325,Radiators,Online,2,160.50
+07/25/2025,22326,Baths and sinks,Trade account,1,221.50
+07/26/2025,22327,Radiators,Online,2,149.00
+07/26/2025,22329,Garden stone,Yard,2,147.50
+07/27/2025,22330,Bricks,Online,1,187.50
+07/27/2025,22331,Doors,Online,3,130.50
+07/27/2025,22332,Doors,Yard,3,133.00
+07/27/2025,22333,Radiators,Yard,1,223.00
+07/28/2025,22335,Bricks,Yard,1,149.00
+07/28/2025,22337,Floorboards,Online,1,295.50
+07/28/2025,22338,Doors,Online,3,73.50
+07/28/2025,22340,Radiators,Trade account,2,147.00
+07/29/2025,22341,Fireplaces,Online,1,435.00
+07/29/2025,22342,Doors,Online,3,115.50
+07/30/2025,22343,Floorboards,Trade account,1,280.00
+08/01/2025,22344,Floorboards,Yard,1,237.50
+08/03/2025,22346,Fireplaces,Trade account,1,477.50
+08/03/2025,22347,Floorboards,Online,1,233.50
+08/03/2025,22348,Doors,Yard,3,132.00
+08/03/2025,22349,Doors,Yard,1,114.50
+08/04/2025,22351,Bricks,Online,1,231.00
+08/04/2025,22352,Bricks,Yard,1,169.00
+08/04/2025,22353,Floorboards,Yard,1,263.00
+08/04/2025,22355,Doors,Online,3,85.50
+08/04/2025,22356,Doors,Online,1,122.50
+08/05/2025,22357,Bricks,Yard,1,116.50
+08/06/2025,22358,Garden stone,Online,1,196.00
+08/07/2025,22359,Floorboards,Online,1,184.50
+08/07/2025,22360,Baths and sinks,Online,1,243.50
+08/08/2025,22362,Bricks,Online,1,213.50
+08/08/2025,22363,Floorboards,Trade account,1,199.50
+08/08/2025,22364,Doors,Trade account,1,150.50
+08/09/2025,22365,Bricks,Yard,1,150.50
+08/09/2025,22366,Floorboards,Trade account,1,230.00
+08/09/2025,22367,Floorboards,Yard,1,265.50
+08/09/2025,22368,Floorboards,Online,1,280.50
+08/09/2025,22369,Baths and sinks,Trade account,1,199.50
+08/10/2025,22370,Floorboards,Online,1,243.00
+08/10/2025,22371,Floorboards,Online,1,271.50
+08/10/2025,22372,Floorboards,Online,1,294.00
+08/10/2025,22373,Garden stone,Online,1,182.50
+08/12/2025,22374,Doors,Trade account,2,101.00
+08/12/2025,22375,Garden stone,Trade account,3,187.00
+08/13/2025,22376,Fireplaces,Online,1,478.00
+08/14/2025,22377,Doors,Yard,1,92.00
+08/14/2025,22378,Doors,Online,2,128.50
+08/15/2025,22380,Bricks,Yard,1,119.50
+08/15/2025,22381,Floorboards,Yard,1,360.50
+08/15/2025,22382,Floorboards,Online,1,335.50
+08/15/2025,22384,Doors,Trade account,2,117.00
+08/15/2025,22385,Radiators,Online,2,133.50
+08/15/2025,22387,Garden stone,Online,3,196.00
+08/17/2025,22389,Floorboards,Online,1,191.00
+08/17/2025,22390,Doors,Yard,1,138.00
+08/18/2025,22392,Fireplaces,Trade account,1,289.00
+08/18/2025,22393,Baths and sinks,Online,1,197.00
+08/20/2025,22394,Fireplaces,Yard,1,291.00
+08/21/2025,22395,Bricks,Online,1,204.00
+08/22/2025,22396,Floorboards,Trade account,1,321.50
+08/22/2025,22397,Floorboards,Trade account,1,239.00
+08/23/2025,22399,Fireplaces,Online,1,482.50
+08/24/2025,22400,Floorboards,Yard,1,350.00
+08/24/2025,22402,Doors,Online,3,141.50
+08/25/2025,22403,Fireplaces,Yard,1,293.50
+08/26/2025,22404,Baths and sinks,Yard,1,278.00
+08/27/2025,22406,Floorboards,Yard,1,263.50
+08/28/2025,22408,Fireplaces,Online,1,414.00
+08/29/2025,22409,Floorboards,Yard,1,206.50
+08/29/2025,22410,Floorboards,Online,1,253.00
+08/29/2025,22412,Baths and sinks,Yard,1,264.50
+08/30/2025,22413,Doors,Yard,2,140.00
+08/30/2025,22415,Doors,Yard,3,87.00
+08/31/2025,22416,Garden stone,Online,3,187.50
+09/01/2025,22418,Fireplaces,Yard,1,408.00
+09/01/2025,22419,Floorboards,Online,1,261.50
+09/02/2025,22420,Doors,Online,1,147.50
+09/02/2025,22421,Radiators,Yard,1,164.00
+09/03/2025,22422,Floorboards,Online,1,313.00
+09/04/2025,22423,Fireplaces,Online,1,364.50
+09/04/2025,22424,Floorboards,Trade account,1,212.00
+09/05/2025,22425,Fireplaces,Online,1,519.00
+09/05/2025,22426,Floorboards,Trade account,1,248.50
+09/05/2025,22427,Floorboards,Trade account,1,193.50
+09/07/2025,22428,Floorboards,Trade account,1,184.00
+09/07/2025,22429,Floorboards,Online,1,281.50
+09/07/2025,22431,Floorboards,Online,1,213.50
+09/07/2025,22433,Baths and sinks,Online,1,191.00
+09/08/2025,22434,Doors,Yard,3,94.00
+09/09/2025,22436,Fireplaces,Trade account,1,279.50
+09/09/2025,22437,Floorboards,Online,1,277.00
+09/09/2025,22438,Doors,Yard,2,105.00
+09/09/2025,22439,Garden stone,Online,3,129.00
+09/10/2025,22440,Fireplaces,Yard,1,391.50
+09/10/2025,22441,Doors,Online,1,85.50
+09/10/2025,22442,Garden stone,Online,2,116.00
+09/10/2025,22444,Baths and sinks,Trade account,1,303.50
+09/11/2025,22445,Floorboards,Yard,1,233.50
+09/12/2025,22446,Fireplaces,Online,1,494.00
+09/12/2025,22447,Bricks,Trade account,1,164.50
+09/12/2025,22448,Doors,Online,3,77.00
+09/12/2025,22449,Garden stone,Online,3,111.50
+09/12/2025,22450,Garden stone,Online,2,104.00
+09/14/2025,22451,Bricks,Online,1,121.50
+09/14/2025,22452,Bricks,Yard,1,217.00
+09/14/2025,22453,Floorboards,Yard,1,182.00
+09/14/2025,22454,Floorboards,Online,1,294.00
+09/15/2025,22455,Bricks,Online,1,150.50
+09/16/2025,22456,Fireplaces,Yard,1,545.00
+09/16/2025,22457,Floorboards,Online,1,345.00
+09/17/2025,22459,Doors,Online,3,140.00
+09/18/2025,22460,Floorboards,Online,1,341.50
+09/18/2025,22461,Doors,Online,2,100.50
+09/18/2025,22462,Doors,Online,1,90.00
+09/19/2025,22463,Floorboards,Yard,1,305.50
+09/19/2025,22465,Garden stone,Yard,1,147.00
+09/20/2025,22466,Radiators,Online,2,153.00
+09/21/2025,22467,Bricks,Online,1,225.50
+09/21/2025,22468,Floorboards,Trade account,1,327.50
+09/21/2025,22469,Baths and sinks,Trade account,1,172.50
+09/22/2025,22471,Bricks,Online,1,217.50
+09/22/2025,22472,Garden stone,Online,1,171.00
+09/22/2025,22473,Baths and sinks,Online,1,190.50
+09/25/2025,22474,Floorboards,Online,1,214.50
+09/26/2025,22475,Bricks,Online,1,139.00
+09/26/2025,22477,Floorboards,Trade account,1,199.00
+09/26/2025,22478,Radiators,Online,1,174.50
+09/26/2025,22480,Garden stone,Yard,1,112.00
+09/28/2025,22481,Floorboards,Online,1,212.00
+09/28/2025,22482,Doors,Yard,1,83.00
+09/29/2025,22484,Fireplaces,Yard,1,411.50
+09/29/2025,22485,Floorboards,Yard,1,182.00
+09/29/2025,22487,Doors,Online,1,75.00
+09/30/2025,22488,Floorboards,Yard,1,357.50
+09/30/2025,22490,Doors,Online,3,84.00
+09/30/2025,22491,Garden stone,Online,2,145.50
+10/01/2025,22492,Radiators,Online,3,162.00
+10/02/2025,22493,Bricks,Online,1,191.50
+10/02/2025,22494,Floorboards,Yard,1,268.50
+10/02/2025,22495,Floorboards,Online,1,227.00
+10/02/2025,22496,Floorboards,Online,1,353.00
+10/03/2025,22497,Baths and sinks,Trade account,1,278.50
+10/04/2025,22498,Floorboards,Online,1,259.50
+10/04/2025,22499,Doors,Yard,1,81.00
+10/04/2025,22500,Doors,Online,2,150.00
+10/05/2025,22501,Floorboards,Yard,1,294.00
+10/05/2025,22503,Floorboards,Yard,1,268.50
+10/06/2025,22504,Bricks,Online,1,234.00
+10/06/2025,22505,Floorboards,Online,1,325.00
+10/06/2025,22506,Doors,Online,3,79.00
+10/07/2025,22507,Fireplaces,Online,1,391.50
+10/07/2025,22509,Bricks,Online,1,156.50
+10/08/2025,22510,Doors,Online,1,95.00
+10/08/2025,22511,Doors,Online,3,74.50
+10/08/2025,22512,Garden stone,Online,3,186.50
+10/09/2025,22513,Bricks,Online,1,137.50
+10/09/2025,22514,Floorboards,Yard,1,301.50
+10/10/2025,22516,Floorboards,Online,1,323.50
+10/10/2025,22517,Floorboards,Online,1,236.50
+10/11/2025,22518,Floorboards,Online,1,326.50
+10/12/2025,22519,Bricks,Online,1,199.00
+10/12/2025,22520,Floorboards,Online,1,257.50
+10/12/2025,22521,Baths and sinks,Online,1,146.50
+10/13/2025,22523,Doors,Trade account,3,130.00
+10/14/2025,22524,Bricks,Online,1,173.50
+10/14/2025,22525,Doors,Online,3,80.00
+10/15/2025,22527,Doors,Online,3,81.00
+10/15/2025,22528,Doors,Trade account,3,111.50
+10/17/2025,22529,Floorboards,Online,1,333.00
+10/17/2025,22530,Doors,Online,2,92.00
+10/19/2025,22531,Fireplaces,Online,1,526.50
+10/19/2025,22532,Floorboards,Online,1,209.00
+10/19/2025,22533,Garden stone,Yard,2,114.50
+10/19/2025,22534,Baths and sinks,Yard,1,266.50
+10/20/2025,22536,Floorboards,Online,1,256.00
+10/20/2025,22538,Garden stone,Online,1,192.00
+10/24/2025,22540,Floorboards,Trade account,1,224.50
+10/25/2025,22541,Bricks,Trade account,1,186.50
+10/25/2025,22543,Floorboards,Yard,1,328.00
+10/26/2025,22544,Bricks,Online,1,226.00
+10/27/2025,22545,Floorboards,Online,1,286.00
+10/27/2025,22546,Garden stone,Yard,3,187.50
+10/28/2025,22547,Fireplaces,Online,1,308.50
+10/28/2025,22548,Floorboards,Yard,1,241.00
+10/28/2025,22549,Doors,Yard,1,95.50
+10/28/2025,22550,Radiators,Yard,2,249.50
+10/28/2025,22551,Garden stone,Yard,1,118.00
+10/29/2025,22553,Fireplaces,Online,1,304.50
+10/29/2025,22555,Baths and sinks,Trade account,1,226.00
+10/30/2025,22556,Fireplaces,Yard,1,497.00
+10/30/2025,22557,Bricks,Online,1,163.00
+10/30/2025,22558,Garden stone,Yard,3,192.50
+10/31/2025,22559,Fireplaces,Online,1,435.00
+10/31/2025,22560,Fireplaces,Trade account,1,497.00
+10/31/2025,22561,Bricks,Online,1,164.00
+10/31/2025,22562,Doors,Trade account,1,92.00
+10/31/2025,22563,Garden stone,Yard,3,149.00
+11/01/2025,22564,Fireplaces,Online,1,542.50
+11/01/2025,22565,Radiators,Online,1,130.50
+11/02/2025,22566,Fireplaces,Yard,1,276.50
+11/02/2025,22567,Floorboards,Trade account,1,252.50
+11/02/2025,22569,Floorboards,Online,1,278.00
+11/02/2025,22571,Doors,Yard,1,129.50
+11/03/2025,22572,Doors,Yard,3,119.00
+11/04/2025,22574,Bricks,Online,1,228.00
+11/04/2025,22576,Doors,Online,1,124.00
+11/05/2025,22577,Fireplaces,Yard,1,320.00
+11/05/2025,22578,Bricks,Yard,1,147.00
+11/05/2025,22579,Floorboards,Trade account,1,309.00
+11/06/2025,22580,Floorboards,Online,1,286.00
+11/06/2025,22581,Garden stone,Online,2,114.00
+11/07/2025,22582,Garden stone,Online,2,135.00
+11/08/2025,22583,Bricks,Online,1,181.00
+11/08/2025,22585,Floorboards,Online,1,245.50
+11/08/2025,22586,Floorboards,Yard,1,304.00
+11/08/2025,22587,Floorboards,Yard,1,264.00
+11/08/2025,22588,Floorboards,Online,1,242.00
+11/09/2025,22589,Doors,Yard,2,130.00
+11/10/2025,22590,Floorboards,Online,1,306.50
+11/10/2025,22591,Baths and sinks,Yard,1,207.50
+11/11/2025,22592,Bricks,Trade account,1,164.50
+11/11/2025,22593,Bricks,Online,1,166.00
+11/11/2025,22595,Floorboards,Online,1,317.00
+11/12/2025,22596,Bricks,Online,1,217.00
+11/12/2025,22598,Floorboards,Trade account,1,275.00
+11/15/2025,22599,Fireplaces,Online,1,405.00
+11/15/2025,22601,Floorboards,Trade account,1,273.50
+11/18/2025,22602,Baths and sinks,Online,1,152.00
+11/19/2025,22603,Floorboards,Trade account,1,215.00
+11/19/2025,22604,Doors,Online,3,130.00
+11/20/2025,22605,Floorboards,Online,1,190.50
+11/20/2025,22606,Doors,Yard,1,135.00
+11/21/2025,22607,Fireplaces,Yard,1,467.50
+11/21/2025,22608,Floorboards,Online,1,337.00
+11/21/2025,22609,Floorboards,Yard,1,192.50
+11/22/2025,22610,Bricks,Online,1,160.50
+11/22/2025,22611,Floorboards,Online,1,349.50
+11/22/2025,22612,Baths and sinks,Online,1,288.50
+11/23/2025,22613,Fireplaces,Online,1,435.00
+11/23/2025,22615,Garden stone,Online,1,194.50
+11/24/2025,22616,Floorboards,Online,1,338.00
+11/24/2025,22617,Doors,Online,3,77.50
+11/25/2025,22619,Floorboards,Online,1,255.50
+11/25/2025,22621,Doors,Online,1,102.00
+11/27/2025,22622,Bricks,Yard,1,129.00
+11/27/2025,22624,Floorboards,Online,1,277.50
+11/27/2025,22625,Floorboards,Yard,1,206.50
+11/27/2025,22626,Doors,Trade account,2,123.50
+11/27/2025,22628,Garden stone,Online,1,180.50
+11/28/2025,22629,Fireplaces,Yard,1,313.00
+11/28/2025,22630,Floorboards,Online,1,245.00
+11/28/2025,22631,Doors,Online,3,79.50
+11/28/2025,22633,Garden stone,Yard,2,115.50
+11/28/2025,22634,Garden stone,Online,3,107.50
+11/29/2025,22635,Radiators,Online,2,127.50
+11/29/2025,22636,Garden stone,Yard,2,132.00
+11/30/2025,22637,Doors,Trade account,3,111.00
+11/30/2025,22639,Baths and sinks,Online,1,160.00
+12/01/2025,22640,Bricks,Yard,1,143.00
+12/01/2025,22641,Doors,Yard,2,119.00
+12/01/2025,22643,Baths and sinks,Online,1,297.50
+12/01/2025,22644,Baths and sinks,Online,1,197.50
+12/03/2025,22645,Fireplaces,Online,1,378.50
+12/03/2025,22646,Floorboards,Online,1,360.50
+12/04/2025,22647,Floorboards,Yard,1,348.50
+12/04/2025,22649,Floorboards,Online,1,315.50
+12/05/2025,22650,Fireplaces,Yard,1,280.50
+12/05/2025,22651,Floorboards,Online,1,352.50
+12/05/2025,22652,Floorboards,Yard,1,344.00
+12/05/2025,22653,Garden stone,Yard,3,128.00
+12/06/2025,22654,Floorboards,Yard,1,352.00
+12/06/2025,22655,Floorboards,Yard,1,308.50
+12/07/2025,22656,Doors,Online,1,86.50
+12/08/2025,22657,Floorboards,Online,1,209.50
+12/09/2025,22658,Floorboards,Online,1,202.00
+12/09/2025,22660,Floorboards,Online,1,245.50
+12/10/2025,22661,Bricks,Yard,1,125.00
+12/10/2025,22662,Garden stone,Online,3,152.00
+12/11/2025,22663,Fireplaces,Online,1,350.50
+12/11/2025,22664,Bricks,Trade account,1,216.00
+12/11/2025,22665,Floorboards,Online,1,238.00
+12/12/2025,22667,Fireplaces,Yard,1,331.50
+12/12/2025,22668,Floorboards,Online,1,274.00
+12/12/2025,22669,Doors,Yard,2,132.00
+12/13/2025,22670,Bricks,Trade account,1,169.50
+12/13/2025,22671,Floorboards,Online,1,187.00
+12/13/2025,22673,Baths and sinks,Online,1,171.00
+12/14/2025,22675,Fireplaces,Yard,1,321.50
+12/14/2025,22676,Floorboards,Yard,1,207.50
+12/14/2025,22677,Floorboards,Trade account,1,361.50
+12/14/2025,22678,Doors,Yard,1,132.50
+12/15/2025,22679,Bricks,Online,1,184.00
+12/15/2025,22681,Baths and sinks,Trade account,1,193.50
+12/16/2025,22682,Bricks,Online,1,120.50
+12/17/2025,22683,Floorboards,Yard,1,217.00
+12/17/2025,22684,Floorboards,Online,1,238.00
+12/18/2025,22685,Garden stone,Online,3,107.50
+12/18/2025,22686,Garden stone,Trade account,1,194.50
+12/19/2025,22687,Bricks,Trade account,1,191.00
+12/21/2025,22689,Doors,Yard,2,74.50
+12/21/2025,22690,Baths and sinks,Online,1,294.50
+12/22/2025,22691,Fireplaces,Online,1,534.00
+12/22/2025,22692,Floorboards,Yard,1,325.00
+12/23/2025,22693,Bricks,Online,1,173.50
+12/23/2025,22694,Floorboards,Online,1,252.50
+12/24/2025,22695,Fireplaces,Online,1,339.00
+12/26/2025,22697,Floorboards,Online,1,323.50
+12/26/2025,22698,Floorboards,Yard,1,306.50
+12/26/2025,22699,Garden stone,Online,3,119.00
+12/27/2025,22701,Doors,Online,1,84.50
+12/27/2025,22702,Doors,Yard,3,95.00
+12/27/2025,22704,Doors,Trade account,3,73.50
+12/30/2025,22705,Doors,Online,3,100.50
+12/30/2025,22706,Doors,Yard,3,113.50
+12/30/2025,22707,Radiators,Online,3,196.50
+12/30/2025,22709,Garden stone,Trade account,2,196.50
