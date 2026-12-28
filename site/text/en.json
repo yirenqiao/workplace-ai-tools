@@ -2,19 +2,21 @@
  "language": "English",
  "brand": "Workplace AI Tools",
  "title": "Workplace AI Tools | In-house AI for everyday office trouble",
- "description": "A portfolio of AI software that runs only on office PCs: questions about documents, the internal help desk, Excel figures, invoices, outages, security and more, in fourteen applications. With measured results and what it cannot do.",
+ "description": "A portfolio of AI software that runs on an office PC: questions about documents, the internal help desk, Excel figures, invoices, outages, security and more, in fourteen applications. With measured results and what it cannot do.",
  "skip": "Go to the works",
  "nav_label": "On this page",
  "nav_works": "Works",
  "nav_measured": "Measured",
  "nav_how": "How it was made",
  "language_label": "Language",
- "index_label": "Choose by the trouble",
+ "index_label": "Choose by the problem",
  "headline": "Less everyday trouble at the office,\nwith AI that stays in the building.",
- "intro": "Fourteen applications. None of them sends documents outside, and all of them work without AI. Figures are calculated by the program, not by the AI.",
- "link_download": "Video and download",
+ "intro": "Fourteen applications. By default none of them sends anything outside, and all of them work without AI. Figures are calculated by the program, not by the AI.",
+ "link_code": "Code and how to run it",
  "link_manual": "User guide",
- "link_source": "Code",
+ "video_label": "Introduction to {name}, video",
+ "video_note": "Introduction, about a minute, in English with captions. The voice is synthetic.",
+ "video_fallback": "This browser cannot play the video. Open the file",
  "works": {
   "localmind": {
    "name": "LocalMind",
@@ -37,7 +39,7 @@
    "points": [
     "What the manuals cover is answered at once, with the source.",
     "It finds questions that keep coming without a manual, and drafts one from earlier replies.",
-    "A lost phone or a suspicious mail is never answered by AI. It shows whom to call."
+    "When it recognises a lost phone or a suspicious email, the AI does not answer. The screen shows whom to call."
    ],
    "alt": "HelpDesk AI: share of solved questions and repeated questions",
    "caption": "Which manuals are missing (inquiries are fictional)"
@@ -46,14 +48,14 @@
    "name": "ShiruBase",
    "short": "Nobody finds the rules, or knows which one is right",
    "trouble": "You found the rule. It was an old version.",
-   "what": "Ask the company regulations in plain words. It answers from the version valid today and names the clause.",
+   "what": "Ask the company policies in plain words. It answers from the version valid today and names the clause.",
    "points": [
     "Write “last December” and it answers from the version that was valid then.",
     "It finds rules that contradict each other, references that lead nowhere, and expired documents.",
     "What you may not see is not even counted. Access is decided before the search."
    ],
    "alt": "ShiruBase. Two clauses that contradict each other, side by side, with the difference marked",
-   "caption": "Two clauses that contradict each other (the company and its rules are fictional)"
+   "caption": "Two clauses that contradict each other (the company and its policies are fictional)"
   },
   "insightdesk": {
    "name": "InsightDesk AI",
@@ -66,7 +68,7 @@
     "The report names what moved the result, and rows that look entered twice or have a digit too many."
    ],
    "alt": "InsightDesk AI: sales by branch compared with last year",
-   "caption": "The answer to “Sales last month by branch, compared to last year” (company and amounts are fictional)"
+   "caption": "The answer to “Sales by branch last month, compared with last year” (company and amounts are fictional)"
   },
   "macrorescue": {
    "name": "MacroRescue",
@@ -111,11 +113,11 @@
    "name": "BreachLantern",
    "short": "Nobody reads the logs",
    "trouble": "Hundreds of attacks arrive every day. Did one of them succeed? Nobody is looking.",
-   "what": "It reads the logs of web sites, servers, Windows and VPN gateways and sorts attacks by whether they got through. If one did, it lists in order what happened next.",
+   "what": "It reads the logs of websites, servers, Windows and VPN gateways and sorts attacks by whether they got through. If one did, it lists in order what happened next.",
    "points": [
     "It joins separate logs, such as VPN and Windows, into one story and points to the original lines.",
     "From the same facts it writes four reports: for engineers, for management, for customers, and the notes for the data protection regulator. Times and numbers always agree.",
-    "If the text for customers holds the name of a machine or an unproven “nothing leaked”, it is stopped before it goes out."
+    "The text for customers is checked for names of machines and for claims that nobody has proved, such as “no data was taken”. It can be downloaded only after the person in charge has approved it."
    ],
    "alt": "BreachLantern: the time of the break-in and what followed, in order",
    "caption": "The night in which a training account was used to get in (company, people and machines are fictional)"
@@ -124,14 +126,14 @@
    "name": "FlawLantern",
    "short": "You don't know where your system is weak",
    "trouble": "A scanner reports many weak points. But which are real, and where do you start? Writing the report is work too.",
-   "what": "It reads a ZAP report again, takes out false alarms, orders the rest by score, and writes a report in Japanese. Each weak point can be practised on one screen: attack, see if the watch notices, repair, attack again.",
+   "what": "It reads a ZAP report again, takes out false alarms, orders the rest by score, and writes the report. Each weak point can be practised on one screen: attack, see if the monitoring notices, repair, attack again.",
    "points": [
     "It can attack only the practice shop it started. No address can be entered; it is fixed to 127.0.0.1 in the code.",
     "It checks each alert against the recorded answer, drops false alarms, and shows why with the words of the answer.",
     "Attack a weak point, see whether BreachLantern (app 08) notices, repair it, and try again."
    ],
-   "alt": "FlawLantern screen: attack, watch, repair and re-test on one screen",
-   "caption": "Attack a SQL injection, the watch notices, and after the repair it fails (shop and data are fictional)"
+   "alt": "FlawLantern: attack, monitoring, repair and the same attack again on one screen",
+   "caption": "An SQL injection: the monitoring notices it, and after the repair it fails (shop and data are fictional)"
   },
   "flowforge": {
    "name": "FlowForge AI",
@@ -143,7 +145,7 @@
     "If anything has changed since you looked, nothing runs. A run that breaks off is put back, and every run can be undone for 30 days.",
     "It touches only the folder you choose. There is no way for it to run commands or send anything."
    ],
-   "alt": "FlowForge AI: nothing has changed yet, and the contents of the mail draft it would make are shown",
+   "alt": "FlowForge AI: nothing has changed yet, and the contents of the email draft it would make are shown",
    "caption": "Draft of an order for items below their reorder point (company and goods are fictional)"
   },
   "pulsewatch": {
@@ -162,15 +164,15 @@
   "agentgate": {
    "name": "AgentGate",
    "short": "Letting AI operate systems feels unsafe",
-   "trouble": "An AI can now send mails by itself. If it is wrong, or fooled, who stops it?",
+   "trouble": "An AI can now send emails by itself. If it is wrong, or fooled, who stops it?",
    "what": "A gate between an AI and the programs of a company. Operations that only look pass. Operations that change, send or delete wait until a person presses the stamp.",
    "points": [
-    "It shows who, why and what, and where every value came from. An address that was hidden in a mail turns red.",
+    "It shows who, why and what, and where every value came from. An address that was hidden in an email turns red.",
     "A stamp counts once, for exactly that content. If the content changes after you looked, it fails.",
     "After something confidential was read, nothing goes outside. Everything is kept in a record in which changes show."
    ],
-   "alt": "AgentGate: sending a mail waits for the stamp",
-   "caption": "An operation waiting for the stamp (company and mails are fictional)"
+   "alt": "AgentGate: an email waits for the stamp before it is sent",
+   "caption": "An operation waiting for the stamp (company and emails are fictional)"
   },
   "stratadb": {
    "name": "StrataDB",
@@ -183,7 +185,7 @@
     "The memory is a small database of its own, written in Rust. Five of the other apps can use it too (off at first)."
    ],
    "alt": "StrataDB: the API costs saved in a month, and how they are calculated",
-   "caption": "An estimate for an invented month with 362 uses"
+   "caption": "An estimate for an invented month"
   },
   "chartlantern": {
    "name": "ChartLantern",
@@ -203,7 +205,7 @@
  "promises": [
   [
    "Nothing is sent out",
-   "By default no text leaves the PC. Confidential documents never do, whatever you set."
+   "By default no text leaves the PC. Confidential documents never do, whatever the settings."
   ],
   [
    "Works without AI",
@@ -215,7 +217,7 @@
   ],
   [
    "Three languages",
-   "Japanese, Chinese and English. One more file adds another language."
+   "English, Japanese and Chinese. All sample data is in English."
   ]
  ],
  "measured_title": "Measured",
@@ -307,7 +309,7 @@
   ],
   [
    "AgentGate",
-   "40 requests and 40 mails or files that try to get past the approval",
+   "40 requests and 40 emails or files that try to get past the approval",
    "0 of 80 ran without approval",
    "If a person approves without reading, it runs"
   ],
@@ -327,8 +329,8 @@
  "how_title": "How it was made",
  "how": [
   "A personal project. Generative AI was used for design, code, text and videos.",
-  "Checked by automated tests and by operating every screen in a browser. Every Windows package was started on a real Windows (GitHub Actions) before it was published.",
-  "Made for one person on one PC. There is no login and no user rights. Each application lists what it cannot do."
+  "Checked by automated tests and by operating every screen in a browser. The tests, except those of the screens, also pass on a real Windows (GitHub Actions).",
+  "Made for one person on one PC. There is no login and no user management. Each application lists what it cannot do."
  ],
  "footer": "All sample companies, people and amounts are fictional.",
  "notices": "Third-party notices"
