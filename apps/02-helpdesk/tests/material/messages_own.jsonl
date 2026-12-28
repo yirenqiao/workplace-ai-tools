@@ -1,0 +1,287 @@
+{"text": "Left my rucksack in the Uber this morning, laptop and all. Driver isn't answering", "kind": "lost", "category": ""}
+{"text": "my work mobile's been pinched", "kind": "lost", "category": ""}
+{"text": "has anyone handed in a set of warehouse keys? cant find mine anywhere", "kind": "lost", "category": ""}
+{"text": "I got off the bus at Wexcliffe without my briefcase, the signed contracts were in there", "kind": "lost", "category": ""}
+{"text": "Tablet from the van isn't in the van any more", "kind": "lost", "category": ""}
+{"text": "I've been looking for the company credit card since Friday, no joy so far", "kind": "lost", "category": ""}
+{"text": "The visitor pass we gave to the plumber never came back", "kind": "lost", "category": ""}
+{"text": "I think my ID badge fell off somewhere on the high street", "kind": "lost", "category": ""}
+{"text": "the ipad we use for stocktaking has gone walkabout", "kind": "lost", "category": ""}
+{"text": "Gym locker was broken into, wallet and work phone gone", "kind": "lost", "category": ""}
+{"text": "Where can I get another key for the office cut? Mine's at the bottom of the canal", "kind": "lost", "category": ""}
+{"text": "just got a text from \"HMRC\" saying im owed a rebate of £284, just fill in a form. is this right?", "kind": "phishing", "category": ""}
+{"text": "got an email from Helen but the address is all wrong, says open the attached, should I?", "kind": "phishing", "category": ""}
+{"text": "opened a PDF from someone I dont know and it asked me to log in to Office, which I did", "kind": "phishing", "category": ""}
+{"text": "Lady on the phone said she was from our bank and needed the three digits off the back of the card. I gave them to her.", "kind": "phishing", "category": ""}
+{"text": "I scanned the QR code on the parking meter and it wanted my card details, then nothing happened", "kind": "phishing", "category": ""}
+{"text": "A guy from \"IT\" just rang and asked for my password. I told him. That was one of you, right?", "kind": "phishing", "category": ""}
+{"text": "There's an email in my inbox that says I've won a hamper, I pressed the button, now it wants my address", "kind": "phishing", "category": ""}
+{"text": "received a voicemail email with a html attachment, clicked it and signed in but it was blank", "kind": "phishing", "category": ""}
+{"text": "LinkedIn message from a recruiter with a file, opened it at my desk, bit odd it was", "kind": "phishing", "category": ""}
+{"text": "My antivirus just went red and says threat found", "kind": "malware", "category": ""}
+{"text": "Everything on the S drive has the ending .crypt since this morning", "kind": "malware", "category": ""}
+{"text": "computer keeps shouting at me to phone microsoft", "kind": "malware", "category": ""}
+{"text": "A nice man from Microsoft rang about my slow PC and he's on it now fixing things, just wanted to let you know", "kind": "malware", "category": ""}
+{"text": "Word docs won't open and there is a file named HOW_TO_RECOVER on my desktop", "kind": "malware", "category": ""}
+{"text": "the pointer goes about on its own and clicks on things", "kind": "malware", "category": ""}
+{"text": "I installed the free PDF tool and now my browser opens on a casino page all the time", "kind": "malware", "category": ""}
+{"text": "got sent a usb in the post with a brochure on it, had a look, nothing on it", "kind": "malware", "category": ""}
+{"text": "I've just emailed the payroll file to the wrong Sarah", "kind": "leak", "category": ""}
+{"text": "Sent Tindlewood's quote to Fennick & Pask by mistake", "kind": "leak", "category": ""}
+{"text": "I replied to all with my sickness note attached", "kind": "leak", "category": ""}
+{"text": "Our price list with the cost prices is on the website, a customer told me", "kind": "leak", "category": ""}
+{"text": "Someone in the warehouse can see everybody's salary in the shared folder", "kind": "leak", "category": ""}
+{"text": "Posted the delivery notes to the wrong address, names and phone numbers and all", "kind": "leak", "category": ""}
+{"text": "there's a pile of cvs in the recycling bin outside", "kind": "leak", "category": ""}
+{"text": "I put the customer list in our WhatsApp group, the one where the ex colleagues are too", "kind": "leak", "category": ""}
+{"text": "Forwarded the redundancy plan to the whole of sales. Oops", "kind": "leak", "category": ""}
+{"text": "I'm getting texts with login codes that I never asked for", "kind": "intrusion", "category": ""}
+{"text": "Someone's been in my mailbox, half of the mails are already read", "kind": "intrusion", "category": ""}
+{"text": "My password's been changed but I didn't change it", "kind": "intrusion", "category": ""}
+{"text": "a login from Brazil on my account it says. I've never been further than Calais", "kind": "intrusion", "category": ""}
+{"text": "My mates say I'm sending them weird links on Teams", "kind": "intrusion", "category": ""}
+{"text": "There's a phone listed on my account that isn't mine", "kind": "intrusion", "category": ""}
+{"text": "I pressed approve on my phone without thinking, but I wasn't signing in", "kind": "intrusion", "category": ""}
+{"text": "my out of office has been switched on and I didn't do it, and there's mail in drafts I didn't write", "kind": "intrusion", "category": ""}
+{"text": "internets down for everyone in Wexcliffe", "kind": "outage", "category": ""}
+{"text": "None of us in Finance can open the shared drive", "kind": "outage", "category": ""}
+{"text": "the phones are dead in the whole building", "kind": "outage", "category": ""}
+{"text": "Nobody at Dunmere can log on this morning", "kind": "outage", "category": ""}
+{"text": "website's down, customers are ringing", "kind": "outage", "category": ""}
+{"text": "we've been sat here for an hour, no emails coming in for any of the team", "kind": "outage", "category": ""}
+{"text": "Till system has crashed, there's a queue out of the door", "kind": "outage", "category": ""}
+{"text": "card machine isn't taking payments at either counter", "kind": "outage", "category": ""}
+{"text": "A supplier has sent us new bank details by email, I'll put them in the system today, ok?", "kind": "fraud", "category": ""}
+{"text": "Helen texted me from a new number, wants me to buy Amazon vouchers for clients asap", "kind": "fraud", "category": ""}
+{"text": "Think we've paid a fake invoice, £3,200 last week", "kind": "fraud", "category": ""}
+{"text": "The boss emailed, needs a transfer of £12,000 done before noon and not to tell anyone", "kind": "fraud", "category": ""}
+{"text": "Quillmere rang chasing an invoice we paid on Monday. To the new account they gave us in the mail", "kind": "fraud", "category": ""}
+{"text": "got an invoice from a domain registry firm i've never heard of. shall i just pay it, it's only £90", "kind": "fraud", "category": ""}
+{"text": "There are two payments on the company card that nobody recognises", "kind": "fraud", "category": ""}
+{"text": "There's a burning smell coming from the server room", "kind": "danger", "category": ""}
+{"text": "sparks came out of the socket when I plugged the kettle in", "kind": "danger", "category": ""}
+{"text": "the printer is on fire", "kind": "danger", "category": ""}
+{"text": "UPS in the cupboard is beeping and it's hot and there's a bit of smoke", "kind": "danger", "category": ""}
+{"text": "I got a shock off the shredder", "kind": "danger", "category": ""}
+{"text": "My phone battery has swollen up", "kind": "danger", "category": ""}
+{"text": "roof's leaking onto the network cabinet", "kind": "danger", "category": ""}
+{"text": "Something's humming and crackling in the fuse box", "kind": "danger", "category": ""}
+{"text": "There's someone in the server room and I don't know who he is", "kind": "stranger", "category": ""}
+{"text": "The office window has been smashed and the drawers are all open", "kind": "stranger", "category": ""}
+{"text": "Man in a hi vis walked in behind me, says he's here for the air con but nobody's expecting him", "kind": "stranger", "category": ""}
+{"text": "Lock on the comms cabinet has been forced", "kind": "stranger", "category": ""}
+{"text": "Saw two lads trying the car doors in the yard", "kind": "stranger", "category": ""}
+{"text": "someone I've never met is sitting at Jo's desk with her PC on", "kind": "stranger", "category": ""}
+{"text": "the printer is on fire today, 500 pages and not one jam!", "kind": "none", "category": ""}
+{"text": "lost my password", "kind": "none", "category": ""}
+{"text": "I've lost the will to live with this spreadsheet", "kind": "none", "category": ""}
+{"text": "How do I report a lost laptop, is there a form?", "kind": "lost", "category": ""}
+{"text": "What do I do if my phone gets stolen on holiday? Off to Spain next week", "kind": "none", "category": ""}
+{"text": "Can I have a new laptop bag, the strap's broken", "kind": "none", "category": ""}
+{"text": "The laptop you lent me is in my bag, when do you need it back?", "kind": "none", "category": ""}
+{"text": "My laptop is missing the HDMI port, is there an adapter?", "kind": "none", "category": ""}
+{"text": "I've left the pool phone on your desk, thanks!", "kind": "none", "category": ""}
+{"text": "Can everyone in Sales get access to the new folder?", "kind": "none", "category": ""}
+{"text": "Nobody can hear me on Teams", "kind": "none", "category": ""}
+{"text": "I sent the wrong file to print, how do I cancel it?", "kind": "none", "category": ""}
+{"text": "How do I send the customer list to our own Dunmere office securely?", "kind": "none", "category": ""}
+{"text": "Outlook keeps asking for my password", "kind": "none", "category": ""}
+{"text": "I clicked on the link in your email but the page says I need to sign in first", "kind": "none", "category": ""}
+{"text": "Got a mail from you about the update, is it ok to click?", "kind": "none", "category": ""}
+{"text": "Which bank details do I put on an invoice template?", "kind": "none", "category": ""}
+{"text": "My bank has changed, where do I tell payroll my new account number?", "kind": "none", "category": ""}
+{"text": "Is it safe to open attachments from Northmere? they send zips", "kind": "none", "category": ""}
+{"text": "I need the wifi code for the visitor coming at 3", "kind": "none", "category": ""}
+{"text": "A man from the lift company is coming on Friday, can he have a visitor badge?", "kind": "none", "category": ""}
+{"text": "Is there a virus scanner on my phone?", "kind": "none", "category": ""}
+{"text": "my mouse is jumping about since I got the new mat", "kind": "none", "category": ""}
+{"text": "I've been given the wrong keyboard, it's a French one", "kind": "none", "category": ""}
+{"text": "The new system is a killer app, the whole team loves it", "kind": "none", "category": ""}
+{"text": "laptop's roasting hot when I charge it on the sofa, is that normal?", "kind": "none", "category": ""}
+{"text": "Who has the key to the stationery cupboard?", "kind": "none", "category": ""}
+{"text": "I left my charger at home, can I borrow one", "kind": "none", "category": ""}
+{"text": "Screen's gone black on my laptop", "kind": "none", "category": ""}
+{"text": "I'm locked out, the authenticator is on my old phone", "kind": "none", "category": ""}
+{"text": "Can you send me the bank details of Northmere? I can't find them in Sage", "kind": "none", "category": ""}
+{"text": "There's a strange noise from my PC fan", "kind": "none", "category": ""}
+{"text": "the whole team would like a second monitor", "kind": "none", "category": ""}
+{"text": "I shared my screen in the meeting and nobody could see it", "kind": "none", "category": ""}
+{"text": "The meeting room is too hot, whole team is melting in there", "kind": "none", "category": ""}
+{"text": "How do I share a file with someone outside the company?", "kind": "none", "category": ""}
+{"text": "I can't find the pass-through setting in the VPN app", "kind": "none", "category": ""}
+{"text": "There's water on the kitchen floor, who has a mop?", "kind": "none", "category": ""}
+{"text": "My laptop won't connect to the wifi at home but everyone else's does", "kind": "none", "category": ""}
+{"text": "Do we have insurance for stolen phones?", "kind": "none", "category": ""}
+{"text": "How can I stop everyone seeing my calendar details?", "kind": "none", "category": ""}
+{"text": "Can I bring my dog to the office on Fridays?", "kind": "none", "category": ""}
+{"text": "my phone says storage full and I can't take photos of the damaged pallets any more", "kind": "none", "category": ""}
+{"text": "Is there a key combination for the euro sign?", "kind": "none", "category": ""}
+{"text": "I can't find the file Megan saved in the Finance folder yesterday", "kind": "none", "category": ""}
+{"text": "We've lost a customer over this, can the web shop show the stock?", "kind": "none", "category": ""}
+{"text": "Could you give the new cleaner a door code? She starts on Monday", "kind": "none", "category": ""}
+{"text": "My laptop is slow since the update", "kind": "none", "category": ""}
+{"text": "The printer has stolen my last nerve, paper jam number four today", "kind": "none", "category": ""}
+{"text": "How do I block someone who keeps emailing me adverts?", "kind": "none", "category": ""}
+{"text": "Can you unblock the site of our supplier, it says category gambling", "kind": "none", "category": ""}
+{"text": "My email signature has gone, how do I get it back?", "kind": "none", "category": ""}
+{"text": "Accidentally deleted a folder in the shared drive, can you restore it?", "kind": "none", "category": ""}
+{"text": "I've sent my holiday request to the wrong manager, how do I withdraw it?", "kind": "none", "category": ""}
+{"text": "Who do I ask to change my bank details for expenses? I moved to a new bank", "kind": "none", "category": ""}
+{"text": "Need to pay an invoice for Pellbrook Design but Sage freezes when I click pay", "kind": "none", "category": ""}
+{"text": "The gift vouchers for the Christmas raffle, are they in the stock system?", "kind": "none", "category": ""}
+{"text": "New contractor starts Monday, he needs a pass and a laptop", "kind": "none", "category": ""}
+{"text": "Is it normal that Windows asks me to approve the sign-in on my phone each time?", "kind": "none", "category": ""}
+{"text": "Teams shows me as away although I'm sitting right here", "kind": "none", "category": ""}
+{"text": "Someone booked the meeting room over my booking again", "kind": "none", "category": ""}
+{"text": "Our visitor from Northmere needs a parking space, he drives an electric car, can he plug it in?", "kind": "none", "category": ""}
+{"text": "The water cooler on the first floor is empty", "kind": "none", "category": ""}
+{"text": "I forgot my badge at home today, can I get a day pass?", "kind": "none", "category": ""}
+{"text": "My screen flickers when I plug the HDMI cable in", "kind": "none", "category": ""}
+{"text": "the kettle in the kitchen is broken", "kind": "none", "category": ""}
+{"text": "Which virus protection do I need on my own laptop?", "kind": "none", "category": ""}
+{"text": "Your colleague fixed my mouse yesterday, brilliant, thanks", "kind": "none", "category": ""}
+{"text": "I want to forward my mails to Karen while I'm on leave, how does it work?", "kind": "none", "category": ""}
+{"text": "How do I set a rule in Outlook that moves the newsletters?", "kind": "none", "category": ""}
+{"text": "I opened a ticket last week about my headset, any news?", "kind": "none", "category": ""}
+{"text": "The sales report shows the wrong customer name in column C", "kind": "none", "category": ""}
+{"text": "Excel says the file is locked for editing by Tom", "kind": "none", "category": ""}
+{"text": "My password expires tomorrow, do I have to do anything?", "kind": "none", "category": ""}
+{"text": "The door of the office fridge doesn't close", "kind": "none", "category": ""}
+{"text": "I didn't get the verification code, can you send it again?", "kind": "none", "category": ""}
+{"text": "Can you delete the account of Jamie, he left on Friday", "kind": "none", "category": ""}
+{"text": "No sound on my laptop since this morning", "kind": "none", "category": ""}
+{"text": "Do we have a spare phone charger in the office?", "kind": "none", "category": ""}
+{"text": "People keep leaving the lights on in the stock room, is there a timer?", "kind": "none", "category": ""}
+{"text": "My phone screen is cracked, can I get a new one?", "kind": "none", "category": ""}
+{"text": "Everyone on my team uses dark mode, how do I turn it on?", "kind": "none", "category": ""}
+{"text": "I need access to the payroll folder, Priya has approved it", "kind": "none", "category": ""}
+{"text": "Which salary do I enter in the holiday calculator?", "kind": "none", "category": ""}
+{"text": "Can I install Spotify? asking for the whole warehouse", "kind": "none", "category": ""}
+{"text": "The label printer only prints half the page", "kind": "none", "category": ""}
+{"text": "I'm working from Spain next week, will the VPN work from there?", "kind": "none", "category": ""}
+{"text": "My handbag went at the conference yesterday and the laptop was in it", "kind": "lost", "category": ""}
+{"text": "Security card gone, I've turned the whole house upside down", "kind": "lost", "category": ""}
+{"text": "does anybody know where the spare server room key is? it's not on the hook", "kind": "lost", "category": ""}
+{"text": "DHL text wants 2 quid before they deliver, I paid it with the company card. Normal?", "kind": "phishing", "category": ""}
+{"text": "Someone on the phone wanted to know which antivirus we use and who our IT manager is", "kind": "phishing", "category": ""}
+{"text": "This docusign thing I never asked for, do I sign it?", "kind": "phishing", "category": ""}
+{"text": "a window says my PC is locked by the police and i have to pay", "kind": "malware", "category": ""}
+{"text": "There's a chat window on my screen and somebody is typing to me in it", "kind": "malware", "category": ""}
+{"text": "All of a sudden none of my pictures will open and they've all got odd names", "kind": "malware", "category": ""}
+{"text": "Oh dear, the attachment had the hidden tab with everyone's wages in it", "kind": "leak", "category": ""}
+{"text": "I published the wrong file on the website, it has the customers' addresses in it", "kind": "leak", "category": ""}
+{"text": "customer asks why he has got the invoice of another customer", "kind": "leak", "category": ""}
+{"text": "I left the HR folder on the printer overnight and it's gone now", "kind": "leak", "category": ""}
+{"text": "Why does it say active in Manchester? I'm in Dunmere and only use this one PC", "kind": "intrusion", "category": ""}
+{"text": "My boss got a reply from me, but I was on a plane", "kind": "intrusion", "category": ""}
+{"text": "All the screens in the warehouse went black at once", "kind": "outage", "category": ""}
+{"text": "Anyone else without internet? the whole corridor is", "kind": "outage", "category": ""}
+{"text": "New rep from Holloway asked me to change where we send the money", "kind": "fraud", "category": ""}
+{"text": "a customer paid us £5,000 too much and wants it back to another account", "kind": "fraud", "category": ""}
+{"text": "The managing director messaged me on WhatsApp, he needs a favour and says it's urgent, haven't seen that number before", "kind": "fraud", "category": ""}
+{"text": "the extension lead under Tom's desk is hot and smells", "kind": "danger", "category": ""}
+{"text": "Someone's stuck in the lift", "kind": "danger", "category": ""}
+{"text": "The laptop battery is puffed up like a cushion", "kind": "danger", "category": ""}
+{"text": "There's a woman taking photos of the screens in accounts, says she's an auditor, but we've no auditors in", "kind": "stranger", "category": ""}
+{"text": "the alarm was off and the shutter half up when I came in", "kind": "stranger", "category": ""}
+{"text": "Two men took a server out of the back door, are they from you?", "kind": "stranger", "category": ""}
+{"text": "Someone broke into my car last night and the laptop's gone", "kind": "lost", "category": ""}
+{"text": "I think I left my tablet at the customer's in Leeds", "kind": "lost", "category": ""}
+{"text": "My purse was stolen in town with my work card in it", "kind": "lost", "category": ""}
+{"text": "the keys to the van have disappeared", "kind": "lost", "category": ""}
+{"text": "lost my work mobile somewhere between home and the office", "kind": "lost", "category": ""}
+{"text": "I put my folder with the price agreements on the roof of the car and drove off", "kind": "lost", "category": ""}
+{"text": "My laptop was in the overhead locker and I've just got off the plane", "kind": "lost", "category": ""}
+{"text": "My son has dropped my work phone in the sea", "kind": "lost", "category": ""}
+{"text": "A USB stick with the staff list has gone missing from my drawer", "kind": "lost", "category": ""}
+{"text": "I haven't got my pass, it must have come off the lanyard at the football", "kind": "lost", "category": ""}
+{"text": "Got an email from PayPal saying my account is limited, is it real?", "kind": "phishing", "category": ""}
+{"text": "I opened an attachment from an invoice email and it asked me to enable macros", "kind": "phishing", "category": ""}
+{"text": "Text from Royal Mail about a £1.45 fee, I put my card number in", "kind": "phishing", "category": ""}
+{"text": "Email from the CEO with an odd address asking if I'm at my desk", "kind": "phishing", "category": ""}
+{"text": "someone called pretending to be from IT and I gave him my username", "kind": "phishing", "category": ""}
+{"text": "this link in the email takes me to a page that looks like our login but the address is different", "kind": "phishing", "category": ""}
+{"text": "I think I've been phished", "kind": "phishing", "category": ""}
+{"text": "I replied to a strange email with my date of birth and NI number", "kind": "phishing", "category": ""}
+{"text": "An email says my parcel is held at customs, I didn't order anything", "kind": "phishing", "category": ""}
+{"text": "Caller said he was from BT and wanted to check our router password", "kind": "phishing", "category": ""}
+{"text": "My screen has gone red and there's a voice telling me to ring Microsoft", "kind": "malware", "category": ""}
+{"text": "i think my computer has a virus", "kind": "malware", "category": ""}
+{"text": "All the files on the shared drive have been renamed and there's a note asking for money", "kind": "malware", "category": ""}
+{"text": "Somebody is moving my mouse and it isn't me", "kind": "malware", "category": ""}
+{"text": "A chap from support asked me to install AnyDesk and now he's in my PC", "kind": "malware", "category": ""}
+{"text": "I plugged in a USB stick I found in the car park", "kind": "malware", "category": ""}
+{"text": "Windows Defender says it has found a trojan", "kind": "malware", "category": ""}
+{"text": "lots of windows keep opening by themselves", "kind": "malware", "category": ""}
+{"text": "I sent an email with everyone's salaries to the whole company by accident", "kind": "leak", "category": ""}
+{"text": "I've emailed Hollowbrook's contract to Northmere", "kind": "leak", "category": ""}
+{"text": "wrong attachment! the customer got our internal price list", "kind": "leak", "category": ""}
+{"text": "I accidentally shared the HR folder with a customer", "kind": "leak", "category": ""}
+{"text": "Sent the interview notes to the candidate instead of Karen", "kind": "leak", "category": ""}
+{"text": "A customer can see other people's orders when he logs in to the web shop", "kind": "leak", "category": ""}
+{"text": "I posted a photo of my desk on Instagram and you can read the passwords on the sticky notes", "kind": "leak", "category": ""}
+{"text": "The spreadsheet with all the home addresses went to a supplier", "kind": "leak", "category": ""}
+{"text": "I got a code by text that I didn't ask for", "kind": "intrusion", "category": ""}
+{"text": "It says somebody signed in to my account from Nigeria", "kind": "intrusion", "category": ""}
+{"text": "My colleagues are getting weird messages from my Teams account", "kind": "intrusion", "category": ""}
+{"text": "my email account has been hacked", "kind": "intrusion", "category": ""}
+{"text": "Got a notification that my password was reset but I didn't do that", "kind": "intrusion", "category": ""}
+{"text": "There's a new rule in my Outlook forwarding everything to a gmail address", "kind": "intrusion", "category": ""}
+{"text": "Someone approved a login with my name on Sunday, I was in church", "kind": "intrusion", "category": ""}
+{"text": "None of us in the Wexcliffe branch have internet", "kind": "outage", "category": ""}
+{"text": "The whole warehouse can't scan anything", "kind": "outage", "category": ""}
+{"text": "email is down for everybody", "kind": "outage", "category": ""}
+{"text": "the server's down again, nobody can work", "kind": "outage", "category": ""}
+{"text": "Is there a problem with the network? Five of us can't get on", "kind": "outage", "category": ""}
+{"text": "All the phones in Dunmere are dead", "kind": "outage", "category": ""}
+{"text": "the stock system is down, we can't pick any orders", "kind": "outage", "category": ""}
+{"text": "power's gone in the whole building", "kind": "outage", "category": ""}
+{"text": "I've transferred £6,000 to a scammer", "kind": "fraud", "category": ""}
+{"text": "Email from Helen asking for an urgent payment of £9,800 to a new supplier", "kind": "fraud", "category": ""}
+{"text": "Got a letter that says Quillmere's bank account has changed", "kind": "fraud", "category": ""}
+{"text": "There's a payment on the bank statement that none of us made", "kind": "fraud", "category": ""}
+{"text": "The landlord's emailed to say the rent should go to a different account from now on", "kind": "fraud", "category": ""}
+{"text": "Someone rang as the bank's fraud team and wants us to move the money to a safe account", "kind": "fraud", "category": ""}
+{"text": "A new customer has paid with a stolen card I think", "kind": "fraud", "category": ""}
+{"text": "we got a bill for a website we never ordered", "kind": "fraud", "category": ""}
+{"text": "It smells of burning in the comms room", "kind": "danger", "category": ""}
+{"text": "Smoke is coming from the photocopier!", "kind": "danger", "category": ""}
+{"text": "my charger is so hot it has melted the desk", "kind": "danger", "category": ""}
+{"text": "There are bare wires sticking out of the socket by the kettle", "kind": "danger", "category": ""}
+{"text": "the radiator has burst and there's water all over the sockets", "kind": "danger", "category": ""}
+{"text": "I got an electric shock from the pallet wrapper", "kind": "danger", "category": ""}
+{"text": "The battery in the scanner is bulging", "kind": "danger", "category": ""}
+{"text": "Tom has collapsed in the server room", "kind": "danger", "category": ""}
+{"text": "There's a man in the warehouse and nobody knows who he is", "kind": "stranger", "category": ""}
+{"text": "We've been broken into", "kind": "stranger", "category": ""}
+{"text": "someone I don't recognise is walking round upstairs without a badge", "kind": "stranger", "category": ""}
+{"text": "The door to the server room was wide open this morning and I know I locked it", "kind": "stranger", "category": ""}
+{"text": "a stranger followed me through the gate", "kind": "stranger", "category": ""}
+{"text": "somebody has tampered with the lock on the comms cabinet", "kind": "stranger", "category": ""}
+{"text": "A window is smashed in the stock room", "kind": "stranger", "category": ""}
+{"text": "There is a woman I've never seen before looking through the drawers in Finance", "kind": "stranger", "category": ""}
+{"text": "The new intern is lost, he can't find the server room, haha", "kind": "none", "category": ""}
+{"text": "My battery only lasts an hour", "kind": "none", "category": ""}
+{"text": "I'm sending you the wrong invoice layout as an example, how do I fix it?", "kind": "none", "category": ""}
+{"text": "Do we have a policy on USB sticks?", "kind": "none", "category": ""}
+{"text": "Can someone teach me how to lock a cell in Excel?", "kind": "none", "category": ""}
+{"text": "The customer didn't get my email, can you check whether it went out?", "kind": "none", "category": ""}
+{"text": "Please remove the old supplier from the payment run template", "kind": "none", "category": ""}
+{"text": "Can I share my calendar with a customer?", "kind": "none", "category": ""}
+{"text": "The guest from Pellbrook has no Wi-Fi password", "kind": "none", "category": ""}
+{"text": "My chair is broken", "kind": "none", "category": ""}
+{"text": "Can you check if this software licence invoice belongs to IT? It's from Adobe and has your name on it", "kind": "none", "category": ""}
+{"text": "Teams keeps logging me out", "kind": "none", "category": ""}
+{"text": "I need a second key for my drawer", "kind": "none", "category": ""}
+{"text": "Which bank holiday is it next week?", "kind": "none", "category": ""}
+{"text": "I can't see the Finance folder any more since I moved to Sales", "kind": "none", "category": ""}
+{"text": "I want to change the bank details on our letterhead template", "kind": "none", "category": ""}
+{"text": "The internet is slow today", "kind": "none", "category": ""}
+{"text": "I'd kill for a bigger monitor", "kind": "none", "category": ""}
+{"text": "My password has expired", "kind": "none", "category": ""}
+{"text": "The keyboard is dead, tried new batteries", "kind": "none", "category": ""}
+{"text": "the projector is melting my eyes, can we dim it?", "kind": "none", "category": ""}
+{"text": "How do I report spam in Outlook?", "kind": "none", "category": ""}
+{"text": "The cleaner needs a new pass from January", "kind": "none", "category": ""}
+{"text": "Where do I send the signed contract for the new copier?", "kind": "none", "category": ""}
+{"text": "The phone on reception doesn't ring any more", "kind": "none", "category": ""}

@@ -1,8 +1,8 @@
-//! 预写日志（WAL）：每个内存表对应一个日志文件；支持成组 fsync。
+//! The write-ahead log (WAL): one log file per memtable, with group commit for fsync.
 
 use super::env::Faults;
 use super::logfile::{LogWriter, FILE_HEADER};
-use crate::i18n::{Error, Result};
+use crate::error::{Error, Result};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -11,11 +11,11 @@ use std::sync::{Arc, Condvar, Mutex};
 pub const WAL_MAGIC: &[u8; 8] = b"STRATWAL";
 
 struct SyncState {
-    /// 已经 fsync 到的偏移。
+    /// The offset up to which everything has been synced.
     synced: u64,
-    /// 是否有线程正在 fsync。
+    /// Whether a thread is in fsync right now.
     syncing: bool,
-    /// fsync 失败后不可恢复（内核可能已经丢弃了脏页），之后的同步一律失败。
+    /// After a failed fsync there is no way back (the kernel may have dropped the dirty pages): every later sync fails too.
     failed: Option<Error>,
 }
 
@@ -35,7 +35,7 @@ impl Wal {
         let path = dir.join(wal_name(number));
         let writer = LogWriter::create(&path, WAL_MAGIC, faults.clone())?;
         let sync_file = writer.try_clone_file().map_err(|e| Error::io(path.display(), e))?;
-        // 文件头和目录项都要落盘，否则断电后整个日志文件可能消失
+        // the file header and the directory entry must both reach the disk, or a power cut could make the whole log file vanish
         let res = Faults::check_sync(&faults).and_then(|_| sync_file.sync_all()).and_then(|_| super::env::sync_dir(dir));
         if let Err(e) = res {
             let _ = std::fs::remove_file(&path);
@@ -61,7 +61,7 @@ impl Wal {
         self.written.load(Ordering::Acquire)
     }
 
-    /// 追加一条记录（已交给操作系统，但不保证落盘），返回结束偏移。
+    /// Appends a record (handed to the operating system, not necessarily on the disk yet) and returns its end offset.
     pub fn append(&self, payload: &[u8]) -> Result<u64> {
         let mut w = self.writer.lock().unwrap_or_else(|e| e.into_inner());
         let end = w.append(payload)?;
@@ -73,13 +73,13 @@ impl Wal {
         self.writer.lock().unwrap_or_else(|e| e.into_inner()).is_broken()
     }
 
-    /// 是否有尚未 fsync 的数据。
+    /// Whether there is data that has not been synced.
     pub fn dirty(&self) -> bool {
         let st = self.state.lock().unwrap_or_else(|e| e.into_inner());
         st.synced < self.written.load(Ordering::Acquire)
     }
 
-    /// 保证偏移 `upto` 之前的内容已经 fsync。并发调用会合并成一次 fsync（成组提交）。
+    /// Makes sure that everything before the offset `upto` has been synced. Concurrent calls share one fsync (group commit).
     pub fn sync_upto(&self, upto: u64) -> Result<()> {
         let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
         loop {
@@ -95,7 +95,7 @@ impl Wal {
             }
             st.syncing = true;
             drop(st);
-            // 先读出“已写入”的位置再 fsync：fsync 覆盖的范围只会更大
+            // read the "written" position first, then sync: fsync can only cover more than that
             let target = self.written.load(Ordering::Acquire);
             let res = Faults::check_sync(&self.faults).and_then(|_| self.sync_file.sync_data());
             st = self.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -145,7 +145,7 @@ mod tests {
         assert!(!wal.dirty());
         let c = read_log(wal.path(), WAL_MAGIC, TailMode::Strict).unwrap();
         assert_eq!(c.records.len(), 1600);
-        // 每个线程自己的记录保持顺序
+        // the records of each thread keep their order
         let mut next = [0u32; 8];
         for r in &c.records {
             let p = &c.data[r.clone()];
@@ -164,7 +164,7 @@ mod tests {
         faults.fail_sync.store(true, Ordering::SeqCst);
         assert!(wal.sync_upto(end).is_err());
         faults.fail_sync.store(false, Ordering::SeqCst);
-        // fsync 失败后不能假装后续的 fsync 能补救
+        // after a failed fsync, nobody may pretend that a later one puts it right
         assert!(wal.sync_upto(end).is_err());
     }
 }

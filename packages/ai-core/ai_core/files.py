@@ -15,12 +15,19 @@ MAX_UNPACKED = 200 * 1024 * 1024
 SUFFIXES = (".md", ".txt", ".csv", ".pdf", ".docx", ".xlsx")
 
 
+_WESTERN = re.compile(r"[\x00-\x7f£€°²½¼·•©®–—‘’“”…À-ÖØ-öø-ÿ]*")
+
+
 def decode(raw: bytes) -> str:
-    for enc in ("utf-8-sig", "cp932"):
+    """UTF-8, or what Excel and the Windows editor write on a Japanese PC (cp932) and on a British or American one (cp1252). A £ of cp1252 is also
+    a sign of cp932, so a text without two Japanese letters side by side counts as Western when all its signs are usual ones there."""
+    for enc in ("utf-8-sig", "cp932", "cp1252"):
         try:
-            return raw.decode(enc)
+            text = raw.decode(enc)
         except UnicodeDecodeError:
             continue
+        if enc != "cp932" or re.search(r"[\u3041-\u30ff\u3400-\u9fff\uff66-\uff9f]{2}", text) or not _WESTERN.fullmatch(raw.decode("cp1252", "replace")):
+            return text
     raise AIError("doc_encoding")
 
 
