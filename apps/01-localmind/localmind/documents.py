@@ -119,7 +119,7 @@ class Documents:
                                         [f"{Path(p['doc']).stem} {p['heading']}" for p in self._passages])
             return self._index
 
-    def search(self, query: str, top_k: int = 4, max_level: str = "confidential") -> list[dict]:
+    def search(self, query: str, top_k: int = 4, max_level: str = "confidential", least: float = MIN_COVERAGE) -> list[dict]:
         with self._lock:
             index = self._build()
             hits = index.search(query, top_k * 4)
@@ -128,4 +128,4 @@ class Documents:
                    if sensitivity.LEVELS.index(self._passages[h["index"]]["level"]) <= limit]
         best = out[0]["score"] if out else 0
         # weak hits are left out: they cost reading time and tempt small models into wrong answers
-        return [p for p in out if p["coverage"] >= MIN_COVERAGE and p["score"] >= best * 0.35][:top_k]
+        return [p for p in out if p["coverage"] >= least and p["score"] >= best * 0.35][:top_k]
