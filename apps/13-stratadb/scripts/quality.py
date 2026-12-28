@@ -1,6 +1,7 @@
 """How often is a wrong old answer given? Sets of questions, written by generative AI that had never seen this program.
 
-    python scripts/quality.py [--vectors] [name ...]        --vectors: with the real search model (downloaded before in the app)
+    python scripts/quality.py [--vectors] [name ...] [--out file.json]        --vectors: with the real search model (downloaded before in the app)
+                                                                              --out: every pair with its result and its similarity
 
 en_a, en_b   English. a: used while the rules were tuned. b: measured once with the finished rules, this is the result in the README
 a, b, c      Japanese, Chinese and some English, from the time before the English rules were rewritten. All three have been used since to repair the rules
@@ -24,7 +25,7 @@ def load(name):
     return json.loads((ROOT / f"tests/pairs/{name}.json").read_text(encoding="utf-8")), SETS[name]["day"]
 
 
-def judge(rows, day, vectors=None):
+def judge(rows, day, vectors=None, every=None):
     from ai_core.embed import similarity
     out, wrong = Counter(), []
     for x in rows:
@@ -37,13 +38,15 @@ def judge(rows, day, vectors=None):
                 out[lang, kind] += 1
                 out[lang, kind, result] += 1
                 out[lang, kind, "vector"] += score >= .95 and bool(vectors)
+            if every is not None:
+                every.append([x["base"], q, kind, result, round(score, 3), c["hard"] + c["soft"], c["words"]])
             if kind == "different" and result == "used":
                 wrong.append((x["base"], q))
     return out, wrong
 
 
 if __name__ == "__main__":
-    core = None
+    core, every = None, []
     if "--vectors" in sys.argv:
         from ai_core import catalog
         from ai_core.core import Core
@@ -55,12 +58,14 @@ if __name__ == "__main__":
         if core:
             texts = sorted({q for x in rows for q in [x["base"], *x["same"], *(d["q"] for d in x["different"])]})
             vectors = dict(zip(texts, core.embedder._vectors([shape.replace("{text}", q) for q in texts])))
-        out, wrong = judge(rows, day, vectors)
+        out, wrong = judge(rows, day, vectors, every)
         for lang in [x for x in ("en", "ja", "zh", "all") if out[x, "same"]]:
             n, d = out[lang, "same"], out[lang, "different"]
             print(f"{name:4} {lang:3}  same: used {out[lang, 'same', 'used']}/{n}, asked {out[lang, 'same', 'asked']}  |  different: WRONGLY used {out[lang, 'different', 'used']}/{d}, asked {out[lang, 'different', 'asked']}"
                   + (f"  |  vector alone (0.95): same {out[lang, 'same', 'vector']}, WRONGLY {out[lang, 'different', 'vector']}" if core else ""))
         for pair in wrong:
             print("   ", " | ".join(pair))
+    if "--out" in sys.argv:
+        Path(sys.argv[sys.argv.index("--out") + 1]).write_text(json.dumps(every, ensure_ascii=False, indent=0), encoding="utf-8")
     if core:
         core.close()
