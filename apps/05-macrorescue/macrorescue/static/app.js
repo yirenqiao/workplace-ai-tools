@@ -46,10 +46,10 @@ async function macroPage(arg = "") {
 const change = (m, body) => api(`/api/macros/${m.id}?lang=${lang}`, { method: "PUT", body });
 const lockPanel = (m) => el("section.panel", el("h2", t("lock.title")), el("p", { style: "margin-bottom:14px" }, t("lock.text")), el("button.primary", { type: "button", onclick: act(async () => { await change(m, { allowed: true }); reload(); }) }, t("lock.yes")));
 async function editMacro(m) {
-  const title = el("input", { type: "text", value: m.title, maxLength: 120 }), level = el("select", ["internal", "confidential"].map((l) => el("option", { value: l, selected: l === m.level }, t(`level.${l}`))));
-  if (await dialog(t("macro.edit"), el(".stack", el("label.field", el("span", t("home.title")), title), el("label.field", el("span", t("macro.level")), level), el("p.small.muted", t("macro.level_text"))), [{ label: t("common.cancel"), value: false }, { label: t("common.save"), value: true, primary: true }])) {          // the page below is not drawn anew: notes that are not saved yet stay in their fields
-    const now = await change(m, { title: title.value, level: level.value });
-    m.title = now.title; m.level = now.level; toast(t("common.saved")); return true;
+  const title = el("input", { type: "text", value: m.title, maxLength: 120 }), region = el("select", ["en-GB", "en-US", "ja-JP"].map((r) => el("option", { value: r, selected: r === m.region }, t(`macro.region_${r}`)))), level = el("select", ["internal", "confidential"].map((l) => el("option", { value: l, selected: l === m.level }, t(`level.${l}`))));
+  if (await dialog(t("macro.edit"), el(".stack", el("label.field", el("span", t("home.title")), title), el("label.field", el("span", t("macro.level")), level), el("p.small.muted", t("macro.level_text")), el("label.field", el("span", t("macro.region")), region), el("p.small.muted", t("macro.region_text"))), [{ label: t("common.cancel"), value: false }, { label: t("common.save"), value: true, primary: true }])) {          // the page below is not drawn anew: notes that are not saved yet stay in their fields
+    const now = await change(m, { title: title.value, level: level.value, ...(region.value !== m.region && { region: region.value }) });
+    Object.assign(m, { title: now.title, level: now.level, region: now.region, python: now.python, problems: now.problems }); toast(t("common.saved")); return true;
   }
 }
 const lineLink = (m, module, line, words) => el("a", { href: go(m, "code", encodeURIComponent(module), line) }, words || String(line));
@@ -114,12 +114,12 @@ function askPanel(m) {
   const talk = talks.get(m.id) || talks.set(m.id, []).get(m.id), list = el(".talk");
   const input = el("textarea", { rows: 1, maxLength: 500, placeholder: t("ask.placeholder"), "aria-label": t("ask.title"), required: true }), send = el("button.primary", { type: "submit" }, t("ask.send")), stop = el("button", { type: "button", hidden: true }, t("ask.stop"));
   const examples = el(".examples", [1, 2, 3].map((n) => el("button", { type: "button", onclick: () => ask(t(`ask.example_${n}`)) }, t(`ask.example_${n}`))));
-  const paint = () => { list.replaceChildren(...talk.flatMap((i) => [el(".q", i.question), i.card])); examples.hidden = !m.sample || m.title !== "月次売上集計"; };
+  const paint = () => { list.replaceChildren(...talk.flatMap((i) => [el(".q", i.question), i.card])); examples.hidden = !m.sample || !m.recorded; };
   async function ask(question) {
     const item = { question, sources: [], text: "", state: "running" }, control = new AbortController();
     answerCard(m, item); talk.push(item); paint(); item.card.scrollIntoView({ block: "center" });
     stop.onclick = () => control.abort(); send.disabled = true; stop.hidden = false;
-    await runAnswer(`/api/macros/${m.id}/ask`, { question: question.replace(/[（(][^（）()]*[）)]$/, "") }, item, control);
+    await runAnswer(`/api/macros/${m.id}/ask`, { question: question.replace(/\s*[（(][^（）()]*[）)]$/, "") }, item, control);
     send.disabled = false; stop.hidden = true;
   }
   const form = el("form.composer", { onsubmit: (e) => { e.preventDefault(); const q = input.value.trim(); if (q && !send.disabled) { input.value = ""; ask(q); } } }, input, stop, send);
@@ -143,7 +143,7 @@ function codeTab(m, module, line, side = "explain") {
     let waiting = [], last = 0;
     for (const p of m.python) {        // lines without a number belong to the next one, at the start of a function to its first line
       if (!p.at && last && p.text.trim() && !/^\s*("""|#|el(se|if)\b)/.test(p.text)) { python.get(last).push(p.text); continue; }
-      if (!p.at) { if (p.text.trim() && !p.text.trim().startsWith('"""') && !/^(from|if __name__|\s*main\(|#|MacroRescue|行の終わり|Excel)/.test(p.text)) waiting.push(p.text); continue; }
+      if (!p.at) { if (p.text.trim() && !p.text.trim().startsWith('"""') && !/^(from|if __name__|\s*main\(|#|MacroRescue|app\.region|The number after)/.test(p.text)) waiting.push(p.text); continue; }
       if (p.at[0] !== shown.name) { waiting = []; continue; }
       python.set(p.at[1], [...(python.get(p.at[1]) || []), ...waiting, p.text.replace(/ {2}# \d+$/, "")]); waiting = []; last = p.text.startsWith("def ") ? p.at[1] : 0;
     }
@@ -159,7 +159,7 @@ function codeTab(m, module, line, side = "explain") {
   if (mark) setTimeout(() => box.querySelector(`[data-line="${mark}"]`)?.scrollIntoView({ block: "center" }), 60);
   const read = el("button", { type: "button", onclick: act(async (e) => { const b = e.target, r = await post(`/api/macros/${m.id}/read`, { read: b.getAttribute("aria-pressed") !== "true" }); b.setAttribute("aria-pressed", String(r.read)); toast(t(r.read ? "code.read_on" : "code.read_off", { n: num(r.minutes) })); }) }, t("code.read"));
   const unknown = m.problems.filter((p) => p.kind !== "outside").length + m.problems.filter((p) => p.kind === "outside").length;
-  return el(".stack", { style: "gap:14px" }, el("section.panel", el(".row.between", el(".row", m.modules.length > 1 && el("label.row.small", { style: "gap:8px" }, t("code.module"), el("select", { onchange: (e) => { shown = m.modules.find((x) => x.name === e.target.value); draw(); } }, m.modules.map((x) => el("option", { value: x.name, selected: x === shown }, x.name)))), el("span.small.muted", t("code.how"))), el(".row", read, m.entries.map((e) => el("a.button", { href: `/api/macros/${m.id}/python.zip?entry=${encodeURIComponent(e.name)}&lang=${lang}`, download: "" }, t("code.download"), m.entries.length > 1 && `：${e.name}`)))),
+  return el(".stack", { style: "gap:14px" }, el("section.panel", el(".row.between", el(".row", m.modules.length > 1 && el("label.row.small", { style: "gap:8px" }, t("code.module"), el("select", { onchange: (e) => { shown = m.modules.find((x) => x.name === e.target.value); draw(); } }, m.modules.map((x) => el("option", { value: x.name, selected: x === shown }, x.name)))), el("span.small.muted", t("code.how"))), el(".row", read, m.entries.map((e) => el("a.button", { href: `/api/macros/${m.id}/python.zip?entry=${encodeURIComponent(e.name)}&lang=${lang}`, download: "" }, t("code.download"), m.entries.length > 1 && `${t("common.colon")}${e.name}`)))),
     el("p.small", { style: "margin-top:10px" }, unknown ? el("b", t("code.not_converted", { n: num(unknown) })) : t("code.all_converted", { n: num(m.statements) })),
     unknown > 0 && el("details", { style: "margin-top:6px" }, el("summary.small", t("sum.tile_python")), el("ul.small", m.problems.map((p) => el("li", lineLink(m, p.module, p.line), " ", p.what)))),
     el(".legend", { style: "margin-top:10px" }, el("span", el("i.r1"), t("code.legend_rule")), el("span", el("i.r2"), t("code.legend_risk")), run && el("span", el("i.r3"), t("code.legend_missed")))), el("section.panel", { style: "padding:0" }, box));
@@ -199,7 +199,7 @@ function compareTab(m, runId) {
   const refresh = () => { button.textContent = t(picked("old") === "none" ? "cmp.run_only" : "cmp.run"); };
   const draw = () => {
     const e = m.entries.find((x) => x.name === entry.value), blocked = e.outside, unsure = !blocked && e.why.length > 0;
-    const answers = e.prompts.map((q) => q.kind === "yesno" ? el("select", { "aria-label": q.text }, el("option", { value: "はい" }, t("cmp.yes")), el("option", { value: "いいえ" }, t("cmp.no"))) : el("input", { type: "text", value: q.default, "aria-label": q.text }));
+    const answers = e.prompts.map((q) => q.kind === "yesno" ? el("select", { "aria-label": q.text }, el("option", { value: "yes" }, t("cmp.yes")), el("option", { value: "no" }, t("cmp.no"))) : el("input", { type: "text", value: q.default, "aria-label": q.text }));
     form.replaceChildren(...[
       m.entries.length > 1 && el("label.field", el("span", t("cmp.entry")), entry),
       blocked && el(".note.warn", el("b", t("cmp.outside")), el("p", t("cmp.outside_text")), el("ul", e.why.filter((w) => w.kind === "outside" && !w.member).map((w) => el("li", lineLink(m, w.module, w.line, t("cmp.by_line", { module: w.module, line: w.line })), " ", w.what)))),
@@ -244,7 +244,7 @@ function resultView(m, r) {
     for (const d of c.diffs) { const k = d.at && d.at[1] ? d.at.join(":") : ""; by.set(k, [...(by.get(k) || []), d]); }
     const behind = (k) => (r.behind?.[k] || []).map((key) => m.rules.find((x) => x.key === key)).filter(Boolean);
     parts.push(el("section.panel", el(".stack", { style: "gap:12px" }, [...by].sort(([, a], [, b]) => (a[0].at?.[1] || 1e6) - (b[0].at?.[1] || 1e6)).map(([k, list]) => el(".cause", k ? [el("b", lineLink(m, list[0].at[0], list[0].at[1], t("cmp.by_line", { module: list[0].at[0], line: list[0].at[1] }))), el("code", text(...list[0].at)), says(...list[0].at).slice(0, 1).map((x) => el("p.small", x))] : el("b", t("cmp.not_written")),
-      el(".cells", list.slice(0, 12).map((d) => el("span", `${d.sheet} ${d.cell}　`, el("del", d.old || "–"), " → ", el("ins", d.new || "–"))), list.length > 12 && el("span", t("cmp.more_cells", { n: num(list.length - 12) }))),
+      el(".cells", list.slice(0, 12).map((d) => el("span", `${d.sheet} ${d.cell}\u2002`, el("del", d.old || "–"), " → ", el("ins", d.new || "–"))), list.length > 12 && el("span", t("cmp.more_cells", { n: num(list.length - 12) }))),
       behind(k).length > 0 && el(".behind", el("p.small.muted", t("cmp.behind")), el("ul", behind(k).map((x) => el("li", lineLink(m, x.module, x.line, t("cmp.by_line", { module: x.module, line: x.line })), " ", x.text, x.then.length > 0 && ` → ${x.then.join(" / ")}`)))))))));
     parts.push(gridPanel(m, r));
   }
@@ -253,7 +253,7 @@ function resultView(m, r) {
   const messages = (r.messages || []).filter((x) => x.text);
   if (messages.length) parts.push(el("section.panel", el("h2", t("cmp.messages")), messages.slice(0, 8).map((x) => el("p", x.text))));
   if (c?.looks) parts.push(el(".note.small", t("cmp.looks", { n: num(c.looks) })));
-  if (r.status === "ok") parts.push(el(".row", r.old !== "none" && el("a.button", { href: `/api/macros/${m.id}/runs/${r.id}/old.xlsx`, download: "" }, t("cmp.get_old")), el("a.button", { href: `/api/macros/${m.id}/runs/${r.id}/new.xlsx`, download: "" }, t("cmp.get_new")), el("span.small.muted", `${when(r.at)}　${t("cmp.old")}${t("common.colon")}${t(`cmp.old_${r.old}`)}　${t("cmp.new")}${t("common.colon")}${t(`cmp.new_${r.new}`)}　${t("cmp.day")}${t("common.colon")}${day(r.day)}`)));
+  if (r.status === "ok") parts.push(el(".row", r.old !== "none" && el("a.button", { href: `/api/macros/${m.id}/runs/${r.id}/old.xlsx`, download: "" }, t("cmp.get_old")), el("a.button", { href: `/api/macros/${m.id}/runs/${r.id}/new.xlsx`, download: "" }, t("cmp.get_new")), el("span.small.muted", `${when(r.at)}\u2002·\u2002${t("cmp.old")}${t("common.colon")}${t(`cmp.old_${r.old}`)}\u2002·\u2002${t("cmp.new")}${t("common.colon")}${t(`cmp.new_${r.new}`)}\u2002·\u2002${t("cmp.day")}${t("common.colon")}${day(r.day)}`)));
   return el(".stack", { style: "gap:16px" }, parts);
 }
 function gridPanel(m, r) {
