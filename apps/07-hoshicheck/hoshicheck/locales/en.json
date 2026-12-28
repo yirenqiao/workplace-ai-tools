@@ -511,5 +511,6 @@
  "check.ai_nothing": "The AI found nothing about it in the closest passages.",
  "check.ai_off": "Without the AI only what the rules found is shown. {reason}",
  "check.note": "Please note",
- "check.answer_unsure": "Something fits, but it was found in one way only. Read it and decide."
+ "check.answer_unsure": "Something fits, but it was found in one way only. Read it and decide.",
+ "check.worded_note": "In the test about every second suggestion contained a mistake. Compare it with the sentences above before you use it."
 }
