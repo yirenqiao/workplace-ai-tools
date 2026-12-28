@@ -1,0 +1,185 @@
+{
+ "file": "09.xlsx",
+ "lang": "ja",
+ "sheet": "月報",
+ "stories": [
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "売上高（円）",
+   "measure": "入浴客数（人）",
+   "period": "2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "Bathers fell while sales (売上高) rose."
+  },
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": "入浴客数（人）",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "Winter (December to February) is the high season every year and August the low."
+  },
+  {
+   "type": "sudden_change",
+   "subject": null,
+   "other": null,
+   "measure": "売上高（円）",
+   "period": "2024-04",
+   "direction": "up",
+   "importance": 2,
+   "note": "Sales per bather stepped up in April 2024."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "入浴客は令和6年に79,373人で、前年より6,247人少なかった。",
+   "numbers": [
+    {
+     "written": "79,373人",
+     "ok": true
+    },
+    {
+     "written": "6,247人",
+     "ok": true
+    }
+   ],
+   "note": "year sums"
+  },
+  {
+   "text": "令和6年の入浴客数は前年に比べて7.3%増えている。",
+   "numbers": [
+    {
+     "written": "7.3%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '7.3%' is wrong (direction); correct: 7.3% decrease"
+  },
+  {
+   "text": "売上高は令和6年に4,541万円となり、前年を9.0%上回った。",
+   "numbers": [
+    {
+     "written": "4,541万円",
+     "ok": true
+    },
+    {
+     "written": "9.0%",
+     "ok": true
+    }
+   ],
+   "note": "year sums"
+  },
+  {
+   "text": "令和5年の売上高は4,541万円だった。",
+   "numbers": [
+    {
+     "written": "4,541万円",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2024; '4,541万円' is wrong (period); correct: 4,167万円"
+  },
+  {
+   "text": "令和6年の売上高を入浴客数で割ると、平均572円になる。令和5年は417円だった。",
+   "numbers": [
+    {
+     "written": "572円",
+     "ok": true
+    },
+    {
+     "written": "417円",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "yen per customer; '417円' is wrong (value); correct: 487円"
+  },
+  {
+   "text": "令和6年8月の入浴客は5,016人で、同じ年の1月より40.2%少ない。",
+   "numbers": [
+    {
+     "written": "5,016人",
+     "ok": true
+    },
+    {
+     "written": "40.2%",
+     "ok": true
+    }
+   ],
+   "note": "Aug vs Jan 2024"
+  },
+  {
+   "text": "令和6年1月の入浴客は8,349人と、その年で最も多かった。",
+   "numbers": [
+    {
+     "written": "8,349人",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '8,349人' is wrong (value); correct: 8,394人"
+  },
+  {
+   "text": "令和6年の売上高は、月平均で3,784万円だった。",
+   "numbers": [
+    {
+     "written": "3,784万円",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '3,784万円' is wrong (unit); correct: 378万円"
+  },
+  {
+   "text": "令和6年4月の売上高は3,811,259円で、前年4月より15.9%多い。",
+   "numbers": [
+    {
+     "written": "3,811,259円",
+     "ok": true
+    },
+    {
+     "written": "15.9%",
+     "ok": true
+    }
+   ],
+   "note": "same month last year"
+  },
+  {
+   "text": "灯油使用量は令和6年に4.7万Lだった。",
+   "numbers": [
+    {
+     "written": "4.7万L",
+     "ok": true
+    }
+   ],
+   "note": "sum"
+  },
+  {
+   "text": "令和6年12月の灯油使用量は8,163Lである。",
+   "numbers": [
+    {
+     "written": "8,163L",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 入浴客数 (another measure); '8,163L' is wrong (subject); correct: 5,090L"
+  },
+  {
+   "text": "令和5年の入浴客数は、月平均7,135人だった。",
+   "numbers": [
+    {
+     "written": "7,135人",
+     "ok": true
+    }
+   ],
+   "note": "/12"
+  }
+ ]
+}

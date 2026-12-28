@@ -1,0 +1,22 @@
+{
+  "entry": "得意先別集計",
+  "topic": "売上集計（得意先別）",
+  "lines": 54,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [
+    {
+      "kind": "InputBox",
+      "text": "集計する月を入力してください（1～12）",
+      "answer": "11"
+    }
+  ],
+  "features": [
+    "InputBox",
+    "Scripting.Dictionary",
+    "IsDate/IsNumeric",
+    "ClearContents",
+    "Range.Sort descending",
+    "Exit Sub"
+  ]
+}

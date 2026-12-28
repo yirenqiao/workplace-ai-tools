@@ -1,0 +1,189 @@
+{
+ "file": "02.csv",
+ "lang": "ja",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "環境課",
+   "other": null,
+   "measure": "件数",
+   "period": "2024-10",
+   "direction": "up",
+   "importance": 1,
+   "note": "Inquiries to the environment section jumped about 2.5 times in October 2024 and stayed high."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "件数",
+   "period": "2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "Total inquiries are clearly above the same months a year earlier (September 2025 is incomplete)."
+  },
+  {
+   "type": "season",
+   "subject": "市民課",
+   "other": null,
+   "measure": "件数",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "The citizens' section peaks every March and April."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "環境課への問い合わせは2024年10月に262件となった。",
+   "numbers": [
+    {
+     "written": "262件",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is Sep 2024; '262件' is wrong (period); correct: 665件"
+  },
+  {
+   "text": "環境課の件数は、2024年9月の262件から翌10月に2.5倍になった。",
+   "numbers": [
+    {
+     "written": "262件",
+     "ok": true
+    },
+    {
+     "written": "2.5倍",
+     "ok": true
+    }
+   ],
+   "note": "month on month ratio"
+  },
+  {
+   "text": "2024年度に全課で受けた問い合わせは29,657件で、月平均2,471件だった。",
+   "numbers": [
+    {
+     "written": "29,657件",
+     "ok": true
+    },
+    {
+     "written": "2,471件",
+     "ok": true
+    }
+   ],
+   "note": "FY2024 sum and /12"
+  },
+  {
+   "text": "2025年4月から8月までの問い合わせは全課で13,386件と、前年の同じ時期より17.2%多かった。",
+   "numbers": [
+    {
+     "written": "13,386件",
+     "ok": true
+    },
+    {
+     "written": "17.2%",
+     "ok": true
+    }
+   ],
+   "note": "Apr-Aug sums"
+  },
+  {
+   "text": "2025年4月から8月までの環境課の件数は、前年同期に比べて157.7%減少した。",
+   "numbers": [
+    {
+     "written": "157.7%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it rose; '157.7%' is wrong (direction); correct: 157.7% increase"
+  },
+  {
+   "text": "市民課の件数は2025年3月に1,712件と多くなった。",
+   "numbers": [
+    {
+     "written": "1,712件",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '1,712件' is wrong (value); correct: 1,721件"
+  },
+  {
+   "text": "2024年度の件数のうち、市民課が44.0%を占めた。",
+   "numbers": [
+    {
+     "written": "44.0%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "税務課の2024年度の問い合わせは4,890件だった。",
+   "numbers": [
+    {
+     "written": "4,890件",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 子育て支援課; '4,890件' is wrong (subject); correct: 6,217件"
+  },
+  {
+   "text": "2024年度の対応時間は全課の合計で4,063時間、問い合わせの件数で割ると平均8.2分である。",
+   "numbers": [
+    {
+     "written": "4,063時間",
+     "ok": true
+    },
+    {
+     "written": "8.2分",
+     "ok": true
+    }
+   ],
+   "note": "minutes/60; minutes per case"
+  },
+  {
+   "text": "2024年度に電話で受けた件数は14.8万件に上る。",
+   "numbers": [
+    {
+     "written": "14.8万件",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '14.8万件' is wrong (unit); correct: 1.5万件"
+  },
+  {
+   "text": "市民課の2025年4月の件数は1,534件で、5月より569件多い。",
+   "numbers": [
+    {
+     "written": "1,534件",
+     "ok": true
+    },
+    {
+     "written": "569件",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "2025年4月から8月までの全課の件数は前年同期より1,965件増え、環境課の増加はその66%に当たる。",
+   "numbers": [
+    {
+     "written": "1,965件",
+     "ok": true
+    },
+    {
+     "written": "66%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "contribution; '66%' is wrong (value); correct: 104%"
+  }
+ ]
+}

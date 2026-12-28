@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "localmind"
+version = "0.1.0"
+description = "In-house LLM platform: documents stay on the PC, a small model answers by day, a large one reads at night"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "pypdf>=5", "openpyxl>=3.1", "mcp>=2.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+localmind = "localmind.__main__:main"
+
+[tool.setuptools]
+packages = ["localmind"]
+
+[tool.setuptools.package-data]
+localmind = ["sample_data/*", "static/*", "locales/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

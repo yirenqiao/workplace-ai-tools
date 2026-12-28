@@ -1,0 +1,17 @@
+{
+  "entry": "引当実行",
+  "topic": "在庫の引当（先入先出）",
+  "lines": 106,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "module-level variables",
+    "several private Subs",
+    "Worksheet.Sort with SortFields",
+    "FormulaR1C1",
+    "WorksheetFunction.Min",
+    "Offset/Resize",
+    "Select Case with list"
+  ]
+}

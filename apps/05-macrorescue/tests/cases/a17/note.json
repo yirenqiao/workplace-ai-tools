@@ -1,0 +1,19 @@
+{
+  "entry": "シフト集計",
+  "topic": "シフト表",
+  "lines": 113,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "Option Base 1",
+    "constants used in expressions",
+    "Erase",
+    "fixed array",
+    "Subs called without Call",
+    "reads value of a formula just written",
+    "relative formula over a row",
+    "DateSerial",
+    "Select Case on strings"
+  ]
+}

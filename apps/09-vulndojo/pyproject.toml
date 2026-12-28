@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulndojo"
+version = "0.1.0"
+description = "A practice ground for finding weak points: a small shop with holes that only this program can reach, the watch that should notice the attack, the repair, and a report in Japanese"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "mcp>=2.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+vulndojo = "vulndojo.__main__:main"
+
+[tool.setuptools]
+packages = ["vulndojo"]
+
+[tool.setuptools.package-data]
+vulndojo = ["static/*", "locales/*.json", "sample_data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

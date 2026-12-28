@@ -1,0 +1,1072 @@
+{
+ "1-2-1-1①": {
+  "product": "security",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "統括する役員と担当部署を決める",
+   "zh": "确定主管高管和负责部门",
+   "en": "Name the officer and the department in charge"
+  }
+ },
+ "1-2-1-1②": {
+  "product": "security",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "役員と担当部署の役割を決める",
+   "zh": "确定高管和部门的职责",
+   "en": "Define what the officer and the department do"
+  }
+ },
+ "1-2-1-2①": {
+  "product": "contacts",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "ふだんの連絡先一覧を作る",
+   "zh": "制作日常联系人清单",
+   "en": "Keep a contact list for everyday work"
+  }
+ },
+ "1-2-1-3①": {
+  "product": "review",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "体制と連絡先を年1回見直す",
+   "zh": "每年检查一次体制和联系人",
+   "en": "Review the organisation and the contacts every year"
+  }
+ },
+ "1-2-3-1①": {
+  "product": "staff",
+  "kind": "rule",
+  "hours": 2,
+  "title": {
+   "ja": "守秘義務のルールを決める（全員が対象）",
+   "zh": "制定保密规则（适用于所有人）",
+   "en": "Write a rule of confidentiality that covers everybody"
+  }
+ },
+ "1-2-3-2①": {
+  "product": "staff",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "入社・受入れのときに守秘義務を説明する",
+   "zh": "入职或接收时说明保密义务",
+   "en": "Explain confidentiality when people join"
+  }
+ },
+ "1-3-1-1①": {
+  "product": "policy",
+  "kind": "rule",
+  "hours": 2,
+  "title": {
+   "ja": "セキュリティ対応方針を決める",
+   "zh": "制定安全方针",
+   "en": "Write a security policy"
+  }
+ },
+ "1-3-1-2①": {
+  "product": "announce",
+  "kind": "notice",
+  "hours": 1,
+  "title": {
+   "ja": "方針をいつでも見られるようにする",
+   "zh": "让大家随时能看到方针",
+   "en": "Keep the policy where everybody can see it"
+  }
+ },
+ "1-3-1-3①": {
+  "product": "announce",
+  "kind": "notice",
+  "hours": 1,
+  "title": {
+   "ja": "方針を改正したら知らせる",
+   "zh": "方针修改后通知大家",
+   "en": "Tell everybody when the policy changes"
+  }
+ },
+ "2-1-1-1①": {
+  "product": "services",
+  "kind": "list",
+  "hours": 2,
+  "title": {
+   "ja": "つながっている社外のシステムを一覧にする",
+   "zh": "列出已连接的外部系统",
+   "en": "List the outside systems you are connected to"
+  }
+ },
+ "2-1-1-1②": {
+  "product": "services",
+  "kind": "list",
+  "hours": 2,
+  "title": {
+   "ja": "一覧を実際に埋める",
+   "zh": "实际填好清单",
+   "en": "Fill the list in"
+  }
+ },
+ "2-1-1-2①": {
+  "product": "review",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "社外システムの一覧を年1回見直す",
+   "zh": "每年检查一次外部系统清单",
+   "en": "Review the list of outside systems every year"
+  }
+ },
+ "2-1-2-1①": {
+  "product": "contract",
+  "kind": "rule",
+  "hours": 3,
+  "title": {
+   "ja": "機密情報の扱いを取引先と取り決める",
+   "zh": "与客户约定机密信息的处理方式",
+   "en": "Agree with partners how confidential information is handled"
+  }
+ },
+ "2-1-4-1①": {
+  "product": "contract",
+  "kind": "rule",
+  "hours": 2,
+  "title": {
+   "ja": "事故のときの役割を取引先と取り決める",
+   "zh": "与客户约定事故时的分工",
+   "en": "Agree with partners who does what in an incident"
+  }
+ },
+ "3-1-1-1①": {
+  "product": "assets",
+  "kind": "list",
+  "hours": 3,
+  "title": {
+   "ja": "パソコンの台帳を用意する",
+   "zh": "建立电脑台账",
+   "en": "Set up a list of PCs"
+  }
+ },
+ "3-1-1-1②": {
+  "product": "assets",
+  "kind": "list",
+  "hours": 2,
+  "title": {
+   "ja": "パソコンの製造元・OS・台数を把握する",
+   "zh": "掌握电脑的厂商、系统和台数",
+   "en": "Know maker, OS and number of the PCs"
+  }
+ },
+ "3-1-1-2①": {
+  "product": "assets",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "サーバの台帳を用意する",
+   "zh": "建立服务器台账",
+   "en": "Set up a list of servers"
+  }
+ },
+ "3-1-1-2②": {
+  "product": "assets",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "サーバの製造元・OS・台数を把握する",
+   "zh": "掌握服务器的厂商、系统和台数",
+   "en": "Know maker, OS and number of the servers"
+  }
+ },
+ "3-1-1-3①": {
+  "product": "device_rule",
+  "kind": "rule",
+  "hours": 2,
+  "title": {
+   "ja": "情報機器とソフトの管理ルールを決める",
+   "zh": "制定设备和软件的管理规则",
+   "en": "Write rules for devices and software"
+  }
+ },
+ "3-1-1-3②": {
+  "product": "device_rule",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "導入・設置・接続・パッチのルールを入れる",
+   "zh": "写入引进、安放、联网、补丁的规则",
+   "en": "Cover acquiring, placing, connecting and patching"
+  }
+ },
+ "3-1-1-4①": {
+  "product": "review",
+  "kind": "record",
+  "hours": 3,
+  "title": {
+   "ja": "機器のルールが守られているか年1回点検する",
+   "zh": "每年检查一次设备规则的遵守情况",
+   "en": "Check every year that the device rules are followed"
+  }
+ },
+ "3-1-2-1①": {
+  "product": "network",
+  "kind": "list",
+  "hours": 2,
+  "title": {
+   "ja": "ネットワークの一覧か図を用意する",
+   "zh": "准备网络清单或网络图",
+   "en": "Have a list or a map of the networks"
+  }
+ },
+ "3-1-2-1②": {
+  "product": "network",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "所在地と用途を書く",
+   "zh": "写明所在地和用途",
+   "en": "Write down place and purpose"
+  }
+ },
+ "3-1-2-2①": {
+  "product": "network",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "ネットワーク機器の一覧を用意する",
+   "zh": "准备网络设备清单",
+   "en": "Have a list of network devices"
+  }
+ },
+ "3-1-2-2②": {
+  "product": "network",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "製造元・モデル・保守事業者を書く",
+   "zh": "写明厂商、型号和维保公司",
+   "en": "Write down maker, model and who maintains it"
+  }
+ },
+ "3-1-3-1①": {
+  "product": "services",
+  "kind": "rule",
+  "hours": 2,
+  "title": {
+   "ja": "外部サービスを使うときの条件を決める",
+   "zh": "规定使用外部服务的条件",
+   "en": "Set the conditions for using outside services"
+  }
+ },
+ "3-1-3-1②": {
+  "product": "services",
+  "kind": "record",
+  "hours": 2,
+  "title": {
+   "ja": "使う前に条件を満たすか確認する",
+   "zh": "使用前确认是否满足条件",
+   "en": "Check the conditions before using a service"
+  }
+ },
+ "3-1-3-2①": {
+  "product": "services",
+  "kind": "record",
+  "hours": 2,
+  "title": {
+   "ja": "提供事業者と機密情報の扱いを合意・確認する",
+   "zh": "与服务商约定或确认机密信息的处理",
+   "en": "Agree on or check how the provider handles confidential information"
+  }
+ },
+ "3-1-4-1①": {
+  "product": "info_rule",
+  "kind": "rule",
+  "hours": 2,
+  "title": {
+   "ja": "情報の管理ルールを決める",
+   "zh": "制定信息管理规则",
+   "en": "Write rules for handling information"
+  }
+ },
+ "3-1-4-1②": {
+  "product": "info_rule",
+  "kind": "rule",
+  "hours": 2,
+  "title": {
+   "ja": "特定・区分と表示・取扱い・エリアを入れる",
+   "zh": "写入识别、分级与标识、处理、区域",
+   "en": "Cover identifying, classifying and marking, handling, and areas"
+  }
+ },
+ "3-1-4-2①": {
+  "product": "review",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "情報の管理ルールを年1回見直す",
+   "zh": "每年检查一次信息管理规则",
+   "en": "Review the information rules every year"
+  }
+ },
+ "3-1-4-3①": {
+  "product": "info_list",
+  "kind": "list",
+  "hours": 4,
+  "title": {
+   "ja": "重要な機密情報の台帳を作る",
+   "zh": "建立重要机密信息台账",
+   "en": "Keep a list of the important confidential information"
+  }
+ },
+ "4-1-1-1①": {
+  "product": "account",
+  "kind": "rule",
+  "hours": 2,
+  "title": {
+   "ja": "ユーザIDの付与・変更・削除を申請・承認制にする",
+   "zh": "用户ID的发放、变更、删除采用申请审批制",
+   "en": "Request and approve every user ID"
+  }
+ },
+ "4-1-1-2①": {
+  "product": "account",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "ユーザIDの共有を禁じるか、使った人が分かるようにする",
+   "zh": "禁止共用用户ID，或能查明使用者",
+   "en": "Do not share user IDs, or know who used them"
+  }
+ },
+ "4-1-1-3①": {
+  "product": "account",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "使わなくなったIDを速やかに消す手続を決める",
+   "zh": "规定及时删除不用的ID",
+   "en": "Remove unused IDs without delay"
+  }
+ },
+ "4-1-1-4①": {
+  "product": "account",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "不要になった権限を速やかに外す手続を決める",
+   "zh": "规定及时取消不需要的权限",
+   "en": "Take away rights that are no longer needed"
+  }
+ },
+ "4-1-2-1①": {
+  "product": "assets",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "サーバとネットワーク機器の管理者・責任者を決める",
+   "zh": "确定服务器和网络设备的管理员和负责人",
+   "en": "Name an administrator and an owner for every server and network device"
+  }
+ },
+ "4-1-2-2①": {
+  "product": "admin",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "管理者を限定し、管理者IDを共有しない",
+   "zh": "限定管理员，不共用管理员ID",
+   "en": "Limit the administrators and do not share their IDs"
+  }
+ },
+ "4-1-2-3①": {
+  "product": "admin",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "管理者IDの権限を必要最低限にする",
+   "zh": "管理员ID只给最低限度的权限",
+   "en": "Give each administrator ID only what it needs"
+  }
+ },
+ "4-1-2-4①": {
+  "product": "admin",
+  "kind": "setting",
+  "hours": 2,
+  "title": {
+   "ja": "開発の管理者権限で本番を操作できないようにする",
+   "zh": "开发环境的管理员权限不能操作正式环境",
+   "en": "Keep developer rights out of the live systems"
+  }
+ },
+ "4-1-2-5①": {
+  "product": "admin",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "だれが管理者IDを持つか分かるようにする",
+   "zh": "能查明谁持有管理员ID",
+   "en": "Know who holds administrator IDs"
+  }
+ },
+ "4-1-2-6①": {
+  "product": "admin",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "不要な管理者IDを速やかに消す",
+   "zh": "及时删除不需要的管理员ID",
+   "en": "Remove administrator IDs that are not needed"
+  }
+ },
+ "4-1-2-7①": {
+  "product": "admin",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "管理者IDも申請・承認制にする",
+   "zh": "管理员ID也采用申请审批制",
+   "en": "Request and approve administrator IDs too"
+  }
+ },
+ "4-1-2-8①": {
+  "product": "admin",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "管理者IDを付与できる人を限定する",
+   "zh": "限定可以发放管理员ID的人",
+   "en": "Limit who may give out administrator IDs"
+  }
+ },
+ "4-1-2-8②": {
+  "product": "admin",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "サーバと機器の設定を変えられる人を限定する",
+   "zh": "限定可以更改服务器和设备设置的人",
+   "en": "Limit who may change servers and network devices"
+  }
+ },
+ "4-1-3-1①": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "使う前に必ず本人を認証する",
+   "zh": "使用前必须验证本人",
+   "en": "Authenticate everybody before access"
+  }
+ },
+ "4-1-3-2①": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 3,
+  "title": {
+   "ja": "重要な情報を扱うクラウドを多要素認証にする",
+   "zh": "处理重要信息的云服务启用多因素认证",
+   "en": "Use a second factor for clouds with important information"
+  }
+ },
+ "4-1-3-3①": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "異なる2種類以上の要素を使う",
+   "zh": "使用两种以上不同的认证要素",
+   "en": "Use two different kinds of factors"
+  }
+ },
+ "4-1-3-4①": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "多要素認証のパスワードを8文字以上にする",
+   "zh": "多因素认证的密码8位以上",
+   "en": "At least 8 characters with a second factor"
+  }
+ },
+ "4-1-4-1①": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 2,
+  "title": {
+   "ja": "ログオンの失敗が続いたらロックする",
+   "zh": "连续登录失败时锁定",
+   "en": "Lock after repeated failures"
+  }
+ },
+ "4-1-4-2①": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "端末のパスワードかPINを6文字以上にする",
+   "zh": "终端密码或PIN6位以上",
+   "en": "At least 6 characters to unlock a device"
+  }
+ },
+ "4-1-5-1①": {
+  "product": "password",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "初期パスワードを変える決まりを作る",
+   "zh": "规定必须更改初始密码",
+   "en": "Require changing default passwords"
+  }
+ },
+ "4-1-5-2①": {
+  "product": "password",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "推測されやすい言葉を禁じる",
+   "zh": "禁止使用容易猜到的词",
+   "en": "Forbid words that are easy to guess"
+  }
+ },
+ "4-1-5-3①": {
+  "product": "password",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "パスワードの長さと守り方を決める",
+   "zh": "规定密码长度和保护方式",
+   "en": "Set the length of passwords and how they are protected"
+  }
+ },
+ "4-1-5-3②": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "決めた長さと守り方を実際に設定する",
+   "zh": "实际设置规定的长度和保护方式",
+   "en": "Really set that length and protection"
+  }
+ },
+ "4-1-5-4①": {
+  "product": "password",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "パスワードの使い回しを禁じる",
+   "zh": "禁止重复使用密码",
+   "en": "Forbid reusing passwords"
+  }
+ },
+ "4-1-5-5①": {
+  "product": "announce",
+  "kind": "notice",
+  "hours": 1,
+  "title": {
+   "ja": "パスワードの決め方を全員に知らせる",
+   "zh": "向所有人告知密码设置规则",
+   "en": "Tell everybody the password rules"
+  }
+ },
+ "4-1-6-1①": {
+  "product": "password",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "パスワードの安全な保管方法を決める",
+   "zh": "规定密码的安全保管方法",
+   "en": "Say how passwords are kept safe"
+  }
+ },
+ "4-1-6-2①": {
+  "product": "password",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "漏えいを疑うのはどんなときかを決める",
+   "zh": "规定什么情况算疑似泄露",
+   "en": "Say when a password counts as leaked"
+  }
+ },
+ "4-1-6-2②": {
+  "product": "password",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "漏えいのとき、すぐ変更する手順を決める",
+   "zh": "规定泄露时立即更改的步骤",
+   "en": "Say how it is changed at once"
+  }
+ },
+ "4-1-6-3①": {
+  "product": "announce",
+  "kind": "notice",
+  "hours": 1,
+  "title": {
+   "ja": "パスワードの保管と漏えい時のルールを知らせる",
+   "zh": "告知密码保管和泄露时的规则",
+   "en": "Tell everybody how to keep passwords and what to do after a leak"
+  }
+ },
+ "4-1-7-1①": {
+  "product": "access",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "システムと部屋のアクセス権のルールを決める",
+   "zh": "制定系统和房间的访问权限规则",
+   "en": "Write rules for access to systems and rooms"
+  }
+ },
+ "4-1-7-1②": {
+  "product": "access",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "申請承認・必要範囲・棚卸・台帳を入れる",
+   "zh": "写入申请审批、必要范围、盘点、台账",
+   "en": "Cover approval, need, reviews and records"
+  }
+ },
+ "4-2-2-1①": {
+  "product": "training",
+  "kind": "record",
+  "hours": 3,
+  "title": {
+   "ja": "事故対応の教育資料を、受入れ時と毎年配る",
+   "zh": "接收时和每年发放事故应对教材",
+   "en": "Hand out incident training material to newcomers and every year"
+  }
+ },
+ "4-2-2-1②": {
+  "product": "training",
+  "kind": "record",
+  "hours": 3,
+  "title": {
+   "ja": "eラーニングか集合教育を年1回以上行う",
+   "zh": "每年至少一次在线或集中培训",
+   "en": "Hold e-learning or a class every year"
+  }
+ },
+ "4-2-2-2①": {
+  "product": "training",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "内容・方法・時期・受講状況を記録する",
+   "zh": "记录内容、方法、时间和参加情况",
+   "en": "Record content, method, date and who took part"
+  }
+ },
+ "4-2-2-2②": {
+  "product": "training",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "教育の記録を保管する",
+   "zh": "保存培训记录",
+   "en": "Keep the training records"
+  }
+ },
+ "4-2-2-3①": {
+  "product": "review",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "教育の内容を年1回見直す",
+   "zh": "每年检查一次培训内容",
+   "en": "Review the training every year"
+  }
+ },
+ "4-3-4-1①": {
+  "product": "backup",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "バックアップの対象・頻度・保管期間を決める",
+   "zh": "规定备份的对象、频率和保存期",
+   "en": "Set what is backed up, how often and for how long"
+  }
+ },
+ "4-3-4-1②": {
+  "product": "backup",
+  "kind": "record",
+  "hours": 2,
+  "title": {
+   "ja": "決めたとおりにバックアップする",
+   "zh": "按规定备份",
+   "en": "Make backups as decided"
+  }
+ },
+ "4-3-4-2①": {
+  "product": "backup",
+  "kind": "setting",
+  "hours": 3,
+  "title": {
+   "ja": "重要な情報を離れた場所にも保管する",
+   "zh": "重要信息在异地也保存一份",
+   "en": "Keep a copy of important data elsewhere"
+  }
+ },
+ "4-3-4-3①": {
+  "product": "backup",
+  "kind": "rule",
+  "hours": 3,
+  "title": {
+   "ja": "戻し方の手順書を対象ごとに作る",
+   "zh": "为每个对象编写恢复步骤",
+   "en": "Write how to restore, for each backup"
+  }
+ },
+ "4-4-1-1①": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 3,
+  "title": {
+   "ja": "許可していないソフトを入れられないようにする",
+   "zh": "无法安装未经许可的软件",
+   "en": "Keep software out that is not allowed"
+  }
+ },
+ "4-4-1-2①": {
+  "product": "settings",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "USBメモリなどの自動実行を止める",
+   "zh": "关闭U盘等的自动运行",
+   "en": "Switch off autorun for USB sticks"
+  }
+ },
+ "4-4-1-3①": {
+  "product": "admin",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "サーバと機器の設定変更を申請・承認制にする",
+   "zh": "服务器和设备的设置变更采用申请审批制",
+   "en": "Request and approve changes of servers and network devices"
+  }
+ },
+ "4-4-4-1①": {
+  "product": "patch",
+  "kind": "setting",
+  "hours": 8,
+  "title": {
+   "ja": "サポート切れをなくし、自動更新を入れる",
+   "zh": "消除过期系统，启用自动更新",
+   "en": "No system past its support, automatic updates on"
+  }
+ },
+ "4-4-4-2①": {
+  "product": "assets",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "更新が必要な機器とソフトを把握する",
+   "zh": "掌握需要更新的设备和软件",
+   "en": "Know which devices and software need updates"
+  }
+ },
+ "4-4-4-2②": {
+  "product": "patch",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "脆弱性の情報を集める",
+   "zh": "收集漏洞信息",
+   "en": "Follow the news about weaknesses"
+  }
+ },
+ "4-4-4-2③": {
+  "product": "patch",
+  "kind": "record",
+  "hours": 2,
+  "title": {
+   "ja": "重大な更新を14日以内に当てる",
+   "zh": "14天内安装重大更新",
+   "en": "Install critical updates within 14 days"
+  }
+ },
+ "4-4-4-2④": {
+  "product": "patch",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "14日で当てられないときの計画と対策を決める",
+   "zh": "无法在14天内安装时制定计划和对策",
+   "en": "Have a plan for what cannot be updated in 14 days"
+  }
+ },
+ "4-4-5-1①": {
+  "product": "malware",
+  "kind": "setting",
+  "hours": 2,
+  "title": {
+   "ja": "全てのパソコンとサーバに対策ソフトを入れる",
+   "zh": "所有电脑和服务器安装防护软件",
+   "en": "Protection against malware on every PC and server"
+  }
+ },
+ "4-4-5-2①": {
+  "product": "malware",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "スキャンの範囲と頻度を決める",
+   "zh": "规定扫描范围和频率",
+   "en": "Set what is scanned and how often"
+  }
+ },
+ "4-4-5-2②": {
+  "product": "malware",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "決めたとおりにスキャンする",
+   "zh": "按规定扫描",
+   "en": "Scan as decided"
+  }
+ },
+ "4-4-5-3①": {
+  "product": "malware",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "定義ファイルを最新に保つ",
+   "zh": "保持病毒库最新",
+   "en": "Keep the signatures up to date"
+  }
+ },
+ "4-5-1-1①": {
+  "product": "firewall",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "ルータなどの初期パスワードを変える",
+   "zh": "更改路由器等的初始密码",
+   "en": "Change the default passwords of firewalls and routers"
+  }
+ },
+ "4-5-1-2①": {
+  "product": "firewall",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "機器のパスワードを変える手順を決める",
+   "zh": "规定更改设备密码的步骤",
+   "en": "Write how these passwords are changed"
+  }
+ },
+ "4-5-1-3①": {
+  "product": "firewall",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "機器のパスワードも決まりどおりの強さにする",
+   "zh": "设备密码也符合规定强度",
+   "en": "Make these passwords as strong as the rule says"
+  }
+ },
+ "4-5-1-4①": {
+  "product": "firewall",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "許可していない外からの通信を遮断する",
+   "zh": "阻断未经许可的外来通信",
+   "en": "Block connections from outside that are not allowed"
+  }
+ },
+ "4-5-1-5①": {
+  "product": "firewall",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "外からの通信のルールを書き残す",
+   "zh": "写下外来通信的规则",
+   "en": "Write down the rules for connections from outside"
+  }
+ },
+ "4-5-1-6①": {
+  "product": "firewall",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "不要になったルールを消す",
+   "zh": "删除不需要的规则",
+   "en": "Remove rules that are no longer needed"
+  }
+ },
+ "4-5-1-7①": {
+  "product": "firewall",
+  "kind": "setting",
+  "hours": 1,
+  "title": {
+   "ja": "外から設定を変えるときの守りを固める",
+   "zh": "加强从外部更改设置时的保护",
+   "en": "Protect changes that are made over the internet"
+  }
+ },
+ "5-1-1-1①": {
+  "product": "monitor",
+  "kind": "setting",
+  "hours": 8,
+  "title": {
+   "ja": "不正な通信を検知して止める仕組みを入れる",
+   "zh": "引进检测并阻断非法通信的机制",
+   "en": "Detect and stop malicious connections"
+  }
+ },
+ "5-1-1-2①": {
+  "product": "monitor",
+  "kind": "record",
+  "hours": 2,
+  "title": {
+   "ja": "ログとアラートを見て分析する",
+   "zh": "查看并分析日志和警报",
+   "en": "Look through logs and alerts"
+  }
+ },
+ "5-1-1-2②": {
+  "product": "incident",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "何をインシデントとするかの基準を決める",
+   "zh": "规定什么算安全事件",
+   "en": "Say what counts as an incident"
+  }
+ },
+ "5-1-1-2③": {
+  "product": "incident",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "不審なことが基準に当たるか判断する",
+   "zh": "判断可疑情况是否符合标准",
+   "en": "Judge suspicious events by that line"
+  }
+ },
+ "5-1-1-3①": {
+  "product": "monitor",
+  "kind": "setting",
+  "hours": 2,
+  "title": {
+   "ja": "異常をすぐ通知し、速報を出す仕組みを入れる",
+   "zh": "引进立即通知异常并出速报的机制",
+   "en": "Be alerted at once, with a first report"
+  }
+ },
+ "6-1-1-1①": {
+  "product": "incident",
+  "kind": "rule",
+  "hours": 4,
+  "title": {
+   "ja": "インシデント対応手順を作る",
+   "zh": "编写安全事件应对步骤",
+   "en": "Write an incident procedure"
+  }
+ },
+ "6-1-1-1②": {
+  "product": "incident",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "発見報告から最終報告まで5つを入れる",
+   "zh": "写入从发现到最终报告的五个阶段",
+   "en": "Cover all five steps from first report to final report"
+  }
+ },
+ "6-1-1-2①": {
+  "product": "incident",
+  "kind": "list",
+  "hours": 1,
+  "title": {
+   "ja": "社内外と関係当局の連絡先を決める",
+   "zh": "确定公司内外和主管机关的联系方式",
+   "en": "List contacts inside, outside and at the authorities"
+  }
+ },
+ "6-1-1-2②": {
+  "product": "incident",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "報告と情報共有のルートを決める",
+   "zh": "规定报告和信息共享的路线",
+   "en": "Set the route for reports"
+  }
+ },
+ "6-1-1-3①": {
+  "product": "incident",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "事故のときの役員と担当部署の役割を決める",
+   "zh": "规定事故时高管和部门的职责",
+   "en": "Define roles for the time of an incident"
+  }
+ },
+ "6-1-1-4①": {
+  "product": "review",
+  "kind": "record",
+  "hours": 1,
+  "title": {
+   "ja": "事故のときの体制を年1回見直す",
+   "zh": "每年检查一次事故时的体制",
+   "en": "Review the incident organisation every year"
+  }
+ },
+ "6-1-1-5①": {
+  "product": "incident",
+  "kind": "rule",
+  "hours": 1,
+  "title": {
+   "ja": "報告フォーマットを用意する",
+   "zh": "准备报告格式",
+   "en": "Have a form for incident reports"
+  }
+ },
+ "6-1-1-6①": {
+  "product": "announce",
+  "kind": "notice",
+  "hours": 1,
+  "title": {
+   "ja": "事故の事例と対策を年1回以上知らせる",
+   "zh": "每年至少一次分享事故案例和对策",
+   "en": "Share cases and what to do, at least once a year"
+  }
+ },
+ "6-1-1-6②": {
+  "product": "announce",
+  "kind": "notice",
+  "hours": 1,
+  "title": {
+   "ja": "重大な事故が起きたときも知らせる",
+   "zh": "发生重大事故时也要分享",
+   "en": "Share serious cases when they happen"
+  }
+ },
+ "7-1-1-1①": {
+  "product": "bcp",
+  "kind": "rule",
+  "hours": 3,
+  "title": {
+   "ja": "サイバー攻撃を想定した復旧の目標を決める",
+   "zh": "制定应对网络攻击的恢复目标",
+   "en": "Set recovery targets for a cyber attack"
+  }
+ },
+ "7-1-1-1②": {
+  "product": "bcp",
+  "kind": "rule",
+  "hours": 3,
+  "title": {
+   "ja": "目標までに業務を戻す手段を用意する",
+   "zh": "准备在目标时间内恢复业务的手段",
+   "en": "Prepare the means to get back to work in time"
+  }
+ }
+}

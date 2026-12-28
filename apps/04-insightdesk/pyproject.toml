@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insightdesk"
+version = "0.1.0"
+description = "Ask your spreadsheets in plain words: the program builds and explains the SQL, calculates twice and drafts the monthly report"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "pypdf>=5", "openpyxl>=3.1", "mcp>=2.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+insightdesk = "insightdesk.__main__:main"
+
+[tool.setuptools]
+packages = ["insightdesk"]
+
+[tool.setuptools.package-data]
+insightdesk = ["static/*", "locales/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

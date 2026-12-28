@@ -1,0 +1,10 @@
+[
+ {"id":"s1","tail":0.2,"say":"システムが止まった。最初に気づいたのは、お客様でした。","ja":"システムが止まった。\n最初に気づいたのは、お客様でした。","zh":"系统停了。\n最先发现的，却是客户。","en":"The system stopped.\nThe first to notice were the customers."},
+ {"id":"s2","say":"そこで作ったのが、パルスウォッチ、エーアイです。","ja":"そこで作ったのが、PulseWatch AI です。","zh":"所以做了 PulseWatch AI。","en":"That is why I made PulseWatch AI."},
+ {"id":"s3","tail":2.1,"say":"見本の店を、本当に止めてみます。すぐに気づき、止まる前に何が変わったかを、示します。","ja":"見本の店を、本当に止めてみます。\nすぐに気づき、止まる前に何が変わったかを示します。","zh":"真的让样例商店停下来。\n马上就会发现，并显示停止之前发生了什么变化。","en":"Let us really stop the sample shop. It is noticed at once,\ntogether with what changed right before."},
+ {"id":"s4","tail":0.3,"say":"最後の変化が原因とは、限りません。エラーと合う変化を、根拠と一緒に、推測として並べます。","ja":"最後の変化が原因とは、限りません。\nエラーと合う変化を、根拠と一緒に、推測として並べます。","zh":"选出的不一定是最后一个变化。\n而是把与错误和症状吻合的变化，连同依据作为推测列出。","en":"It does not simply pick the last change. Changes that fit the error\ncome first, as a guess with its reasons."},
+ {"id":"s5","tail":0.5,"say":"前に似た障害を、どう直したかも出ます。報告書の下書きも、できています。","ja":"前に似た障害を、どう直したかも出ます。\n報告書の下書きも、できています。","zh":"还会显示以前类似的故障是怎么修好的。\n报告的草稿也已经写好。","en":"It shows how a similar outage was fixed before.\nThe report is already drafted, too."},
+ {"id":"s6","tail":0.2,"say":"障害一件で、百十分。仮定からの試算です。","ja":"障害1件で、110分。\n仮定からの試算です。","zh":"每次故障约110分钟。\n这是根据假设计算的估算。","en":"110 minutes per outage.\nAn estimate, calculated from assumptions."},
+ {"id":"s7","tail":0.5,"say":"記録は社外に出しません。分からないときは、分からないと答えます。","ja":"記録は、社外に出しません。\n分からないときは、分からないと答えます。","zh":"记录不会离开公司。\n找不到原因时，就如实回答没有找到。","en":"Records never leave the office.\nAnd when it does not know, it says so."},
+ {"id":"s8","tail":0.9,"say":"パルスウォッチ、エーアイ。コードは、ギットハブに。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"PulseWatch AI。コードは GitHub に。","zh":"PulseWatch AI。代码在 GitHub 上。","en":"PulseWatch AI. The code is on GitHub."}
+]

@@ -1,0 +1,20 @@
+{
+ "ja": {"p1": "システムが<br>止まった", "p2": "気づいたのは、お客様が先。", "q1": "サイトが開かないんですが", "q2": "注文できません", "q3": "いつ直りますか？", "q4": "何か変えましたか？", "q5": "担当者：いま知りました…", "tag": "止まる前に、何が変わったかを見つける",
+  "h3": "止まったら、先に知らせる", "h4": "止まる前の変化を、さかのぼる", "h5": "前の対応と、報告書の下書き", "fict": "画面の会社・障害は架空です",
+  "n0": "待ち時間は早送り", "n1": "ディスクが100%に。エラーの文字と合う", "n2": "あとから出した新しい版は、4番目", "n3": "26日前の、似た障害と直し方", "n4": "原因は「推測」と書き、根拠を並べる",
+  "h6": "どれだけ減るか", "est": "試算", "f1": "30分", "f1n": "変化をさかのぼる（仮定）", "f2": "60＋20分", "f2n": "報告書とお知らせを書く（仮定）", "fs": "110分", "fsn": "時給2,500円なら4,583円", "f5": "分数と時給は、会社に合わせて変えられます。人が確かめる時間は、別にかかります。",
+  "c1": "社内だけで動く", "c1n": "AIは別の見方。なくても使える", "c2": "3つの言語", "c2n": "言語ファイルを足せば、ほかの言語も", "c3": "無理に選ばない", "c3n": "なければ「見つかりませんでした」",
+  "by": "推測は間違えることがあります。確かめるのは人です。<br>個人開発（生成AIを使用）　音声 VOICEVOX:九州そら"},
+ "zh": {"p1": "系统<br>停了", "p2": "先发现的，却是客户。", "q1": "网站打不开", "q2": "没法下单", "q3": "什么时候能修好？", "q4": "你们改了什么吗？", "q5": "负责人：我现在才知道…", "tag": "找出停止之前发生了什么变化",
+  "h3": "一停止就先提醒", "h4": "回溯停止之前的变化", "h5": "上次的处理和报告草稿", "fict": "画面中的公司和故障均为虚构",
+  "n0": "等待时间已快进", "n1": "磁盘达到100%，与错误文字吻合", "n2": "之后发布的新版本排第4", "n3": "26天前的类似故障和修复方法", "n4": "原因写明是“推测”并列出依据",
+  "h6": "能省多少", "est": "估算", "f1": "30分", "f1n": "回溯变化（假设）", "f2": "60＋20分", "f2n": "写报告和通知（假设）", "fs": "110分", "fsn": "时薪2,500日元时为4,583日元", "f5": "分钟数和时薪可按公司情况修改。由人确认所需的时间另计。",
+  "c1": "只在公司内运行", "c1n": "AI 是另一种看法，没有也能用", "c2": "三种语言", "c2n": "增加语言文件即可支持更多语言", "c3": "不勉强下结论", "c3n": "没有就回答“没有找到”",
+  "by": "推测可能出错，最终由人核实。<br>个人开发（使用生成式 AI）　语音 VOICEVOX:九州そら"},
+ "en": {"p1": "The system<br>stopped", "p2": "Customers noticed first.", "q1": "Your site does not open", "q2": "I cannot order", "q3": "When will it be back?", "q4": "Did you change anything?", "q5": "IT: I only just heard…", "tag": "Finds what changed before it stopped",
+  "h3": "You are told first", "h4": "Going back through the changes", "h5": "What helped last time, and the report", "fict": "Company and outages are fictional",
+  "n0": "Waiting time is sped up", "n1": "Disk at 100%: fits the error text", "n2": "The later release is only number 4", "n3": "A similar outage 26 days ago, and its fix", "n4": "The cause is called a guess, with reasons",
+  "h6": "How much it saves", "est": "Estimate", "f1": "30 min", "f1n": "going through changes (assumed)", "f2": "60+20 min", "f2n": "report and notice (assumed)", "fs": "110 min", "fsn": "¥4,583 at ¥2,500/h", "f5": "All assumptions can be set for your company. Checking takes time of its own.",
+  "c1": "Runs in-house", "c1n": "AI is a second opinion, not a must", "c2": "Three languages", "c2n": "One file adds another language", "c3": "No forced answers", "c3n": "If nothing fits, it says so",
+  "by": "Guesses can be wrong. A person has to check.<br>A personal project made with generative AI.　Voice: VOICEVOX:九州そら"}
+}

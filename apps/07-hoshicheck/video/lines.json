@@ -1,0 +1,10 @@
+[
+ {"id":"s1","tail":0.42,"say":"取引先に、ホシを取ってと言われた。何から始めればいい。","ja":"取引先に「★を取って」と言われた。\n何から始めればいい？","zh":"客户说：“请取得★。”\n却不知道该从哪里开始。","en":"A client says: “Please get the star.”\nWhere do you even begin?"},
+ {"id":"s2","say":"そこで作ったのが、ホシチェックです。","ja":"そこで作ったのが、HoshiCheck です。","zh":"所以做了 HoshiCheck。","en":"That is why I made HoshiCheck."},
+ {"id":"s3","tail":0.42,"say":"会社の規程や記録から、百七項目の根拠を探し、足りないところを文で示します。","ja":"会社の規程や記録から、107項目の根拠を探し、\n足りないところを文で示します。","zh":"从公司的规程和记录中，为107个项目查找依据，\n并用文字指出不足之处。","en":"It looks for evidence on 107 checks in your own rules\nand records, and says what is missing."},
+ {"id":"s4","tail":0.42,"say":"専門家が見る観点で、食い違いも先に見つけます。規程は八文字、実際の設定は六文字でした。","ja":"専門家が見る観点で、食い違いも先に見つけます。\n規程は8文字、実際の設定は6文字でした。","zh":"按专家的视角，提前找出矛盾。\n规程写着8个字符，实际设置却是6个。","en":"It finds contradictions first, as the expert would:\nthe rule says 8 characters, the PC is set to 6."},
+ {"id":"s5","tail":0.42,"say":"足りないものは、順番のついた計画に。最後は、公式のシートに書き込みます。決めるのは人です。","ja":"足りないものは、順番のついた計画に。最後は、\n公式のシートに書き込みます。決めるのは人です。","zh":"不足之处变成有先后顺序的计划，\n最后写入官方表格。做决定的是人。","en":"Gaps become a plan with an order, and the official sheet\nis filled in. The decisions are made by people."},
+ {"id":"s6","tail":0.42,"say":"証拠を探し、シートに書くまで。一回で、およそ二十三時間減る試算です。","ja":"証拠を探し、シートに書くまで。\n1回で、およそ23時間減る試算です。","zh":"从查找证据到填写表格，\n每次自查估算可节省约23小时。","en":"From finding evidence to filling in the sheet:\nan estimated 23 hours saved per assessment."},
+ {"id":"s7","tail":0.42,"say":"社内だけで動き、三か国語に対応。エーアイなしでも使えます。","ja":"社内だけで動き、3か国語に対応。\nAIなしでも使えます。","zh":"只在公司内运行，支持三种语言，\n没有 AI 也能用。","en":"It runs in-house, in three languages,\nand works without AI too."},
+ {"id":"s8","tail":1.2,"say":"ホシチェック。コードは、ギットハブに。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"HoshiCheck。コードは GitHub に。","zh":"HoshiCheck。代码在 GitHub 上。","en":"HoshiCheck. The code is on GitHub."}
+]

@@ -1,0 +1,9 @@
+[
+ {"id":"s1","tail":0.4,"say":"自分の会社のどこが弱いのか。分からないまま、毎日動いています。","ja":"自分の会社のどこが弱いのか。\n分からないまま、動いています。","zh":"自己公司哪里弱，不知道，就这样每天运转着。","en":"Where is your company weak? You run on, not knowing."},
+ {"id":"s2","say":"そこで作ったのが、ヴァルンドージョです。","ja":"そこで作ったのが、VulnDojo です。","zh":"所以做了 VulnDojo。","en":"That is why I made VulnDojo."},
+ {"id":"s3","tail":0.5,"say":"弱点を、攻撃し、見張りが気づくかを確かめ、直して、もう一度試す。ひとつの画面で、順に演じます。","ja":"攻撃し、見張りが気づくかを確かめ、直して、もう一度試す。\n1つの画面で、順に。","zh":"攻击，看监视是否发现，修复，再测一次。都在一个画面里依次演示。","en":"Attack, see if the watch notices, repair, attack again. All on one screen."},
+ {"id":"s4","tail":0.4,"say":"検査ツールの警報を、ひとつずつ読み直し、誤報を外します。直す順番は、点数で決めます。","ja":"検査ツールの警報を読み直し、誤報を外します。\n直す順番は、点数で。","zh":"把检测工具的警报逐条重读，去掉误报，按分数排出修复顺序。","en":"It reads each alert again, takes out the false alarms, and orders the rest by score."},
+ {"id":"s5","tail":0.4,"say":"同じ事実から、日本語の診断書を作ります。数字は、プログラムが数えます。","ja":"同じ事実から、日本語の診断書を作ります。\n数字は、プログラムが数えます。","zh":"用同一事实生成日语诊断报告。数字由程序统计。","en":"From the same facts it writes a report in Japanese. The program counts the numbers."},
+ {"id":"s6","tail":0.4,"say":"攻撃できるのは、自分で起動した練習用の店だけ。社内で動き、三か国語に対応し、エーアイなしでも使えます。","ja":"攻撃できるのは、自分で起動した練習用の店だけ。\n社内で動き、3か国語、AIなしでも。","zh":"能攻击的只有自己启动的练习用商店。只在公司内运行，支持三种语言，没有 AI 也能用。","en":"It can attack only the practice shop it started. In-house, three languages, and it works without AI."},
+ {"id":"s7","tail":1.2,"say":"ヴァルンドージョ。コードは、ギットハブに。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"VulnDojo。コードは GitHub に。","zh":"VulnDojo。代码在 GitHub 上。","en":"VulnDojo. The code is on GitHub."}
+]

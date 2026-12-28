@@ -1,0 +1,20 @@
+{
+ "name": "llama.cpp",
+ "version": "b13604",
+ "license": "MIT",
+ "license_url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+ "builds": {
+  "windows-cpu": {
+   "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13604/llama-b13604-bin-win-cpu-x64.zip",
+   "size": 27749871, "sha256": "93bcd6979ef190fe4b42358e9bb2fdd2f46a9472ca67c5bf060ec00e883bd51c"
+  },
+  "windows-gpu": {
+   "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13604/llama-b13604-bin-win-vulkan-x64.zip",
+   "size": 31132407, "sha256": "9abf9b95fa803fb9f8a716b9460283511e4ac590310b72685f8b80932af94e27"
+  },
+  "linux-cpu": {
+   "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13604/llama-b13604-bin-ubuntu-x64.tar.gz",
+   "size": 24796188, "sha256": "67a0d80fd05b0deaaf26825eeae23508dc96aef8083047dd6e8029b0a859fd49"
+  }
+ }
+}

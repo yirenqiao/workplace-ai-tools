@@ -1,0 +1,15 @@
+{
+  "entry": "keihi",
+  "topic": "経費の仕分け（部門別集計）",
+  "lines": 48,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "Select Case True",
+    "Like with character lists",
+    "SumIfs",
+    "default property reads and writes",
+    "Function called from Sub"
+  ]
+}

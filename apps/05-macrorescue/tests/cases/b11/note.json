@@ -1,0 +1,19 @@
+{
+  "entry": "シフト表作成",
+  "topic": "シフト表（自動作成）",
+  "lines": 130,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "template sheet copied to the front",
+    "sheet deleted in a loop",
+    "DateAdd",
+    "Mod and Mid on a pattern string",
+    "On Error Resume Next with Match",
+    "IIf",
+    "Subs with parameters",
+    "Split on Address",
+    "CountIf"
+  ]
+}

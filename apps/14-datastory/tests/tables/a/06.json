@@ -1,0 +1,185 @@
+{
+ "file": "06.csv",
+ "lang": "ja",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "塗装ムラ",
+   "other": null,
+   "measure": "不良数",
+   "period": "2025-03",
+   "direction": "down",
+   "importance": 1,
+   "note": "Uneven paint defects dropped by about two thirds from March 2025."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Cライン",
+   "other": "異物混入",
+   "measure": "不良数",
+   "period": "2024-11",
+   "direction": "up",
+   "importance": 1,
+   "note": "Foreign-matter defects on line C exploded in November 2024 only."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "不良数",
+   "period": "2025",
+   "direction": "down",
+   "importance": 1,
+   "note": "Total defects in 2025 are clearly below the same months of 2024."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "2025年1月から8月までの不良数は4,827個で、前年の同じ期間より20.1%減った。",
+   "numbers": [
+    {
+     "written": "4,827個",
+     "ok": true
+    },
+    {
+     "written": "20.1%",
+     "ok": true
+    }
+   ],
+   "note": "Jan-Aug sums"
+  },
+  {
+   "text": "塗装ムラは2025年3月から8月までで696個と、前年同期の1,955個を大きく下回った。",
+   "numbers": [
+    {
+     "written": "696個",
+     "ok": true
+    },
+    {
+     "written": "1,955個",
+     "ok": true
+    }
+   ],
+   "note": "Mar-Aug sums"
+  },
+  {
+   "text": "Cラインの異物混入は2024年11月に236個見つかった。前の月は12個だった。",
+   "numbers": [
+    {
+     "written": "236個",
+     "ok": true
+    },
+    {
+     "written": "12個",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "2024年の通年の不良数は、全ラインの合計で9,360個だった。",
+   "numbers": [
+    {
+     "written": "9,360個",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '9,360個' is wrong (value); correct: 9,306個"
+  },
+  {
+   "text": "2024年に不良が最も多かったのはBラインで、2,457個に達した。",
+   "numbers": [
+    {
+     "written": "2,457個",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Aライン; '2,457個' is wrong (subject); correct: 3,090個"
+  },
+  {
+   "text": "2024年の不良のうち、塗装ムラは41.7%を占めた。",
+   "numbers": [
+    {
+     "written": "41.7%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "塗装ムラは2025年3月に前月から65.1%増えた。",
+   "numbers": [
+    {
+     "written": "65.1%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '65.1%' is wrong (direction); correct: 65.1% decrease"
+  },
+  {
+   "text": "全ラインの不良数は2025年3月に552個となり、2月より216個少なかった。",
+   "numbers": [
+    {
+     "written": "552個",
+     "ok": true
+    },
+    {
+     "written": "216個",
+     "ok": true
+    }
+   ],
+   "note": "month difference"
+  },
+  {
+   "text": "2025年8月の不良数は全ラインで760個だった。",
+   "numbers": [
+    {
+     "written": "760個",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is Aug 2024; '760個' is wrong (period); correct: 561個"
+  },
+  {
+   "text": "Dラインの2024年の不良数は月平均で124個である。",
+   "numbers": [
+    {
+     "written": "124個",
+     "ok": true
+    }
+   ],
+   "note": "/12"
+  },
+  {
+   "text": "2024年のキズは2.8万個に上った。",
+   "numbers": [
+    {
+     "written": "2.8万個",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '2.8万個' is wrong (unit); correct: 0.3万個"
+  },
+  {
+   "text": "2025年1月から8月までで最も多い不良は1,857個のキズで、寸法不良の2.2倍だった。",
+   "numbers": [
+    {
+     "written": "1,857個",
+     "ok": true
+    },
+    {
+     "written": "2.2倍",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "ratio; '2.2倍' is wrong (value); correct: 1.5倍"
+  }
+ ]
+}

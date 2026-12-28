@@ -1,0 +1,16 @@
+{
+  "entry": "氏名分割",
+  "topic": "名簿の整形（姓名の分割）",
+  "lines": 21,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "InStr/Left/Mid",
+    "StrConv vbProperCase",
+    "DateDiff",
+    "Boolean used as number",
+    "Format strings compared",
+    "Date"
+  ]
+}

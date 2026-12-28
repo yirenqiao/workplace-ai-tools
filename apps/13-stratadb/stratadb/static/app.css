@@ -1,0 +1,21 @@
+[lang="ja"] { font-family: "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP", Meiryo, sans-serif; }
+.lead { text-wrap: pretty; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: center; } .hero .yen { font-size: 3.4rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .facts > div { display: grid; gap: 2px; align-content: start; } .facts b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.daybars { display: flex; gap: 3px; align-items: flex-end; height: 92px; border-bottom: 1px solid var(--line-strong); } .daybars i { flex: 1; background: var(--series-1); border-radius: 3px 3px 0 0; min-height: 1px; } .daybars i.none { background: var(--line); }
+.axis { display: flex; justify-content: space-between; }
+.formula { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; overflow-wrap: anywhere; }
+.ask-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; } .ask-form textarea { font-size: 1.05rem; }
+.tries { display: flex; flex-wrap: wrap; gap: 8px; } .tries button { text-align: left; padding: 6px 12px; max-width: 100%; } .tries button span { display: block; font-size: .84rem; color: var(--ink-3); } .tries button[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.old { border-left: 6px solid var(--ok); } .near { border-left: 6px solid #c98a1f; }
+.was { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; background: var(--panel-2); border-radius: 6px; padding: 10px 14px; margin: 0; } .was dt { color: var(--ink-3); } .was dd { margin: 0; overflow-wrap: anywhere; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .pair > div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; overflow-wrap: anywhere; } .pair .field { align-content: start; }
+mark.diff { background: #ffe9b8; color: inherit; border-radius: 3px; padding: 0 3px; font-weight: 700; }
+.held { list-style: none; margin: 0; padding: 0; } .held li { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .held li:first-child { border-top: 0; } .held .tag { white-space: normal; justify-self: start; }
+.item { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); } .item:first-of-type { border-top: 0; } .item p { overflow-wrap: anywhere; } .item.out .q { color: var(--ink-3); }
+.panel .field input, .panel .field select, .panel .field textarea { width: 100%; } .field small { color: var(--ink-3); }
+.switches td { vertical-align: middle; } .switches label { display: inline-flex; gap: 7px; align-items: center; min-height: 32px; cursor: pointer; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.price td input { width: 7em; }
+@media (max-width: 860px) { .hero, .pair { grid-template-columns: minmax(0, 1fr); } .hero .yen { font-size: 2.6rem; } .held li { grid-template-columns: minmax(0, 1fr); } .ask-form { grid-template-columns: minmax(0, 1fr); } .facts b { font-size: 1.15rem; }
+  .switches, .switches tbody, .switches tr, .switches td { display: block; } .switches thead { display: none; } .switches tr { padding: 12px 0; border-bottom: 1px solid var(--line); } .switches td { border: 0; padding: 2px 0; } }

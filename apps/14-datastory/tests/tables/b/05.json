@@ -1,0 +1,195 @@
+{
+ "file": "05.csv",
+ "lang": "ja",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "整形外科",
+   "other": null,
+   "measure": "外来患者数",
+   "period": "2024-04",
+   "direction": "up",
+   "importance": 1,
+   "note": "Orthopaedic patients jumped about 60% in April 2024 and stayed high; this drives the overall rise."
+  },
+  {
+   "type": "season",
+   "subject": "耳鼻咽喉科",
+   "other": null,
+   "measure": "外来患者数",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "Ear-nose-throat patients peak every February to April."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "平均待ち時間（分）",
+   "measure": "外来患者数",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Patients increase while waiting time (平均待ち時間) falls steadily in every department."
+  },
+  {
+   "type": "opposite",
+   "subject": "小児科",
+   "other": null,
+   "measure": "外来患者数",
+   "period": "FY2024",
+   "direction": "down",
+   "importance": 2,
+   "note": "Paediatrics keeps falling against the total."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "耳鼻咽喉科の外来患者は2025年3月に2,063人で、前年の3月は2,002人だった。",
+   "numbers": [
+    {
+     "written": "2,063人",
+     "ok": true
+    },
+    {
+     "written": "2,002人",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "2024年度の外来患者数は全診療科で10.5万人となり、前年度から11.7%減った。",
+   "numbers": [
+    {
+     "written": "10.5万人",
+     "ok": true
+    },
+    {
+     "written": "11.7%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it rose; '11.7%' is wrong (direction); correct: 11.7% increase"
+  },
+  {
+   "text": "整形外科の患者数は2024年4月に2,425人となり、前月から65.6%増えた。",
+   "numbers": [
+    {
+     "written": "2,425人",
+     "ok": true
+    },
+    {
+     "written": "65.6%",
+     "ok": true
+    }
+   ],
+   "note": "month on month"
+  },
+  {
+   "text": "2024年度の整形外科の患者数は17,743人だった。",
+   "numbers": [
+    {
+     "written": "17,743人",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is FY2023; '17,743人' is wrong (period); correct: 28,749人"
+  },
+  {
+   "text": "内科の平均待ち時間は、2022年10月の41.9分から2025年3月には26.6分まで短くなった。",
+   "numbers": [
+    {
+     "written": "41.9分",
+     "ok": true
+    },
+    {
+     "written": "26.6分",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "小児科の2024年度の患者数は10,533人で、前年度を下回った。",
+   "numbers": [
+    {
+     "written": "10,533人",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 皮膚科; '10,533人' is wrong (subject); correct: 10,821人"
+  },
+  {
+   "text": "2024年度の患者数に占める内科の割合は39.1%で、診療科別で最も高い。",
+   "numbers": [
+    {
+     "written": "39.1%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "皮膚科の2024年度の患者数は月平均1,008人だった。",
+   "numbers": [
+    {
+     "written": "1,008人",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "/12; '1,008人' is wrong (value); correct: 878人"
+  },
+  {
+   "text": "小児科の患者数は、2023年度から2024年度にかけて2,240人減った。",
+   "numbers": [
+    {
+     "written": "2,240人",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "2025年3月の全診療科の患者数は9.6万人だった。",
+   "numbers": [
+    {
+     "written": "9.6万人",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '9.6万人' is wrong (unit); correct: 1.0万人"
+  },
+  {
+   "text": "耳鼻咽喉科の2025年3月の患者数は、2024年12月の2.2倍に増えた。",
+   "numbers": [
+    {
+     "written": "2.2倍",
+     "ok": true
+    }
+   ],
+   "note": "ratio"
+  },
+  {
+   "text": "全診療科の患者数は2024年度に前年度より10,960人増え、整形外科だけで11,060人増えた。",
+   "numbers": [
+    {
+     "written": "10,960人",
+     "ok": true
+    },
+    {
+     "written": "11,060人",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "differences, digits swapped; '11,060人' is wrong (value); correct: 11,006人"
+  }
+ ]
+}

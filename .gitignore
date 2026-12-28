@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+dist/
+build/
+node_modules/
+# models, videos and release files never go into the git history (they are attached to Releases)
+*.gguf
+*.onnx
+apps/06-kamizero/kamizero/reading/
+*.part
+*.mp4
+*.wav
+*.zip
+*.exe
+# local data and secrets
+.env
+*.db
+/private/
+/docs/

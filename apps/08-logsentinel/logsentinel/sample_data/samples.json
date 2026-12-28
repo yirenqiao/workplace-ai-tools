@@ -1,0 +1,28 @@
+{
+ "note": "架空データ",
+ "year": 2026,
+ "company": {
+  "name": "みなと台精工株式会社",
+  "address": "神奈川県横浜市みなと台区架空町1-2-3",
+  "department": "総務部",
+  "person": "森",
+  "phone": "045-000-0000",
+  "mail": "info@minatodai-seiko.example",
+  "customers": "",
+  "corporate": ""
+ },
+ "files": [
+  {
+   "name": "www_access.log"
+  },
+  {
+   "name": "vpn_fortigate.log"
+  },
+  {
+   "name": "filesv01_security.csv"
+  },
+  {
+   "name": "web01_auth.log"
+  }
+ ]
+}

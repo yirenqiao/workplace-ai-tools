@@ -1,0 +1,12 @@
+VulnDojo reads the report of the scanner ZAP again, takes out false positives, puts the rest in order of repair and writes a report in Japanese. You can practise each weakness on one screen: attack it, see whether the watch notices, repair it, attack again.
+
+- Extract `VulnDojo-windows.zip` and double-click `Start_VulnDojo.bat`. Nothing else has to be installed.
+- User guide: `VulnDojo_manual_en.pdf` (Japanese: `_ja`, Chinese: `_zh`). The screen is in English, Japanese and Chinese.
+- Reports of a real ZAP on the practice shop and on OWASP Juice Shop are inside as samples.
+- Attacks reach only the practice shop that the program starts itself. There is no place to enter another address.
+- It can miss weaknesses. What it cannot do, and the measured results, are in the README.
+- The companies, people, machines and reports in the samples are all invented.
+- The program is made by one person and is not signed. If "Windows protected your PC" appears, choose "More info", then "Run anyway".
+- Generative AI was used in the development.
+
+Checked on Linux and on Wine under Linux, not yet on real Windows. If it does not run on your Windows, please open an issue with the message you see.

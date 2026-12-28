@@ -1,0 +1,181 @@
+{
+ "file": "10.xlsx",
+ "lang": "en",
+ "sheet": "Parcels",
+ "stories": [
+  {
+   "type": "peak",
+   "subject": null,
+   "other": null,
+   "measure": "Food parcels",
+   "period": "2022",
+   "direction": "down",
+   "importance": 1,
+   "note": "The total peaked in 2022 and has fallen since."
+  },
+  {
+   "type": "overtake",
+   "subject": "Eastgate",
+   "other": "Millbrook",
+   "measure": "Food parcels",
+   "period": "2022",
+   "direction": "up",
+   "importance": 1,
+   "note": "Eastgate passed Millbrook in 2022."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Fernhill",
+   "other": null,
+   "measure": "Food parcels",
+   "period": "2022",
+   "direction": "down",
+   "importance": 1,
+   "note": "Fernhill lost almost two thirds of its volume in 2022, the year when all others peaked."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The five centres handed out 23,891 parcels in 2022, the highest total on record in this table.",
+   "numbers": [
+    {
+     "written": "23,891",
+     "ok": true
+    }
+   ],
+   "note": "total"
+  },
+  {
+   "text": "The total in 2024 was 20.1% below the 2022 figure.",
+   "numbers": [
+    {
+     "written": "20.1%",
+     "ok": true
+    }
+   ],
+   "note": "2022→2024"
+  },
+  {
+   "text": "The number of parcels rose by 9.0% between 2023 and 2024 across all centres.",
+   "numbers": [
+    {
+     "written": "9.0%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '9.0%' is wrong (direction); correct: 9.0% decrease"
+  },
+  {
+   "text": "Eastgate gave out 7,495 parcels in 2024, about 2.4 times its 2017 number.",
+   "numbers": [
+    {
+     "written": "7,495",
+     "ok": true
+    },
+    {
+     "written": "2.4 times",
+     "ok": true
+    }
+   ],
+   "note": "ratio"
+  },
+  {
+   "text": "Fernhill dropped from 1,702 parcels in 2021 to 538 in 2022.",
+   "numbers": [
+    {
+     "written": "1,702",
+     "ok": true
+    },
+    {
+     "written": "538",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "second value is that of 2024; '538' is wrong (period); correct: 620"
+  },
+  {
+   "text": "Millbrook handed out 7,495 parcels in 2024, fewer than Eastgate.",
+   "numbers": [
+    {
+     "written": "7,495",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Eastgate; '7,495' is wrong (subject); correct: 6,574"
+  },
+  {
+   "text": "Eastgate accounted for 39.3% of all parcels in 2024, compared with 22.0% in 2017.",
+   "numbers": [
+    {
+     "written": "39.3%",
+     "ok": true
+    },
+    {
+     "written": "22.0%",
+     "ok": true
+    }
+   ],
+   "note": "shares"
+  },
+  {
+   "text": "Harbour's 2024 total of 2,221 was lower than its 2023 figure.",
+   "numbers": [
+    {
+     "written": "2,221",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '2,221' is wrong (value); correct: 2,212"
+  },
+  {
+   "text": "Over the years from 2017 to 2024, the centres distributed about 149,000 parcels in all.",
+   "numbers": [
+    {
+     "written": "149,000",
+     "ok": true
+    }
+   ],
+   "note": "sum over all years, to the nearest thousand"
+  },
+  {
+   "text": "Station Road distributed 22,640 parcels in 2024.",
+   "numbers": [
+    {
+     "written": "22,640",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '22,640' is wrong (unit); correct: 2,264"
+  },
+  {
+   "text": "Fernhill's share of the total fell from 10.7% in 2017 to 5.9% in 2024.",
+   "numbers": [
+    {
+     "written": "10.7%",
+     "ok": true
+    },
+    {
+     "written": "5.9%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "shares; '5.9%' is wrong (value); correct: 2.8%"
+  },
+  {
+   "text": "Compared with 2017, the 2024 total was higher by 5,036 parcels.",
+   "numbers": [
+    {
+     "written": "5,036",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "entry": "月別シート作成",
+  "topic": "月別シートへの振り分け",
+  "lines": 35,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [
+    {
+      "kind": "MsgBox",
+      "text": "振り分けました。\r\n10月：8件\r\n11月：11件\r\n12月：7件\r\n1月：4件\r\n2月：0件\r\n3月：0件\r\n"
+    }
+  ],
+  "features": [
+    "AutoFilter",
+    "Subtotal",
+    "SpecialCells visible",
+    "PasteSpecial values and number formats",
+    "For Each over Array",
+    "Worksheets.Add"
+  ]
+}

@@ -1,0 +1,10 @@
+[
+ {"id":"s1","tail":0.4,"say":"数字だけの資料は、なかなか、最後まで読んでもらえません。","ja":"数字だけの資料は、なかなか、\n最後まで読んでもらえません。","zh":"只有数字的资料，\n很少有人会读到最后。","en":"Pages of plain numbers\nare rarely read to the end."},
+ {"id":"s2","say":"そこで作ったのが、データストーリーです。","ja":"そこで作ったのが、DataStory です。","zh":"所以做了 DataStory。","en":"That is why I made DataStory."},
+ {"id":"s3","tail":1.2,"say":"エクセルの表が、読み進めると図が動く、ウェブの記事になります。伝える価値のある変化も、自動で探します。","ja":"Excel の表が、読み進めると図が動くWeb記事になります。\n伝える価値のある変化も、自動で探します。","zh":"Excel 表格会变成图表随阅读而动的网页文章。\n值得讲的变化也会自动找出来。","en":"An Excel table becomes an article whose charts move as you read.\nIt finds the changes worth telling by itself."},
+ {"id":"s4","tail":1.0,"say":"どの数字も、押せば、もとのセルと、計算の式が出ます。","ja":"どの数字も、押せば、\nもとのセルと、計算の式が出ます。","zh":"点击任何一个数字，\n都能看到原始单元格和计算公式。","en":"Press any number, and you see\nits cells and its formula."},
+ {"id":"s5","tail":1.0,"say":"文を直すと、すぐに点検します。朝市の文に、水族館の数字を書いても、見のがしません。","ja":"文を直すと、すぐに点検します。\n朝市の文に、水族館の数字を書いても、見のがしません。","zh":"修改文字后会立刻核对。\n把水族馆的数字写到早市上，也逃不过检查。","en":"Every edit is checked at once. An aquarium number\nin a sentence about the market does not slip through."},
+ {"id":"s6","tail":0.4,"say":"記事一本で、およそ四時間。仮定からの試算です。","ja":"記事1本で、およそ4時間。\n仮定からの試算です。","zh":"一篇文章约省4小时。\n这是根据假设计算的估算。","en":"About 4 hours saved per article.\nAn estimate, calculated from assumptions."},
+ {"id":"s7","tail":0.4,"say":"スマホでも読めます。三か国語に対応し、エーアイなしでも使えます。","ja":"スマホでも読めます。\n3か国語に対応し、AIなしでも使えます。","zh":"手机上也能读。\n支持三种语言，没有 AI 也能用。","en":"It reads well on a phone.\nThree languages, and it works without AI."},
+ {"id":"s8","tail":1.2,"say":"データストーリー。コードは、ギットハブに。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"DataStory。コードは GitHub に。","zh":"DataStory。代码在 GitHub 上。","en":"DataStory. The code is on GitHub."}
+]

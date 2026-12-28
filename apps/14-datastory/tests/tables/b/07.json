@@ -1,0 +1,191 @@
+{
+ "file": "07.xlsx",
+ "lang": "ja",
+ "sheet": "費用",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "医業費用",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Total cost rose from FY2020 to FY2024."
+  },
+  {
+   "type": "driver",
+   "subject": "委託料",
+   "other": null,
+   "measure": "医業費用",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Outsourcing fees explain most of the increase."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "光熱水費",
+   "other": null,
+   "measure": "医業費用",
+   "period": "FY2022",
+   "direction": "up",
+   "importance": 1,
+   "note": "Utilities jumped by about 60% in FY2022 and stayed high."
+  },
+  {
+   "type": "opposite",
+   "subject": "修繕費",
+   "other": null,
+   "measure": "医業費用",
+   "period": "FY2024",
+   "direction": "down",
+   "importance": 2,
+   "note": "Repairs were more than halved while the total grew."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "医業費用の総額は令和6年度に28億8,002万円で、前年度より2.3%多い。",
+   "numbers": [
+    {
+     "written": "28億8,002万円",
+     "ok": true
+    },
+    {
+     "written": "2.3%",
+     "ok": true
+    }
+   ],
+   "note": "千円 → 円"
+  },
+  {
+   "text": "委託料は令和2年度の2億4,032万円から、令和6年度には4億8,603万円に膨らんだ。",
+   "numbers": [
+    {
+     "written": "2億4,032万円",
+     "ok": true
+    },
+    {
+     "written": "4億8,603万円",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "cells; '4億8,603万円' is wrong (value); correct: 4億3,396万円"
+  },
+  {
+   "text": "光熱水費は令和4年度に118,348千円となり、前年度の1.6倍に増えた。",
+   "numbers": [
+    {
+     "written": "118,348千円",
+     "ok": true
+    },
+    {
+     "written": "1.6倍",
+     "ok": true
+    }
+   ],
+   "note": "cell, ratio"
+  },
+  {
+   "text": "修繕費は令和2年度から令和6年度までに54.0%増えた。",
+   "numbers": [
+    {
+     "written": "54.0%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '54.0%' is wrong (direction); correct: 54.0% decrease"
+  },
+  {
+   "text": "令和6年度の薬品費は2億3,649万円だった。",
+   "numbers": [
+    {
+     "written": "2億3,649万円",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 診療材料費; '2億3,649万円' is wrong (subject); correct: 3億8,009万円"
+  },
+  {
+   "text": "人件費の割合は令和2年度の61.4%から、令和6年度は57.9%に下がった。",
+   "numbers": [
+    {
+     "written": "61.4%",
+     "ok": true
+    },
+    {
+     "written": "57.9%",
+     "ok": true
+    }
+   ],
+   "note": "shares"
+  },
+  {
+   "text": "看護職員給与は令和6年度に866,804万円で、費目の中で最も多い。",
+   "numbers": [
+    {
+     "written": "866,804万円",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "table is in 千円, written as 万円; '866,804万円' is wrong (unit); correct: 86,680万円"
+  },
+  {
+   "text": "総額は令和2年度から令和6年度までに2億1,706万円増えた。",
+   "numbers": [
+    {
+     "written": "2億1,706万円",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "令和6年度の光熱水費は73,970千円である。",
+   "numbers": [
+    {
+     "written": "73,970千円",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is FY2021; '73,970千円' is wrong (period); correct: 118,913千円"
+  },
+  {
+   "text": "令和6年度の委託料は、修繕費の約10倍に当たる。",
+   "numbers": [
+    {
+     "written": "10倍",
+     "ok": true
+    }
+   ],
+   "note": "ratio"
+  },
+  {
+   "text": "令和6年度の薬品費は、令和2年度より1,955万円少ない。",
+   "numbers": [
+    {
+     "written": "1,955万円",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "令和6年度の医業費用のうち、経費の合計は597,170千円だった。",
+   "numbers": [
+    {
+     "written": "597,170千円",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '597,170千円' is wrong (value); correct: 597,107千円"
+  }
+ ]
+}

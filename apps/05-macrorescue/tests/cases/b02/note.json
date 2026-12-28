@@ -1,0 +1,16 @@
+{
+  "entry": "体裁をそろえる",
+  "topic": "書式の整理",
+  "lines": 19,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "For Each over sheets",
+    "hidden sheet skipped",
+    "End(xlToLeft)",
+    "UsedRange",
+    "NumberFormat with quotes",
+    "InStr"
+  ]
+}

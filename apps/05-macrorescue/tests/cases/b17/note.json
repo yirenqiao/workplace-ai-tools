@@ -1,0 +1,15 @@
+{
+  "entry": "shiharaibi",
+  "topic": "締め日と支払日",
+  "lines": 24,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "Private Sub with ByVal",
+    "WorksheetFunction.EoMonth",
+    "DateSerial/DateAdd",
+    "Variant holding number or text",
+    "special rule for one supplier"
+  ]
+}

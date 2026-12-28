@@ -1,0 +1,15 @@
+{
+  "entry": "未入金メール",
+  "topic": "未入金の連絡メール",
+  "lines": 38,
+  "today": "2026-12-22",
+  "external": true,
+  "dialogs": [],
+  "features": [
+    "Outlook late binding",
+    "GetObject/CreateObject",
+    "On Error Resume Next",
+    "Format",
+    "string building"
+  ]
+}

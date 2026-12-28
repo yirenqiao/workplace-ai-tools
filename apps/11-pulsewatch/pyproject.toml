@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulsewatch"
+version = "0.1.0"
+description = "Notices that a system has stopped before its users do, shows what changed right before, and drafts the outage report"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "mcp>=2.4", "cryptography>=44"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+pulsewatch = "pulsewatch.__main__:main"
+
+[tool.setuptools]
+packages = ["pulsewatch"]
+
+[tool.setuptools.package-data]
+pulsewatch = ["static/*", "locales/*.json", "sample_data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

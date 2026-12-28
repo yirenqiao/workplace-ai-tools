@@ -1,0 +1,21 @@
+{
+  "entry": "請求書作成",
+  "topic": "請求書の転記",
+  "lines": 37,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [
+    {
+      "kind": "MsgBox",
+      "text": "6 件転記しました。"
+    }
+  ],
+  "features": [
+    "object variables",
+    "formulas written to cells",
+    "With",
+    "Exit For",
+    "Date",
+    "MsgBox"
+  ]
+}

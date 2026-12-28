@@ -1,0 +1,181 @@
+{
+ "file": "08.csv",
+ "lang": "ja",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "救急出動件数",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Ambulance calls rose strongly from FY2015 to FY2024."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "火災出動件数",
+   "measure": "救急出動件数",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Ambulance calls rise while fire calls (火災出動件数) fall."
+  },
+  {
+   "type": "opposite",
+   "subject": "離島分署",
+   "other": null,
+   "measure": "救急出動件数",
+   "period": "FY2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "The island branch is the only one with fewer calls."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "救急出動は2024年度に全署所で15,837件あった。",
+   "numbers": [
+    {
+     "written": "15,837件",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '15,837件' is wrong (value); correct: 15,873件"
+  },
+  {
+   "text": "2015年度と比べると、2024年度の全署所の救急出動は28.5%増えた。",
+   "numbers": [
+    {
+     "written": "28.5%",
+     "ok": true
+    }
+   ],
+   "note": "change"
+  },
+  {
+   "text": "火災出動は2015年度の196件から2024年度の104件に減った。",
+   "numbers": [
+    {
+     "written": "196件",
+     "ok": true
+    },
+    {
+     "written": "104件",
+     "ok": true
+    }
+   ],
+   "note": "sums"
+  },
+  {
+   "text": "2024年度の火災出動は、2015年度に比べて46.9%多い。",
+   "numbers": [
+    {
+     "written": "46.9%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '46.9%' is wrong (direction); correct: 46.9% decrease"
+  },
+  {
+   "text": "離島分署の2024年度の救急出動は425件で、2015年度から30.9%減少した。",
+   "numbers": [
+    {
+     "written": "425件",
+     "ok": true
+    },
+    {
+     "written": "30.9%",
+     "ok": true
+    }
+   ],
+   "note": "change"
+  },
+  {
+   "text": "港署の2024年度の救急出動は3,430件で、中央署に次いで多い。",
+   "numbers": [
+    {
+     "written": "3,430件",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 東部署; '3,430件' is wrong (subject); correct: 3,899件"
+  },
+  {
+   "text": "中央署の平均到着時間は、2015年度の6.8分から2024年度は10.8分に延びた。",
+   "numbers": [
+    {
+     "written": "6.8分",
+     "ok": true
+    },
+    {
+     "written": "10.8分",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "cells; '10.8分' is wrong (value); correct: 8.5分"
+  },
+  {
+   "text": "中央署が2024年度の救急出動全体に占める割合は34.0%である。",
+   "numbers": [
+    {
+     "written": "34.0%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "丘陵署では2024年度に2,495件の救急出動があった。",
+   "numbers": [
+    {
+     "written": "2,495件",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is FY2021; '2,495件' is wrong (period); correct: 2,723件"
+  },
+  {
+   "text": "全署所の救急出動は2024年度に前年度より433件多く、月平均では1,323件だった。",
+   "numbers": [
+    {
+     "written": "433件",
+     "ok": true
+    },
+    {
+     "written": "1,323件",
+     "ok": true
+    }
+   ],
+   "note": "difference, /12"
+  },
+  {
+   "text": "東部署の2015年度の救急出動は2.6万件だった。",
+   "numbers": [
+    {
+     "written": "2.6万件",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '2.6万件' is wrong (unit); correct: 0.3万件"
+  },
+  {
+   "text": "2024年度の中央署の救急出動は、離島分署の約13倍に上る。",
+   "numbers": [
+    {
+     "written": "13倍",
+     "ok": true
+    }
+   ],
+   "note": "ratio"
+  }
+ ]
+}

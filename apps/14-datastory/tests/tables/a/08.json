@@ -1,0 +1,189 @@
+{
+ "file": "08.csv",
+ "lang": "ja",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "事故件数",
+   "period": "2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "Accidents fell from 2016 to 2024."
+  },
+  {
+   "type": "opposite",
+   "subject": "新田区",
+   "other": null,
+   "measure": "事故件数",
+   "period": "2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "One ward rises steadily against the fall and becomes the ward with the most accidents."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "高齢者関与率(%)",
+   "measure": "事故件数",
+   "period": "2024",
+   "direction": "down",
+   "importance": 2,
+   "note": "While accidents fall, the share involving elderly people rises in every ward."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "2024年の交通事故は全区の合計で2,281件と、2016年の3,076件から減った。",
+   "numbers": [
+    {
+     "written": "2,281件",
+     "ok": true
+    },
+    {
+     "written": "3,076件",
+     "ok": true
+    }
+   ],
+   "note": "sums"
+  },
+  {
+   "text": "全区を合わせた事故件数は、2016年から2024年までに25.8%減少した。",
+   "numbers": [
+    {
+     "written": "25.8%",
+     "ok": true
+    }
+   ],
+   "note": "change"
+  },
+  {
+   "text": "新田区の事故件数は2016年から2024年までに72.5%減った。2016年は287件だった。",
+   "numbers": [
+    {
+     "written": "72.5%",
+     "ok": false,
+     "error": "direction"
+    },
+    {
+     "written": "287件",
+     "ok": true
+    }
+   ],
+   "note": "it rose (2016→2024); '72.5%' is wrong (direction); correct: 72.5% increase"
+  },
+  {
+   "text": "本町区の2024年の事故件数は425件である。",
+   "numbers": [
+    {
+     "written": "425件",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '425件' is wrong (value); correct: 452件"
+  },
+  {
+   "text": "緑丘区の高齢者関与率は、2016年の34.6%から2024年には45.9%へ上がった。",
+   "numbers": [
+    {
+     "written": "34.6%",
+     "ok": true
+    },
+    {
+     "written": "45.9%",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "緑丘区の高齢者関与率は、2016年から2024年にかけて11.3%上昇した。",
+   "numbers": [
+    {
+     "written": "11.3%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "percentage points written as percent; '11.3%' is wrong (unit); correct: 11.3ポイント"
+  },
+  {
+   "text": "2024年の負傷者は全区で2,670人、区当たりの平均では445人だった。",
+   "numbers": [
+    {
+     "written": "2,670人",
+     "ok": true
+    },
+    {
+     "written": "445人",
+     "ok": true
+    }
+   ],
+   "note": "sum and mean"
+  },
+  {
+   "text": "2024年に事故が最も多かった区は新田区で、件数は452件だった。",
+   "numbers": [
+    {
+     "written": "452件",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 本町区; '452件' is wrong (subject); correct: 495件"
+  },
+  {
+   "text": "浜手区の2024年の事故は427件で、2016年より203件少ない。",
+   "numbers": [
+    {
+     "written": "427件",
+     "ok": true
+    },
+    {
+     "written": "203件",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "山手区では2024年に402人が負傷した。",
+   "numbers": [
+    {
+     "written": "402人",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2020; '402人' is wrong (period); correct: 333人"
+  },
+  {
+   "text": "2024年の全区の事故件数は、前年に比べて2.8%少なかった。",
+   "numbers": [
+    {
+     "written": "2.8%",
+     "ok": true
+    }
+   ],
+   "note": "yoy"
+  },
+  {
+   "text": "新田区が市全体の事故に占める割合は、2016年の9.3%から2024年は15.2%に高まった。",
+   "numbers": [
+    {
+     "written": "9.3%",
+     "ok": true
+    },
+    {
+     "written": "15.2%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "shares; '15.2%' is wrong (value); correct: 21.7%"
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "file": "03.xlsx",
+ "lang": "ja",
+ "sheet": "用途別",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "有収水量",
+   "period": "FY2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "Total billed water fell from FY2019 to FY2024."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "工場用",
+   "other": null,
+   "measure": "有収水量",
+   "period": "FY2022",
+   "direction": "down",
+   "importance": 1,
+   "note": "Factory use dropped by more than a third in FY2022 and explains nearly all of the decline."
+  },
+  {
+   "type": "opposite",
+   "subject": "業務用",
+   "other": null,
+   "measure": "有収水量",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Commercial use rises since FY2020 against the overall fall."
+  },
+  {
+   "type": "overtake",
+   "subject": "業務用",
+   "other": "工場用",
+   "measure": "有収水量",
+   "period": "FY2023",
+   "direction": "up",
+   "importance": 2,
+   "note": "Commercial use passed factory use in FY2023."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "令和6年度の有収水量は合計13,044千m³で、令和元年度より8.2%少ない。",
+   "numbers": [
+    {
+     "written": "13,044千m³",
+     "ok": true
+    },
+    {
+     "written": "8.2%",
+     "ok": true
+    }
+   ],
+   "note": "total row"
+  },
+  {
+   "text": "工場用は令和3年度の3,104千m³から、令和4年度には2,003千m³へ減った。",
+   "numbers": [
+    {
+     "written": "3,104千m³",
+     "ok": true
+    },
+    {
+     "written": "2,003千m³",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "工場用の水量は令和4年度に前年度から35.5ポイント減った。",
+   "numbers": [
+    {
+     "written": "35.5ポイント",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "percent written as percentage points; '35.5ポイント' is wrong (unit); correct: 35.5%"
+  },
+  {
+   "text": "業務用は令和6年度に2,120千m³となり、令和元年度を上回った。",
+   "numbers": [
+    {
+     "written": "2,120千m³",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is FY2023; '2,120千m³' is wrong (period); correct: 2,291千m³"
+  },
+  {
+   "text": "令和6年度の家庭用の割合は61.7%で、令和元年度の58.4%から上がった。",
+   "numbers": [
+    {
+     "written": "61.7%",
+     "ok": true
+    },
+    {
+     "written": "58.4%",
+     "ok": true
+    }
+   ],
+   "note": "shares of total"
+  },
+  {
+   "text": "公衆浴場用は令和元年度から令和6年度までに22.8%増加した。",
+   "numbers": [
+    {
+     "written": "22.8%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '22.8%' is wrong (direction); correct: 22.8% decrease"
+  },
+  {
+   "text": "令和2年度の業務用は1,604千m³と、前の年度より277千m³少なかった。",
+   "numbers": [
+    {
+     "written": "1,604千m³",
+     "ok": true
+    },
+    {
+     "written": "277千m³",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "令和6年度の工場用の水量は2,291千m³だった。",
+   "numbers": [
+    {
+     "written": "2,291千m³",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 業務用; '2,291千m³' is wrong (subject); correct: 1,866千m³"
+  },
+  {
+   "text": "令和6年度の官公庁・学校用は661千m³である。",
+   "numbers": [
+    {
+     "written": "661千m³",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '661千m³' is wrong (value); correct: 616千m³"
+  },
+  {
+   "text": "令和6年度に家庭用で使われた水は、約805万m³に当たる。",
+   "numbers": [
+    {
+     "written": "805万m³",
+     "ok": true
+    }
+   ],
+   "note": "千m³ → 万m³ (/10)"
+  },
+  {
+   "text": "令和6年度の合計は、前年度に比べて0.5%の減少だった。",
+   "numbers": [
+    {
+     "written": "0.5%",
+     "ok": true
+    }
+   ],
+   "note": "yoy"
+  },
+  {
+   "text": "業務用の水量は令和6年度に工場用の1.2倍になり、用途別では3位だった。",
+   "numbers": [
+    {
+     "written": "1.2倍",
+     "ok": true
+    },
+    {
+     "written": "3位",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "ratio and rank in FY2024; '3位' is wrong (value); correct: 2位"
+  }
+ ]
+}

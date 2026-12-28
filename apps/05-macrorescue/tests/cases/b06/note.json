@@ -1,0 +1,13 @@
+{
+  "entry": "insatu",
+  "topic": "請求一覧の印刷",
+  "lines": 17,
+  "today": "2026-12-22",
+  "external": true,
+  "dialogs": [],
+  "features": [
+    "PageSetup",
+    "PrintOut",
+    "Select"
+  ]
+}

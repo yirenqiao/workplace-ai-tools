@@ -1,0 +1,32 @@
+# Push a tag such as localmind-v0.1.0, helpdesk-v0.1.0, shirubase-v0.1.0, insightdesk-v0.1.0, macrorescue-v0.1.0, kamizero-v0.1.0, hoshicheck-v0.1.0, logsentinel-v0.1.0, vulndojo-v0.1.0, flowforge-v0.1.0, pulsewatch-v0.1.0, agentgate-v0.1.0, stratadb-v0.1.0 or datastory-v0.1.0. The release starts as a draft: add the video, look at it, then publish.
+name: release
+on:
+  push:
+    tags: ["localmind-v*", "helpdesk-v*", "shirubase-v*", "insightdesk-v*", "macrorescue-v*", "kamizero-v*", "hoshicheck-v*", "logsentinel-v*", "vulndojo-v*", "flowforge-v*", "pulsewatch-v*", "agentgate-v*", "stratadb-v*", "datastory-v*"]
+permissions:
+  contents: write
+jobs:
+  windows-package:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: pip install uv markdown playwright
+      - run: playwright install --with-deps chromium
+      - name: What the Rust engine of StrataDB needs to be built for Windows
+        if: startsWith(github.ref_name, 'stratadb-v')
+        run: sudo apt-get install -y gcc-mingw-w64-x86-64 && rustup target add x86_64-pc-windows-gnu
+      - run: |
+          app="${TAG%-v*}"
+          python scripts/build_manual.py "$app"
+          python scripts/build_windows.py "$app"
+          field() { python -c "import json,sys; print(json.load(open('scripts/apps.json'))[sys.argv[1]][sys.argv[2]])" "$app" "$1"; }
+          file="$(field file)"
+          (cd dist && sha256sum "$file-windows.zip" > "$file-windows.zip.sha256")
+          gh release create "$TAG" --draft --title "$(field name) ${TAG#*-v}" --notes-file "$(field dir)/docs/release-notes.md" "dist/$file-windows.zip" "dist/$file-windows.zip.sha256" dist/manual/*.pdf

@@ -1,0 +1,29 @@
+{
+  "entry": "仕入先突き合わせ",
+  "topic": "仕入先の突き合わせ",
+  "lines": 101,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [
+    {
+      "kind": "MsgBox",
+      "text": "突き合わせを開始します。よろしいですか？",
+      "buttons": "YesNo",
+      "answer": "Yes"
+    },
+    {
+      "kind": "MsgBox",
+      "text": "突き合わせが終わりました。\r\n一致：10件\r\n金額相違：3件\r\n片方のみ：6件"
+    }
+  ],
+  "features": [
+    "Variant arrays",
+    "fixed 2-D array written to a range",
+    "ReDim",
+    "MsgBox vbYesNo",
+    "Functions with Japanese names",
+    "StrConv",
+    "Resize",
+    "CurrentRegion"
+  ]
+}

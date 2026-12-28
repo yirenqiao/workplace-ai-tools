@@ -1,0 +1,17 @@
+{
+  "entry": "日報一括取込",
+  "topic": "店舗日報の一括取込",
+  "lines": 90,
+  "today": "2026-12-22",
+  "external": true,
+  "dialogs": [],
+  "features": [
+    "Dir loop",
+    "FileSystemObject",
+    "Workbooks.Open",
+    "MoveFile",
+    "ReDim Preserve",
+    "ThisWorkbook.Save",
+    "Function returning Boolean"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "entry": "入金消込",
+  "topic": "支払期日と入金消込",
+  "lines": 129,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "Private Type",
+    "dynamic array of records",
+    "ReDim Preserve",
+    "Function with three passes",
+    "DateDiff",
+    "Select Case ranges",
+    "IIf",
+    "Split",
+    "StrConv vbNarrow"
+  ]
+}

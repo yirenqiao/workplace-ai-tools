@@ -1,0 +1,199 @@
+{
+ "file": "02.csv",
+ "lang": "ja",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "来館者数",
+   "measure": "貸出冊数",
+   "period": "FY2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "Loans fall over the three years while visitors (来館者数) rise."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "北分館",
+   "other": null,
+   "measure": "貸出冊数",
+   "period": "2023-10",
+   "direction": "up",
+   "importance": 1,
+   "note": "North branch loans more than doubled in October 2023 only."
+  },
+  {
+   "type": "overtake",
+   "subject": "南分館",
+   "other": "西分館",
+   "measure": "貸出冊数",
+   "period": "2023-09",
+   "direction": "up",
+   "importance": 1,
+   "note": "South branch passed West branch in loans in September 2023."
+  },
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": "貸出冊数",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "July and especially August are the high months every year."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "全館の貸出冊数は2024年度に合わせて33.9万冊で、2022年度に比べ6.2%減った。",
+   "numbers": [
+    {
+     "written": "33.9万冊",
+     "ok": true
+    },
+    {
+     "written": "6.2%",
+     "ok": true
+    }
+   ],
+   "note": "FY sums"
+  },
+  {
+   "text": "一方で来館者数は、2022年度から2024年度にかけて14.9%減少した。",
+   "numbers": [
+    {
+     "written": "14.9%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "visitors actually rose; '14.9%' is wrong (direction); correct: 14.9% increase"
+  },
+  {
+   "text": "北分館の2023年10月の貸出冊数は8,527冊で、前の月の2.3倍だった。",
+   "numbers": [
+    {
+     "written": "8,527冊",
+     "ok": true
+    },
+    {
+     "written": "2.3倍",
+     "ok": true
+    }
+   ],
+   "note": "month value and ratio to 2023-09"
+  },
+  {
+   "text": "2024年8月の貸出冊数は、全館の合計で38,167冊に上った。",
+   "numbers": [
+    {
+     "written": "38,167冊",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is Aug 2023; '38,167冊' is wrong (period); correct: 36,617冊"
+  },
+  {
+   "text": "中央館の2024年度の貸出は151,148冊で、全体の44.5%を占めた。",
+   "numbers": [
+    {
+     "written": "151,148冊",
+     "ok": true
+    },
+    {
+     "written": "44.5%",
+     "ok": true
+    }
+   ],
+   "note": "share of FY2024 total"
+  },
+  {
+   "text": "南分館の2024年度の貸出冊数は54,444冊で、西分館を上回った。",
+   "numbers": [
+    {
+     "written": "54,444冊",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 西分館; '54,444冊' is wrong (subject); correct: 66,821冊"
+  },
+  {
+   "text": "南分館の貸出冊数は、2022年度の55,706冊から2024年度には66,821冊になった。",
+   "numbers": [
+    {
+     "written": "55,706冊",
+     "ok": true
+    },
+    {
+     "written": "66,821冊",
+     "ok": true
+    }
+   ],
+   "note": "FY sums"
+  },
+  {
+   "text": "川辺分館の2023年度の来館者は25.8万人だった。",
+   "numbers": [
+    {
+     "written": "25.8万人",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '25.8万人' is wrong (unit); correct: 2.6万人"
+  },
+  {
+   "text": "2024年度の来館者数は全館で539,998人と、前年度より32,271人多い。",
+   "numbers": [
+    {
+     "written": "539,998人",
+     "ok": true
+    },
+    {
+     "written": "32,271人",
+     "ok": true
+    }
+   ],
+   "note": "difference of FY sums"
+  },
+  {
+   "text": "西分館の2024年度の貸出冊数は、前年度に比べて13.3%減った。",
+   "numbers": [
+    {
+     "written": "13.3%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "yoy FY; '13.3%' is wrong (value); correct: 9.1%"
+  },
+  {
+   "text": "2023年度の中央館の貸出冊数は、月平均で13,408冊になる。",
+   "numbers": [
+    {
+     "written": "13,408冊",
+     "ok": true
+    }
+   ],
+   "note": "FY2023 / 12"
+  },
+  {
+   "text": "2025年3月の貸出冊数が最も多かったのは中央館で、11,888冊だった。次いで多い南分館は5,584冊である。",
+   "numbers": [
+    {
+     "written": "11,888冊",
+     "ok": true
+    },
+    {
+     "written": "5,584冊",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "month values, digits swapped; '5,584冊' is wrong (value); correct: 5,548冊"
+  }
+ ]
+}

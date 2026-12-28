@@ -1,0 +1,23 @@
+{
+  "entry": "担当別集計",
+  "topic": "売上集計（担当別の小計行）",
+  "lines": 65,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [
+    {
+      "kind": "MsgBox",
+      "text": "担当別集計ができました。\r\n合計 1,389,550 円"
+    }
+  ],
+  "features": [
+    "macro recorder edited by hand",
+    "Sheet.Delete with On Error Resume Next",
+    "Sheet.Copy After",
+    "Sort with two keys",
+    "row insertion from the bottom",
+    "SUBTOTAL formulas",
+    "PasteSpecial formulas",
+    "FormulaR1C1"
+  ]
+}

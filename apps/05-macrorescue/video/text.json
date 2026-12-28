@@ -1,0 +1,20 @@
+{
+ "ja": {"p1": "マクロを作った人が、<br>辞めた。", "p2": "だれも、触れない。", "q1": "月次売上集計.xlsm", "q2": "' 作成 2014/06", "q3": "If コード = \"T015\" Then", "q4": "値引 = Int(金額 * 0.12)", "tag": "人が辞めたあとの Excel マクロを引き継ぐ",
+  "h3": "1行ずつ説明し、Python に直す", "h4": "古い版と、1マスずつ比べる", "h5": "通っていない行と、引継書", "fict": "画面の会社・人物・金額は架空です",
+  "n0": "Python に切り替え。同じ順番、同じ名前", "n1": "T015 だけ12%引く決まりが、抜けていた", "n2": "端数の丸め方で、1円ずれていた", "n3": "返品のデータがなく、確かめられていない", "n4": "引継書（Word）",
+  "h6": "どれだけ減るか", "est": "試算", "f1": "60分", "f1n": "コードの読み解き（仮定）", "f2": "45分", "f2n": "結果の見比べ（仮定）", "f3": "90分", "f3n": "引継書づくり（仮定）", "f4": "3時間15分", "f4n": "時給2,500円なら8,125円", "f5": "分数と時給は、会社に合わせて変えられます。",
+  "c1": "社内だけで動く", "c1n": "外に触るマクロは動かしません", "c2": "3つの言語", "c2n": "言語ファイルを足せば、ほかの言語も", "c3": "AIなしでも使える", "c3n": "説明も、変換も、比較も、引継書も",
+  "by": "個人開発（生成AIを使用）　音声 VOICEVOX:九州そら"},
+ "zh": {"p1": "写宏的人，<br>离职了。", "p2": "没人敢碰。", "q1": "月次売上集計.xlsm", "q2": "' 作成 2014/06", "q3": "If コード = \"T015\" Then", "q4": "値引 = Int(金額 * 0.12)", "tag": "接手离职者留下的 Excel 宏",
+  "h3": "逐行说明，转换成 Python", "h4": "与旧版逐格对比", "h5": "没有经过的行，以及交接书", "fict": "画面中的公司、人物、金额均为虚构",
+  "n0": "切换到 Python：顺序相同，名称相同", "n1": "漏掉了“只有 T015 减12%”的规则", "n2": "零头舍入方式不同，差了1日元", "n3": "没有退货数据，尚未验证", "n4": "交接书（Word）",
+  "h6": "能省多少", "est": "估算", "f1": "60 分钟", "f1n": "读懂代码（假设）", "f2": "45 分钟", "f2n": "核对结果（假设）", "f3": "90 分钟", "f3n": "编写交接书（假设）", "f4": "3小时15分", "f4n": "时薪 2,500 日元时为 8,125 日元", "f5": "分钟数和时薪可按公司情况修改。",
+  "c1": "只在公司内运行", "c1n": "会动到外部的宏不会运行", "c2": "三种语言", "c2n": "增加语言文件即可支持更多语言", "c3": "没有 AI 也能用", "c3n": "说明、转换、对比、交接书都可以",
+  "by": "个人开发（使用生成式 AI）　语音 VOICEVOX:九州そら"},
+ "en": {"p1": "The author of<br>the macro has left.", "p2": "Nobody dares to touch it.", "q1": "月次売上集計.xlsm", "q2": "' 作成 2014/06", "q3": "If コード = \"T015\" Then", "q4": "値引 = Int(金額 * 0.12)", "tag": "Take over the Excel macros of someone who left",
+  "h3": "Explained, then turned into Python", "h4": "Compares old and new, cell by cell", "h5": "What is still unproven", "fict": "Company, people and amounts are fictional",
+  "n0": "Now in Python: same order, same names", "n1": "The 12% rule for T015 was overlooked", "n2": "Rounding was different: off by one yen", "n3": "No returns in this data: not checked yet", "n4": "Handover document (Word)",
+  "h6": "How much it saves", "est": "Estimate", "f1": "60 min", "f1n": "reading the code (assumed)", "f2": "45 min", "f2n": "checking results (assumed)", "f3": "90 min", "f3n": "handover document (assumed)", "f4": "3 h 15 min", "f4n": "¥8,125 at ¥2,500/h", "f5": "Minutes and hourly cost can be set for your company.",
+  "c1": "Runs in-house", "c1n": "Macros that touch the outside are not started", "c2": "Three languages", "c2n": "One file adds another language", "c3": "Works without AI", "c3n": "Explaining, converting, comparing, handover",
+  "by": "A personal project made with generative AI.　Voice: VOICEVOX:九州そら"}
+}

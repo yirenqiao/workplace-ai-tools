@@ -1,0 +1,10 @@
+[
+ {"id":"s1","say":"規程が見つからない。見つけても、どれが正しいか分からない。","ja":"規程が見つからない。\n見つけても、どれが正しいか分からない。","zh":"找不到规程。找到了，\n也不知道以哪份为准。","en":"You cannot find the rule. And when you do,\nyou do not know which one is right."},
+ {"id":"s2","say":"そこで作ったのが、シルベースです。","ja":"そこで作ったのが、ShiruBase です。","zh":"所以做了 ShiruBase。","en":"That is why I made ShiruBase."},
+ {"id":"s3","say":"ふだんの言葉で聞くと、今日有効な版の、第何条かを付けて答えます。来年度に変わることも、知らせます。","ja":"ふだんの言葉で聞くと、今日有効な版の、第何条かを付けて\n答えます。来年度に変わることも、知らせます。","zh":"用平常的话提问，就用今天有效的版本回答，\n并注明第几条。下年度的变更也会提前告知。","en":"Ask in plain words. It answers from the version valid today,\nnames the clause, and tells you what will change next year."},
+ {"id":"s4","say":"規程どうしの食い違いを、エーアイが読み比べて見つけます。二つの文が本当にあるかは、プログラムが確かめます。","ja":"規程どうしの食い違いを、AIが読み比べて見つけます。\n2つの文が本当にあるかは、プログラムが確かめます。","zh":"规程之间的矛盾由 AI 比对找出，\n两句话是否真的存在由程序确认。","en":"AI compares the rules and finds contradictions.\nThe program checks that both sentences really exist."},
+ {"id":"s5","say":"改定したら、ほかのどの規程を直すかまで分かります。見られない規程は、部署ごとに隠します。","ja":"改定したら、ほかのどの規程を直すかまで分かります。\n見られない規程は、部署ごとに隠します。","zh":"修订之后，还能知道要修改哪些其他规程。\n无权查看的规程按部门隐藏。","en":"After a revision you see which other documents to fix.\nWhat a department may not see stays hidden."},
+ {"id":"s6","say":"調べもの三十件と、食い違い二件で、月に五時間減る試算です。","ja":"調べもの30件と、食い違い2件で、\n月に5時間減る試算です。","zh":"每月查询30件、解决矛盾2处，\n估算每月可以节省5小时。","en":"30 look-ups and 2 contradictions a month:\nan estimated five hours saved."},
+ {"id":"s7","say":"社内だけで動き、三か国語に対応。エーアイなしでも使えます。","ja":"社内だけで動き、3か国語に対応。\nAIなしでも使えます。","zh":"只在公司内运行，支持三种语言，\n没有 AI 也能用。","en":"It runs in-house, in three languages,\nand works without AI too."},
+ {"id":"s8","tail":1.2,"say":"シルベース。コードは、ギットハブに。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"ShiruBase。コードは GitHub に。","zh":"ShiruBase。代码在 GitHub 上。","en":"ShiruBase. The code is on GitHub."}
+]

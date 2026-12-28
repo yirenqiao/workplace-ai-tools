@@ -1,0 +1,15 @@
+{
+  "entry": "meibo_seikei",
+  "topic": "名簿の整形",
+  "lines": 16,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "undeclared variables",
+    "CurrentRegion",
+    "StrConv vbWide/vbNarrow/vbKatakana",
+    "Trim/Replace/Left/Right",
+    "one-line If"
+  ]
+}

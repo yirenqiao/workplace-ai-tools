@@ -1,0 +1,18 @@
+{
+  "entry": "タイムカード集計",
+  "topic": "勤怠の時間計算（時刻の文字列）",
+  "lines": 57,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "Split",
+    "StrConv",
+    "For Each over End(xlDown) range",
+    "fixed array from 0",
+    "Find",
+    "With on a returned Range",
+    "IIf",
+    "Functions"
+  ]
+}

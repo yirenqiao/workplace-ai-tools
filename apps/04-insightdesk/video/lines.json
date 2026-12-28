@@ -1,0 +1,10 @@
+[
+ {"id":"s1","say":"月末は、エクセルを開いて、写して、足す。","ja":"月末は、Excelを開いて、写して、足す。","zh":"到了月底，就是打开 Excel，复制，相加。","en":"At the end of the month:\nopen Excel, copy, add up."},
+ {"id":"s2","say":"そこで作ったのが、インサイトデスク、エーアイです。","ja":"そこで作ったのが、InsightDesk AI です。","zh":"所以做了 InsightDesk AI。","en":"That is why I made InsightDesk AI."},
+ {"id":"s3","say":"ふだんの言葉で聞くと、何を計算するかを見せて、表とグラフにします。","ja":"ふだんの言葉で聞くと、何を計算するかを\n見せて、表とグラフにします。","zh":"用平常的话提问，先说明要计算什么，\n再变成表和图。","en":"Ask in plain words. It first says what it will\ncalculate, then shows a table and a chart."},
+ {"id":"s4","say":"数字は、二通りの計算を照らし合わせます。知らない言葉だけエーアイが読み、ないことは、ないと答えます。","ja":"数字は、2通りの計算を照らし合わせます。\n知らない言葉だけAIが読み、ないことは「ない」と答えます。","zh":"数字用两种方法计算并核对。\n只有不认识的词才由 AI 读取，没有的就回答没有。","en":"Every figure is calculated in two ways and compared.\nAI only reads unknown words, and says what is missing."},
+ {"id":"s5","say":"月報は、数字が動いた所と、あやしいデータを見つけます。合わない文は、外します。","ja":"月報は、数字が動いた所と、あやしいデータを見つけます。\n事実と合わない文は、外します。","zh":"月报会找出数字变化的地方和可疑的行，\n与事实不符的句子会去掉。","en":"The monthly report finds what moved and which rows look\nwrong. Sentences that do not match the facts are left out."},
+ {"id":"s6","say":"集計が月に二十四件と、月報が一回。月に五時間減る試算です。","ja":"集計が月に24件と、月報が1回。\n月に5時間減る試算です。","zh":"每月统计24件、月报1份，\n估算每月可以节省5小时。","en":"24 figures and one report a month:\nan estimated five hours saved."},
+ {"id":"s7","say":"社内だけで動き、三か国語に対応。エーアイなしでも使えます。","ja":"社内だけで動き、3か国語に対応。\nAIなしでも使えます。","zh":"只在公司内运行，支持三种语言，\n没有 AI 也能用。","en":"It runs in-house, in three languages,\nand works without AI too."},
+ {"id":"s8","tail":1.2,"say":"インサイトデスク、エーアイ。コードは、ギットハブに。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"InsightDesk AI。コードは GitHub に。","zh":"InsightDesk AI。代码在 GitHub 上。","en":"InsightDesk AI. The code is on GitHub."}
+]

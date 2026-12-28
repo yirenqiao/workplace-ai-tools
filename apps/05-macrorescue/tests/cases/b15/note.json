@@ -1,0 +1,25 @@
+{
+  "entry": "ABC分析",
+  "topic": "売上集計（ABC分析）",
+  "lines": 86,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [
+    {
+      "kind": "MsgBox",
+      "text": "ABC分析が終わりました。\r\nA：2品目\r\nB：2品目\r\nC：5品目"
+    }
+  ],
+  "features": [
+    "macro recorder edited by hand",
+    "Columns copy and Paste",
+    "RemoveDuplicates",
+    "row deletion Step -1",
+    "SUMIF formula copied then values",
+    "Sort",
+    "Select Case Is",
+    "ThemeColor/TintAndShade",
+    "multi-area Range",
+    "FreezePanes"
+  ]
+}

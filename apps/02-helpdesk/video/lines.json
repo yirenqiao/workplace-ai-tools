@@ -1,0 +1,10 @@
+[
+ {"id":"s1","say":"同じ質問が、また来ました。答えられるのは、いつもおなじひとです。","ja":"同じ質問が、また来ました。\n答えられるのは、いつも同じ人です。","zh":"同样的问题又来了。\n能回答的，总是同一个人。","en":"The same question, again.\nAnd always the same person to answer it."},
+ {"id":"s2","say":"そこで作ったのが、ヘルプデスク、エーアイです。","ja":"そこで作ったのが、HelpDesk AI です。","zh":"所以做了 HelpDesk AI。","en":"That is why I made HelpDesk AI."},
+ {"id":"s3","say":"困りごとを書くと、手順書をもとに、出典つきで答えます。","ja":"困りごとを書くと、\n手順書をもとに、出典つきで答えます。","zh":"写下遇到的问题，\n就会根据手册，附上出处来回答。","en":"Describe the problem, and it answers\nfrom the manuals, with sources."},
+ {"id":"s4","say":"手順書にない相談は、担当者が答えます。その回答が、次の手順書になり、次からは自動で答えます。","ja":"手順書にない相談は、担当者が答えます。\nその回答が次の手順書になり、次からは自動で答えます。","zh":"手册里没有的，由负责人回答。\n这个回答会变成下一份手册，以后自动回答。","en":"What the manuals do not cover goes to the staff.\nTheir reply becomes the next manual, and answers from then on."},
+ {"id":"s5","say":"スマホの紛失や怪しいメールに、エーアイは答えません。連絡先を、すぐに出します。","ja":"スマホの紛失や、怪しいメールには、AIは答えません。\n連絡先を、すぐに出します。","zh":"手机丢失或可疑邮件，AI不回答，\n立刻显示联系方式。","en":"A lost phone or a suspicious mail: AI does not answer.\nIt shows at once whom to call."},
+ {"id":"s6","kana":{"ジュ'ッ/プ'ンノ":"ジュップ'ンノ"},"say":"じゅっぷんの対応が、一日三件減れば、月に十時間です。","ja":"10分の対応が1日3件減れば、月に10時間です。","zh":"每件10分钟，一天少3件，一个月就是10小时。","en":"Ten minutes each, three fewer a day: ten hours a month."},
+ {"id":"s7","say":"社内だけで動き、みっつの言語に対応。エーアイなしでも使えます。","ja":"社内だけで動き、3つの言語に対応。\nAIなしでも使えます。","zh":"只在公司内运行，支持三种语言，\n没有 AI 也能用。","en":"It runs in-house, in three languages,\nand works without AI too."},
+ {"id":"s8","say":"ヘルプデスク、エーアイ。コードは、ギットハブにあります。","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ"},"ja":"HelpDesk AI。コードは GitHub にあります。","zh":"HelpDesk AI。代码在 GitHub 上。","en":"HelpDesk AI. The code is on GitHub."}
+]

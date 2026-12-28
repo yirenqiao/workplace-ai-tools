@@ -1,0 +1,16 @@
+{
+  "entry": "Macro3",
+  "topic": "見積の掛率（VLOOKUP）",
+  "lines": 51,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": [
+    "macro recorder",
+    "FormulaR1C1 with sheet reference",
+    "AutoFill",
+    "PasteSpecial values",
+    "CountIf",
+    "special discount for one customer"
+  ]
+}

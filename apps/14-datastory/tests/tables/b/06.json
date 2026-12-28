@@ -1,0 +1,195 @@
+{
+ "file": "06.xlsx",
+ "lang": "ja",
+ "sheet": "搬入記録",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "重量(kg)",
+   "period": "2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "Total waste fell in 2024."
+  },
+  {
+   "type": "driver",
+   "subject": "可燃ごみ",
+   "other": null,
+   "measure": "重量(kg)",
+   "period": "2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "Burnable waste, lower from January 2024, explains the whole fall."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "南町",
+   "other": "粗大ごみ",
+   "measure": "重量(kg)",
+   "period": "2024-09",
+   "direction": "up",
+   "importance": 1,
+   "note": "Bulky waste from the south district was over five times normal in September 2024 only."
+  },
+  {
+   "type": "opposite",
+   "subject": "プラスチック",
+   "other": null,
+   "measure": "重量(kg)",
+   "period": "2024",
+   "direction": "up",
+   "importance": 2,
+   "note": "Plastic keeps growing against the total."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "2024年に搬入されたごみは全体で3,029トンで、2023年より7.2%減った。",
+   "numbers": [
+    {
+     "written": "3,029トン",
+     "ok": true
+    },
+    {
+     "written": "7.2%",
+     "ok": true
+    }
+   ],
+   "note": "kg → t"
+  },
+  {
+   "text": "可燃ごみは2023年の2,224トンから2024年の1,710トンに減った。",
+   "numbers": [
+    {
+     "written": "2,224トン",
+     "ok": true
+    },
+    {
+     "written": "1,710トン",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "sums; '1,710トン' is wrong (value); correct: 1,944トン"
+  },
+  {
+   "text": "南町の粗大ごみは2024年9月に25,510kgに達し、前の月の5.1倍となった。",
+   "numbers": [
+    {
+     "written": "25,510kg",
+     "ok": true
+    },
+    {
+     "written": "5.1倍",
+     "ok": true
+    }
+   ],
+   "note": "cell and ratio"
+  },
+  {
+   "text": "プラスチックの搬入量は2024年に前年比で21.5%減少した。",
+   "numbers": [
+    {
+     "written": "21.5%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it rose; '21.5%' is wrong (direction); correct: 21.5% increase"
+  },
+  {
+   "text": "2024年の搬入量が最も多い地区は東町で、818トンだった。",
+   "numbers": [
+    {
+     "written": "818トン",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 北町; '818トン' is wrong (subject); correct: 963トン"
+  },
+  {
+   "text": "2024年の搬入量のうち、可燃ごみは約6割を占める。",
+   "numbers": [
+    {
+     "written": "6割",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "古紙の搬入量は2024年に409,580kgで、前年より46,990kg少ない。",
+   "numbers": [
+    {
+     "written": "409,580kg",
+     "ok": true
+    },
+    {
+     "written": "46,990kg",
+     "ok": true
+    }
+   ],
+   "note": "sum and difference"
+  },
+  {
+   "text": "西町の2024年の搬入量は、月平均で43.5トンである。",
+   "numbers": [
+    {
+     "written": "43.5トン",
+     "ok": true
+    }
+   ],
+   "note": "/12"
+  },
+  {
+   "text": "プラスチックの2024年の搬入量は331トンだった。",
+   "numbers": [
+    {
+     "written": "331トン",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2023; '331トン' is wrong (period); correct: 403トン"
+  },
+  {
+   "text": "2024年の粗大ごみの搬入量は全地区で2,735トンである。",
+   "numbers": [
+    {
+     "written": "2,735トン",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too large; '2,735トン' is wrong (unit); correct: 273トン"
+  },
+  {
+   "text": "全体の搬入量に占めるプラスチックの割合は、2023年の10.2%から2024年に13.3%へ上がった。",
+   "numbers": [
+    {
+     "written": "10.2%",
+     "ok": true
+    },
+    {
+     "written": "13.3%",
+     "ok": true
+    }
+   ],
+   "note": "shares"
+  },
+  {
+   "text": "2024年12月の搬入量は全地区で251,309kgだった。",
+   "numbers": [
+    {
+     "written": "251,309kg",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '251,309kg' is wrong (value); correct: 251,390kg"
+  }
+ ]
+}

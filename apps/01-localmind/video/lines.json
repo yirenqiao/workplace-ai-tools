@@ -1,0 +1,10 @@
+[
+ {"id":"s1","say":"社内の資料を、エーアイに聞きたい。でも、社外には出せません。","ja":"社内の資料を、AIに聞きたい。\nでも、社外には出せません。","zh":"想用 AI 查公司的资料。\n可是，资料不能传到外面。","en":"We want to ask AI about our documents.\nBut they must not leave the company."},
+ {"id":"s2","kana":{"ロ'オカル/マ'インド":"ロオカルマ'インド"},"say":"そこで作ったのが、ローカルマインドです。","ja":"そこで作ったのが、LocalMind です。","zh":"所以做了 LocalMind。","en":"That is why I made LocalMind."},
+ {"id":"s3","say":"ふだんの言葉で聞くと、出典つきで答えます。数字が資料にあるかも、照合します。","ja":"ふだんの言葉で聞くと、出典つきで答えます。\n数字が資料にあるかも、照合します。","zh":"用平常的话提问，回答会带上出处。\n数字是否出自资料，也会核对。","en":"Ask in plain words and get an answer with sources.\nEvery number is checked against the documents."},
+ {"id":"s4","say":"夜は、メモリより大きなモデルが資料を読み、朝には、食い違いや合計の間違いを、レポートにします。","ja":"夜は、メモリより大きなモデルが資料を読み、\n朝には、食い違いや合計の間違いをレポートにします。","zh":"夜里，比内存还大的模型通读资料，\n早上，把矛盾和合计错误写成报告。","en":"At night, a model larger than the memory reads everything.\nBy morning, contradictions and wrong totals are in a report."},
+ {"id":"s5","kana":{"モンダイジュウ'/モ'ンデ":"モンダイ'/ジュウモ'ンデ"},"say":"パソコンに合うモデルをおすすめし、業務の問題じゅうもんで、実力を測ります。","ja":"パソコンに合うモデルをおすすめし、\n業務の問題10問で、実力を測ります。","zh":"推荐适合这台电脑的模型，\n并用 10 道业务题测试实力。","en":"It suggests a model that fits your PC\nand tests it with ten office tasks."},
+ {"id":"s6","say":"調べものが五分短くなれば、一日三回で、月に五時間。計算式も画面に出ます。","ja":"調べものが5分短くなれば、1日3回で、月に5時間。\n計算式も画面に出ます。","zh":"每次查资料省 5 分钟，一天 3 次，一个月 5 小时。\n计算公式也显示在画面上。","en":"Five minutes less per search, three times a day: five hours a month.\nThe formula is on the screen."},
+ {"id":"s7","say":"社内だけで動き、みっつの言語に対応。エーアイなしでも使えます。","ja":"社内だけで動き、3つの言語に対応。\nAIなしでも使えます。","zh":"只在公司内运行，支持三种语言，\n没有 AI 也能用。","en":"It runs in-house, in three languages,\nand works without AI too."},
+ {"id":"s8","kana":{"ギッ'/ト'ハブニ":"ギットハ'ブニ","ロ'オカル/マ'インド":"ロオカルマ'インド"},"say":"ローカルマインド。コードは、ギットハブにあります。","ja":"LocalMind。コードは GitHub にあります。","zh":"LocalMind。代码在 GitHub 上。","en":"LocalMind. The code is on GitHub."}
+]

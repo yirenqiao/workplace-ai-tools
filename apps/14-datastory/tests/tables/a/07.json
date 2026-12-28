@@ -1,0 +1,199 @@
+{
+ "file": "07.xlsx",
+ "lang": "ja",
+ "sheet": "部門別供給高",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "供給高",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Total rose from FY2019 to FY2024."
+  },
+  {
+   "type": "driver",
+   "subject": "冷凍食品",
+   "other": null,
+   "measure": "供給高",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "Frozen food tripled and explains nearly all of the increase."
+  },
+  {
+   "type": "overtake",
+   "subject": "冷凍食品",
+   "other": "鮮魚",
+   "measure": "供給高",
+   "period": "FY2022",
+   "direction": "up",
+   "importance": 2,
+   "note": "Frozen food passed fresh fish in FY2022."
+  },
+  {
+   "type": "opposite",
+   "subject": "衣料品",
+   "other": null,
+   "measure": "供給高",
+   "period": "FY2024",
+   "direction": "down",
+   "importance": 1,
+   "note": "Clothing fell by more than half while the total grew."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "2024年度の供給高は全体で1億8,783万円となり、2019年度に比べて15.7%増えた。",
+   "numbers": [
+    {
+     "written": "1億8,783万円",
+     "ok": true
+    },
+    {
+     "written": "15.7%",
+     "ok": true
+    }
+   ],
+   "note": "千円 → 円"
+  },
+  {
+   "text": "冷凍食品は2019年度の1,199万円から2024年度の3,558万円へと3.0倍に伸びた。",
+   "numbers": [
+    {
+     "written": "1,199万円",
+     "ok": true
+    },
+    {
+     "written": "3,558万円",
+     "ok": true
+    },
+    {
+     "written": "3.0倍",
+     "ok": true
+    }
+   ],
+   "note": "cells and ratio"
+  },
+  {
+   "text": "衣料品の2024年度の供給高は、2019年度より43.5%少ない。",
+   "numbers": [
+    {
+     "written": "43.5%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "2019→2024; '43.5%' is wrong (value); correct: 55.5%"
+  },
+  {
+   "text": "鮮魚は2024年度に33,311千円となり、2019年度から減った。",
+   "numbers": [
+    {
+     "written": "33,311千円",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 精肉; '33,311千円' is wrong (subject); correct: 21,367千円"
+  },
+  {
+   "text": "食品部門の小計は2024年度に157,615万円だった。",
+   "numbers": [
+    {
+     "written": "157,615万円",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "table is in 千円, written as 万円; '157,615万円' is wrong (unit); correct: 15,762万円"
+  },
+  {
+   "text": "食品部門は2024年度の全体の83.9%を占め、2019年度の77.5%より高い。",
+   "numbers": [
+    {
+     "written": "83.9%",
+     "ok": true
+    },
+    {
+     "written": "77.5%",
+     "ok": true
+    }
+   ],
+   "note": "shares"
+  },
+  {
+   "text": "教室・催事は2020年度に前年度から74.9%増えた。",
+   "numbers": [
+    {
+     "written": "74.9%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it fell; '74.9%' is wrong (direction); correct: 74.9% decrease"
+  },
+  {
+   "text": "2022年度には冷凍食品が26,081千円、鮮魚が22,318千円で、冷凍食品が上回った。",
+   "numbers": [
+    {
+     "written": "26,081千円",
+     "ok": true
+    },
+    {
+     "written": "22,318千円",
+     "ok": true
+    }
+   ],
+   "note": "cells"
+  },
+  {
+   "text": "全体の供給高は2024年度に前年度より571万円多かった。",
+   "numbers": [
+    {
+     "written": "571万円",
+     "ok": true
+    }
+   ],
+   "note": "difference"
+  },
+  {
+   "text": "宅配手数料は2024年度に3,767千円だった。",
+   "numbers": [
+    {
+     "written": "3,767千円",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is FY2023; '3,767千円' is wrong (period); correct: 3,907千円"
+  },
+  {
+   "text": "2024年度に最も供給高が大きかったのは青果で、4,526万円だった。",
+   "numbers": [
+    {
+     "written": "4,526万円",
+     "ok": true
+    }
+   ],
+   "note": "max of items"
+  },
+  {
+   "text": "2019年度から2024年度までの全体の増加額は2,544万円で、このうち冷凍食品の増加分は1,651万円だった。",
+   "numbers": [
+    {
+     "written": "2,544万円",
+     "ok": true
+    },
+    {
+     "written": "1,651万円",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "contribution; '1,651万円' is wrong (value); correct: 2,358万円"
+  }
+ ]
+}

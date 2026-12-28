@@ -1,0 +1,20 @@
+{
+ "ja": {"p1": "1枚ずつ、<br>手で打ち込む", "p2": "そのあと、全部を見直す。", "q1": "請求書（PDF）　1枚目", "q2": "スキャン　2枚目", "q3": "スマホの写真　3枚目", "q4": "FAXの注文書　4枚目", "tag": "紙とPDFを、確かめた数字に", "s1n": "手入力　税額 15,500？",
+  "h3": "読み取って、見るところだけを出す", "h4": "計算で、読み違いを見つける", "h5": "紙の問題にも気づく", "fict": "画面の会社・請求書は架空です",
+  "n0": "見るのは、156か所のうち4か所。Enter で次へ", "n1": "数字が1つ欠けている", "n2": "15,500 では合わない。15,600 なら合う", "n3": "同じ紙が2枚。振込先が前回と違う", "n4": "支払う前に、知っている番号へ電話を",
+  "h6": "どれだけ減るか", "est": "試算", "f1": "3分×13枚", "f1n": "手入力（仮定）", "f2": "0.4分×43行", "f2n": "明細の入力（仮定）", "f3": "4分", "f3n": "見るところの確認（仮定）", "fs": "52分", "fsn": "時給2,500円なら2,166円", "f5": "分数と時給は、会社に合わせて変えられます。実際の画面では、本当に使った秒数を引きます。",
+  "c1": "社内だけで動く", "c1n": "文字を読む部品も、AIも、このパソコンの中", "c2": "3つの言語", "c2n": "言語ファイルを足せば、ほかの言語も", "c3": "AIなしでも使える", "c3n": "読み取りも、確認も、書き出しも",
+  "by": "読み違いはなくなりません。支払いの前に、人が確かめてください。<br>個人開発（生成AIを使用）　音声 VOICEVOX:九州そら"},
+ "zh": {"p1": "一张张<br>手工录入", "p2": "然后，再全部核对一遍。", "q1": "请款单（PDF）　第1张", "q2": "扫描件　第2张", "q3": "手机照片　第3张", "q4": "传真订单　第4张", "tag": "把纸和 PDF 变成核对过的数字", "s1n": "手工录入　税额 15,500？",
+  "h3": "读取后，只显示需要看的地方", "h4": "通过计算发现误读", "h5": "单据本身的问题也能发现", "fict": "画面中的公司和单据均为虚构",
+  "n0": "156处之中只看4处，按 Enter 继续", "n1": "有一个数字缺损", "n2": "15,500 对不上，15,600 才对得上", "n3": "有重复单据，收款账户也变了", "n4": "付款前，请拨打已知的电话确认",
+  "h6": "能省多少", "est": "估算", "f1": "3分×13张", "f1n": "手工录入（假设）", "f2": "0.4分×43行", "f2n": "录入明细（假设）", "f3": "4分", "f3n": "查看需确认处（假设）", "fs": "52分", "fsn": "时薪2,500日元时为2,166日元", "f5": "分钟数和时薪可按公司情况修改。实际画面中会减去真正花费的秒数。",
+  "c1": "只在公司内运行", "c1n": "读取文字的组件和 AI 都在这台电脑里", "c2": "三种语言", "c2n": "增加语言文件即可支持更多语言", "c3": "没有 AI 也能用", "c3n": "读取、核对、导出都可以",
+  "by": "误读无法完全避免，付款前请由人确认。<br>个人开发（使用生成式 AI）　语音 VOICEVOX:九州そら"},
+ "en": {"p1": "Typed in by hand,<br>one by one", "p2": "Then look over everything again.", "q1": "Invoice (PDF)　no. 1", "q2": "Scan　no. 2", "q3": "Phone photo　no. 3", "q4": "Order by fax　no. 4", "tag": "From paper and PDF to checked figures", "s1n": "Typing: tax 15,500?",
+  "h3": "Reads, and shows only what matters", "h4": "Sums reveal a misreading", "h5": "Notices problems of the paper itself", "fict": "Companies and invoices are fictional",
+  "n0": "4 of 156 values to look at. Enter: next", "n1": "One digit is damaged", "n2": "15,500 does not add up. 15,600 does", "n3": "One came twice, one has a new bank account", "n4": "Before paying, call a number you know",
+  "h6": "How much it saves", "est": "Estimate", "f1": "3 min × 13", "f1n": "typing papers (assumed)", "f2": "0.4 min × 43", "f2n": "typing lines (assumed)", "f3": "4 min", "f3n": "looking (assumed)", "fs": "52 min", "fsn": "¥2,166 at ¥2,500/h", "f5": "All assumptions can be set for your company. The program itself subtracts the seconds you really spent.",
+  "c1": "Runs in-house", "c1n": "Letter reading and AI on this PC", "c2": "Three languages", "c2n": "One file adds another language", "c3": "Works without AI", "c3n": "Reading, checking and export",
+  "by": "There will always be misreadings. A person has to check before paying.<br>A personal project made with generative AI.　Voice: VOICEVOX:九州そら"}
+}

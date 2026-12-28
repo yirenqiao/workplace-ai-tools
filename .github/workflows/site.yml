@@ -1,0 +1,23 @@
+# The portfolio page. Started by hand, after the repository is public and Settings > Pages > Source is "GitHub Actions".
+name: site
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: site
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 site/build.py out
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - id: publish
+        uses: actions/deploy-pages@v4
