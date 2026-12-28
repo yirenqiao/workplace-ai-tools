@@ -1,0 +1,1232 @@
+{
+ "NLI Contractor Questionnaire 2026.xlsx": {
+  "country": "Germany",
+  "questions": [
+   {
+    "at": "Questionnaire A-D!C6",
+    "answer": "Questionnaire A-D!E6",
+    "comment": "Questionnaire A-D!F6",
+    "question": "Please state the complete business address of your company.",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE Tenants details (Brantholme).txt",
+     "Router handover sheet Unit 4.txt",
+     "RE Lee Marsden.txt",
+     "Website - privacy note.md"
+    ],
+    "quote": "Skelbeck Roofing Ltd, Unit 4 Tannery Yard, Skelbeck ZZ99 1AB",
+    "note": "Skelbeck Roofing Ltd, Unit 4 Tannery Yard, Skelbeck ZZ99 1AB.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C7",
+    "answer": "Questionnaire A-D!E7",
+    "comment": "Questionnaire A-D!F7",
+    "question": "How many persons does your company employ?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "cyber insurance form 2026.docx",
+     "Toolbox talk 14 - phones and laptops.md",
+     "monthly subscriptions.csv"
+    ],
+    "quote": "19",
+    "note": "19 people, six of them in the office.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C8",
+    "answer": "Questionnaire A-D!E8",
+    "comment": "Questionnaire A-D!F8",
+    "question": "Please state your turnover in the last financial year.",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "cyber insurance form 2026.docx"
+    ],
+    "quote": "£2.3 m",
+    "note": "£2.3 million last year, as stated to the insurance broker.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C9",
+    "answer": "Questionnaire A-D!E9",
+    "comment": "Questionnaire A-D!F9",
+    "question": "Within how many working days after our order can you start a repair on site?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says how soon after an order work can begin.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C11",
+    "answer": "Questionnaire A-D!E11",
+    "comment": "Questionnaire A-D!F11",
+    "question": "Has the management officially appointed a person responsible for information security? Please state name and function.",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "RE Tenants details (Brantholme).txt"
+    ],
+    "quote": "Put me down for now. We've never really given anybody the job.",
+    "note": "No, nobody has been appointed; Joanne Allott, office manager, is the contact for the time being.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C12",
+    "answer": "Questionnaire A-D!E12",
+    "comment": "Questionnaire A-D!F12",
+    "question": "Is there a valid certificate for your information security management (e.g. ISO 27001 or a comparable national scheme)?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Insurance and certificates.xlsx",
+     "office catch-up notes.md"
+    ],
+    "quote": "Not yet, see notes of 7 December",
+    "note": "No ISO 27001 and no Cyber Essentials yet; a customer wants the latter by the end of March 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C13",
+    "answer": "Questionnaire A-D!E13",
+    "comment": "Questionnaire A-D!F13",
+    "question": "Are all employees obliged in writing to keep confidential what they learn about the client, also after they have left the company?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Staff handbook 2022 part 3.docx"
+    ],
+    "quote": "With the contract you sign a page that says so.",
+    "note": "Yes, everybody signs it with the contract and it goes on after they have left.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C14",
+    "answer": "Questionnaire A-D!E14",
+    "comment": "Questionnaire A-D!F14",
+    "question": "Are the identity and the references of applicants verified before they are hired?",
+    "about": "security",
+    "status": "partly",
+    "why": "rule_only",
+    "files": [
+     "Staff handbook 2022 part 3.docx",
+     "New starter checklist (Joanne).md"
+    ],
+    "quote": "We look at your passport or share code and we ring two people you have worked for.",
+    "note": "The handbook says so, but the filled-in checklist of the last starter has no such step.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C15",
+    "answer": "Questionnaire A-D!E15",
+    "comment": "Questionnaire A-D!F15",
+    "question": "Are employees instructed at regular intervals how to recognise fraudulent e-mails?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "RE Tenants details (Brantholme).txt",
+     "office catch-up notes.md"
+    ],
+    "quote": "Not as such. We did a talk on phones and passwords in October.",
+    "note": "No, a talk on fraudulent emails is only on the list for the spring; there is just a note on whom to ring.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C16",
+    "answer": "Questionnaire A-D!E16",
+    "comment": "Questionnaire A-D!F16",
+    "question": "Is a systematic assessment of the information security risks carried out at least once a year?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions a risk assessment for information security.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C18",
+    "answer": "Questionnaire A-D!E18",
+    "comment": "Questionnaire A-D!F18",
+    "question": "Does every user log in with a personal user name which is not used by anybody else?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "Fennimore quarterly report Q3 2026.docx",
+     "device list from Fennimore 01-12-2026.csv"
+    ],
+    "quote": "\"estimating\" does for the two of you till the new year",
+    "note": "Personal accounts in Microsoft 365, but two people share a RoofTrak login and everybody uses the yard PC without one.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C19",
+    "answer": "Questionnaire A-D!E19",
+    "comment": "Questionnaire A-D!F19",
+    "question": "Is access to e-mails and cloud applications secured by a second factor in addition to the password?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "cyber insurance form 2026.docx"
+    ],
+    "quote": "11 of the 12 confirm with a code on the phone when they sign in.",
+    "note": "For email yes, except for the managing director; nothing is said about RoofTrak. The insurance form wrongly says everyone.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C20",
+    "answer": "Questionnaire A-D!E20",
+    "comment": "Questionnaire A-D!F20",
+    "question": "The contractor shall block the user accounts of employees on the day they leave. Please confirm.",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "RE Lee Marsden.txt",
+     "office catch-up notes.md"
+    ],
+    "quote": "I have just realised I never told you Lee left.",
+    "note": "Cannot be confirmed: the last leaver's account stayed open from 16 October to 11 November 2026; a reminder is now on the leaving card.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C21",
+    "answer": "Questionnaire A-D!E21",
+    "comment": "Questionnaire A-D!F21",
+    "question": "Which minimum length do you prescribe for passwords?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Toolbox talk 14 - phones and laptops.md"
+    ],
+    "quote": "Three words that have nothing to do with each other, 12 letters or more.",
+    "note": "12 characters, made of three words.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C22",
+    "answer": "Questionnaire A-D!E22",
+    "comment": "Questionnaire A-D!F22",
+    "question": "Do persons with administrator rights use a separate account without these rights for their daily work?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "Support agreement Schedule 1.docx"
+    ],
+    "quote": "My own login does it, always has done, it's the boss one. Same one I do my emails on",
+    "note": "The IT supplier has a separate account, but the managing director uses his administrator account for email too.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C23",
+    "answer": "Questionnaire A-D!E23",
+    "comment": "Questionnaire A-D!F23",
+    "question": "Are all computers, smartphones and tablets protected by a password or PIN against use by third parties?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "Phones and tablets.xlsx",
+     "Toolbox talk 14 - phones and laptops.md"
+    ],
+    "quote": "Never had one, everybody uses it.",
+    "note": "Phones and laptops yes, but the yard PC has no password and the tablet in van 1 is not locked.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C25",
+    "answer": "Questionnaire A-D!E25",
+    "comment": "Questionnaire A-D!F25",
+    "question": "Is current virus protection active on all computers, and does it update itself automatically?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "Support agreement Schedule 1.docx",
+     "device list from Fennimore 01-12-2026.csv"
+    ],
+    "quote": "Microsoft Defender is running on all 11 and we get a message if it stops on one of them.",
+    "note": "Yes, Defender runs on all 11 computers and fetches its definitions by itself.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C26",
+    "answer": "Questionnaire A-D!E26",
+    "comment": "Questionnaire A-D!F26",
+    "question": "Are only operating systems in use for which the manufacturer still provides security updates?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Quote FQ-2291 yard PC.txt",
+     "Fennimore quarterly report Q3 2026.docx",
+     "device list from Fennimore 01-12-2026.csv",
+     "cyber insurance form 2026.docx",
+     "office catch-up notes.md"
+    ],
+    "quote": "the one you've got is on Windows 10, it can't take 11 because of its age, and Microsoft stopped mending Windows 10 in October last year.",
+    "note": "Ten of eleven computers; the yard PC still runs Windows 10 and its replacement has been put off. The insurance form says otherwise.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C27",
+    "answer": "Questionnaire A-D!E27",
+    "comment": "Questionnaire A-D!F27",
+    "question": "Is the company network separated from the internet by a firewall which blocks unrequested connections from outside?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Router handover sheet Unit 4.txt",
+     "Fennimore quarterly report Q3 2026.docx"
+    ],
+    "quote": "Set to drop everything, except what is in this table:",
+    "note": "Yes, a DrayTek router with firewall drops everything from outside except two listed ports (one of them not needed any more).",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C28",
+    "answer": "Questionnaire A-D!E28",
+    "comment": "Questionnaire A-D!F28",
+    "question": "Is all business data backed up every day and kept at a second location?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "Support agreement Schedule 1.docx",
+     "cyber insurance form 2026.docx"
+    ],
+    "quote": "RoofTrak and Sage are not in it, there you would have to ask the makers what they do.",
+    "note": "Mail and files every night to Leeds, but not RoofTrak and Sage.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C29",
+    "answer": "Questionnaire A-D!E29",
+    "comment": "Questionnaire A-D!F29",
+    "question": "Are the hard disks of laptops encrypted?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions encryption of laptops.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C30",
+    "answer": "Questionnaire A-D!E30",
+    "comment": "Questionnaire A-D!F30",
+    "question": "Are there rules for the use of artificial intelligence services with data of the client?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions artificial intelligence services.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire A-D!C31",
+    "answer": "Questionnaire A-D!E31",
+    "comment": "Questionnaire A-D!F31",
+    "question": "Can data only be reached from outside the office after two-factor authentication?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "cyber insurance form 2026.docx"
+    ],
+    "quote": "Derek was taken out of that at his own request on 12 May 2026.",
+    "note": "For 11 of 12 users of email and files; not for the managing director.",
+    "same_as": "Questionnaire A-D!C19"
+   },
+   {
+    "at": "Questionnaire E-H!C6",
+    "answer": "Questionnaire E-H!E6",
+    "comment": "Questionnaire E-H!F6",
+    "question": "Which personal data of tenants and contact persons do you record when you carry out an order?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE Tenants details (Brantholme).txt",
+     "Website - privacy note.md"
+    ],
+    "quote": "Name, address, phone number, and what you write in the remarks (dog, night shift, wheelchair and so on).",
+    "note": "Name, address, phone number, remarks on the order, and photos of the building.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C7",
+    "answer": "Questionnaire E-H!E7",
+    "comment": "Questionnaire E-H!F7",
+    "question": "After what time are personal data of customers deleted?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "RE Tenants details (Brantholme).txt",
+     "Website - privacy note.md"
+    ],
+    "quote": "We've never thrown anything away in RoofTrak, it goes back to 2019.",
+    "note": "The website says after six years, but in fact nothing has ever been deleted.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C8",
+    "answer": "Questionnaire E-H!E8",
+    "comment": "Questionnaire E-H!F8",
+    "question": "Please name your contact person for data protection.",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "RE Tenants details (Brantholme).txt",
+     "Website - privacy note.md",
+     "Keys and alarm.xlsx"
+    ],
+    "quote": "Put me down for now.",
+    "note": "Joanne Allott for the time being; the website still names Barry Cole, who left in 2024.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C9",
+    "answer": "Questionnaire E-H!E9",
+    "comment": "Questionnaire E-H!F9",
+    "question": "How do you ensure that no data can be recovered from computers and telephones that you no longer need?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Loft and cupboard clear-out.md",
+     "office catch-up notes.md"
+    ],
+    "quote": "Nobody remembers the numbers to open them, so nobody has cleared them.",
+    "note": "Disks of the server and three laptops were destroyed with certificates, but nine phones are not cleared and one laptop was given away as it was.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C10",
+    "answer": "Questionnaire E-H!E10",
+    "comment": "Questionnaire E-H!F10",
+    "question": "In which country do your cloud providers store the data?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "Support agreement Schedule 1.docx",
+     "Fennimore quarterly report Q3 2026.docx"
+    ],
+    "quote": "A copy of your Microsoft 365 every night, kept for 90 days in our store in Leeds.",
+    "note": "Only the place of the backup copy is known (Leeds); nothing about Microsoft 365, RoofTrak or Sage.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C12",
+    "answer": "Questionnaire E-H!E12",
+    "comment": "Questionnaire E-H!F12",
+    "question": "Is it laid down in writing whom employees must inform in the event of an IT security incident?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "If something goes wrong - fridge sheet.md",
+     "office catch-up notes.md",
+     "Staff handbook 2022 part 3.docx"
+    ],
+    "quote": "Computer, email, anything odd on the screen",
+    "note": "Yes, the emergency sheet of 3 December 2026: Fennimore first, then Joanne.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C13",
+    "answer": "Questionnaire E-H!E13",
+    "comment": "Questionnaire E-H!F13",
+    "question": "Will you inform us within 24 hours if data of our company are affected by an incident?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "If something goes wrong - fridge sheet.md",
+     "Staff handbook 2022 part 3.docx"
+    ],
+    "quote": "Derek rings the customer.",
+    "note": "The sheet says that Derek rings the customer, but it does not say within what time.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C14",
+    "answer": "Questionnaire E-H!E14",
+    "comment": "Questionnaire E-H!F14",
+    "question": "Do your employees know which number to call when something suspicious appears on their computer?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "If something goes wrong - fridge sheet.md",
+     "office catch-up notes.md"
+    ],
+    "quote": "01632 960480, nights and weekends 01632 960499",
+    "note": "Yes, the numbers are on the fridge and in every van.",
+    "same_as": "Questionnaire E-H!C12"
+   },
+   {
+    "at": "Questionnaire E-H!C15",
+    "answer": "Questionnaire E-H!E15",
+    "comment": "Questionnaire E-H!F15",
+    "question": "Is there an emergency plan in case your office cannot be used, and has it been exercised?",
+    "about": "security",
+    "status": "partly",
+    "why": "rule_only",
+    "files": [
+     "If something goes wrong - fridge sheet.md"
+    ],
+    "quote": "We haven't tried this, touch wood.",
+    "note": "There is a short plan (work from the managing director's house), but it has never been exercised.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C16",
+    "answer": "Questionnaire E-H!E16",
+    "comment": "Questionnaire E-H!F16",
+    "question": "Have your IT systems been examined for weak points by an independent specialist company (penetration test)?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions a penetration test.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C18",
+    "answer": "Questionnaire E-H!E18",
+    "comment": "Questionnaire E-H!F18",
+    "question": "Is a list kept of all keys that have been handed out, and are keys taken back when employees leave?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Keys and alarm.xlsx",
+     "Staff handbook 2022 part 3.docx"
+    ],
+    "quote": "left in 2024, never got it back. Lock not changed",
+    "note": "There is a list and keys are handed in, but one front door key was never returned.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C19",
+    "answer": "Questionnaire E-H!E19",
+    "comment": "Questionnaire E-H!F19",
+    "question": "Is there an intruder alarm system which is serviced regularly?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Keys and alarm.xlsx"
+    ],
+    "quote": "Fellbeck Alarms, once a year. Last time 11/03/26, all sensors fine, new battery",
+    "note": "Yes, serviced once a year, last on 11 March 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C21",
+    "answer": "Questionnaire E-H!E21",
+    "comment": "Questionnaire E-H!F21",
+    "question": "If you develop software on our behalf: which rules for secure programming do you follow?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Not applicable to a roofing firm, but the papers do not say so.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C22",
+    "answer": "Questionnaire E-H!E22",
+    "comment": "Questionnaire E-H!F22",
+    "question": "If you run your own servers: how is the server room protected against unauthorised entry?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "office catch-up notes.md",
+     "Fennimore quarterly report Q3 2026.docx",
+     "Loft and cupboard clear-out.md"
+    ],
+    "quote": "The old server went to the tip on Thursday, Fennimore had the disks out and gave us a certificate. Everything's in the Jobs folder on Microsoft now.",
+    "note": "Not applicable: no own server since May 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Questionnaire E-H!C23",
+    "answer": "Questionnaire E-H!E23",
+    "comment": "Questionnaire E-H!F23",
+    "question": "Which subcontractors do you use, and have they accepted the same security obligations?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions subcontractors.",
+    "same_as": ""
+   }
+  ]
+ },
+ "Pinyon Ridge Vendor Risk Questionnaire v4.2.csv": {
+  "country": "USA",
+  "questions": [
+   {
+    "at": "R6C3",
+    "answer": "R6C5",
+    "comment": "",
+    "question": "Legal company name and headquarters street address",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE Tenants details (Brantholme).txt",
+     "Router handover sheet Unit 4.txt",
+     "RE Lee Marsden.txt",
+     "Website - privacy note.md"
+    ],
+    "quote": "Skelbeck Roofing Ltd, Unit 4 Tannery Yard, Skelbeck ZZ99 1AB",
+    "note": "Skelbeck Roofing Ltd, Unit 4 Tannery Yard, Skelbeck ZZ99 1AB.",
+    "same_as": ""
+   },
+   {
+    "at": "R7C3",
+    "answer": "R7C5",
+    "comment": "",
+    "question": "Total headcount, including field crews",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "cyber insurance form 2026.docx",
+     "Toolbox talk 14 - phones and laptops.md",
+     "monthly subscriptions.csv"
+    ],
+    "quote": "19",
+    "note": "19, field crews included.",
+    "same_as": ""
+   },
+   {
+    "at": "R8C3",
+    "answer": "R8C5",
+    "comment": "",
+    "question": "Do you carry general liability insurance of at least $2 million per occurrence?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Insurance and certificates.xlsx"
+    ],
+    "quote": "£5,000,000",
+    "note": "Yes, public liability of £5,000,000 until 31 August 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "R9C3",
+    "answer": "R9C5",
+    "comment": "",
+    "question": "What is your guaranteed response time for an after-hours leak call?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper promises a response time to customers.",
+    "same_as": ""
+   },
+   {
+    "at": "R10C3",
+    "answer": "R10C5",
+    "comment": "",
+    "question": "Do you have an ISO 14001 or similar environmental certification?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The list of certificates does not mention an environmental one.",
+    "same_as": ""
+   },
+   {
+    "at": "R12C3",
+    "answer": "R12C5",
+    "comment": "",
+    "question": "Who owns information security in your organization? Provide name and title.",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "RE Tenants details (Brantholme).txt"
+    ],
+    "quote": "Put me down for now. We've never really given anybody the job.",
+    "note": "No, nobody has been appointed; Joanne Allott, office manager, is the contact for the time being.",
+    "same_as": ""
+   },
+   {
+    "at": "R13C3",
+    "answer": "R13C5",
+    "comment": "",
+    "question": "Do you hold a current third-party security attestation (SOC 2 or your national equivalent)?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Insurance and certificates.xlsx",
+     "office catch-up notes.md"
+    ],
+    "quote": "Not yet, see notes of 7 December",
+    "note": "No ISO 27001 and no Cyber Essentials yet; a customer wants the latter by the end of March 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "R14C3",
+    "answer": "R14C5",
+    "comment": "",
+    "question": "Do you maintain cyber liability coverage? Provide limit and expiration date.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Insurance and certificates.xlsx",
+     "monthly subscriptions.csv"
+    ],
+    "quote": "£250,000",
+    "note": "£250,000 with Larkfield Specialty until 31 August 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "R15C3",
+    "answer": "R15C5",
+    "comment": "",
+    "question": "Are criminal background checks completed for all personnel who may work at our facilities?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Insurance and certificates.xlsx",
+     "Staff handbook 2022 part 3.docx"
+    ],
+    "quote": "started after the school job was checked",
+    "note": "Most of the roofers have a basic DBS check, two do not have one yet.",
+    "same_as": ""
+   },
+   {
+    "at": "R16C3",
+    "answer": "R16C5",
+    "comment": "",
+    "question": "Does your security awareness program cover phishing?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "RE Tenants details (Brantholme).txt"
+    ],
+    "quote": "One on dodgy emails is on the list for the spring.",
+    "note": "No, so far there was only a talk on phones, laptops and passwords.",
+    "same_as": ""
+   },
+   {
+    "at": "R17C3",
+    "answer": "R17C5",
+    "comment": "",
+    "question": "How often do your crews receive training on the safe use of phones, laptops and passwords, and who attended last time?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "Toolbox talk 14 - phones and laptops.md",
+     "RE Tenants details (Brantholme).txt"
+    ],
+    "quote": "Signed as attended: G Pickering, T Zielinski, L Marsden, D Firth, K Booth, S Oakes, M Oakes, P Lumley, R Tranter, J Birtwell, A Sowden",
+    "note": "Last talk 5 October 2026 with a list of eleven names, two still to catch up; how often is not laid down.",
+    "same_as": ""
+   },
+   {
+    "at": "R18C3",
+    "answer": "R18C5",
+    "comment": "",
+    "question": "Provide your written privacy policy and the date it was last reviewed.",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Website - privacy note.md",
+     "RE Tenants details (Brantholme).txt"
+    ],
+    "quote": "Last changed: 23 May 2018",
+    "note": "There is a privacy note on the website, but it is from May 2018 and names a contact who has left.",
+    "same_as": ""
+   },
+   {
+    "at": "R20C3",
+    "answer": "R20C5",
+    "comment": "",
+    "question": "Is MFA enforced for all remote access to email and business apps?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "cyber insurance form 2026.docx"
+    ],
+    "quote": "11 of the 12 confirm with a code on the phone when they sign in.",
+    "note": "For email yes, except for the managing director; nothing is said about RoofTrak. The insurance form wrongly says everyone.",
+    "same_as": ""
+   },
+   {
+    "at": "R21C3",
+    "answer": "R21C5",
+    "comment": "",
+    "question": "Are generic or shared logins eliminated across all systems?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "Fennimore quarterly report Q3 2026.docx",
+     "device list from Fennimore 01-12-2026.csv"
+    ],
+    "quote": "\"estimating\" does for the two of you till the new year",
+    "note": "Personal accounts in Microsoft 365, but two people share a RoofTrak login and everybody uses the yard PC without one.",
+    "same_as": ""
+   },
+   {
+    "at": "R22C3",
+    "answer": "R22C5",
+    "comment": "",
+    "question": "Describe your password policy (length, complexity, rotation).",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Toolbox talk 14 - phones and laptops.md"
+    ],
+    "quote": "No need for funny signs and capitals, long is what counts.",
+    "note": "Three words, at least 12 letters, no complexity rules, no regular change, a different one for everything.",
+    "same_as": ""
+   },
+   {
+    "at": "R23C3",
+    "answer": "R23C5",
+    "comment": "",
+    "question": "Are system and access logs retained for at least 12 months?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says how long logs are kept.",
+    "same_as": ""
+   },
+   {
+    "at": "R24C3",
+    "answer": "R24C5",
+    "comment": "",
+    "question": "How quickly is system access terminated after an employee separates from the company?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "RE Lee Marsden.txt",
+     "office catch-up notes.md"
+    ],
+    "quote": "I have just realised I never told you Lee left.",
+    "note": "No time is laid down; the last leaver's account was closed after 26 days, a reminder is now on the leaving card.",
+    "same_as": ""
+   },
+   {
+    "at": "R25C3",
+    "answer": "R25C5",
+    "comment": "",
+    "question": "How is your IT service provider's privileged access to your environment restricted?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Support agreement Schedule 1.docx"
+    ],
+    "quote": "Only the engineers named in our letter use it (at present A. Khan and T. Boyle).",
+    "note": "One separate account with a second factor, two named engineers, can be switched off by a phone call.",
+    "same_as": ""
+   },
+   {
+    "at": "R26C3",
+    "answer": "R26C5",
+    "comment": "",
+    "question": "Does each person who uses one of your computers have an individual user ID?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "device list from Fennimore 01-12-2026.csv",
+     "Fennimore quarterly report Q3 2026.docx"
+    ],
+    "quote": "Never had one, everybody uses it.",
+    "note": "Not on the yard PC, which everybody uses without signing in; otherwise yes.",
+    "same_as": "R21C3"
+   },
+   {
+    "at": "R28C3",
+    "answer": "R28C5",
+    "comment": "",
+    "question": "Is anti-malware running on 100% of your workstations?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "Support agreement Schedule 1.docx",
+     "device list from Fennimore 01-12-2026.csv"
+    ],
+    "quote": "Microsoft Defender is running on all 11 and we get a message if it stops on one of them.",
+    "note": "Yes, Defender runs on all 11 computers, seen on 1 December 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "R29C3",
+    "answer": "R29C5",
+    "comment": "",
+    "question": "Are critical patches deployed to all workstations within 30 days of release?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "Support agreement Schedule 1.docx",
+     "device list from Fennimore 01-12-2026.csv"
+    ],
+    "quote": "It is on Windows 10 and has had no updates since October 2025, see below.",
+    "note": "On ten computers within 28 days at most; the yard PC gets no patches any more.",
+    "same_as": ""
+   },
+   {
+    "at": "R30C3",
+    "answer": "R30C5",
+    "comment": "",
+    "question": "Is full-disk encryption turned on for every laptop and mobile device?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions encryption.",
+    "same_as": ""
+   },
+   {
+    "at": "R31C3",
+    "answer": "R31C5",
+    "comment": "",
+    "question": "Are smartphones and tablets enrolled in a mobile device management (MDM) solution?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Quote FQ-2291 yard PC.txt",
+     "Support agreement Schedule 1.docx",
+     "Phones and tablets.xlsx"
+    ],
+    "quote": "Those aren't ours, we've never had our hands on them.",
+    "note": "No, the IT supplier does not manage phones and tablets; Joanne checks them by hand.",
+    "same_as": ""
+   },
+   {
+    "at": "R32C3",
+    "answer": "R32C5",
+    "comment": "",
+    "question": "Is a personal firewall enabled on laptops when they are off your network?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "device list from Fennimore 01-12-2026.csv",
+     "Support agreement Schedule 1.docx"
+    ],
+    "quote": "The Windows firewall is on for every kind of network, at home, on site and in the café, on all 11.",
+    "note": "Yes, forced on for every network.",
+    "same_as": ""
+   },
+   {
+    "at": "R33C3",
+    "answer": "R33C5",
+    "comment": "",
+    "question": "Do you filter web traffic to block known malicious sites?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Router handover sheet Unit 4.txt"
+    ],
+    "quote": "Not restricted.",
+    "note": "No, outgoing traffic is not restricted at the router and no other filter is mentioned.",
+    "same_as": ""
+   },
+   {
+    "at": "R34C3",
+    "answer": "R34C5",
+    "comment": "",
+    "question": "Who reviews security alerts, and how often?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx"
+    ],
+    "quote": "Warnings about odd sign-ins come to us and somebody looks at them every working day.",
+    "note": "The IT supplier Fennimore, every working day.",
+    "same_as": ""
+   },
+   {
+    "at": "R35C3",
+    "answer": "R35C5",
+    "comment": "",
+    "question": "Is the use of USB drives restricted or blocked?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions USB drives.",
+    "same_as": ""
+   },
+   {
+    "at": "R36C3",
+    "answer": "R36C5",
+    "comment": "",
+    "question": "Has an outside firm performed a penetration test in the past 12 months?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions a penetration test.",
+    "same_as": ""
+   },
+   {
+    "at": "R38C3",
+    "answer": "R38C5",
+    "comment": "",
+    "question": "What information about our customers would you collect, and in which systems would it live?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE Tenants details (Brantholme).txt",
+     "WhatsApp Chat with Skelbeck Office.txt",
+     "monthly subscriptions.csv",
+     "Website - privacy note.md"
+    ],
+    "quote": "In RoofTrak, one page for each job.",
+    "note": "Name, address, phone, remarks in RoofTrak; job sheets on paper and tablet; photos and drawings in a free Dropbox set up by Callum.",
+    "same_as": ""
+   },
+   {
+    "at": "R39C3",
+    "answer": "R39C5",
+    "comment": "",
+    "question": "Explain how hard drives, phones and paper records are destroyed at end of life.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Loft and cupboard clear-out.md",
+     "office catch-up notes.md",
+     "RE Tenants details (Brantholme).txt"
+    ],
+    "quote": "Nobody remembers the numbers to open them, so nobody has cleared them.",
+    "note": "Disks and paper are shredded, but nine old phones are not cleared and one laptop was given away as it was.",
+    "same_as": ""
+   },
+   {
+    "at": "R40C3",
+    "answer": "R40C5",
+    "comment": "",
+    "question": "Do your backups include every business-critical application?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "Support agreement Schedule 1.docx",
+     "cyber insurance form 2026.docx"
+    ],
+    "quote": "RoofTrak and Sage are not in it, there you would have to ask the makers what they do.",
+    "note": "Mail and files only, not RoofTrak and Sage.",
+    "same_as": ""
+   },
+   {
+    "at": "R41C3",
+    "answer": "R41C5",
+    "comment": "",
+    "question": "When did you last perform a complete restore test of all backed-up systems?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx"
+    ],
+    "quote": "We have not tried yet to bring everything back in one go; we suggest a morning in January.",
+    "note": "Never; one folder was restored in July 2026, a complete test is suggested for January.",
+    "same_as": ""
+   },
+   {
+    "at": "R42C3",
+    "answer": "R42C5",
+    "comment": "",
+    "question": "Do you have a documented incident response procedure with contact numbers?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "If something goes wrong - fridge sheet.md",
+     "office catch-up notes.md"
+    ],
+    "quote": "Computer, email, anything odd on the screen",
+    "note": "Yes, a one-page emergency sheet with numbers, 3 December 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "R43C3",
+    "answer": "R43C5",
+    "comment": "",
+    "question": "List the systems you would bring back first after an outage, in order of priority.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "If something goes wrong - fridge sheet.md",
+     "WhatsApp Chat with Skelbeck Office.txt"
+    ],
+    "quote": "RoofTrak, so everybody knows where to go",
+    "note": "Phones, RoofTrak, wages if it is a Thursday, email, then the rest.",
+    "same_as": ""
+   },
+   {
+    "at": "R44C3",
+    "answer": "R44C5",
+    "comment": "",
+    "question": "Describe any cyber event in the last 24 months and how it was handled.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Fennimore quarterly report Q3 2026.docx",
+     "WhatsApp Chat with Skelbeck Office.txt"
+    ],
+    "quote": "It stopped one file this quarter: on 9 September, an attachment made to look like an invoice, on Steph's PC.",
+    "note": "A fake invoice on 9 September 2026 was blocked and quarantined, the IT supplier checked the PC; also one sign-in attempt from Brazil that failed.",
+    "same_as": ""
+   },
+   {
+    "at": "R45C3",
+    "answer": "R45C5",
+    "comment": "",
+    "question": "If one of your employees sees something odd on a screen at 10 p.m., what is that person supposed to do?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "If something goes wrong - fridge sheet.md",
+     "office catch-up notes.md",
+     "Support agreement Schedule 1.docx"
+    ],
+    "quote": "01632 960480, nights and weekends 01632 960499",
+    "note": "Ring Fennimore on the night number, then Joanne, and write down what happened.",
+    "same_as": "R42C3"
+   },
+   {
+    "at": "R47C3",
+    "answer": "R47C5",
+    "comment": "",
+    "question": "Is your facility covered by video surveillance? How long is footage retained?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Keys and alarm.xlsx",
+     "Router handover sheet Unit 4.txt"
+    ],
+    "quote": "4: gate, yard, lead store, front door. The recorder keeps 14 days, then it writes over the old ones",
+    "note": "Yes, four cameras, 14 days.",
+    "same_as": ""
+   },
+   {
+    "at": "R48C3",
+    "answer": "R48C5",
+    "comment": "",
+    "question": "Can you account for every key to your building?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Keys and alarm.xlsx"
+    ],
+    "quote": "left in 2024, never got it back. Lock not changed",
+    "note": "No, one front door key was never returned by somebody who left in 2024.",
+    "same_as": ""
+   },
+   {
+    "at": "R50C3",
+    "answer": "R50C5",
+    "comment": "",
+    "question": "Do you store, process or transmit credit card numbers?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "cyber insurance form 2026.docx"
+    ],
+    "quote": "No, card machine only",
+    "note": "No, only a card machine.",
+    "same_as": ""
+   },
+   {
+    "at": "R51C3",
+    "answer": "R51C5",
+    "comment": "",
+    "question": "Describe your secure software development life cycle (SDLC).",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Not applicable to a roofing firm, but the papers do not say so.",
+    "same_as": ""
+   }
+  ]
+ }
+}
