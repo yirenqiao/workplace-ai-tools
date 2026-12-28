@@ -6,7 +6,8 @@ import re
 from pathlib import Path
 
 TABLE = json.loads((Path(__file__).resolve().parent / "prices.json").read_text(encoding="utf-8"))
-RATE = 150.0            # yen per dollar: an assumption that the user can change
+# what one US dollar costs, rounded: only an assumption for the first start, the user enters the rate of the day
+RATES = {"GBP": .75, "USD": 1, "EUR": .86, "JPY": 150, "CNY": 7.1, "AUD": 1.5, "CAD": 1.4, "NZD": 1.7, "INR": 88, "SGD": 1.3, "HKD": 7.8, "CHF": .8}
 MILLION = 1_000_000
 
 
@@ -23,7 +24,7 @@ def price(model: str, day: str = "", own: dict | None = None) -> dict | None:
     return {"id": found["id"], "from": found["from"], "in": now["in"], "out": now["out"]}
 
 
-def yen(tokens_in: int, tokens_out: int, p: dict, rate: float) -> float:
+def amount(tokens_in: int, tokens_out: int, p: dict, rate: float) -> float:
     return (tokens_in * p["in"] + tokens_out * p["out"]) / MILLION * rate
 
 

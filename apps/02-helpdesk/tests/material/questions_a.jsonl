@@ -1,0 +1,14 @@
+{"text": "Working from home today. My mobile asked me to say yes to something but by the time I'd found my glasses it had disappeared. How long do I get?", "manual": "01_VPN.md", "expect": ["60 seconds|one minute|a minute"]}
+{"text": "it comes up with 809 when i try to get onto the company network from my house, whats that", "manual": "01_VPN.md", "expect": ["router"]}
+{"text": "I've typed my password wrong so often that it won't let me try any more. Does that sort itself out or do I have to ring someone?", "manual": "02_Passwords.md", "expect": ["30 minutes|half an hour"]}
+{"text": "I have to print a letter about somebody's sick pay and don't want it lying about for all to read before I get there. What's the trick?", "manual": "03_Printing.md", "expect": ["Secure print", "PIN"]}
+{"text": "Need to get a 300 MB video to a customer and Outlook won't have it. What do we use for that?", "manual": "04_Large_files.md", "expect": ["Brackenmoor Transfer"]}
+{"text": "The sign maker needs our drawings but he's away until the end of the month. If I put them up for download today, what's the longest he can still get at them?", "manual": "04_Large_files.md", "expect": ["7|seven"]}
+{"text": "My PC has been stuck on 43% since before lunch, \"working on updates\". At what point should I tell someone?", "manual": "05_Windows_updates.md", "expect": ["2 hours|two hours"]}
+{"text": "I've seen a mind map tool that costs nothing. Can I just download it or do I need to ask?", "manual": "06_New_software.md", "expect": ["request"]}
+{"text": "A new lad starts in the warehouse next month. How far ahead do I have to let you know so his login is ready?", "manual": "07_Joiners_and_leavers.md", "expect": ["5 working days|five working days"]}
+{"text": "Cable's in, telly on the wall is on, still black. What do I have to press on my laptop so people can see my slides?", "manual": "08_Meeting_room_screens.md", "expect": ["Duplicate"]}
+{"text": "How many days' holiday can I carry over into next year?", "manual": "", "expect": []}
+{"text": "Where do I send my mileage for the trips to Wexcliffe, and how much is it per mile?", "manual": "", "expect": []}
+{"text": "does the company pay for glasses if you work at a screen all day", "manual": "", "expect": []}
+{"text": "How do I transfer a call to a colleague on the new desk phones?", "manual": "", "expect": []}
