@@ -304,6 +304,13 @@ def test_an_answer_goes_through_from_the_question_to_the_check(model):
     assert text == "Hotel costs are paid back up to £130 a night in London and £95 elsewhere [1]." and events[-1]["type"] == "checked" and events[-1]["ok"]
 
 
+@pytest.mark.parametrize("text,nothing", [
+    ("The handbook says you must return your staff pass [1], but it does not say how to get a new one. Not found", True), ("The sources do not mention it [2].\nNot found.", True), ("The form asks for the place where the bag was found, or not found.", False), ("If the form is not found, ask HR [1].", False)])
+def test_an_answer_that_ends_with_not_found_is_none(text, nothing):
+    """Seen with a real model: it explains first what the sources say instead, and then writes the agreed words."""
+    assert bool(answer._ENDS_WITH_NOTHING.search(text)) == nothing
+
+
 def test_the_model_is_asked_in_the_language_of_the_answer():
     en, ja, zh = (answer.rules(x) for x in ("en", "ja", "zh"))
     assert not re.search(r"[\u3040-\u9fff]", en) and "Not found" in en and "見つかりませんでした" in ja and "没有找到" in zh and "Simplified Chinese" in zh

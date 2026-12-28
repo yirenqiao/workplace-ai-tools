@@ -1,8 +1,8 @@
 """Measures DataStory with data sets that were made by a generative AI that had not seen the program (tests/tables).
 
-    python scripts/quality.py [en-a|en-b|a|b] [-v]
+    python scripts/quality.py [en-a|en-b|en-c|a|b] [-v]
 
-en-a, en-b: British tables; a, b: mostly Japanese ones. a is for tuning, b was measured once.
+en-a, en-b, en-c: British tables; a, b: mostly Japanese ones. a is for tuning; b, and en-c after repairs, were measured once.
 stories:    of the things that were planted in a table on purpose, how many does the article tell? (without AI, first reading of the columns)
 sentences:  of the wrong numbers in sentences, how many are stopped, and how many right ones are stopped by mistake?
 reasons:    of the sentences that claim to know why, how many are marked, and how many that only describe are marked by mistake? (en only)

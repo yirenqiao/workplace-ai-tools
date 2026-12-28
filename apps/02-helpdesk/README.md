@@ -49,7 +49,7 @@ Sorting into 6 categories was right for 41 of the 45 ordinary messages of set B.
 
 Of 14 questions in set B (10 that a sample manual answers, 4 that none answers), 11 gave the expected result. Two went to the help desk although the answer is in a manual, and one was shown as an emergency ("her broadband is off"). In set A it was 13 of 14. An answer took 6 to 39 seconds. While you wait, the app shows the closest manual as it is, when one is close enough.
 
-Not measured: messages in Japanese and Chinese with the new instructions, and the quality of drafts (they were only read by eye).
+Not measured: messages in Japanese and Chinese with the new instructions, and the quality of drafts.
 
 ## How it works
 

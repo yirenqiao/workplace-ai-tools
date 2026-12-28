@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS vectors (sha TEXT NOT NULL, model TEXT NOT NULL, v BL
 CREATE TABLE IF NOT EXISTS missed (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, dept TEXT NOT NULL, question TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 """
-PEOPLE = [("佐藤 美穂", "営業部", 0), ("田村 健", "工事部", 0), ("小林 直子", "人事部", 1), ("山口 誠", "総務部", 1), ("中島 翔", "情報システム課", 1), ("石井 恵", "経理部", 1)]
+PEOPLE = [("Aisha Khan", "Sales", 0), ("Tom Baker", "Operations", 0), ("Karen Whitfield", "HR", 1), ("Priya Nair", "Finance", 1), ("Daniel Marsh", "IT", 1)]
 EDITABLE = ("title", "number", "owner", "version", "effective", "expires", "review")
 
 
@@ -50,6 +50,11 @@ def now() -> str:
 
 def sha(*parts: str) -> str:
     return hashlib.sha256("\x00".join(parts).encode()).hexdigest()[:32]
+
+
+def _family(title: str) -> str:
+    """What the versions of one document have in common when it has no number."""
+    return regulation.norm(regulation.base_title(title)).casefold()
 
 
 def fill_years(text: str, today: date) -> str:
@@ -155,7 +160,7 @@ class Library:
                 db.execute("DELETE FROM clauses WHERE doc=?", (replaces,))
                 db.execute("DELETE FROM docs WHERE id=?", (replaces,))
             values = {k: info[k] for k in EDITABLE + ("revised",)} | {k: v for k, v in json.loads(hand).items() if k in EDITABLE}
-            family = values["number"] or regulation.norm(regulation.base_title(values["title"]))
+            family = values["number"] or _family(values["title"])
             doc_id = db.execute(f"INSERT INTO docs ({'id,' if replaces else ''}family,title,number,owner,version,effective,expires,review,revised,scope,level,file,folder,sha,text,added,sample,by_hand) "
                                 f"VALUES ({'?,' if replaces else ''}?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                                 ([replaces] if replaces else []) + [family, *(values[k] for k in ("title", "number", "owner", "version", "effective", "expires", "review", "revised")),
@@ -189,7 +194,7 @@ class Library:
             if "withdrawn" in changes:
                 db.execute("UPDATE docs SET withdrawn=? WHERE id=?", (int(bool(changes["withdrawn"])), doc_id))
             title, number = clean.get("title", doc["title"]), clean.get("number", doc["number"])
-            db.execute("UPDATE docs SET family=?, by_hand=? WHERE id=?", (number or regulation.norm(regulation.base_title(title)), json.dumps(hand, ensure_ascii=False), doc_id))
+            db.execute("UPDATE docs SET family=?, by_hand=? WHERE id=?", (number or _family(title), json.dumps(hand, ensure_ascii=False), doc_id))
             db.commit()
             self.changed += 1
         return self.get(doc_id)
@@ -274,7 +279,7 @@ class Library:
         with self._open() as db:
             return [{**dict(r), "result": json.loads(r["result"])} for r in db.execute("SELECT * FROM folders ORDER BY id")]
 
-    def add_folder(self, path: str) -> dict:
+    def add_folder(self, path: str, dept: str | None = None) -> dict:
         folder = Path(path.strip().strip('"')).expanduser()
         try:
             if not folder.is_absolute() or not folder.is_dir():
@@ -288,7 +293,7 @@ class Library:
             db.execute("INSERT OR IGNORE INTO folders (path) VALUES (?)", (str(folder),))
             db.commit()
             folder_id = db.execute("SELECT id FROM folders WHERE path=?", (str(folder),)).fetchone()["id"]
-        return self.sync(folder_id)
+        return self.sync(folder_id, dept)
 
     def remove_folder(self, folder_id: int) -> None:
         with self._lock, self._open() as db:
@@ -298,10 +303,11 @@ class Library:
             db.commit()
             self.changed += 1
 
-    def sync(self, folder_id: int) -> dict:
+    def sync(self, folder_id: int, dept: str | None = None) -> dict:
         """Reads what is new or changed in the folder. The files themselves are never changed.
 
-        A sub-folder with the name of a department belongs to this department, unless the text says something else."""
+        A sub-folder with the name of a department belongs to this department, unless the text says something else. When neither
+        says who may read a document, only the department of the person who reads the folder (``dept``) can."""
         row = next((f for f in self.folders() if f["id"] == folder_id), None)
         if row is None:
             raise AIError("folder_missing")
@@ -323,8 +329,7 @@ class Library:
                 if shas.get(name) == hashlib.sha256(raw).hexdigest():
                     result["same"] += 1
                     continue
-                dept = next((p for p in Path(name).parts[:-1] if p in depts), None)
-                self.add(name, raw, dept=dept, folder=folder_id, replaces=known[name]["id"] if name in known else None)
+                self.add(name, raw, dept=next((p for p in Path(name).parts[:-1] if p in depts), dept), folder=folder_id, replaces=known[name]["id"] if name in known else None)
                 result["updated" if name in known else "added"] += 1
             except AIError as exc:
                 result["failed"].append({"file": name, **exc.as_dict()})
