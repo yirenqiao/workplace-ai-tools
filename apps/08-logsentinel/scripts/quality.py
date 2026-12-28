@@ -2,6 +2,7 @@
 
     python scripts/quality.py [tests/logs/en_a.tar.xz ...]
     python scripts/quality.py --explain tests/logs/en_a.tar.xz qwen3.5-4b          (needs a downloaded model)
+    python scripts/quality.py --polish qwen3.5-4b
 
 en_a, en_b: British firms with exports of an English Windows, and beside the logs single records with what they say (reading.json), sentences of notices to
 customers and names of files. a, b: 24 Japanese firms. The a sets were used while the rules were written. The b sets were looked at only after the rules had
@@ -157,10 +158,44 @@ def explain(archive: str | Path, model: str, lang: str = "en", part: str = "1/1"
     return out
 
 
+def polish(model: str, times: str = "3", lang: str = "en") -> list[dict]:
+    """The model improves the briefing and the notice of the sample incidents. Counted is what the program finds afterwards: lost, added, or more certain than the draft."""
+    import tempfile
+
+    from ai_core.core import Core
+    from logsentinel.ai import Ask
+    from logsentinel.desk import Desk
+    core, desk, out = Core("logsentinel"), Desk(Path(tempfile.mkdtemp()) / "ls"), []
+    desk.analyse()
+    core.runtime.start(model)
+    core.settings.update({"fast_model": model})
+    try:
+        for key, i in desk.incidents.items():
+            if i["got"] != "yes":
+                continue
+            desk.change(key, facts={"noticed": "2026-12-09T08:15", "personal": "unsure", "data": "names, addresses, phone numbers", "people": "about 1,200", "next": "11 December, 17:00"})
+            for code in ("keep_logs", "disconnect"):
+                desk.act(key, code, at="2026-12-09T08:31")
+            for kind in ("boss", "customer"):
+                draft = report.write(kind, i, desk.case(key), desk.company(), desk.logs(), lang)
+                for _ in range(int(times)):
+                    start = datetime.now()
+                    r = Ask(core, desk).polish(key, kind, draft, lang)
+                    out.append({"incident": i["kind"], "kind": kind, "changed": r["text"] != draft, **{k: r[k] for k in ("ok", "missing", "new_numbers", "firmer")}, "checks": [(c["code"], c["word"]) for c in r["checks"]], "seconds": round((datetime.now() - start).total_seconds()), "text": r["text"]})
+                    print(json.dumps(out[-1], ensure_ascii=False), flush=True)
+    finally:
+        core.runtime.stop()
+        core.close()
+    return out
+
+
 if __name__ == "__main__":
     here = Path(__file__).resolve().parents[1] / "tests" / "logs"
     if sys.argv[1:2] == ["--explain"]:          # python scripts/quality.py --explain tests/logs/en_a.tar.xz qwen3.5-4b
         explain(*sys.argv[2:6])
+        sys.exit()
+    if sys.argv[1:2] == ["--polish"]:          # python scripts/quality.py --polish qwen3.5-4b
+        polish(*sys.argv[2:5])
         sys.exit()
     for f in sys.argv[1:] or sorted(here.glob("*.tar.xz")):
         print(f, "\n ", score(f), "\n")
