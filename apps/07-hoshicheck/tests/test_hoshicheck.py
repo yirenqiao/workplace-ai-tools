@@ -466,6 +466,9 @@ def ask(home, model, monkeypatch):
 
 def test_the_ai_can_only_show_what_stands_in_a_paper(ask):
     n = next(x["n"] for x in ask.desk.items(2) if x["no"] == "4.6")
+    with pytest.raises(AIError) as e:          # nothing was found here, and what is not there is not put into fine words
+        list(ask.word(2, n))
+    assert e.value.code == "nothing_to_word"
     out = ask.read(2, n)
     assert out["quotes"] and out["dropped"] == 0 and out["place"] == "local"
     squeeze = lambda s: re.sub(r"[\s|]", "", s)  # noqa: E731
@@ -473,9 +476,6 @@ def test_the_ai_can_only_show_what_stands_in_a_paper(ask):
     assert all(squeeze(q["text"])[:12] in texts[q["doc_id"]] or ": " in q["text"] for q in out["quotes"])
     mine = ask.desk.answers(2)[ask.desk.items(2)[n]["key"]]
     assert mine["hint"] == out and mine["state"] == ""            # a hint is no decision
-    with pytest.raises(AIError) as e:          # the rules found nothing here: what only looks similar is not put into fine words
-        list(ask.word(2, n))
-    assert e.value.code == "nothing_to_word"
     out = ask.read(2, n := next(x["n"] for x in ask.desk.items(2) if x["no"] == "3.2"))
     done = list(ask.word(2, n))[-1]
     assert done["type"] == "checked" and done["text"].startswith("We can confirm this. ") and out["quotes"][0]["text"][:40] in done["text"]
@@ -519,7 +519,7 @@ def test_quotes_are_shown_as_written():
 
 def test_reading_everything_that_is_open(ask):
     said = ask.desk.answers(2)
-    todo = [x["key"] for x, f in zip(ask.desk.items(2), ask.desk.findings(2)) if f["status"] != "met" and not said.get(x["key"], {}).get("state")]
+    todo = [x["key"] for x in ask.desk.items(2) if not said.get(x["key"], {}).get("state")]
     ask.read_open(2)
     with pytest.raises(AIError):
         ask.read_open(2)
@@ -527,7 +527,10 @@ def test_reading_everything_that_is_open(ask):
         if ask.progress["state"] != "running":
             break
         time.sleep(.1)
-    assert ask.progress["state"] == "done" and ask.progress["done"] == ask.progress["total"] == len(todo) > 0
+    assert ask.progress["state"] == "done" and ask.progress["done"] == ask.progress["total"] == len(todo) == 23
+    before = [f["status"] for f in ask.desk.findings(2)]
+    ask.desk.add_paper(1, "New rule.md", b"# New rule\n1.1 Doors must be locked.")          # the papers have changed: what the model read before does not count any more
+    assert [f["status"] for f in ask.desk.findings(2)] == [f["status"] for f in ask.desk.findings(2, rules_only=True)] != before
 
 
 def test_without_ai_everything_else_works(client):

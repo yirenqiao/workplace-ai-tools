@@ -102,7 +102,7 @@ async function questionsPage(arg) {
   const bulk = el(".note.bulk", el("p", t("home.bulk_text")), el(".row", el("button", { type: "button", onclick: () => { const mine = all.ready.map((x) => x.n), every = mine.every((n) => chosen.has(n)); mine.forEach((n) => every ? chosen.delete(n) : chosen.add(n)); draw(); } }, t("home.bulk_all")), button));
   const line = (x) => el(".line", { "data-n": x.n }, filter === "ready" ? el("input", { type: "checkbox", checked: chosen.has(x.n), "aria-label": t("home.choose", { no: x.no || x.n + 1 }), onchange: (e) => { e.target.checked ? chosen.add(x.n) : chosen.delete(x.n); count(); } }) : el("span"),
     el("a.lineto", { href: itemUrl(x.n) }, el("span.no", x.no || num(x.n + 1)), el("span", el("span.t", pick(x.text)), filter === "ready" ? el("span.why", x.short) : x.status !== "met" && !x.state && x.why.length > 0 && el("span.why", comma(x.why.slice(0, 3).map(why)))),
-      el("span.tags", x.hint && !x.state && el("span.tag", t("home.ai_found")), x.before && !x.state && el(`span.tag${x.stale ? ".warn" : ""}`, t(x.stale ? "home.before_stale" : "home.before")), x.state ? stateTag(x.state) : foundTag(x.status))));
+      el("span.tags", x.read && !x.state && el("span.tag", t("home.ai_read")), x.before && !x.state && el(`span.tag${x.stale ? ".warn" : ""}`, t(x.stale ? "home.before_stale" : "home.before")), x.state ? stateTag(x.state) : foundTag(x.status))));
   const count = () => { button.disabled = !chosen.size; button.textContent = t("home.confirm_n", { n: num(chosen.size) }); };
   const draw = () => {
     if (!all[filter]) filter = "all";
@@ -164,7 +164,7 @@ async function questionPage(arg) {
 function proof(e, kind = "") {
   if (e.source === "pc") return el(`.proof${e.ok < e.of ? ".against" : ""}`, el("blockquote", t("check.pcs", { ok: num(e.ok), of: num(e.of) })), e.ok < e.of && el("p.small", t("check.pcs_not", { names: e.quote })), el(".from", el("span.tag", t("kindof.pc"))));
   const need = e.need && e.need !== "concern" ? e.need.split(",").filter((x) => x && !["told", "said", "fact"].includes(x)).map((x) => t(`need.${x}`)) : [];
-  return el(`.proof${kind || (e.need === "concern" ? ".against" : "")}`, el("blockquote", e.quote || e.text), el(".from", el("a", { href: `#paper/${e.doc || e.doc_id}`, title: t("check.view_paper") }, e.name), e.label && e.label !== e.name && el("span", e.label), e.kind && el("span.tag", t(`kindof.${e.kind}`)), e.day && el("span", t("check.day", { day: day(e.day) })), need.length > 0 && el("span.muted", comma(need))));
+  return el(`.proof${kind || (e.need === "concern" ? ".against" : "")}`, el("blockquote", e.quote || e.text), el(".from", el("a", { href: `#paper/${e.doc || e.doc_id}`, title: t("check.view_paper") }, e.name), e.label && e.label !== e.name && el("span", e.label), e.kind && el("span.tag", t(`kindof.${e.kind}`)), e.ai && el("span.tag", t("check.by_ai")), e.day && el("span", t("check.day", { day: day(e.day) })), need.length > 0 && el("span.muted", comma(need))));
 }
 function foundPanel(c) {
   const f = c.found, against = (e) => e.need === "concern" || e.source === "pc" && e.ok < e.of, good = f.evidence.filter((e) => !against(e)), bad = f.evidence.filter(against);
@@ -177,15 +177,14 @@ function foundPanel(c) {
 }
 function aiPanel(c, url, text) {
   const box = el(".stack"), button = el("button", { type: "button" }, t("check.ai")), word = el("button", { type: "button" }, t("check.word"));
-  const show = (h) => box.replaceChildren(...[h.quotes.length ? el("h3", t("check.ai_found")) : el("p", t("check.ai_none")), ...h.quotes.map((q) => proof(q, ".ai")), h.missing.length > 0 && el("div", el("h3", t("check.ai_missing")), el("ul.miss", h.missing.map((x) => el("li", x)))), h.dropped > 0 && el("p.small.muted", t("check.ai_dropped", { n: num(h.dropped) })), h.model && el("p.small.muted", h.model)].filter(Boolean));
+  const show = (h) => box.replaceChildren(...[el("p", el("b", t(`check.ai_${h.answer}`))), h.missing.length > 0 && el("div", el("h3", t("check.ai_missing")), el("ul.miss", h.missing.map((x) => el("li", x)))), h.dropped > 0 && el("p.small.muted", t("check.ai_dropped", { n: num(h.dropped) })), h.model && el("p.small.muted", h.model)].filter(Boolean));
   if (c.answer.hint) show(c.answer.hint);
   const run = async (confirmed) => {
-    let route = null;
     for await (const e of lines(`${url}/read`, { lang, confirmed })) {
       if (e.type === "confirm") { if (await confirmSend(e)) await run(true); else box.replaceChildren(el(".note.warn", errorText("not_sent"))); return; }
-      if (e.type === "route") { route = e; box.replaceChildren(routeLine(e), el("p.muted", t("check.ai_reading"))); }
-      if (e.type === "hint") { show(e.hint); if (route) box.prepend(routeLine(route)); }
-      if (e.type === "error") box.replaceChildren(el(".note.warn", t("check.ai_no", { reason: errorText(e.code, e.params) })));
+      if (e.type === "route") box.replaceChildren(routeLine(e), el("p.muted", t("check.ai_reading")));
+      if (e.type === "hint") { await loadForms(); reload(); }          // what it found stands among the evidence now
+      if (e.type === "error") box.replaceChildren(el(".note.warn", t("check.ai_off", { reason: errorText(e.code, e.params) })));
     }
   };
   button.onclick = act(() => run(false));
@@ -195,7 +194,7 @@ function aiPanel(c, url, text) {
 /** A text of the model, with what the program found out about it afterwards. */
 async function written(box, url, body, title, use) {
   const item = { text: "", state: "running" };
-  item.draw = () => box.replaceChildren(...[item.route && routeLine(item.route), item.error ? el(".note.warn", t("check.ai_no", { reason: errorText(item.error.code, item.error.params) })) : el("div", el("h3", t(title)), el(".clause", { style: "margin-top:6px" }, item.text || t("check.ai_reading"))),
+  item.draw = () => box.replaceChildren(...[item.route && routeLine(item.route), item.error ? el(".note.warn", t("check.ai_off", { reason: errorText(item.error.code, item.error.params) })) : el("div", el("h3", t(title)), el(".clause", { style: "margin-top:6px" }, item.text || t("check.ai_reading"))),
     item.check?.unknown_numbers.length > 0 && el(".note.bad.small", t("check.fitted_numbers", { numbers: comma(item.check.unknown_numbers.map((x) => x.number)) })), item.check?.filled.length > 0 && el(".note.warn.small", t("check.fitted_holes", { items: comma(item.check.filled) })), item.check?.strong?.length > 0 && el(".note.bad.small", t("check.strong", { words: comma(item.check.strong) })), item.check && use && el(".row", use(item.text.trim()))].filter(Boolean));
   await follow(url, (confirmed) => ({ lang, confirmed, ...body }), item, undefined, { checked: (e) => { item.check = e; item.state = "done"; } });
 }

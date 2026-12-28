@@ -345,8 +345,12 @@ class Desk:
             return Material(papers, state[1], [json.loads(r["text"]) for r in rows if r["kind"] == "pc"])
         return self._once(("material", *state), make)
 
-    def findings(self, fid: int) -> list[dict]:
-        """For every question what the rules found in the papers, with a draft and what was answered before."""
+    def seal(self, pid: int) -> str:
+        """Changes with every paper and with the day of the check. What the model read before that does not count any more."""
+        return hashlib.sha256(repr(self._state(pid)).encode()).hexdigest()[:16]
+
+    def findings(self, fid: int, rules_only: bool = False) -> list[dict]:
+        """For every question what the rules and, where it has read the same papers, the model found, with a draft and what was answered before."""
         form = self.form(fid)
         pid, state = form["project"], self._state(form["project"])
         m = self.material(pid)
@@ -368,11 +372,26 @@ class Desk:
             return out
         key = (fid, json.dumps(form["layout"], sort_keys=True), *state)
         found = self._once(("findings", *key), make)
+        with self._open() as db:
+            read = () if rules_only else tuple((r["item"], r["hint"]) for r in db.execute("SELECT item, hint FROM answers WHERE form=? AND hint<>'' ORDER BY item", (fid,)))
+        if read:
+            key = *key, hash(read)
+            found = self._once(("read", *key), lambda: self._with_model(form, found, {k: json.loads(h) for k, h in read}, m))
         if form["kind"] == BASICS:
             return self._once(("alone", *key), lambda: [{**f, "before": None} for f in found])
         with self._open() as db:          # earlier answers change when somebody confirms something
             stamp = tuple(db.execute("SELECT count(*), max(at) FROM answers WHERE state<>'' AND form<>? AND form IN (SELECT id FROM forms WHERE project=?)", (fid, pid)).fetchone())
         return self._once(("before", *key, stamp), lambda: self._with_before(form, found))
+
+    def _with_model(self, form: dict, found: list[dict], hints: dict[str, dict], m: Material) -> list[dict]:
+        seal, out = self.seal(form["project"]), []
+        for x, f in zip(self.items(form["id"]), found):
+            hint = hints.get(x["key"])
+            if hint and hint["of"] == seal:
+                f = asked.with_model(f, hint, m)
+                f = {**f, "draft": draft.make(x, f, f, m)}
+            out.append(f)
+        return out
 
     # -- answers ----------------------------------------------------------------------------------------------------------------
     def answers(self, fid: int) -> dict[str, dict]:

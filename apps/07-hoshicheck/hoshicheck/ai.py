@@ -72,11 +72,12 @@ class Ask:
     def read(self, fid: int, n: int, lang: str = "en", confirmed: bool = False, local_only: bool = False) -> dict:
         """{"quotes": [{doc_id, name, label, text}], "missing": [...], "dropped": n, "model", "place"}"""
         item, m = self.desk.item(fid, n), self.desk.material(self.desk.form(fid)["project"])
-        hits = self.passages(m, self._question(item), self.desk.findings(fid)[n])
+        found = self.desk.findings(fid, rules_only=True)[n]
+        hits = self.passages(m, self._question(item), found)
         if not hits:
             raise AIError("no_papers")
         floor = max((h["level"] for h in hits), key=sensitivity.LEVELS.index)
-        found = self.desk.findings(fid)[n]          # what is counted is counted by the program, never by the model
+        # what is counted is counted by the program, never by the model
         counted = [e["quote"] for e in found["evidence"] if re.search(r": \d+ of \d+", e["quote"])] + [export.T("en").why(c, p) for c, p in found["why"] if c in ("count", "late", "late_removal", "expired", "old", "failed")]
         messages = [{"role": "system", "content": _READ.replace("{language}", _LANGUAGE.get(lang, "English"))},
                     {"role": "user", "content": f"SOURCES\n{answer.context(hits)}\n\n" + (f"COUNTED IN THE LISTS\n- {'; '.join(counted)}\n\n" if counted else "") + f"QUESTION\n{self._question(item)}\n\nCopy the sentences from the sources above that answer this question, and say how far they answer it."}]
@@ -96,7 +97,7 @@ class Ask:
             words = _as_written(words, source["text"])
             if not any(words == x["text"] for x in quotes):
                 quotes.append({"doc_id": source["doc_id"], "name": source["name"], "label": source["heading"], "text": words[:300]})
-        out = {"quotes": quotes, "missing": [str(x)[:120] for x in data.get("missing") or []][:4], "dropped": dropped, "answer": data["answer"] if data.get("answer") in _ANSWERS and quotes else "nothing", "model": info.get("model", ""), "place": info.get("destination", "")}
+        out = {"quotes": quotes, "missing": [str(x)[:120] for x in data.get("missing") or []][:4], "dropped": dropped, "answer": data["answer"] if data.get("answer") in _ANSWERS and quotes else "nothing", "of": self.desk.seal(self.desk.form(fid)["project"]), "model": info.get("model", ""), "place": info.get("destination", "")}
         self.desk.answer(fid, n, {"hint": out})
         return out
 
@@ -109,8 +110,8 @@ class Ask:
             raise AIError("ai_busy")
         if not self.core.gateway.local_ready():
             raise AIError("no_model" if not self.core.runtime.loading else "model_loading")
-        found, said, items = self.desk.findings(fid), self.desk.answers(fid), self.desk.items(fid)
-        todo = [x["n"] for x, f in zip(items, found) if f["status"] != "met" and not (said.get(x["key"]) or {}).get("state") and not (said.get(x["key"]) or {}).get("hint")]
+        said, seal = self.desk.answers(fid), self.desk.seal(self.desk.form(fid)["project"])
+        todo = [x["n"] for x in self.desk.items(fid) if not (a := said.get(x["key"]) or {}).get("state") and (a.get("hint") or {}).get("of") != seal]
         self._stop.clear()
         self.progress = {"state": "running", "done": 0, "total": len(todo), "found": 0, "form": fid}
 
@@ -154,17 +155,15 @@ class Ask:
     def word(self, fid: int, n: int, confirmed: bool = False) -> Iterator[dict]:
         """The draft of an answer in the wording that a customer expects. The model is told how far the papers go, and what it writes is compared with them."""
         item, found = self.desk.item(fid, n), self.desk.findings(fid)[n]
-        hint = (self.desk.answers(fid).get(item["key"]) or {}).get("hint") or {}
         m = self.desk.material(self.desk.form(fid)["project"])
-        rows = [(e["doc"], e["quote"], e["kind"]) for e in found["evidence"] if e["source"] != "pc"] + [(q["doc_id"], q["text"], next((u.kind for u in m.by_id[q["doc_id"]].units if u.label == q["label"]), "")) for q in hint.get("quotes", []) if q["doc_id"] in m.by_id]
-        notes = {text: (doc, "rule" if kind == "rule" else "record") for doc, text, kind in reversed(rows)}
+        notes = {e["quote"]: (e["doc"], "rule" if e["kind"] == "rule" else "record") for e in found["evidence"] if e["source"] != "pc"}
         # a wording for something that only looks similar would be an invention with good manners
         if not notes or found["status"] == NONE or any(code == "only_similar" for code, _ in found["why"]):
             raise AIError("nothing_to_word")
         t, docs = export.T("en"), {doc for doc, _ in notes.values()}
         floor = max((p.level for p in m.papers if p.id in docs), key=sensitivity.LEVELS.index, default="internal")
-        gaps = [t.why(code, params) for code, params in found["why"] if code not in ("concern", "asks_more", "not_said", "second_part")]          # these are remarks for the person who answers, no facts about the company
-        lines = [f"- ({kind}) {text}" for text, (_, kind) in reversed(notes.items())] + [f"- (gap) {x}" for x in gaps]
+        gaps = [t.why(code, params) for code, params in found["why"] if code not in ("concern", "asks_more", "not_said", "second_part", "one_sign")]          # these are remarks for the person who answers, no facts about the company
+        lines = [f"- ({kind}) {text}" for text, (_, kind) in notes.items()] + [f"- (gap) {x}" for x in gaps]
         messages = [{"role": "system", "content": _WORD}, {"role": "user", "content": f"QUESTION\n{self._question(item)}\n\nNOTES\n" + "\n".join(lines) + "\n\nANSWER"}]
         for event in self._write(messages, "word_answer", floor, confirmed, [*notes, *gaps, self._question(item)]):
             yield event | {"strong": _strong(event["text"], [*notes, *gaps], found["status"] == MET)} if event["type"] == "checked" else event
