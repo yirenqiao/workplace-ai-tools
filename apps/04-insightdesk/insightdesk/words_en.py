@@ -47,8 +47,9 @@ _FIGURES = [
     ("average_price", rf"(?:{_TYPICAL} )?(?:selling |sales |unit |sale |net |sell )*prices?(?: per unit| each| point)?|(?:charge|charged|charging)(?: for| per)?|(?:go|goes|sells) for|(?:sales|revenue|turnover) per (?:unit|piece|item)|pricing"),
     ("sales", rf"(?:total |net )*(?:value|worth) of (?:the |our |all )?(?:{_ORDER}s|sales)"),
     ("order_value", rf"(?P<keep>bigger|biggest|larger|largest|smaller|smallest) {_ORDER}(?P<s>s?)(?: on average)?"),
-    ("orders", rf"(?:number|count|numbers|total number|volume) of (?:sales |different |separate |individual )?(?:{_ORDER}s|sales)|how many (?:of (?:the |our |these |all )*)?(?:sales |different |separate |individual )?(?:{_ORDER}s|sales|times)|how often|(?:sales )?{_ORDER} (?:numbers?|counts?|volumes?|totals?)|sales orders?|{_ORDER}s?|(?P<keep>busy|busier|busiest|quiet|quieter|quietest)"),
-    ("units", r"(?:number|quantity|quantities|volume|amount|count) of (?:units|pieces|boxes|packs|cases|items)(?: of)?|how many (?:units|pieces|boxes|packs|cases|items|rolls|bottles|reams)(?: of)?|units?|quantit(?:y|ies)|qty|volumes?|pieces|how many(?= (?:<v\d+>|(?:of|did|have|has|do|were|was)\b))"),
+    ("orders", rf"(?:number|count|numbers|total number|volume) of (?:sales |different |separate |individual )?(?:{_ORDER}s|sales)|how many (?:of (?:the |our |these |all )*)?(?:sales |different |separate |individual )?(?:{_ORDER}s|sales|times)|how often|(?:sales )?{_ORDER} (?:numbers?|counts?|volumes?|totals?)"),
+    ("bare_orders", rf"sales orders?|{_ORDER}s?|(?P<keep>busy|busier|busiest|quiet|quieter|quietest)"),
+    ("units", r"(?:number|quantity|quantities|volume|amount|count) of (?:units|pieces|boxes|packs|cases|items)(?: of)?|how many (?:units|pieces|boxes|packs|cases|items|rolls|bottles|reams)(?: of)?|units?|quantit(?:y|ies)|qty|volumes?|pieces|how many(?= (?:<v\d+>|(?:of|did|have|has|do|were|was)\b(?! (?:there|that|it))))"),
     ("spend", r"running costs?|overheads?|expenses?|expenditures?|costs?|costing|spend(?:s|ing)?|spent|outgoings?|bills?|pay(?:s|ing|ments?)?|paid|outlay"),
     ("cost", r"costs? of (?:goods(?: sold)?|sales?)|cogs|(?:buying|purchase|purchasing|product) (?:costs?|prices?)|cost prices?|costs?|costing"),
     ("sales", r"net (?:amounts?|sales|values?)|sales(?: value| figures?| revenue| numbers| volume| totals?| amounts?| performance)?|revenues?|turnover|takings|income|billings?|values?"),
@@ -74,21 +75,21 @@ _LIMITS = [("gte", r"at least|no less than|not less than|a minimum of|minimum(?:
            ("lt", r"under|below|less than|fewer than|smaller than|lower than|cheaper than", r"(?!)")]
 _DENIED = ("not", "never", "without", "except", "excluding", "nobody", "nothing", "none")        # "have not ordered since June": no plan can say this
 # small talk and words of asking: they never change what is calculated
-_TALK = frozenset("""able about across actually add added again ago ahead all along already also altogether always amount amounts analyse analysis answer anybody anyone anything approximately against are around ask asked asking
-as available away back bar based basically because become been before being between bit both break breakdown broken business busy busier came can chart charts check cheers clear come comes coming comparable compare compared compares comparing comparison
-company count create curious current currently data dear decent differ differs differences entry entries detail details diagram did different difference display distribution divided do doing done down draw drawn each easy either else end ending even ever every everybody everyone everything exactly expensive
-fair far fast feel few figure figures fill final finally find fine firm fork first follow following follows gave general generally generate get gets getting give given gives glance go goes going gone good got graph graphs great group grouped guess guys had hand
-handle handled handles happen happened happening happens has have having hello help here hey hi highlight how however idea if imagine in including individual info information instead interested into it its itself just keep kind know last let level like
+_TALK = frozenset("""able about across actually add added again ago ahead all along already also altogether always amount amounts analyse analysis answer anybody anyone anything approximately against are around ask asked associated distinct unique net asking
+as available away back bar based basically because become been before being between bit both break breakdown broken business busy busier calculate came can chart charts check cheers clear come comes coming comparable compare compared compares comparing comparison
+company considered consider contributed contribute count create curious current currently data dataset dated dear decent derived differ differs differences entry entries equal detail details diagram did different difference display distribution divided do doing done down draw drawn each easy either else end ending even ever every everybody everyone everything exactly expensive
+fair far fast feel few figure figures fill final finally find fine firm fork first follow following follows gave general generally generate generated get gets getting give given gives glance go goes going gone good got grand graph graphs great group grouped guess guys had hand
+handle handled handles happen happened happening happens has have having hello help here hey hi highlight how however idea if imagine in including individual info information instead interested into involving it its itself just keep kind know known last let level like
 line list listed listing little ll look looked looking looks lot lots manage managed many matter maybe me mean meaning means might mind mix more much must my name named names near need needed needs nice now number numbers of off office ok okay on once one ones
-only order ordered or other others our out over overall overview own part particular per percent percentage percentages perform performance performances performed performing perhaps period pick picture pie piece please pls plz thx plot plotted priced point pound pounds sterling possible possibly present presented pretty previous probably prepare produce proportion provide pull put putting
+only order ordered or other others our out over overall overview own part particular per percent percentage percentages perform performance performances performed performing perhaps period pick picture pie piece placed please pls plz thx plot plotted priced point pound pounds sterling possible possibly present presented pretty previous probably prepare produce processed proportion provide provided pull put putting
 question quick quickly quite ran range rank ranked ranking rankings rather re real really record recorded records regarding regards relation relative report represent respect respectively rest result results right rough roughly run running said same saw say see seem seems seen send separate separated separately serve served set share shared shares shop show showing shown shows side
-simple simply since single snapshot so some somebody someone something sort sorted sorts sound split standing start starting stats statistic statistics status still stuff such sum team summarise summarised summary summed sure table tables take takes tally tell terms than thank thanks that the their them then there these they thing things think this those though through throughout time times to total totalled totals
+simple simply since single snapshot so some somebody someone something sort sorted sorts sound specifically split standing start starting stats statistic statistics status still stuff such sum team summarise summarised summary summed sure table tables take takes tally tell terms than thank thanks that the their them then there these they thing things think this those though through throughout time times to total totalled totals
 towards turn try trying two type types under up us use used using usually normally various versus very via view visual volume vs want wanted wants was way we well went were what whatever when where whether which while who whole whose why will with within won wonder wondering wondered work worked working works would yes yet you your yours
 ascending descending alphabetical league high low higher lower better worse fewer less stand stands stood fare fared faring serving after morning afternoon evening""".split()) | STOP | frozenset(MONTHS)
 
 # ---------------------------------------------------------------- helpers
 _C, _V, _M = r"<c(\d+)s?>", r"<v(\d+)>", r"<m(\d+)>"
-_SKIP = r"(?:(?:the|our|your|my|all|of|different|various|individual|single|other|separate|these|those|a|an|<v\d+>|own|existing|and|&) )*"
+_SKIP = r"(?:(?:the|our|your|my|all|of|different|distinct|unique|listed|various|individual|single|other|separate|these|those|a|an|<v\d+>|own|existing|and|&) )*"
 _NUMBER_WORDS = {w: n for w, n in SMALL.items() if 0 < n <= 20} | {"twenty": 20}
 _N = r"(\d{1,3}|" + "|".join(_NUMBER_WORDS) + ")"
 _SPELL = "sales revenue turnover takings profit margin orders units quantity average overheads expenses expenditure customer customers client clients branch branches product products category categories person people quarter quarterly monthly weekly compared previous beginning excluding except without".split()
@@ -186,7 +187,7 @@ class _Question:
     def _limits(self) -> None:
         """"over £500", "at least 10 units", "£1,000 or more", "between £100 and £200". Only for single rows: "customers who spent over £5,000" and "which reps
         are below £50,000" are limits for a sum, which a plan cannot hold, so the number stays in the list of unused words."""
-        self.s = re.sub(r"\bquid\b", "pounds", re.sub(r"\b(\w+) grand\b", r"\1 thousand pounds", self.s, flags=re.I), flags=re.I)
+        self.s = re.sub(r"\bquid\b", "pounds", re.sub(rf"\b({_N[1:-1]}|an?) grand\b(?! total)", r"\1 thousand pounds", self.s, flags=re.I), flags=re.I)
         for words, n, _ in number_words(self.s):            # "fifty pounds", "a hundred units"
             self.s = re.sub(rf"\b{re.escape(words)} (?=(pounds|units|pieces|boxes|packs|cases)\b)", f"{n} ", self.s, flags=re.I)
         number = r"(?P<sign{0}>[£$€])? ?(?P<n{0}>\d[\d,]*(?:\.\d+)?)(?: ?(?P<k{0}>k|thousand|grand|m|million)\b)?"
@@ -340,10 +341,11 @@ class _Question:
             self._swap(rf"(?P<a>which|what|{_MOST}|{_LEAST}) (?:(?P<n>{_N[1:-1]}) )?(?:expenses?|costs?|overheads?|outgoings?|bills?)", lambda m: f"{m['a']} {m['n'] or ''} <c{where[self.roles['expense']]}s>")
             self.points += re.search(_C, self.s) is not None
         self._swap(r"(?P<a>(?:did|does|do|has|have|had|which|that|who) (?:the |our )?(?:<[vc]\d+s?>|they|he|she)(?: \w+)?) order(?:ed|ing|s)?", lambda m: f"{m['a']} bought")          # here "order" is a verb
+        self._swap(r"(?P<a><c\d+s?>) (?:who|that|which)", lambda m: m["a"])            # "customers who bought": says nothing of its own
         # who, what and where stand for a column as well
         if re.search(rf"\bwho\b.*\bby {_C}", self.s):
             self._swap("who", "")
-        if customer and re.search(r"\bwho\b(?! (?:is|are|was|were) (?:our |the |my )?[^,]*<c)", self.s) and re.search(r"\bwho\b[^,]*\b(?:buy|buys|bought|buying|spend|spends|spent|spending|orders|ordered|purchased|purchases)\b", self.s):
+        if customer and re.search(r"\bwho\b(?! (?:is|are|was|were) (?:our |the |my )?[^,]*<c)", self.s) and re.search(r"\bwho\b[^,]*\b(?:buy|buys|bought|buying|spend|spends|spent|spending|ordered|purchased|purchases)\b|\bwho orders\b", self.s):
             self._swap("who", f"which <c{where[customer]}>")
         elif person and not re.search(rf"\bwho (?:is|are|was|were)\b.*{_C}", self.s):
             self._swap(r"who|whose(?! <c)", f"which <c{where[person]}>")
@@ -367,6 +369,7 @@ class _Question:
 
     def _resolve(self, key: str) -> str | None:
         r = self.roles
+        key = "orders" if key == "bare_orders" else key
         wanted = {"units_per_order": [f"avg:{r.get('units')}"], "order_value": ["own:order_value", f"avg:{r.get('sales')}"], "average_price": ["own:average_price", f"avg:{r.get('price')}"], "gross_profit": ["own:gross_profit", f"sum:{r.get('profit')}"],
                   "orders": [f"distinct:{r.get('order')}", *(["count"] if "sales" in r else [])], "units": [f"sum:{r.get('units')}"], "cost": [f"sum:{r.get('cost')}"], "sales": [f"sum:{r.get('sales')}"], "spend": [f"sum:{r.get('spend')}"]}.get(key, [f"own:{key}"])
         return next((i for i in wanted if i in self.ids), None)
@@ -394,9 +397,14 @@ class _Question:
             self._swap(rf"(?:how many|(?:the )?(?:total )?number of|(?:the )?count of) (?:different |distinct |unique |separate |individual |active |of |our |the |<v\d+> )*<c{names.index(c)}s?>(?: are there| do we have| did we have| have we got)?|<c{names.index(c)}s?> (?:numbers?|counts?)", tag(f"distinct:{c}"))
         self._swap(r"as an? (?:percentage|share|proportion|percent|%)(?: of (?:sales|revenue|turnover|takings))?", "<rate>")
         customer = names.index(self.roles["customer"]) if "customer" in self.roles else 999
+        self.bare: set[int] = set()              # "orders" without "number of": in "the value of our orders" the value is asked for
         for key, words in _FIGURES:
             if found := self._resolve(key):
+                before = len(self.figures)
                 self._swap(words.replace("<C>", f"<c{customer}s?>"), tag(found, .8 if key == "cost" else 1.5))
+                self.bare |= set(range(before, len(self.figures))) if key == "bare_orders" else set()
+        if self.bare:           # "Of our orders over £1,000, how many were Callum's?"
+            self.bare |= {i for i, words in enumerate(self.said) if words == "how many"}
         self._swap(r"(?:an? |each )?(?:box|pack|case|roll|bottle)(?:es|s)? of(?= <v)", "")           # "a box of gloves"
         if "sales" in self.roles:
             self._swap(_VERBS, "<sold>")
@@ -483,7 +491,9 @@ class _Question:
         for m in re.finditer(r"<(?:c(\d+)(s?)|(day|week|month|quarter|year))>", s):
             lead = re.sub(rf"{_SKIP}$", "", s[:m.start()])
             joined = last_end > 0 and re.fullmatch(rf" ?(?:,|and|&|then|plus|x|by|per|and by|and per|, then|and then|, by)? ?{_SKIP}", s[last_end:m.start()])
-            behind_name = re.search(r"<v\d+> $", s[:m.start()])
+            behind_name = re.search(r"<v(\d+)> $", s[:m.start()])
+            if behind_name and m[1] and not m[2] and self.values[int(behind_name[1])][0] == names[int(m[1])]:            # "by the Wexcliffe branch"
+                continue
             if m[3] or joined or re.search(rf"(?:^|[\s,]){marks}(?: <sold>| <m\d+>)? $", lead) or re.match(r" <m\d+>", s[m.end():]) and not behind_name:
                 add(names[int(m[1])] if m[1] else self.dates, m[3] or "")
                 last_end = m.end()
@@ -512,14 +522,14 @@ class _Question:
         """The figure. "by profit" and "in terms of units" say it best, then any noun, then a verb such as "sold"."""
         s, found, names = self.s, self.figures, [c["name"] for c in self.columns]
         said = [int(n) for n in re.findall(_M, s)]
-        led = [int(n) for n in re.findall(rf"\b(?:by|in terms of|on|based on|in|for|for their|with the (?:{_MOST}|{_LEAST})|(?:{_MOST}|{_LEAST})) (?:the |their |total |number of |overall )*{_M}", s)]
-        joined = re.search(rf"<m\d+>(?: ?(?:,|and|&|plus|as well as|versus|vs|against)+ (?:and |the |our |total )*<m\d+>)+", s)
+        led = [int(n) for n in re.findall(rf"\b(?:by|in terms of|on|based on|with the (?:{_MOST}|{_LEAST})|(?:{_MOST}|{_LEAST})) (?:the |their |total |number of |overall )*{_M}", s)]
+        joined = re.search(r"<m\d+>(?: ?(?:,|and|&|plus|as well as|versus|vs|against)+ (?:and |the |our |total )*<m\d+>)+", s)
         sales = f"sum:{self.roles.get('sales')}"
         if joined:
             ids = [found[int(n)] for n in re.findall(_M, joined.group())][:3]
         else:
-            first = [i for i in led if found[i] != sales][:1] if ranked or len(led) == 1 else []
-            ids = [found[i] for i in [*first, *(i for i in said if found[i] != sales), *said][:1]]
+            first = [i for i in led if found[i] != sales and (ranked or i not in self.bare)][:1] if ranked or len(led) == 1 else []
+            ids = [found[i] for i in [*first, *(i for i in said if found[i] != sales and i not in self.bare), *(i for i in said if i not in self.bare), *said][:1]]
         if ids and ids[0] != sales and not led and re.search(rf"<sold>(?: {_V})? (?:the )?(?:most|least|best)\b(?! (?:<m|by\b|in (?:terms|<m)))", s):        # "Who bought the most, and what was their margin?"
             ids = [sales, *ids][:3]
         if " <rate> " in s and ids[:1] == [self._resolve("gross_profit")]:              # "profit as a percentage of sales"
