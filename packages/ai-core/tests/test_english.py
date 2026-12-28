@@ -1,6 +1,8 @@
 """Everything that ai-core reads by plain rules, in English."""
+import json
 import re
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -239,3 +241,10 @@ def test_search_finds_everyday_words():
 @pytest.mark.parametrize("words", ["travel travels travelled travelling", "policy policies", "expense expenses", "claim claims claimed claiming", "plan planned planning", "approve approved approving", "store stored storing"])
 def test_word_forms_count_as_one_word(words):
     assert len({words_en.stem(w) for w in words.split()}) == 1, [words_en.stem(w) for w in words.split()]
+
+
+# ---------------------------------------------------------------- the shared texts of the pages
+def test_the_shared_english_texts_are_british_and_say_nothing_about_japanese():
+    texts = json.loads((Path(answer.__file__).parent / "locales/en.json").read_text(encoding="utf-8"))
+    found = {k: v for k, v in texts.items() if re.search(r"Japan|\blicense\b|(?:recogn|summar|organ|author)iz|\bcolor|¥|\byen\b", v, re.I)}
+    assert found == {}
