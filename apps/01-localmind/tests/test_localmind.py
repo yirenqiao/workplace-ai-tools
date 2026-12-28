@@ -156,6 +156,14 @@ def test_follow_up_questions(core):
     assert found("And what if I miss it?") and found("In London?") and found("それを過ぎたら？") and not found("What is on the canteen menu?")
 
 
+def test_the_model_is_told_which_question_a_follow_up_goes_on_from(core, monkeypatch):
+    asked, history = [], [{"role": "user", "content": "How much did Wexcliffe take in November?"}, {"role": "assistant", "content": "£98,000."}]
+    monkeypatch.setattr(core.gateway, "run", lambda messages, *a, **k: asked.append(messages[-1]["content"]) or iter([]))
+    for question in ("And online?", "What is the forecast for December?"):
+        events(core, Documents(), question, history=history)
+    assert 'QUESTION\nAnd online? (The question before was: "How much did Wexcliffe take in November?")' in asked[0] and "The question before" not in asked[1]
+
+
 def test_without_documents_the_model_is_asked_in_the_language_of_the_page(core, monkeypatch):
     asked = []
     monkeypatch.setattr(core.gateway, "run", lambda messages, *a, **k: asked.append(messages[0]["content"]) or iter([]))

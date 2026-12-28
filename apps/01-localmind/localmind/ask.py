@@ -24,18 +24,20 @@ def _short(question: str) -> bool:
     return len(question.split()) <= 3 if words_en.is_english(question) else len(question.strip()) <= 6
 
 
-def search_words(question: str, history: list[dict]) -> str:
+def before(question: str, history: list[dict]) -> str:
+    """The question that this one goes on from, or nothing."""
     previous = [m["content"] for m in history if m["role"] == "user"]
-    return f"{previous[-1]} {question}" if previous and (_FOLLOW_UP.search(question) or _short(question)) else question
+    return previous[-1] if previous and (_FOLLOW_UP.search(question) or _short(question)) else ""
 
 
 def _find(docs: Documents, words: str, max_level: str, model: bool) -> list[dict]:
     """A model that reads the passages can say itself that the answer is not there, so it also gets the weaker ones: a right passage often shares only
-    one word with the question. They come last, and they never make a question more confidential than its good passages do."""
+    one word with the question. They come last, only from under a heading (title and date of a document fit every question a little), and they never make a
+    question more confidential than its good passages do."""
     hits = docs.search(words, max_level=max_level)
     if model:
         level = max((h["level"] for h in hits), key=LEVELS.index, default=max_level)
-        hits += [h for h in docs.search(words, 5, level, least=0.1) if h not in hits][:5 - len(hits)]
+        hits += [h for h in docs.search(words, 5, level, least=0.1) if h not in hits and h["heading"]][:5 - len(hits)]
     return hits
 
 
@@ -52,10 +54,13 @@ def ask(core: Core, docs: Documents, question: str, lang: str = "en", history: l
         yield from core.gateway.run(messages, "write", confirmed=confirmed, local_only=local_only, max_tokens=900)
         return
 
-    query = search_words(question, history)
+    earlier = before(question, history)
+    query = f"{earlier} {question}".strip()
     model = core.gateway.local_ready()
     hits = _find(docs, query, max_level, model)
     if not hits and model:         # the question is in another language than the documents, or uses quite different words
         hits = _find(docs, answer.same_language(core.gateway, query, [p["text"] for p in docs.passages()], always=True), max_level, model)
+    if earlier:         # without this, "And online?" after a question about a branch got the answer about the branch once more
+        question += " " + answer.said({"en": f'(The question before was: "{earlier}")', "ja": f"（前の質問：「{earlier}」）"}, lang)
     yield from answer.stream(core.gateway, hits, question, feature, lang=lang, history=history, confirmed=confirmed,
                              local_only=local_only)
