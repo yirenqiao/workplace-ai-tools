@@ -4,11 +4,9 @@
 
 The interface, the outage report and the notice for customers are in English, Japanese and Chinese. The sample is the online shop of an invented British wholesaler, Brackenmoor Trading Ltd.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![An outage: the changes before the stop, the most suspicious one first](docs/img/en/cause.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > What it shows is **a guess**. It is called a guess until a person has confirmed it. The program does not repair anything by itself.
 

@@ -6,11 +6,9 @@
 
 The screens are in English, Japanese and Chinese. The sample company, a made-up British wholesaler, is in English.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![Sending an email waits for approval. Each value shows where it came from](docs/img/en/stamp.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > The gate cannot stop operations that do not pass through it. Its rules for stopping also miss things. Please read [What it cannot do](#what-it-cannot-do) first.
 
