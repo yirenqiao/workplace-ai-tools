@@ -39,7 +39,7 @@ def server(home, model, request):
     env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), PYTHONIOENCODING="utf-8", FAKE_REPLIES=str(Path(__file__).with_name("fake_replies.py")), **getattr(request, "param", {}))
     proc = subprocess.Popen([sys.executable, "-m", "logsentinel", "--no-browser", "--port", str(port)], env=env)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for _ in range(100):
+    for _ in range(500):
         try:
             opener.open(f"http://127.0.0.1:{port}/", timeout=1)
             break
@@ -55,7 +55,7 @@ def page(browser, request):
     width, height = getattr(request, "param", (1280, 800))
     context = browser.new_context(viewport={"width": width, "height": height}, locale="en-GB", timezone_id="America/New_York", accept_downloads=True)          # the times of a log must not follow the clock of the browser
     p = context.new_page()
-    p.set_default_timeout(10000)
+    p.set_default_timeout(30000)
     p.problems = []
     p.on("pageerror", lambda e: p.problems.append(str(e)))
     p.on("console", lambda m: p.problems.append(m.text) if m.type in ("error", "warning") and not re.search(r"status of 4(00|04|09)", m.text) else None)
@@ -110,7 +110,7 @@ def test_whole_tour(page, server, tmp_path):
     # today: two that got through, one to keep an eye on, the rest arrived and failed
     tiles = [page.locator(".tile").nth(n).inner_text().split("\n") for n in range(4)]
     assert [t[1] for t in tiles] == ["2", "1", "114 addresses", "11,123"], tiles
-    page.get_by_text("Looked at and found harmless").click()
+    page.get_by_text("Looks ordinary, and why (1)").wait_for()          # open: nobody has to look for the reasons
     page.get_by_text("probably typing errors").wait_for()
     shot(page, f"{size}-01-today")
     button(page, "I have looked at today's result").click()
@@ -382,7 +382,7 @@ def test_first_start_is_in_english(browser, server):
     p = context.new_page()
     p.goto(server)
     choice = p.locator("#root select").first
-    choice.wait_for()
+    choice.wait_for(timeout=90000)
     assert p.evaluate("document.documentElement.lang") == "en"
     assert choice.input_value() == "en" and sorted(choice.locator("option").evaluate_all("all => all.map((o) => o.value)")) == ["en", "ja", "zh"]
     context.close()

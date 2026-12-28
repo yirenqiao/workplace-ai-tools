@@ -677,7 +677,7 @@ def _fortigate(n: int, lines, s: Source, zone, _year) -> Iterator[Event]:
         act, sub, kind, msg = d.get("action", "").lower(), d.get("subtype", "").lower(), d.get("type", "").lower(), (d.get("msg", "") + " " + d.get("logdesc", "")).lower()
         ip, user = address(d.get("remip") or d.get("srcip") or d.get("ui", "").partition("(")[2].rstrip(")") or ""), d.get("user", "").strip('"')
         user = "" if user.upper() == "N/A" else user
-        what, data = None, {k: d[k] for k in ("tunnelip", "tunnelid", "reason", "srcname", "srcip", "dstip", "dstport", "service", "action", "policyid", "group", "sentbyte", "rcvdbyte", "attack", "cfgpath", "cfgattr", "msg") if d.get(k)}
+        what, data = None, {k: d[k] for k in ("tunnelip", "tunnelid", "reason", "srcname", "srcip", "dstip", "dstport", "service", "action", "policyid", "group", "duration", "sentbyte", "rcvdbyte", "attack", "cfgpath", "cfgattr", "msg") if d.get(k)}
         if data.get("tunnelip") in ("N/A", "(null)", "0.0.0.0"):
             data.pop("tunnelip")
         if kind == "event" and sub == "vpn":
@@ -713,6 +713,8 @@ _OVPN = re.compile(r"(?P<t>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}|[A-Z][a-z]{2} [A-
 
 def _openvpn(n: int, lines, s: Source, zone, _year) -> Iterator[Event]:
     known: dict[tuple, Event] = {}          # connections whose password was already found to be right
+    refused: set[tuple] = set()
+    inside: set[tuple] = set()
     for no, line in lines:
         m = _OVPN.match(line)
         try:
@@ -727,7 +729,9 @@ def _openvpn(n: int, lines, s: Source, zone, _year) -> Iterator[Event]:
         msg, user, ip, what, data = m["msg"], (m["who"] or "").rstrip("/"), address(m["ip"] or ""), None, {}
         peer = (m["ip"], m["port"])
         if g := re.search(r"Username/Password authentication succeeded for username '([^']*)'", msg):
-            what, user = "login_ok", g[1]
+            if peer not in inside:          # a connection that stays open is asked again every hour
+                what, user = "login_ok", g[1]
+                inside.add(peer)
         elif g := re.match(r"\[(\S*)\] Peer Connection Initiated with \[AF_INET6?\]([\d.a-fA-F:]+):\d+", msg):
             if peer in known:          # the same login once more
                 known.pop(peer).data["also"] = no
@@ -738,7 +742,9 @@ def _openvpn(n: int, lines, s: Source, zone, _year) -> Iterator[Event]:
             if g:
                 what, data["tunnelip"] = "tunnel", g[1] or g[2]
         elif "AUTH_FAILED" in msg or "Auth Username/Password verification failed" in msg or "TLS Auth Error" in msg:
-            what = "login_fail"
+            if (*peer, when) not in refused:          # one wrong password, two lines
+                what = "login_fail"
+                refused.add((*peer, when))
         elif "TLS Error: TLS key negotiation failed" in msg or "TLS handshake failed" in msg:
             what = "probe"
         elif "client-instance exiting" in msg or "Inactivity timeout" in msg:

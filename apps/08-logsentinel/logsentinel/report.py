@@ -106,10 +106,11 @@ def deeds(i: dict, lang: str = "en") -> list[str]:
 
 
 _PERSON = re.compile(r"(?i)customers?\b|clients?\b|member|employee|staff|personnel|applica(?:nt|tion)s?\b|candidate|recruit|patient|clinic|recalls?\b|appointment|pupil|student|tenant|resident|donor|volunteer|guest|visitor|attend|delegate|subscriber|\bsubs\b|newsletter|mailing|card.list|invitation|sign-?ups?\b|contacts\b|contact.(?:list|detail|sheet)s?|next of kin"
-                     r"|pay(?:roll|slip)|salar(?:y|ies)|\bwages|pension|sick|absence|\brotas?\b|timesheet|apprais|disciplin|grievance|warning|settlement.agreement|starters|leavers|first.aiders|allerg|dietary|(?<![a-z])(?:CV|P45|P60|P11D|DBS|NINO|GDPR|HR)s?(?![a-z])|\b(?:Mr|Mrs|Ms|Miss)\b|passport|licen[cs]e.checks?|driving.?licen[cs]e|right.to.work|national.insurance|bank.details|reg(?:istration)?.numbers?|permits"
-                     r"|expense.?claims?|bonus|emergency|key.?holders?|responses|enquir|consent|signature|carers?\b|delivery drivers|drivers.?hours|apprentice|trainee|interview.?notes|references?\b|famil(?:y|ies)|\bbirths?|loyalty|raffle|sponsor|address|phone.?(?:number|list|book)|birthday|medical|accident.?book|recording|cctv|personal|user_?list|logins?\b|passwords?|complaint"
+                     r"|pay(?:roll|slip)|salar(?:y|ies)|\bwages|pension|sick|absence|\brotas?\b|timesheet|apprais|disciplin|grievance|warning|settlement.agreement|redundan|\bnames\b|starters|leavers|first.aid(?:ers|.certif)|menu.choices|allerg|dietary|(?<![a-z])(?:CV|P45|P60|P11D|DBS|NINO|GDPR|HR)s?(?![a-z])|\b(?:Mr|Mrs|Ms|Miss)\b|passport|licen[cs]e.checks?|driving.?licen[cs]e|right.to.work|national.insurance|bank.details|reg(?:istration)?.numbers?|permits"
+                     r"|expense.?claims?|bonus|emergency|key.?holders?|responses|enquir|consent|signature|carers?\b|delivery drivers|drivers.?hours|apprentice|trainee|interview.?notes|references?\b|famil(?:y|ies)|\bbirths?|loyalty|raffle|sponsor|outlook|mailbox|\.(?:pst|ost|msg|eml)$|address|phone.?(?:number|list|book)|birthday|medical|accident.?book|recording|cctv|personal|user_?list|logins?\b|passwords?|complaint"
                      r"|名簿|顧客|得意先|会員|社員|従業員|個人|マイナンバー|番号台帳|給与|給料|履歴書|住所|連絡先|年賀|患者|カルテ|生徒|児童|契約者")
-_NO_PERSON = re.compile(r"(?i)polic(?:y|ies)|template|blank|budget|\bcosts?\b|chart|summary|slides|risk.assessment|procedure|guide(?:lines)?\b|handbook|\bmenu|\bterms\b|conditions|\brules\b|constitution|questions|leaflet|flyer|poster|holidays\b.*\d{4}|brochure|catalogue|\blogo|\.(?:msi|exe|dll|dwg|ai|css|js)$")
+_NO_PERSON = re.compile(r"(?i)polic(?:y|ies)|template|blank|budget|\bcosts?\b|chart|summary|slides|risk.assessment|procedure|guide(?:lines)?\b|handbook|\bmenu|\bterms\b|conditions|\brules\b|constitution|questions|leaflet|flyer|poster|adverts?\b|equipment|holidays\b.*\d{4}|brochure|catalogue|\blogo|\.(?:msi|exe|dll|dwg|ai|css|js)$")
+_SURELY = re.compile(r"(?i)apprais|disciplin|grievance|redundan|sick|medical|pay(?:roll|slip)|salar|bank.details|passport|menu.choices")          # about people even if the name says summary or template
 
 def hints(i: dict) -> list[str]:
     """Names of files and tables in the intruder's steps that sound like data about people. A hint for the person who has to find out, no finding."""
@@ -118,7 +119,7 @@ def hints(i: dict) -> list[str]:
         p = s["params"]
         for text in [*p.get("files", []), p.get("file", ""), p.get("path", "") if s["code"] == "download" else "", *(re.split(r"[\s\"';,]+", p.get("cmd", "")) if s["code"] == "cmd" else [])]:
             parts = [x.strip() for x in re.split(r"[\\/]", str(text)) if x.strip()]
-            if not parts or _NO_PERSON.search(str(text)):
+            if not parts or _NO_PERSON.search(str(text)) and not _SURELY.search(str(text)):
                 continue
             if "." not in parts[-1] and (s["code"] != "cmd" or len(parts[-1]) < 4):          # a folder: its files follow
                 continue
