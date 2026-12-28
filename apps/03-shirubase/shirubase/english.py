@@ -178,7 +178,7 @@ def other_actors(a: str, b: str, loose: bool) -> bool:
 
 
 _LIMIT = re.compile(r"\b(?:no|not) (?:more|less|later|earlier|longer|fewer) than\b|\bat no (?:cost|charge)\b|\bnot only\b", re.I)
-_CONDITION = re.compile(r"\b(?:if|when|where|whenever|unless|until|once|anyone who|anybody who|staff who|people who|those who)\b[^,.;]*", re.I)       # "If you cannot find a room, ..." forbids nothing
+_CONDITION = re.compile(r"\b(?:if|when|where|whenever|unless|until|once|as long as|provided|anyone who|anybody who|staff who|people who|those who)\b[^,.;]*", re.I)       # "If you cannot find a room, ..." forbids nothing
 _NO = re.compile(r"\b(?:not|never|cannot|nobody|no one|none|neither|forbidden|prohibited|banned|excluded|refused|only)\b|n't\b|\bno (?=[a-z])", re.I)
 _FREE = re.compile(r"\b(?:(?:can|may) (?:decide|choose)|decide for (?:your|them)sel(?:f|ves)|optional|voluntary|up to (?:you|them)|if you (?:like|wish|prefer|want)|(?:own|your) discretion|(?:do|does|did) not (?:have|need) to|don't (?:have|need) to|need not|not (?:required|necessary|compulsory|mandatory)|recommended)\b", re.I)
 _BOUND = re.compile(r"\b(?:must|always|at all times|throughout|everyone|everybody|required|mandatory|compulsory|obligatory|without exception|no (?:discretion|exceptions?)|has to|have to|not allowed)\b", re.I)
