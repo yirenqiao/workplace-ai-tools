@@ -84,7 +84,7 @@ Effective from: 1 June 2026
 | answered before | Another customer asked the same. |
 | earlier answer out of date | The paper behind it has changed, is gone, or its record is too old. |
 
-Under “Ready to confirm” you can tick several answers and confirm them together. Everything else is confirmed one by one.
+Under “Ready to confirm” you can tick several answers and confirm them together. Everything else is confirmed one by one. Be careful here: in the test with unknown companies, four of ten of these answers were wrong with AI, and half of them without AI, mostly because another paper told of an exception.
 
 ### One question
 
@@ -165,7 +165,7 @@ Choose under “Settings”.
 The AI never decides how a question is answered.
 
 - “Let the AI read again” reads the closest passages for a question, or for all open questions in the background (about 40 seconds each on a PC without a graphics card). It says how far they answer the question. Only sentences that stand word for word in a paper are shown. A “yes” of the AI counts only where the rules have no objection. When you add or remove a paper, the AI has to read again.
-- “Let the AI word the answer” writes a text from the sentences that were found. Numbers that stand in none of them are pointed out.
+- “Let the AI word the answer” writes a text from the sentences that were found. Numbers and words such as “all” that stand in none of them are pointed out. In the test about every second suggestion still contained a mistake, so compare it with the sentences.
 - “Fit it to our own rules” adapts a draft rule. New numbers and places it filled in by itself are pointed out.
 
 Other programs can read the progress and the list of open questions over MCP (`http://127.0.0.1:8771/mcp`). Texts of papers and names of companies are not given out.
