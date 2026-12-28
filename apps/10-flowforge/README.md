@@ -57,6 +57,7 @@ The requests are about the sample office. They were written by a generative AI t
 | Time for one request | 16 to 307 seconds (median 53) | 24 to 147 seconds (median 53) |
 
 - Each set was run **only once**, with rules that were final at that time. After set B the general causes of its errors were repaired, and remarks were added for parts of a request that the flow does not show. Set C, by another writer, then measured the repaired version. Nothing in the rules was changed after set C.
+- A small model does not answer in exactly the same way every time: a second run of set C, after all apps had been put together, gave 39 of 60.
 - While the rules were made, 60 requests of a set of their own (set A) and 136 requests written together with the rules were used. Results on those, and on set B after the repairs, say nothing about new requests, so they are not given here.
 - What went wrong most often in set C: a file or folder with the wrong name or in the wrong place (7 of 20), tables that need two figures per group, such as the total and the number (6), and requests with several orders for different files (4).
 - 8 of the 60 requests in set C also ask for something that the app cannot do. It said so in 7 of them, and 6 of the 8 drafts were right as a whole.
