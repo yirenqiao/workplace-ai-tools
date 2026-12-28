@@ -17,9 +17,9 @@ from types import ModuleType
 from ai_core.errors import AIError
 from ai_core.words_en import is_english
 
-from . import words_en, words_ja
+from . import roles, words_en, words_ja
 from .reading import date_column
-from .tables import Tables, names
+from .tables import USUAL, Tables, names
 
 GRAINS = ("day", "week", "month", "quarter", "year")
 OPS = ("is", "not", "contains", "gt", "gte", "lt", "lte")
@@ -50,7 +50,7 @@ _TALK = {
                       "   \"the vet\" is an animal doctor -> Only: Customer is Moorside Animal Clinic; \"jotters\" are small notebooks -> Only: Product is Notebooks A5 10 pack; \"train tickets\" are a cost of travelling -> Only: Expense type is Travel; "
                       "\"Scotland\" is where Edinburgh lies -> Only: Branch is Edinburgh\n"
                       "   A word that says how to divide the figures is \"Split by\": \"per outlet\" -> Split by: Store. \"Figure\" is only for words that name an amount or a number.\n"
-                      "   \"{absent}\" is for what no choice is about: the temperature, a budget, a car park, and events such as \"cancelled\" or \"late\".\n"
+                      "   \"{absent}\" is for everything that the table keeps no record of. That is often so: the temperature, a budget, a car park, parcels that were cancelled or damaged. A choice that only has something to do with it is not enough.\n"
                       "   \"{nothing}\" is for small talk and words of degree, such as \"urgently\" or \"roughly\".")},
     "ja": {"nothing": "関係しない言葉", "absent": "表にない", "metric": "数字：{name}", "by": "分け方：{column}", "filter": "条件：{column}が{value}",
            "user": "【表】{table}\n【選べるもの】\n{choices}\n\n【質問】{question}\n【意味を知りたい言葉】{words}",
@@ -66,10 +66,12 @@ _TALK = {
 def _targets(item: dict, tables: Tables, words: list[str], have: dict, lang: str) -> dict[str, dict]:
     """label for the model -> what it stands for. Only things that exist, and only what the rules left open."""
     talk, near = _TALK[lang], rules_for(words[0]).resembles
-    out: dict[str, dict] = {talk["metric"].format(name=name): {"metric": key} for key, name in names(item, lang).items()}
+    known = {f"{agg}:{c['name']}" for c in item["columns"] if roles.role(c["name"], c["kind"]) for agg in ("sum", "avg", "distinct")} | {"count"} if lang == "en" else set()
+    # the English rules know every usual word for a figure; a model that may choose one takes "stock" for the units sold and "target" for the sales
+    out: dict[str, dict] = {talk["metric"].format(name=name): {"metric": key} for key, name in names(item, lang).items() if key not in known and not (lang == "en" and key in USUAL)}
     texts = [c["name"] for c in item["columns"] if c["kind"] == "text"]
     if len(have["by"]) < 2:
-        out |= {talk["by"].format(column=c): {"by": c} for c in texts}
+        out |= {talk["by"].format(column=c): {"by": c} for c in texts if roles.role(c, "text") not in ("code", "remark")}
     for c in texts:
         if any(f["column"] == c for f in have["filters"]):
             continue
