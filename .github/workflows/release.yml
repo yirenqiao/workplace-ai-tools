@@ -1,16 +1,23 @@
-# Push a tag such as localmind-v0.1.0, helpdesk-v0.1.0, shirubase-v0.1.0, insightdesk-v0.1.0, macrorescue-v0.1.0, kamizero-v0.1.0, hoshicheck-v0.1.0, logsentinel-v0.1.0, vulndojo-v0.1.0, flowforge-v0.1.0, pulsewatch-v0.1.0, agentgate-v0.1.0, stratadb-v0.1.0 or datastory-v0.1.0. The release starts as a draft: add the video, look at it, then publish.
+# Builds the Windows package of every application and starts each one on a real Windows.
+# A push that changes the packaging only tries this. Actions > release > "Run workflow" also publishes the 14 releases.
 name: release
 on:
+  workflow_dispatch:
   push:
-    tags: ["localmind-v*", "helpdesk-v*", "shirubase-v*", "insightdesk-v*", "macrorescue-v*", "kamizero-v*", "hoshicheck-v*", "logsentinel-v*", "vulndojo-v*", "flowforge-v*", "pulsewatch-v*", "agentgate-v*", "stratadb-v*", "datastory-v*"]
+    branches: [main]
+    paths: [.github/workflows/release.yml, scripts/build_windows.py, scripts/build_manual.py, scripts/try_windows.py, scripts/apps.json]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  windows-package:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: &apps
+        app: [localmind, helpdesk, shirubase, insightdesk, macrorescue, kamizero, hoshicheck, logsentinel, vulndojo, flowforge, pulsewatch, agentgate, stratadb, datastory]
     env:
-      TAG: ${{ github.ref_name }}
-      GH_TOKEN: ${{ github.token }}
+      APP: ${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,14 +26,64 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
       - run: pip install uv markdown playwright
       - run: playwright install --with-deps chromium
+      - name: What KamiZero needs to fetch its reading models
+        if: matrix.app == 'kamizero'
+        run: pip install -e packages/ai-core -e apps/06-kamizero
       - name: What the Rust engine of StrataDB needs to be built for Windows
-        if: startsWith(github.ref_name, 'stratadb-v')
+        if: matrix.app == 'stratadb'
         run: sudo apt-get install -y gcc-mingw-w64-x86-64 && rustup target add x86_64-pc-windows-gnu
+      - run: python scripts/build_manual.py "$APP" && python scripts/build_windows.py "$APP"
+      - run: cd dist && for f in *-windows.zip; do sha256sum "$f" > "$f.sha256"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.app }}
+          path: |
+            dist/*-windows.zip
+            dist/*-windows.zip.sha256
+            dist/manual/*.pdf
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+  try:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: *apps
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: package-${{ matrix.app }}
+          path: package
+      - run: python scripts/try_windows.py ${{ matrix.app }} package
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    needs: try
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1          # one after the other, so that the list of releases is in order
+      matrix: *apps
+    env:
+      APP: ${{ matrix.app }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: package-${{ matrix.app }}
+          path: package
       - run: |
-          app="${TAG%-v*}"
-          python scripts/build_manual.py "$app"
-          python scripts/build_windows.py "$app"
-          field() { python -c "import json,sys; print(json.load(open('scripts/apps.json'))[sys.argv[1]][sys.argv[2]])" "$app" "$1"; }
-          file="$(field file)"
-          (cd dist && sha256sum "$file-windows.zip" > "$file-windows.zip.sha256")
-          gh release create "$TAG" --draft --title "$(field name) ${TAG#*-v}" --notes-file "$(field dir)/docs/release-notes.md" "dist/$file-windows.zip" "dist/$file-windows.zip.sha256" dist/manual/*.pdf
+          field() { python3 -c "import json,sys; print(json.load(open('scripts/apps.json'))[sys.argv[1]][sys.argv[2]])" "$APP" "$1"; }
+          version="$(python3 -c "import tomllib,sys; print(tomllib.load(open(sys.argv[1],'rb'))['project']['version'])" "$(field dir)/pyproject.toml")"
+          gh release create "$APP-v$version" --target "$GITHUB_SHA" --title "$(field name) $version" --notes-file "$(field dir)/docs/release-notes.md" package/*.zip package/*.sha256 package/manual/*.pdf
