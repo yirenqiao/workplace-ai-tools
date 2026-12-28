@@ -322,6 +322,7 @@
  "rep.title_notice": "给客户的通知",
  "rep.blank": "（请填写）",
  "rep.made": "编写：{day}",
+ "rep.by": "　{name}",
  "rep.sample": "虚构数据：并非真实的公司或系统。",
  "rep.item": "・{text}",
  "rep.h_summary": "■ 概要",

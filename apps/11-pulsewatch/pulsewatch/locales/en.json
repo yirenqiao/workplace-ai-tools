@@ -322,6 +322,7 @@
  "rep.title_notice": "Notice for customers",
  "rep.blank": "[please fill in]",
  "rep.made": "Written on {day}",
+ "rep.by": " by {name}",
  "rep.sample": "Made-up data: not a real company or system.",
  "rep.item": "• {text}",
  "rep.h_summary": "Summary",

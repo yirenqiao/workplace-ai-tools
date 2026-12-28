@@ -324,7 +324,7 @@ def test_the_measured_share_does_not_get_worse():
     """a and b in English and Japanese. b was never looked at while the rules were written; the numbers of the README are from its first run."""
     sys.path.insert(0, str(ROOT / "scripts"))
     from quality import score
-    for name, first, first3, last, nothing in (("a", 40, 40, 13, 10), ("ja/a", 34, 38, 18, 8), ("ja/b", 31, 36, 13, 5)):
+    for name, first, first3, last, nothing in (("a", 40, 40, 13, 10), ("b", 28, 35, 13, 6), ("ja/a", 34, 38, 18, 8), ("ja/b", 31, 36, 13, 5)):
         got = score(ROOT / f"tests/records/{name}.json")
         assert (got["with_cause"], got["first"], got["first3"], got["last_change_first"], got["said_nothing_found"]) == (40, first, first3, last, nothing), name
 
@@ -485,7 +485,7 @@ def test_a_confirmed_cause_helps_the_next_time(stopped):
 @pytest.mark.parametrize("lang, answer, dropped", [
     ("en", {"pick": 2, "why": "It came right before the stop and may have been the cause [2].", "look": ["the settings"]}, ""), ("en", {"pick": 0, "why": "None of the changes fits [1].", "look": []}, ""),
     ("en", {"pick": 1, "why": "It may have been this [1].", "look": []}, "source"), ("en", {"pick": 2, "why": "It may have been this [9].", "look": []}, "source"), ("en", {"pick": 2, "why": "It may have been this.", "look": []}, "no_source"),
-    ("en", {"pick": 2, "why": "It may be that 5,000 people used it [2].", "look": []}, "number"), ("en", {"pick": 2, "why": "This change was the cause [2].", "look": []}, "firm"), ("en", {"pick": 2, "why": "It was definitely the release [2].", "look": []}, "firm"),
+    ("en", {"pick": 2, "why": "It may be that 5,000 people used it [2].", "look": []}, "number"), ("en", {"pick": 2, "why": "This change was the cause [2].", "look": []}, "firm"), ("en", {"pick": 2, "why": "It was definitely the release [2].", "look": []}, "firm"), ("en", {"pick": 2, "why": "It is possible that this was the cause: the new rule caused the password to expire [2].", "look": []}, ""),
     ("en", {"pick": 2, "why": "止まる直前の変化なので、可能性があります[2]。", "look": []}, "json"), ("en", "nonsense", "json"),
     ("ja", {"pick": 2, "why": "止まる直前の変化なので、可能性があります[2]。", "look": ["設定"]}, ""), ("ja", {"pick": 2, "why": "これが原因です。[2]", "look": []}, "firm"), ("zh", {"pick": 2, "why": "停止之前的变化，可能是原因[2]。", "look": []}, "")])
 def test_which_answers_are_thrown_away(lang, answer, dropped):
