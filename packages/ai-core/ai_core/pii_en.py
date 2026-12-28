@@ -49,7 +49,7 @@ _DATE = (rf"(?:\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH},? \d{{4}}|{MONTH} \d{{1
 _BIRTH = re.compile(rf"\b(?:date of birth|birth ?date|birthday|born(?: on| in)?|d\.?o\.?b\.?)[ \t]*(?:is|was|[:=|])?[ \t]*(?P<value>{_DATE})", re.I)
 # As in Japanese texts: a day of long ago is taken for a birthday, unless it clearly belongs to a rule, a company or a product
 _OLD = re.compile(rf"(?<![\d/.-])(?:\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH},? (?:19\d{{2}}|200\d|201[0-2])|{MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? (?:19\d{{2}}|200\d|201[0-2])|\d{{1,2}}[/.]\d{{1,2}}[/.](?:19\d{{2}}|200\d|201[0-2]))(?!\d)", re.I)
-_NOT_BIRTH = re.compile(r"(?:effective|in force|issued|founded|established|incorporated|registered|opened|built|since|adopted|approved|revised|amended|published|version|signed|released|installed|act|regulations?|directive|of a policy|dated)\b[^.\n]{0,20}$", re.I)
+_NOT_BIRTH = re.compile(r"(?:effective|in force|issued|founded|established|incorporated|registered|opened|built|since|adopted|approved|revised|amended|published|version|signed|released|installed|act|regulations?|directive|of a policy|dated)\b[^.\n]{0,20}$|(?<!born )\b(?:before|after|until|up to|prior to|as of|as from) (?:the )?$", re.I)
 _NATIONAL = re.compile(r"(?<![A-Za-z\d])(?-i:QQ|(?!BG|GB|NK|KN|TN|NT|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]) ?\d{2} ?\d{2} ?\d{2} ?(?-i:[A-D])(?![A-Za-z\d])|(?<![\d-])(?!000|666|9)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\d-])")
 _NUMBER = re.compile(r"\b(?:NHS|passport|driving licen[cs]e|driver'?s licen[cs]e|national insurance|social security|SSN|patient|employee|staff|payroll|membership|policy ?holder|medical record|MRN)\s?(?:no\.?|number|ID|#)?[ \t]*(?:is|[:=#|])?[ \t]*(?P<value>(?!(?-i:[a-z]{3,})\b)(?=[A-Za-z -]*\d{3})[A-Z0-9][A-Z0-9 -]{4,18}[A-Z0-9])\b", re.I)
 
