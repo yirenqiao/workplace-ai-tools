@@ -1,69 +1,71 @@
 # days ago|time|asker|category|status|staff|manual|text|answer      (all fictional)
-56|09:12|田村 彩|network|closed|佐藤 健一||自宅からVPNにつなぐと「接続できませんでした」と出ます|認証の通知を60秒以内に承認する必要があります。アプリを起動し直して、もう一度お試しください。
-56|10:40|大野 剛|device|closed|佐藤 健一||3階の複合機で印刷を押しても何も出てきません|止まっている印刷が1件ありました。「印刷キュー」から取り消したので、もう一度印刷してください。
-56|13:05|森田 里奈|account|self||02_パスワード|パスワードを何回か間違えたらロックされました|
-55|09:30|西川 大輔|mail|closed|佐藤 健一||取引先に図面を送りたいのですが、容量が大きくてメールが送れません|添付は20MBまでです。「おくる便」を使ってください。上長の承認が済むと相手に案内が届きます。
-55|11:20|王 美玲|software|closed|佐藤 健一||「更新して再起動」が毎日出ます。無視しても大丈夫ですか|7日を過ぎると自動で再起動します。会議の前に、電源をつないで済ませてください。
-54|15:10|高木 翔|mail|closed|佐藤 健一||オンライン会議で、こちらの声が相手に聞こえないと言われました|Teamsの「デバイスの設定」で、マイクがヘッドセットになっているか確かめてください。パソコン内蔵のマイクになっていることが多いです。変えたら「テスト通話」で確認できます。
-53|09:05|秋山 恵|account|closed|鈴木 葵||来週入社する方のアカウントをお願いしたいです|「アカウント申請」から出してください。初日の5営業日前までにお願いします。
-49|09:18|石井 久美|device|closed|佐藤 健一||プリンターがオフラインと出て印刷できません|印刷先が別の階の複合機になっていました。3階は「MFP-3F」を選んでください。
-49|10:02|西川 大輔|network|self||01_VPN|ホテルからVPNがつながらないです|
-48|14:30|前田 浩|network|closed|佐藤 健一||共有フォルダーの「製造部」が急に見えなくなりました|社内ポータルの「申請」から、共有フォルダーの権限を申請してください。承認のあと、サインアウトして入り直すと表示されます。
-48|16:45|田村 彩|software|closed|佐藤 健一||PDFを編集するソフトを入れたいのですが、許可が必要と出ます|「会社ポータル」の一覧にあれば、申請なしで入れられます。ないときは「ソフトウェア利用申請」を出してください。
-47|11:11|森田 里奈|software|closed|佐藤 健一||メールで届いたExcelが黄色い帯で編集できません|差出人が確かなら、黄色い帯の「編集を有効にする」を押してください。知らない人からのファイルでは押さないでください。
-46|13:50|川口 直樹|device|closed|高橋 遼||会議室のモニターに画面が映りません|リモコンで入力を「HDMI 1」にしてください。大会議室は、壁のスイッチも入れてください。
-46|17:20|高木 翔|account|closed|佐藤 健一||スマホを変えたら認証アプリが使えなくなりました|こちらで登録を解除しました。新しいスマートフォンで、もう一度登録してください。
-42|09:22|大野 剛|device|self||03_複合機|紙づまりはないのに印刷が止まったままです|
-42|10:15|王 美玲|mail|closed|佐藤 健一||Teamsで話しても相手に音が届いていないようです|「デバイスの設定」でマイクをヘッドセットに変えてください。変えたあとに「テスト通話」で確認できます。
-41|09:40|田村 彩|network|self||01_VPN|VPNの接続中のまま進みません|
-41|13:33|秋山 恵|other|closed|高橋 遼||来客用の駐車場は、どこで予約できますか|社内ポータルの「施設予約」から予約できます。当日は受付に車の番号を伝えてください。
-40|15:25|西川 大輔|mail|closed|佐藤 健一||動画を取引先に渡したいのですが、方法はありますか|「おくる便」なら1回に2GBまで送れます。公開は最長7日です。
-39|10:50|前田 浩|device|closed|鈴木 葵||キーボードの「え」が入力できません|予備と交換します。2階の情報システム課まで、パソコンごと持ってきてください。
-35|09:08|森田 里奈|account|self||02_パスワード|新しいパスワードの決まりを教えてください|
-35|09:55|石井 久美|network|closed|佐藤 健一||共有フォルダーに「アクセスが拒否されました」と出ます|社内ポータルの「申請」から、共有フォルダーの権限を申請してください。承認後に、サインアウトして入り直してください。
-34|11:42|高木 翔|device|self||03_複合機|2階の複合機で印刷が出てこないです|
-34|14:20|西川 大輔|mail|self||04_大きなファイル|添付が25MBあって送れません|
-33|10:30|川口 直樹|mail|closed|佐藤 健一||会議で相手の声は聞こえるのに、自分の声だけ届きません|Teamsの「デバイスの設定」で、マイクをヘッドセットに変えてください。
-33|16:10|王 美玲|software|closed|佐藤 健一||パソコンの更新が長くて、画面が変わりません|2時間は待ってください。それでも変わらなければ、電源を切らずに連絡してください。
-32|13:15|秋山 恵|account|closed|鈴木 葵||異動した方の共有フォルダーの権限を変えてください|「アカウント申請」の異動から出してください。3営業日前までにお願いします。
-28|09:17|大野 剛|software|self||05_Windowsの更新|再起動してくださいという通知が何度も出ます|
-28|10:05|田村 彩|lost|closed|佐藤 健一||営業先からの帰りに、会社のスマホを電車に置き忘れました|端末をロックし、位置を確認しました。駅に届いていたので、本人が受け取りました。
-27|11:30|石井 久美|device|self||03_複合機|印刷キューに残ったものを消したいです|
-27|15:44|前田 浩|network|self||01_VPN|家からVPNにつながりません|
-26|09:50|森田 里奈|software|closed|佐藤 健一||取引先のExcelが読み取り専用のようになって、入力できません|黄色い帯の「編集を有効にする」を押してください。差出人が確かなときだけにしてください。
-26|13:02|西川 大輔|mail|self||04_大きなファイル|取引先に2GBくらいの動画を送る方法は？|
-25|10:22|高木 翔|mail|closed|鈴木 葵||メールの署名を、新しい部署名に変えたいです|Outlookの「設定」→「署名」で変えられます。ひな形は、社内ポータルの「書式」にあります。
-25|16:35|川口 直樹|software|closed|佐藤 健一||画像を加工するソフトを使いたいです|「会社ポータル」の一覧にあるソフトなら、申請なしで入れられます。
-21|09:14|王 美玲|account|self||02_パスワード|久しぶりに出社したらサインインできません|
-21|10:48|秋山 恵|mail|closed|佐藤 健一||採用面接のオンライン会議で、こちらの音声が聞こえないと言われました|「デバイスの設定」でマイクをヘッドセットに変え、「テスト通話」で確認してください。
-20|09:35|大野 剛|software|self||06_ソフトの追加|図面を見るソフトを入れたいです|
-20|14:12|田村 彩|mail|self||04_大きなファイル|カタログのデータが重くてメールに付けられません|
-19|11:05|石井 久美|software|self||05_Windowsの更新|更新が30分以上終わりません|
-19|15:50|前田 浩|network|closed|佐藤 健一||部署の共有フォルダーが一覧に出てきません|社内ポータルの「申請」から、共有フォルダーの権限を申請してください。
-18|10:10|西川 大輔|network|self||01_VPN|VPNの認証の通知が来ません|
-18|13:40|森田 里奈|phishing|closed|鈴木 葵||宅配業者を名乗る怪しいメールが届きました。開いていません|報告ありがとうございます。同じメールが12人に届いていたので、全員分を隔離しました。
-14|09:20|秋山 恵|account|self||07_入社と異動|来月入社するアルバイトのアカウントはどう頼みますか|
-14|10:33|高木 翔|device|self||03_複合機|セキュリティ印刷の使い方を知りたいです|
-14|15:15|川口 直樹|device|closed|高橋 遼||会議室でHDMIをつないでも映りません|リモコンで入力を「HDMI 1」に切り替えてください。
-13|09:44|王 美玲|software|self||06_ソフトの追加|無料のソフトなら勝手に入れてもいいですか|
-13|13:28|大野 剛|account|self||02_パスワード|パスワードを忘れました|
-12|11:18|田村 彩|mail|closed|佐藤 健一||お客様とのTeams会議で、マイクの音が入りません|「デバイスの設定」でマイクを選び直してください。直らないときは、ヘッドセットを別のUSBの口に差してください。
-12|16:02|石井 久美|software|closed|佐藤 健一||ダウンロードしたExcelに黄色い警告が出て編集できません|差出人や入手先が確かなら、「編集を有効にする」を押してください。
-11|10:07|前田 浩|software|self||05_Windowsの更新|更新して再起動を後回しにできますか|
-7|09:11|西川 大輔|network|self||01_VPN|出張先のWi-FiでVPNが切れます|
-7|10:26|秋山 恵|account|self||07_入社と異動|異動する人の権限の変更は、いつまでに出しますか|
-7|14:55|森田 里奈|device|self||08_会議室のモニター|会議室のモニターが暗いままです|
-6|09:32|高木 翔|mail|self||04_大きなファイル|大きいファイルを社外に送りたい|
-8|11:47|川口 直樹|mail|closed|鈴木 葵||メールの署名のひな形はありますか|社内ポータルの「書式」にあります。Outlookの「設定」→「署名」に貼り付けてください。
-9|10:58|王 美玲|network|closed|佐藤 健一||企画部の共有フォルダーを開く権限がないと言われます|社内ポータルの「申請」から、共有フォルダーの権限を申請してください。承認後に、サインアウトして入り直してください。
-5|13:20|大野 剛|device|self||03_複合機|印刷したのに紙が出ません|
-5|15:38|田村 彩|account|self||02_パスワード|アカウントがロックされていますと出ました|
-4|09:27|石井 久美|device|self||08_会議室のモニター|USB-Cのパソコンを会議室のモニターにつなぎたい|
-4|14:06|前田 浩|software|self||06_ソフトの追加|管理者の許可が必要ですと出て入れられません|
-4|16:40|西川 大輔|mail|answered|佐藤 健一||Web会議で自分のマイクだけ反応しません|Teamsの「デバイスの設定」で、マイクをヘッドセットに変えてください。変えたら「テスト通話」で確認できます。
-1|09:36|森田 里奈|account|self||07_入社と異動|退職する人のアカウントはいつ止まりますか|
-1|11:02|高木 翔|network|self||01_VPN|VPNのエラー番号809は何ですか|
-1|15:22|秋山 恵|device|doing|鈴木 葵||受付のパソコンの画面が、ときどき真っ暗になります|
-0|00:95|川口 直樹|other|new|||会社の車を借りたいときは、どこに申し込めばいいですか|
-0|00:60|王 美玲|mail|new|||予定表を部署のみんなに見せる方法を教えてください|
-0|00:35|大野 剛|network|new||01_VPN|VPNにつなぐと5分くらいで切れます。手順書のとおりに再起動もしました|
+56|09:12|Aisha Khan|network|closed|Liam Doyle||VPN just says connection failed when I try from home, any ideas?|You have to approve the sign-in on your phone within 60 seconds. Close the VPN app, start it again and have your phone ready.
+56|10:40|Tom Baker|device|closed|Liam Doyle||printer on the first floor isnt doing anything when i press print|One job was stuck. I have cancelled it in the print queue, please print again.
+56|13:05|Priya Nair|account|self||02_Passwords|I've got my password wrong a few times and now it says I'm locked out|
+55|09:30|Owen Price|mail|closed|Liam Doyle||Trying to send the spring catalogue artwork to a customer but it won't go, too big apparently|Attachments can be up to 20 MB. Please use Brackenmoor Transfer on the intranet. Once your manager has approved it the customer gets a link.
+55|11:20|Zoe Hartley|software|closed|Liam Doyle||"Update and restart" pops up every single day, can I ignore it?|After 7 days the PC restarts by itself. Plug it in and get it done before your next meeting.
+54|15:10|Callum Reid|mail|closed|Liam Doyle||was in a teams call with Tindlewood and they couldnt hear me at all, my microphone looked fine|In Teams open "Device settings" and check that the microphone is set to your headset. It is often still set to the one in the laptop. Then try "Make a test call".
+53|09:05|Karen Whitfield|account|closed|Daniel Marsh||We have a new starter next Monday, could you set up an account for her please?|Please send an "Account request" on the intranet, at least 5 working days before the first day. I will hurry this one along.
+49|09:18|Megan Shaw|device|closed|Liam Doyle||printer says offline and i need to get the statements out today|You were printing to the printer on another floor. On the second floor choose "MFP-2F".
+49|10:02|Owen Price|network|self||01_VPN|Can't get the VPN to connect from the hotel|
+48|14:30|Ben Okafor|network|closed|Liam Doyle||the Operations shared folder has vanished from my PC since this morning|Your access had run out. Ask for it again on the intranet under "Folder access". Once it is approved, sign out and sign in again, then the drive appears.
+48|16:45|Aisha Khan|software|closed|Liam Doyle||I want to install something to edit PDFs but it asks for administrator permission|If it is in the Company Portal you can install it without a request. If not, send a "Software request".
+47|11:11|Priya Nair|software|closed|Liam Doyle||Excel file from a customer opens with a yellow bar and I can't type in it|If you know the sender and expected the file, click "Enable Editing" on the yellow bar. Leave it alone if the file comes from somebody you don't know.
+46|13:50|Zoe Hartley|device|closed|Grace Ellison||meeting room screen stays black, i've plugged the cable in and everything|Set the input to "HDMI 1" with the remote control. In the boardroom switch the screen on at the wall first.
+46|17:20|Callum Reid|account|closed|Liam Doyle||New phone! And now the authenticator app won't let me in :(|I have removed the old phone from your account. Please register the new one, the screen shows you how.
+42|09:22|Tom Baker|device|self||03_Printing|Printing has got stuck, there's no paper jam or anything|
+42|10:15|Ivy Lambert|mail|closed|Liam Doyle||nobody can hear me on Teams calls. I can hear them ok|Open "Device settings" in Teams, set the microphone to your headset and check it with "Make a test call".
+41|09:40|Aisha Khan|network|self||01_VPN|VPN has been sat on "connecting" for ten minutes|
+41|13:33|Karen Whitfield|other|closed|Grace Ellison||Where do I book a parking space for a visitor?|Under "Bookings" on the intranet. On the day please give reception the registration number.
+40|15:25|Owen Price|mail|closed|Liam Doyle||Is there a way to get a product video over to Hollowbrook Café? It's huge|Brackenmoor Transfer takes up to 2 GB at a time. The link works for 7 days at most.
+39|10:50|Ben Okafor|device|closed|Daniel Marsh||The E key on my keyboard has given up. Vry annoying|We will swap it. Please bring the laptop to IT on the first floor.
+35|09:08|Priya Nair|account|self||02_Passwords|What are the rules for a new password?|
+35|09:55|Megan Shaw|network|closed|Liam Doyle||shared folder says access denied, month end is tomorrow!!|You need access to that drive: "Folder access" on the intranet. I have asked Priya to approve it today. Then sign out and sign in again.
+34|11:42|Callum Reid|device|self||03_Printing|Nothing comes out of the printer upstairs|
+34|14:20|Owen Price|mail|self||04_Large_files|My attachment is 25 MB and the email bounces|
+33|10:30|Zoe Hartley|mail|closed|Liam Doyle||In a meeting I can hear everyone but they say my microphone is dead|In Teams open "Device settings" and set the microphone to your headset.
+33|16:10|Ivy Lambert|software|closed|Liam Doyle||PC update is taking ages, the screen just sits there|Give it 2 hours. If the percentage still has not moved, leave it switched on and tell us.
+32|13:15|Karen Whitfield|account|closed|Daniel Marsh||Jo has moved from Sales to Operations, please change her folders|Please use "Account request", then "Move". We need it 3 working days before the move.
+28|09:17|Tom Baker|software|self||05_Windows_updates|keeps telling me to restart, over and over|
+28|10:05|Aisha Khan|lost|closed|Liam Doyle||On my way back from Quillmere Logistics, think I've left my work phone on the train|Locked the phone and found where it was. It had been handed in at the station and Aisha has collected it.
+27|11:30|Megan Shaw|device|self||03_Printing|How do I get rid of old jobs in the print queue?|
+27|15:44|Ben Okafor|network|self||01_VPN|vpn wont connect from home|
+26|09:50|Priya Nair|software|closed|Liam Doyle||Northmere sent their price list and Excel won't let me edit it, there's a yellow strip at the top|Click "Enable Editing" on the yellow bar. Only do that when you know the sender and expected the file.
+26|13:02|Owen Price|mail|self||04_Large_files|how can I send a customer a video of nearly 2 GB?|
+25|10:22|Callum Reid|mail|closed|Daniel Marsh||I need to change my email signature, new job title|In Outlook: "Settings", then "Signatures". The template is on the intranet under "Forms and templates".
+25|16:35|Zoe Hartley|software|closed|Liam Doyle||Could I have a program for cropping photos for the web shop?|Have a look in the Company Portal. Everything on that list can be installed without a request.
+21|09:14|Ivy Lambert|account|self||02_Passwords|Back from two weeks in Cornwall and I cannot sign in|
+21|10:48|Karen Whitfield|mail|closed|Liam Doyle||Did two interviews on Teams this morning and neither of them could hear my microphone. Rather embarrassing!|Set the microphone to your headset in "Device settings" and use "Make a test call" before the next one.
+20|09:35|Tom Baker|software|self||06_New_software|i need the program for reading drawings|
+20|14:12|Aisha Khan|mail|self||04_Large_files|The catalogue is too heavy to attach to an email|
+19|11:05|Megan Shaw|software|self||05_Windows_updates|Update has been going for over half an hour, is that normal?|
+19|15:50|Ben Okafor|network|closed|Liam Doyle||can't see our branch's shared folder in the list any more|Ask for access under "Folder access" on the intranet. After that sign out and sign in again, then the drive is back.
+18|10:10|Owen Price|network|self||01_VPN|I never get the VPN approval thing on my phone|
+18|13:40|Priya Nair|phishing|closed|Daniel Marsh||Got a dodgy email saying a parcel is waiting and I have to pay £1.99. Haven't opened anything|Thank you for telling us. Twelve people had the same e-mail. I have removed it from all mailboxes and forwarded it to report@phishing.gov.uk.
+14|09:20|Karen Whitfield|account|self||07_Joiners_and_leavers|How do I ask for an account for a temp who starts next month?|
+14|10:33|Callum Reid|device|self||03_Printing|What is this secure print option for?|
+14|15:15|Zoe Hartley|device|closed|Grace Ellison||HDMI is in but the meeting room telly shows nothing|Set the input to "HDMI 1" with the remote control.
+13|09:44|Ivy Lambert|software|self||06_New_software|if a program is free can i just install it myself?|
+13|13:28|Tom Baker|account|self||02_Passwords|ive forgotten my pasword|
+12|11:18|Aisha Khan|mail|closed|Liam Doyle||Customer on Teams couldn't hear a word I said, microphone problem again|Choose the microphone again in "Device settings". If that does not help, plug the headset into another USB port.
+12|16:02|Megan Shaw|software|closed|Liam Doyle||Downloaded the bank statement as Excel and it has a yellow warning, can't edit it|If you know where the file comes from, click "Enable Editing" on the yellow bar.
+11|10:07|Ben Okafor|software|self||05_Windows_updates|Can I put the restart off until tonight?|
+9|09:12|Megan Shaw|fraud|closed|Daniel Marsh||Tindlewood Stationers have emailed new bank details for the November invoice, can you make the PDF smaller so I can attach it to the payment run?|Rang Tindlewood on the number we have had for years: they have not changed banks. Nothing was paid. Finance has told the bank, and the e-mail has been reported.
+9|10:58|Ivy Lambert|network|closed|Liam Doyle||says I don't have permission to open the Purchasing shared folder|Ask for access under "Folder access" on the intranet, and sign out and sign in again when you have it.
+8|11:47|Zoe Hartley|mail|closed|Daniel Marsh||is there a template for the email signature?|On the intranet under "Forms and templates". Paste it into Outlook: "Settings", then "Signatures".
+8|15:05|Tom Baker|account|closed|Liam Doyle||cant get into the stock system, can you try it for me? user tbaker, password is Forklift-77|I have reset your password, because it was written in a ticket. Please choose a new one and never send a password to anybody, not even to us.
+7|09:11|Owen Price|network|self||01_VPN|VPN keeps dropping on the Wi-Fi at the customer's|
+7|10:26|Karen Whitfield|account|self||07_Joiners_and_leavers|By when do I have to tell you that someone is changing departments?|
+7|14:55|Priya Nair|device|self||08_Meeting_room_screens|Screen in the meeting room won't come on|
+6|09:32|Callum Reid|mail|self||04_Large_files|want to send something big to a customer|
+5|13:20|Tom Baker|device|self||03_Printing|printed it but theres no paper coming out|
+5|15:38|Aisha Khan|account|self||02_Passwords|It says my account is locked|
+4|09:27|Megan Shaw|device|self||08_Meeting_room_screens|My laptop only has USB-C, how do I get it on the big screen?|
+4|14:06|Ben Okafor|software|self||06_New_software|"You need administrator permission", so I can't install it|
+4|16:40|Owen Price|mail|answered|Liam Doyle||My microphone doesn't work in Teams meetings|In Teams open "Device settings" and set the microphone to your headset. You can check it with "Make a test call".
+1|09:36|Karen Whitfield|account|self||07_Joiners_and_leavers|When does the account of someone who leaves get switched off?|
+1|11:02|Callum Reid|network|self||01_VPN|VPN error 809, what does that mean?|
+1|15:22|Karen Whitfield|device|doing|Daniel Marsh||The screen on the PC at reception goes black every now and then|
+0|00:95|Zoe Hartley|other|new|||Who do I ask if I want to borrow the pool car on Friday?|
+0|00:60|Ivy Lambert|mail|new|||how can i let the whole team see my calendar|
+0|00:35|Tom Baker|network|new||01_VPN|VPN connects but drops after 5 minutes. I did restart it like the manual says|

@@ -15,7 +15,7 @@ from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from ai_core import sensitivity
+from ai_core import sensitivity, verify, words_en
 from ai_core.errors import AIError
 from ai_core.passages import split
 from ai_core.paths import data_dir
@@ -31,7 +31,7 @@ TRANSITIONS = {"asked": {"self", "new"}, "self": {"asked", "new"}, "new": {"doin
                "answered": {"doing", "closed"}, "closed": {"doing"}}
 OPEN = ("new", "doing")
 MIN_COVERAGE = 0.26
-_STEPS = re.compile(r"手順|対応|すること|步骤|step", re.I)
+_STEPS = re.compile(r"\bsteps?\b|what to do|手順|対応|すること|步骤", re.I)
 WHOLE = 900         # characters; a manual up to this length is read as a whole
 LEARN = 30          # so many earlier inquiries help to find a manual
 
@@ -136,7 +136,7 @@ class Desk:
             self._drop_samples(db)
             for role in ("staff", "employee"):
                 if not db.execute("SELECT 1 FROM people WHERE role=?", (role,)).fetchone():
-                    db.execute("INSERT INTO people (name,dept,role) VALUES (?,'',?)", ({"staff": "担当者", "employee": "社員"}[role], role))
+                    db.execute("INSERT INTO people (name,dept,role) VALUES (?,'',?)", ({"staff": "Help desk", "employee": "Employee"}[role], role))
             db.commit()
             self._changed()
 
@@ -296,11 +296,11 @@ class Desk:
             fresh = db.execute("SELECT COUNT(*) FROM tickets WHERE status='new'").fetchone()[0]
         return {"rev": self.rev, "new": fresh, "urgent": [{k: t[k] for k in ("id", "text", "urgent", "created", "asker_name")} for t in waiting]}
 
-    def csv(self) -> str:
-        """All tickets for a spreadsheet. Cells that a spreadsheet would run as a formula get a leading quote."""
+    def csv(self, head: list[str]) -> str:
+        """All tickets for a spreadsheet, under the names of the columns in the language of the screen. Cells that a spreadsheet would run as a formula get a leading quote."""
         out = io.StringIO()
         sheet = csv.writer(out)
-        sheet.writerow(["番号", "受付日時", "相談した人", "部署", "分類", "緊急", "状態", "担当者", "相談", "補足", "回答", "回答日時", "手順書"])
+        sheet.writerow(head)
         for t in self.tickets("all", limit=100_000):
             row = [t["id"], t["created"], t["asker_name"], t["asker_dept"], t["category"], t["urgent"], t["status"], t["staff_name"], t["text"], t["note"], t["answer"], t["answered"], t["manual_title"]]
             sheet.writerow([f"'{c}" if isinstance(c, str) and re.match(r"\s*[=+\-@\t\r]", c) else c for c in row])
@@ -322,6 +322,11 @@ class Desk:
                 raise AIError("manual_missing")
             revisions = [dict(r) for r in db.execute("SELECT id,ts,title FROM revisions WHERE manual_id=? ORDER BY id DESC LIMIT 20", (manual_id,))]
         return {**dict(row), "made_from": json.loads(row["made_from"]), "info": json.loads(row["info"]), "revisions": revisions}
+
+    def published(self) -> list[str]:
+        """The full texts of the manuals in use."""
+        with self._open() as db:
+            return [f"{r['title']}\n{r['body']}" for r in db.execute("SELECT title,body FROM manuals WHERE state='public' ORDER BY id")]
 
     def add_manual(self, title: str, body: str, state: str = "public", made_from: list[int] | None = None, info: dict | None = None) -> dict:
         title, body = _clean(title, body)
@@ -374,7 +379,7 @@ class Desk:
                 raise AIError("ticket_changed")
             target = self.manual(merge_into)
             title, body = _clean(title, body)
-            done = self.save_manual(merge_into, target["version"], body=f"{target['body']}\n## {title}\n" + re.sub(r"(?m)^##\s+(.+)$", r"\1：", body))
+            done = self.save_manual(merge_into, target["version"], body=f"{target['body']}\n## {title}\n" + re.sub(r"(?m)^##\s+(.+)$", r"\1:", body))
             self.delete_manual(manual_id)
         else:
             done = self.save_manual(manual_id, version, title, body, "public")
@@ -389,7 +394,7 @@ class Desk:
         return {**done, "trial": {"asked": len(asked), "found": found}}
 
     # -- search -----------------------------------------------------------------------------
-    def search(self, query: str, top_k: int = 4, max_level: str = "confidential", learned: bool = True) -> list[dict]:
+    def search(self, query: str, top_k: int = 4, max_level: str = "confidential", learned: bool = True, least: float = MIN_COVERAGE) -> list[dict]:
         """Passages of the published manuals.
 
         learned: a manual is also found by the words that people used when it solved their problem. These words
@@ -411,7 +416,7 @@ class Desk:
                         texts.append(p["text"] + ("\n" + "\n".join(asked.get(m["id"], [])[:LEARN]) if i == steps else ""))
                 self._index[learned] = TextIndex(texts, [f"{p['doc']} {p['heading']}" for p in parts]), parts
             index, parts = self._index[learned]
-        return _strong(index, parts, query, top_k, lambda p: sensitivity.LEVELS.index(p["level"]) <= sensitivity.LEVELS.index(max_level))
+        return _strong(index, parts, query, top_k, lambda p: sensitivity.LEVELS.index(p["level"]) <= sensitivity.LEVELS.index(max_level), least)
 
     def material(self, hits: list[dict], limit: int = 2) -> list[dict]:
         """What the model gets to read. A short manual is read as a whole: the list of symptoms shows whether it fits,
@@ -426,7 +431,7 @@ class Desk:
             m = self.manual(mid)
             head = {"manual_id": mid, "doc": m["title"], "level": m["level"]}
             if len(m["body"]) <= WHOLE:
-                out.append({**head, "heading": "", "text": re.sub(r"(?m)^#{1,3}\s*(.+)$", r"【\1】", m["body"])})
+                out.append({**head, "heading": "", "text": re.sub(r"(?m)^#{1,3}\s*(.+)$", r"\1:", m["body"])})
                 continue
             passages = [{"heading": h["heading"], "text": h["text"]} for h in hits if h["manual_id"] == mid]
             steps = [p for p in split(m["body"]) if _STEPS.search(p["heading"]) and p not in passages]
@@ -446,10 +451,15 @@ class Desk:
         return _strong(index, parts, query, top_k, lambda p: p["ticket_id"] != skip)
 
 
-def _strong(index: TextIndex, parts: list[dict], query: str, top_k: int, allowed) -> list[dict]:
+def shared(line: str, source: str) -> float:
+    """Share of the content words of a line that the source has as well."""
+    return (verify.support_en if words_en.is_english(line) else verify.support)(line, source)
+
+
+def _strong(index: TextIndex, parts: list[dict], query: str, top_k: int, allowed, least: float = MIN_COVERAGE) -> list[dict]:
     hits = [dict(parts[h["index"]], score=h["score"], coverage=h["coverage"]) for h in index.search(query, top_k * 5) if allowed(parts[h["index"]])]
     best = hits[0]["score"] if hits else 0
-    return [h for h in hits if h["coverage"] >= MIN_COVERAGE and h["score"] >= best * 0.4][:top_k]
+    return [h for h in hits if h["coverage"] >= least and h["score"] >= best * 0.4][:top_k]
 
 
 def _clean(title: str, body: str) -> tuple[str, str]:

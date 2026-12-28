@@ -1,4 +1,4 @@
-"""Forms of asking, small words, and words that mean the same in an office. Used by match.py.
+"""Japanese and Chinese forms of asking, small words, and words that mean the same in an office. Used by japanese_chinese.py; the English ones are in english_words.py.
 
 Every line here makes an old answer easier to reuse, so every line can also cause a wrong one. Only what is the same in any
 sentence belongs here: 「上限」 and 「金額」 do not.
@@ -21,7 +21,6 @@ def _groups(text: str) -> dict[str, str]:
 
 
 # ---------------------------------------------------------------- Japanese
-_ASK_END = r"(?:の?(?:です|でしょう|だろう|かな|かしら|ん(?:です|だ)っけ|んでしたっけ|でしたっけ|だっけ)?(?:か|かね)?)"
 JA_ASK = _table([
     # politeness that looks like a negation or like another request
     (r"(?:お)?(?:手数|忙しいところ|疲れ様|世話)[^、。]*[、。]|すみません(?:が)?[、。]?|(?:ちょっと)?(?:お)?(?:聞き|伺い|尋ね|質問し)たい(?:の|ん)?(?:です|だ)?(?:が|けど)?[、。]?|恐れ入りますが[、。]?|申し訳(?:ありません|ございません)が[、。]?", None, " "),
@@ -149,8 +148,6 @@ JA_WORDS = _groups("""
 顧客 お客様 客 お客 お客さん
 表示 出力 表示する
 """)
-# groups of the big dictionary that are too wide for a cache: a deadline of validity is no deadline of an application, and so on
-JA_APART = frozenset("概要 要約 上限 下限 以上 以下 以内 未満 目標 予定 予測 見込み 計画 平均 合計 最大 最小 国内 海外 上司 部下 社長 役員 部長 課長 係長 主任 社員 正社員 派遣 パート アルバイト 利益 粗利 費用 原価 価格 単価 値段".split())
 
 # ---------------------------------------------------------------- Chinese
 ZH_ASK = _table([
@@ -176,54 +173,3 @@ ZH_SAME = [(re.compile(p), put) for p, put in (
     (r"辞职|提离职", "离职"), (r"告诉(?=公司|领导|客户)", "通知"), (r"(?:翻译|译|翻)(?:成|为)", "译成"), (r"日文", "日语"), (r"英文", "英语"), (r"无线网络?|wi-?fi", "wifi"), (r"职工", "员工"), (r"星期|礼拜", "周"), (r"双休日", "周末"), (r"(?:增值税)?专票", "增值税专用发票"), (r"普票", "普通发票"), (r"个税", "个人所得税"),
     (r"千克", "公斤"), (r"地区", "区"), (r"提交|提供|递交|交(?=.{0,3}(?:证明|材料|申请|资料|表))", "交"), (r"年休假", "年假"), (r"请病假|休病假", "病假"), (r"领取|领(?!导)|拿到", "拿"), (r"未|尚未|没有", "没"), (r"不足|少于|低于|小于", "少于"), (r"超过|多于|大于|高于", "多于"), (r"天数", "多少天"), (r"忘记|忘了", "忘"), (r"信息|资料", "资料"),
     (r"多少(?:度|℃)|几度", "多少度"), (r"住酒店|酒店住宿", "住宿"), (r"多少(?=天|日)", "几"), (r"是否(?=自动|会|有|已|属|包)", ""), (r"帮忙|替我", "帮我"), (r"起草|撰写", "写"), (r"目前尚", "尚"), (r"买(?!卖)", "购买"), (r"购购买", "购买"), (r"开始使用", "启用"))]
-
-# ---------------------------------------------------------------- English
-EN_ASK = _table([
-    (r"\b(?:is|are) ([\w ]{2,30}?) (?:allowed|permitted) to\b", "can", r" \1 "),
-    (r"^(?:hi|hello|hey|excuse me)\b[,!]?|\bplease\b|\bpls\b|\bthanks?(?: you)?\b|(?:can|could|would|will) you (?:please |kindly )?(?:tell|show|give|explain|help|let|remind|describe)(?: to)?(?: me| us)?(?: with| know)?|\b(?:tell|show|give|remind) (?:me|us)\b|i(?:'d| would) like to (?:know|ask)|i (?:want|need) to know|i(?:'m| am) (?:wondering|trying to find out)|do you know|let me know|^i wonder|(?:can|could) you", None, " "),
-    (r"\b(?:do|does|did)\b(?=(?: [\w'-]+){1,6} (?:have|need|has) to\b)|\b(?:have|has|needs?|had) to\b|\bmust\b|\bshould\b|\b(?:required|necessary|mandatory|obliged)\b(?: to\b)?", "must", " "),
-    (r"\b(?:am i|are we|are you|is it|are employees) (?:allowed|permitted|ok|okay|able|possible)(?: for me)? to\b|\b(?:may|can|could)\b(?! you)|\bis it (?:ok|okay|possible|allowed|permitted|fine)(?: if i| to)?\b|\bpossible to\b", "can", " "),
-    (r"\bhow (?:much|high|expensive)\b|\bwhat(?:'s| is| are| was| were)? (?:the |our |my )?(?:cost|price|amount)(?: of)?\b|\b(?:amount|figure)s?\b", "howmuch", " "),
-    (r"\bhow many\b|\bnumber of\b", "many", " "), (r"\bhow long\b", "howlong", " "), (r"\bhow often\b", "howoften", " "), (r"\bhow far\b", "howfar", " "),
-    (r"\b(?:by when|until when)\b|\bwhen (?=.*\b(?:due|deadline)\b)|\bwhat(?:'s| is) the (?:deadline|due date|cutoff)(?: for| to)?\b|\bdeadline(?: for)?\b|\bdue(?: date)?\b", "until", " "),
-    (r"\bwhat time\b|\bwhen(?:'s)?\b|\bwhat (?:date|day)\b|\bon which day\b", "when", " "), (r"\bwhere(?:'s)?\b|\blocation of\b", "where", " "),
-    (r"\bwho(?:'s|m)?\b|\bwhich person\b", "who", " "), (r"\bwhy\b|\breasons?(?: for)?\b|\bcauses?(?: of)?\b|\bhow come\b", "why", " "),
-    (r"\bdifferences?(?: between)?\b|\bdiffer(?:s|ent)?(?: from)?\b|\bvs\.?\b|\bversus\b", "diff", " "), (r"\b(?:meaning of|what does (?=.*\bmean\b))|\bmeans?\b|\bdefin(?:e|ition of)\b|\bstands? for\b", "mean", " "),
-    (r"\bhow (?:do|does|can|could|should|would|to)\b(?: (?:i|we|you|one|someone))?|\b(?:steps|way|ways|procedure|process|method|instructions)(?: to| for)?\b|\bwhat should i do\b|\bhow\b", "how", " "),
-    (r"\bwhat(?:'s|'re)?\b|\bwhich\b|\blist\b", "what", " "), (r"\bi(?:'d)? (?:want|would like|need) to\b", "want", " "),
-])
-EN_ASK = [(p, k, " " if put is None else put) for p, k, put in EN_ASK]
-EN_STOP = frozenset("""a an the of in on at to for from by with as and or is are was were be been being am do does did done have has had i i'm i'd i've we we've our ours us my me mine you your they their it its this that these those there here
-will would can could should may might shall if when so than then also just still yet any some get got take make go give let need want if about into per each via please hi whether anyone employee using use used company one's s d ll re ve t e g one""".split())
-EN_WORDS = _groups("""
-vacation holiday pto
-sick sickness ill illness
-expense reimbursement reimburse reimbursable claim
-submit
-revenue sale turnover
-customer client
-invoice bill
-colleague coworker
-meeting
-password passcode
-computer laptop pc
-phone smartphone cellphone
-begin start
-end finish
-delete remove erase
-create make build
-fix repair resolve
-change modify update
-buy purchase
-send sent
-pay paid
-get got
-write written draft compose
-email mail e-mail
-quarter
-employee staff
-contract agreement
-salary wage
-lose lost
-forget forgot forgotten
-""")
