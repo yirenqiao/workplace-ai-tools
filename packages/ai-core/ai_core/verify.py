@@ -11,10 +11,14 @@ import re
 import unicodedata
 from decimal import Decimal, InvalidOperation
 
+from . import words_en
+
 _CITE = re.compile(r"[\[［【](\d{1,2})[\]］】]")
 _NUMBER = re.compile(r"(?<![A-Za-z\d.])\d{1,3}(?:,\d{3})+(?:\.\d+)?|(?<![A-Za-z\d.])\d+(?:\.\d+)?")
 _LIST_MARK = re.compile(r"(?m)^\s*(?:\d{1,2}[.)．）、]|[①-⑳])\s*")
 _KANJI_UNIT = {"千": 1_000, "万": 10_000, "億": 100_000_000, "亿": 100_000_000}
+_EN_UNIT = re.compile(r"\s?(thousand|million|billion)\b|(k|m|bn)\b(?!\w)", re.I)
+_EN_TIMES = {"thousand": 10 ** 3, "k": 10 ** 3, "million": 10 ** 6, "m": 10 ** 6, "billion": 10 ** 9, "bn": 10 ** 9}
 _SPACE = re.compile(r"\s+")
 SUPPORTED = 0.55     # real answers had 0.75 and more, an invented one 0.33
 
@@ -24,7 +28,7 @@ def _norm(text: str) -> str:
 
 
 def numbers(text: str) -> list[tuple[str, Decimal]]:
-    """(as written, value). 「1万2,000円」 -> 12000; 「1.5万」 -> 15000."""
+    """(as written, value). 「1万2,000円」 -> 12000; 「1.5万」 -> 15000; "£1.5 million" -> 1500000; "£20k" -> 20000."""
     text = _norm(text)
     out, pos = [], 0
     while m := _NUMBER.search(text, pos):
@@ -41,6 +45,9 @@ def numbers(text: str) -> list[tuple[str, Decimal]]:
                 except InvalidOperation:
                     pass
             pos = end
+        elif (m := _EN_UNIT.match(text, end)) and (m[1] or start and text[start - 1] in "£$€"):
+            value *= _EN_TIMES[(m[1] or m[2]).lower()]
+            pos = end = m.end()
         out.append((text[start:end], value))
     return out
 
@@ -48,6 +55,7 @@ def numbers(text: str) -> list[tuple[str, Decimal]]:
 def check_numbers(answer: str, sources: list[str], question: str = "") -> list[dict]:
     """Numbers of the answer that are found nowhere in the sources."""
     known = {value for text in [*sources, question] for _, value in numbers(text)}
+    known |= {Decimal(n) for text in [*sources, question] for _, n, _ in words_en.number_words(_norm(text))}        # "within two weeks" also supports "2 weeks"
     # 「29,420千円」 is right when the table says 29,420 under the heading 「千円」
     units = {factor for unit, factor in _KANJI_UNIT.items() if any(f"{unit}円" in text or f"{unit}日元" in text for text in sources)}
     body = _LIST_MARK.sub("", _CITE.sub("", _norm(answer)))
@@ -55,6 +63,10 @@ def check_numbers(answer: str, sources: list[str], question: str = "") -> list[d
     for written, value in numbers(body):
         if value not in known and written not in seen and not any(value / factor in known for factor in units):
             seen.add(written)
+            missing.append({"number": written})
+    for written, value, counted in words_en.number_words(body):          # "three days" that stand nowhere. "one of them" says nothing.
+        if counted and value > 1 and Decimal(value) not in known and written.lower() not in seen:
+            seen.add(written.lower())
             missing.append({"number": written})
     return missing
 
@@ -65,10 +77,15 @@ def check_citations(answer: str, count: int) -> dict:
             "invalid": sorted({n for n in used if not 1 <= n <= count})}
 
 
+def _marks(text: str) -> str:
+    """Word writes ’ and –, a model writes ' and -."""
+    return _norm(text).translate({0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"', 0x2010: "-", 0x2011: "-", 0x2013: "-", 0x2014: "-", 0x2212: "-"})
+
+
 def quote_exists(quote: str, source: str) -> bool:
     """True when the quote is in the source. Only spaces and character width may differ."""
-    q = _SPACE.sub("", _norm(quote)).strip("「」『』\"'…。.")
-    return len(q) >= 4 and q in _SPACE.sub("", _norm(source))
+    q = _SPACE.sub("", _marks(quote)).strip("「」『』\"'…。.")
+    return len(q) >= 4 and q in _SPACE.sub("", _marks(source))
 
 
 # Words of comparing and referring. They say nothing about the content, so they need no support.
@@ -108,9 +125,54 @@ def support(sentence: str, source: str, question: str = "") -> float:
     return sum(w in known for w in words) / len(words) if words else 1.0
 
 
+# ---- the same for English. The words are compared by their stems, and paraphrases are freer, so the limit is lower.
+SUPPORTED_EN = 0.5
+_GENERIC_EN = frozenset(words_en.stem(w) for w in "source document text section clause paragraph policy guide rule case need needed required require must according state stated say says answer question "
+                        "information detail details following first second then next also however both different differ depend include including make take use using within less than at least most only per each".split())
+_EXEMPT_EN = re.compile(r"\b(?:(?:do|does|did|is|are|will)(?: not|n't) (?:need|have to|required?|necessary|be needed)|needn't|need not|no (?:need|approval|permission|receipt|form)\b[^.]{0,30}|not (?:required|necessary|needed)|without (?:any )?(?:approval|permission|asking|a receipt|receipts)|exempt|optional)\b", re.I)
+_NO_EN = re.compile(r"\b(?:cannot|can't|can not|may not|must not|mustn't|not (?:allowed|permitted|possible|paid|covered|reimbursed|accepted|eligible)|prohibited|forbidden|never)\b", re.I)
+_LIMIT_EN = re.compile(r"\b(?:not?|never|cannot|only|prohibited|forbidden|except|unless|other than|up to|at most|maximum|limit(?:ed)?|within|before|until|at least|minimum|no later|more than|less than|over|under)\b|n't\b", re.I)
+
+
+def _units_en(text: str) -> set[str]:
+    body = _NUMBER.sub(" ", _marks(text)).lower()
+    return {words_en.stem(w) for w in re.findall(r"[a-z][a-z0-9]*(?:'[a-z]+)?", body) if len(w) > 2 and w.split("'")[0] not in words_en.STOP} - _GENERIC_EN
+
+
+def support_en(sentence: str, source: str, question: str = "") -> float:
+    """Share of the content words of an English sentence that its source contains, counted as in ``support``."""
+    words, known = _units_en(sentence), _units_en(source)
+    known |= {x for w in known for x in words_en.RELATED.get(w, ())}
+    asked = {w for w in words if w not in known and w in _units_en(question)}
+    if words - asked and (sum(w in known for w in words) >= 2 or numbers(_norm(sentence))):
+        return sum(w in known for w in words) / (len(words - asked) + bool(asked))
+    return sum(w in known for w in words) / len(words) if words else 1.0
+
+
+def _check_english(body: str, sources: list[str], question: str) -> dict:
+    judged, bad, short = 0, [], []
+    for part in re.split(r"\n+|(?<=[.!?])(?!\s*\[)\s+(?=[A-Z\"'(])|(?<=\])\s*[.;]?\s+(?=[A-Z\"'(•-])|(?<=\])[.;]?\s*$", body):
+        cited = [sources[int(n) - 1] for n in _CITE.findall(part) if 1 <= int(n) <= len(sources)]
+        text, source = _CITE.sub("", part).strip(" .•·-*"), "\n".join(cited or sources)
+        units = _units_en(text)
+        if len(units) < 2:
+            if units:
+                short.append((text, source))
+            continue
+        judged += 1
+        no = not numbers(text) and _NO_EN.search(text) and not _LIMIT_EN.search(_norm(source))
+        if no or support_en(text, source, question) < SUPPORTED_EN or _EXEMPT_EN.search(_marks(text)) and not re.search(r"\b(?:not?|without|unless|except|exempt|optional|only)\b|n't\b", _marks(source), re.I):
+            bad.append(text)
+    if not judged and len(short) == 1 and not numbers(short[0][0]):
+        judged, bad = 1, [short[0][0]] if support_en(*short[0]) < SUPPORTED_EN else []
+    return {"sentences": judged, "unsupported": bad}
+
+
 def check_sentences(answer: str, sources: list[str], question: str = "") -> dict:
     """{"sentences": n, "unsupported": [text]}. Words can only be compared within one language."""
     body = _LIST_MARK.sub("", _norm(answer))
+    if words_en.is_english(_CITE.sub("", body)) and sources and all(words_en.is_english(s) for s in sources):
+        return _check_english(body, sources, question)
     if not _KANA.search(body) or not any(_KANA.search(s) for s in sources):
         return {"sentences": 0, "unsupported": []}
     judged, bad, short = 0, [], []

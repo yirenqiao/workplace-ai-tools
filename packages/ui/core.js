@@ -21,9 +21,12 @@ export function t(key, params = {}) {
 }
 export const has = (key) => key in texts;
 
-const locale = () => ({ ja: "ja-JP", zh: "zh-CN", en: "en-US" })[lang] || lang;
+const locale = () => ({ ja: "ja-JP", zh: "zh-CN", en: "en-GB" })[lang] || lang;
 export const num = (n, digits = 0) => new Intl.NumberFormat(locale(), { maximumFractionDigits: digits }).format(n);
-export const yen = (n) => new Intl.NumberFormat(locale(), { style: "currency", currency: "JPY" }).format(n);
+export let currency = "GBP";
+export const setCurrency = (code) => { currency = code || "GBP"; };
+/** An amount in the currency of the settings (or in another one). Whole amounts are written without ".00". */
+export const money = (n, code = currency) => new Intl.NumberFormat(locale(), { style: "currency", currency: code, currencyDisplay: "narrowSymbol", ...(Number.isInteger(n) ? { minimumFractionDigits: 0 } : {}) }).format(n);
 export const gb = (bytes) => `${num(bytes / 1e9, 1)} GB`;
 export const when = (iso) => new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 export { locale };

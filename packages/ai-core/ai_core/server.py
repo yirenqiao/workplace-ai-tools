@@ -59,6 +59,7 @@ class SetupIn(BaseModel):
     accept_license: bool
     purpose: str = "fast"
     check: bool = True
+    lang: str = Field("en", max_length=8)
 
 
 class KeyIn(BaseModel):
@@ -110,6 +111,7 @@ def create_router(core: Core) -> APIRouter:
     def setup(body: SetupIn):
         if not body.accept_license:
             raise AIError("license_not_accepted")
+        core.health.lang = body.lang
         core.begin_setup(body.model, body.check, body.purpose if body.purpose in ("deep", "search") else "fast")
         return core.status()
 
@@ -137,7 +139,8 @@ def create_router(core: Core) -> APIRouter:
         return core.recommend()
 
     @r.post("/core/health")
-    def health_start():
+    def health_start(lang: str = "en"):
+        core.health.lang = lang if core.health.lang != lang and not core.health.busy() else core.health.lang
         core.health.start()
         return core.health.status()
 

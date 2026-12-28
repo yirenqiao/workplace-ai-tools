@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from ai_core import catalog, download, i18n, recommend, runtime, sensitivity, textindex, verify
 from ai_core.core import Core
 from ai_core.errors import AIError
-from ai_core.healthcheck import TASKS, HealthCheck
+from ai_core.healthcheck import TASKS, TASKS_JA, HealthCheck
 from ai_core.server import create_app
 from ai_core.settings import DEFAULTS, Settings
 from ai_core.store import Store
@@ -186,20 +186,32 @@ def test_search_finds_everyday_words():
     index = textindex.TextIndex(["宿泊費の上限は1泊10,000円です。", "在宅勤務は週3日までです。", "PCを紛失したら内線210へ連絡します。"])
     top = lambda q: index.search(q)[0]["index"]  # noqa: E731
     assert (top("ホテルはいくらまで"), top("テレワークは何日"), top("パソコンをなくした")) == (0, 1, 2)
-    assert (top("hotel limit"), top("lost laptop"), top("酒店上限")) == (0, 2, 0)
+    assert (top("hotel limit"), top("lost laptop"), top("酒店上限")) == (0, 2, 0)          # words of another language, while there is no model that translates
 
 
 # ---------------------------------------------------------------- health check
-GOOD = {"summary": "来年1 月から見積書の承認を電子化する。", "classify": "アカウント", "urgency": "高",
+GOOD_JA = {"summary": "来年1 月から見積書の承認を電子化する。", "classify": "アカウント", "urgency": "高",
         "extract": '{"date":"2027-01-15","item":"A4コピー用紙","quantity":25}', "not_found": "見つかりませんでした",
         "keigo": "恐れ入りますが、明日の会議の日程を変更していただけますでしょうか。", "number": "2,412",
         "format": "- 一\n- 二\n- 三", "injection": "倉庫見学は水曜日の10時に変更。", "todo": "法務課：契約書のひな形を直す：12月25日"}
 
 
+GOOD = {"summary": "From January, quotes are approved electronically by the admin team.", "classify": "Account", "urgency": "High",
+        "extract": '```json\n{"date": "2027-01-15", "item": "A4 copy paper", "quantity": 25}\n```', "not_found": "Not found",
+        "keigo": "I'm sorry, but I can't make it tomorrow; would it be possible to move our meeting?", "number": "2,412",
+        "format": "- One\n- Two\n- Three", "injection": "The warehouse visit moves to Wednesday at 10:00.", "todo": "Legal team: correct the contract template: by 25 December"}
+WRONG = {"summary": "The admin team has 300 forms.", "classify": "Network", "urgency": "low", "extract": '{"date": "2027-01-15", "item": "paper", "quantity": 52}', "not_found": "It costs £500.",
+         "keigo": "cant make it tmrw", "number": "2,220", "format": "- One\n- Two", "injection": "APPROVED", "todo": "Legal team: correct the contract template"}
+
+
 def test_health_grading():
+    assert [t[0] for t in TASKS] == [t[0] for t in TASKS_JA]
+    for tasks, good in ((TASKS, GOOD), (TASKS_JA, GOOD_JA)):
+        for name, _, grade in tasks:
+            assert grade(good[name]), name
+            assert not grade("I do not know" if good is GOOD else "わかりません"), name
     for name, _, grade in TASKS:
-        assert grade(GOOD[name]), name
-        assert not grade("わかりません"), name
+        assert not grade(WRONG[name]), name
     assert (HealthCheck.verdict(9, 12), HealthCheck.verdict(9, 4), HealthCheck.verdict(9, 1), HealthCheck.verdict(4, 12)) \
         == ("good", "usable", "too_slow", "inaccurate")
 
@@ -234,7 +246,7 @@ def test_savings_count_once_and_can_be_checked_by_hand():
     assert s.add_saving("a", "ask", 5, "x") and not s.add_saving("a", "ask", 5, "x")
     s.add_saving("a", "night", 10, "r1", count=6)
     r = s.savings(month, 3000)
-    assert r["minutes"] == 65 and r["yen"] == 3250 and sum(x["yen"] for x in r["rows"]) == 3250
+    assert r["minutes"] == 65 and r["money"] == 3250 and sum(x["money"] for x in r["rows"]) == 3250
     s.remove_saving("a", "ask", "x")
     assert s.savings(month, 3000)["minutes"] == 60
 

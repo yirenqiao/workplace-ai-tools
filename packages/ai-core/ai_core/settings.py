@@ -20,13 +20,15 @@ DEFAULTS = {
     "fast_model": "",
     "deep_model": "",
     "search_model": "",          # finds texts by their meaning; small, works next to any other model
-    "hourly_wage": 2500,
+    "currency": "GBP",
+    "hourly_wage": 25,
     "fiscal_start": 4,           # first month of the business year
     "minutes": {},               # feature -> minutes saved, overrides the defaults of the app
     "extra_confidential": [],    # company words that are always confidential
     "setup_done": False,
 }
 _CHOICES = {
+    "currency": {"GBP", "USD", "EUR", "JPY", "CNY", "AUD", "CAD", "NZD", "INR", "SGD", "HKD", "CHF"},
     "engine": {"local", "auto", "none"},
     "external_max": {"public", "internal"},
     "provider": {"", "anthropic", "openai", "gemini", "compatible"},

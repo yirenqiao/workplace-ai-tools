@@ -1,5 +1,5 @@
 // Screens that every app shares: first-start wizard, status, models, savings, audit log, AI settings.
-import { withLinks, act, api, confirmBox, dialog, el, fill, gb, inTurn, lang, num, poll, report, t, tidy, toast, when, yen } from "./core.js";
+import { withLinks, act, api, confirmBox, dialog, el, fill, gb, inTurn, lang, money, num, poll, report, setCurrency, t, tidy, toast, when } from "./core.js";
 
 export const levelTag = (level) => el(`span.tag.${level}`, t(`level.${level}`));
 const pct = (d) => d.total ? Math.floor((d.done / d.total) * 100) : 0;
@@ -57,7 +57,7 @@ export function setupProgress(onDone) {
           el("span", `${gb(job.done)} / ${gb(job.total)} (${pct(job)}%)`),
           el("span", job.state === "verifying" ? t("setup.verifying") : job.speed ? t("setup.speed", { speed: num(job.speed / 1e6, 1), left: job.eta == null ? "–" : duration(job.eta) }) : "")),
         el(".row", job.state === "paused"
-          ? el("button.primary", { type: "button", onclick: act(() => api("/core/setup", { method: "POST", body: { model: setup.model, accept_license: true, purpose: setup.purpose } })) }, t("setup.resume"))
+          ? el("button.primary", { type: "button", onclick: act(() => api("/core/setup", { method: "POST", body: { model: setup.model, accept_license: true, lang, purpose: setup.purpose } })) }, t("setup.resume"))
           : el("button", { type: "button", onclick: act(() => api(`/core/downloads/${job.id}/pause`, { method: "POST" })) }, t("setup.pause")),
         el("button.quiet.danger", { type: "button", onclick: act(() => api(`/core/downloads/${job.id}/cancel`, { method: "POST" })) }, t("setup.cancel")))));
     }
@@ -68,7 +68,7 @@ export function setupProgress(onDone) {
     }
     if (setup.state === "error") {
       parts.push(el(".note.bad", el("p", withLinks(t(`error.${setup.error.code}`, setup.error.params))), el("p.small", t("setup.error_go_on"))),
-        el(".row", el("button.primary", { type: "button", onclick: act(() => api("/core/setup", { method: "POST", body: { model: setup.model, accept_license: true, purpose: setup.purpose } })) }, t("setup.retry"))));
+        el(".row", el("button.primary", { type: "button", onclick: act(() => api("/core/setup", { method: "POST", body: { model: setup.model, accept_license: true, lang, purpose: setup.purpose } })) }, t("setup.retry"))));
     }
     if (setup.state === "cancelled") parts.push(el("p.muted", t("setup.cancelled")));
     box.replaceChildren(...parts);
@@ -93,7 +93,7 @@ function modelCard(m, role, start) {
 }
 
 export async function startSetup(model, purpose = "fast") {
-  await api("/core/setup", { method: "POST", body: { model: model.id, accept_license: true, purpose } });
+  await api("/core/setup", { method: "POST", body: { model: model.id, accept_license: true, lang, purpose } });
 }
 
 /** First start: look at the PC, recommend, choose. */
@@ -196,7 +196,7 @@ export async function modelsPage(refreshStatus) {
         el("thead", el("tr", ["name", "size", "memory", "speed_col", "health", "license", "action"].map((k) => el(`th${["size", "memory", "speed_col"].includes(k) ? ".num" : ""}`, t(`models.${k}`))))),
         el("tbody", rec.all.map(row)))), el("p.small.muted", { style: "margin-top:10px" }, t("models.note"))),
       el("section.panel", el(".row.between", el("h2", t("health.title")),
-        el("button", { type: "button", disabled: !st.local.running || active, onclick: act(async () => { await api("/core/health", { method: "POST" }); await draw(); }) }, t("health.start"))),
+        el("button", { type: "button", disabled: !st.local.running || active, onclick: act(async () => { await api(`/core/health?lang=${lang}`, { method: "POST" }); await draw(); }) }, t("health.start"))),
       el("p.muted", { style: "margin-bottom:12px" }, t("health.lead")),
       st.health_busy ? healthProgress(draw) : current ? healthResult(current) : el("p.muted", t(st.local.running ? "health.none" : "health.no_model"))),
     ].filter(Boolean));
@@ -220,7 +220,9 @@ function healthProgress(done) {
 export async function savingsPage(defaults) {
   const month = el("input", { type: "month", value: new Date().toLocaleDateString("sv").slice(0, 7), "aria-label": t("savings.month") });
   const settings = await api("/core/settings"), figures = el("div"), formula = el("section.panel");
-  const wage = el("input", { type: "number", min: 0, step: 100, value: settings.hourly_wage, style: "width:9em" });
+  const wage = el("input", { type: "number", min: 0, step: "any", value: settings.hourly_wage, style: "width:9em" });
+  const coin = el("select", ["GBP", "USD", "EUR", "JPY", "CNY", "AUD", "CAD", "NZD", "INR", "SGD", "HKD", "CHF"].map((c) => el("option", { value: c, selected: c === settings.currency }, c)));
+  setCurrency(settings.currency);
   const minutes = Object.fromEntries(Object.entries(defaults).map(([k, v]) => [k, el("input", { type: "number", min: 0, step: 1, value: settings.minutes[k] ?? v, style: "width:7em" })]));
   let s;
   const load = async () => { s = await api(`/core/savings?month=${month.value}`); };
@@ -229,16 +231,16 @@ export async function savingsPage(defaults) {
     figures.replaceChildren(
       el(".row", { style: "gap:40px;margin:10px 0 6px;align-items:flex-end" },
         el("div", el("p.muted.small", t("savings.time")), el("p.big", t("savings.hours", { n: num(s.minutes / 60, 1) }))),
-        el("div", el("p.muted.small", t("savings.yen")), el("p.big", yen(s.yen)))),
+        el("div", el("p.muted.small", t("savings.money")), el("p.big", money(s.money)))),
       el("p.small.muted", t("savings.rule")),
       s.days.length ? el("figure", { style: "margin-top:16px" }, el(".bars", { role: "img", "aria-label": t("savings.per_day") }, s.days.map((d) =>
         el(".bar", { title: `${d.day}: ${num(d.minutes)} ${t("unit.min")}` }, el("span.num.small", num(d.minutes)), el("i", { style: `height:${Math.max(4, (d.minutes / most) * 90)}px` }), el("span.num.small.muted", d.day.slice(8))))),
       el("figcaption.small.muted", t("savings.per_day"))) : el("p.empty", t("savings.empty")));
     formula.hidden = !s.rows.length;
     formula.replaceChildren(el("h2", t("savings.formula")), el(".scroll", el("table.mid",
-      el("thead", el("tr", el("th", t("savings.feature")), el("th.num", t("savings.count")), el("th.num", t("savings.minutes_total")), el("th.num", t("savings.yen_col")))),
-      el("tbody", s.rows.map((r) => el("tr", el("td", t(`feature.${r.feature}`)), el("td.num", num(r.count)), el("td.num", num(r.total_minutes)), el("td.num", yen(r.yen))))))),
-    el("p.small.muted.num", { style: "margin-top:10px" }, t("savings.calc", { minutes: num(s.minutes), wage: yen(s.hourly_wage), yen: yen(s.yen) })));
+      el("thead", el("tr", el("th", t("savings.feature")), el("th.num", t("savings.count")), el("th.num", t("savings.minutes_total")), el("th.num", t("savings.money_col")))),
+      el("tbody", s.rows.map((r) => el("tr", el("td", t(`feature.${r.feature}`)), el("td.num", num(r.count)), el("td.num", num(r.total_minutes)), el("td.num", money(r.money))))))),
+    el("p.small.muted.num", { style: "margin-top:10px" }, t("savings.calc", { minutes: num(s.minutes), wage: money(s.hourly_wage), money: money(s.money) })));
   };
   const next = inTurn(draw);
   month.addEventListener("change", act(() => next(load)));
@@ -247,12 +249,12 @@ export async function savingsPage(defaults) {
     el("section.panel", el(".row.between", el("h2", t("savings.title")), month), figures), formula,
     el("section.panel", el("h2", t("savings.assumptions")), el("p.muted.small", { style: "margin-bottom:12px" }, t("savings.assumptions_lead")),
       el(".row", { style: "gap:24px;align-items:flex-end" },
-        el("label.field", el("span", t("savings.wage")), wage),
+        el("label.field", el("span", t("savings.wage")), wage), el("label.field", el("span", t("savings.currency")), coin),
         Object.entries(minutes).map(([k, input]) => el("label.field", el("span", t(`savings.minutes_${k}`)), input)),
         el("button.primary", { type: "button", onclick: act(async () => {
           for (const f of [wage, ...Object.values(minutes)]) f.value ||= 0;
-          const body = { hourly_wage: Number(wage.value), minutes: Object.fromEntries(Object.entries(minutes).map(([k, i]) => [k, Number(i.value)])) };
-          await next(async () => { await api("/core/settings", { method: "PUT", body }); await load(); });
+          const body = { currency: coin.value, hourly_wage: Number(wage.value), minutes: Object.fromEntries(Object.entries(minutes).map(([k, i]) => [k, Number(i.value)])) };
+          await next(async () => { await api("/core/settings", { method: "PUT", body }); setCurrency(coin.value); await load(); });
           toast(t("common.saved"));
         }) }, t("common.save")))));
 }
