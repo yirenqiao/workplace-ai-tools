@@ -9,6 +9,7 @@ Set A was used while the rules were written, set B only once at the end. The mod
 import json
 import os
 import re
+import signal
 import sys
 import tempfile
 import time
@@ -156,6 +157,7 @@ def company(core: Core, name: str, with_model: bool) -> None:
 def main() -> None:
     what, name, *rest = [*sys.argv[1:], "", ""][:3]
     core = Core("localmind")
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))          # a time limit must not leave the model running
     try:
         if what == "questions":
             questions(core, name, rest[0])
