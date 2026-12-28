@@ -15,12 +15,19 @@ MAX_UNPACKED = 200 * 1024 * 1024
 SUFFIXES = (".md", ".txt", ".csv", ".pdf", ".docx", ".xlsx")
 
 
+_WESTERN = re.compile(r"[\x00-\x7f£€°²½¼·•©®–—‘’“”…À-ÖØ-öø-ÿ]*")
+
+
 def decode(raw: bytes) -> str:
-    for enc in ("utf-8-sig", "cp932"):
+    """UTF-8, or what Excel and the Windows editor write on a Japanese PC (cp932) and on a British or American one (cp1252). A £ of cp1252 is also
+    a sign of cp932, so a text without two Japanese letters side by side counts as Western when all its signs are usual ones there."""
+    for enc in ("utf-8-sig", "cp932", "cp1252"):
         try:
-            return raw.decode(enc)
+            text = raw.decode(enc)
         except UnicodeDecodeError:
             continue
+        if enc != "cp932" or re.search(r"[\u3041-\u30ff\u3400-\u9fff\uff66-\uff9f]{2}", text) or not _WESTERN.fullmatch(raw.decode("cp1252", "replace")):
+            return text
     raise AIError("doc_encoding")
 
 
@@ -53,6 +60,18 @@ def _kanji(n: int) -> str:
 
 
 _WIDE = str.maketrans("0123456789", "０１２３４５６７８９")
+
+
+def _letters(n: int) -> str:
+    """1 -> a, 26 -> z, 27 -> aa, as Word counts"""
+    return chr(97 + (n - 1) % 26) * ((n - 1) // 26 + 1)
+
+
+def _roman(n: int) -> str:
+    out = ""
+    for value, sign in ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")):
+        out, n = out + sign * (n // value), n % value
+    return out
 
 
 class _Numbers:
@@ -101,7 +120,9 @@ class _Numbers:
             return _kanji(n) if form in ("japaneseCounting", "ideographDigital", "chineseCounting", "japaneseDigitalTenThousand") else \
                 "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"[n - 1] if form == "decimalEnclosedCircle" and n <= 20 else \
                 "アイウエオカキクケコサシスセソタチツテト"[n - 1] if form in ("aiueo", "aiueoFullWidth") and n <= 20 else \
-                str(n).translate(_WIDE) if form == "decimalFullWidth" else str(n)
+                str(n).translate(_WIDE) if form == "decimalFullWidth" else \
+                _letters(n).upper() if form == "upperLetter" else _letters(n) if form == "lowerLetter" else \
+                _roman(n).upper() if form == "upperRoman" else _roman(n) if form == "lowerRoman" else str(n)
         if levels[level]["numFmt"] in ("bullet", "none"):
             return ""
         return re.sub(r"%(\d)", shown, levels[level]["lvlText"]) + ("" if levels[level]["suff"] == "nothing" else " ")

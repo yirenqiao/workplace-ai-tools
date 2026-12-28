@@ -1,4 +1,4 @@
-//! 测试辅助：自动清理的唯一临时目录。
+//! Helper for the tests: a unique temporary directory that cleans up after itself.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -16,7 +16,7 @@ impl TempDir {
         let n = COUNTER.fetch_add(1, Ordering::SeqCst);
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(0);
         let path = base.join(format!("stratadb-test-{}-{}-{}-{}", tag, std::process::id(), n, nanos));
-        std::fs::create_dir_all(&path).expect("创建临时目录失败");
+        std::fs::create_dir_all(&path).expect("could not create the temporary directory");
         TempDir { path, keep: false }
     }
 
@@ -24,7 +24,7 @@ impl TempDir {
         &self.path
     }
 
-    /// 调试时保留目录。
+    /// Keeps the directory, for debugging.
     pub fn keep(&mut self) {
         self.keep = true;
     }

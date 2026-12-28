@@ -14,7 +14,7 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from ai_core import webapp
+from ai_core import i18n, webapp
 from ai_core.core import Core
 from ai_core.errors import AIError
 from ai_core.files import MAX_BYTES, read_file
@@ -34,7 +34,7 @@ STATUS.update(ticket_missing=404, manual_missing=404, ticket_changed=409, ticket
 class ConsultIn(BaseModel):
     text: str = Field(default="", max_length=4000)
     asker: int | None = None
-    lang: str = "ja"
+    lang: str = "en"
     ticket: int | None = None
     calm: bool = False
     confirmed: bool = False
@@ -60,7 +60,6 @@ class TicketIn(BaseModel):
 
 
 class DraftIn(BaseModel):
-    lang: str = "ja"
     confirmed: bool = False
 
 
@@ -80,6 +79,7 @@ class CardIn(BaseModel):
     contact: dict[str, str]
     steps: dict[str, list[str]]
     tell: dict[str, list[str]]
+    after: dict[str, list[str]] = {}
     words: list[str] = []
 
 
@@ -195,8 +195,8 @@ def create_app(autostart: bool = True) -> FastAPI:
         return desk.tickets(view, q, asker)
 
     @app.get("/api/tickets.csv")
-    def tickets_csv():
-        return Response(desk.csv(), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="tickets.csv"'})
+    def tickets_csv(lang: str = "en"):
+        return Response(desk.csv(i18n.bundle(lang, LOCALES)["csv.head"].split("|")), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="tickets.csv"'})
 
     @app.get("/api/tickets/{ticket_id}")
     def ticket(ticket_id: int):
@@ -221,7 +221,7 @@ def create_app(autostart: bool = True) -> FastAPI:
     @app.post("/api/tickets/{ticket_id}/reply")
     def ticket_reply(ticket_id: int, body: DraftIn):
         desk.ticket(ticket_id)
-        return ndjson(reply(core, desk, ticket_id, body.lang, body.confirmed))
+        return ndjson(reply(core, desk, ticket_id, body.confirmed))
 
     # -- manuals ---------------------------------------------------------------------------------
     @app.get("/api/manuals")
@@ -289,7 +289,7 @@ def create_app(autostart: bool = True) -> FastAPI:
 
     @app.put("/api/cards/{kind}")
     def card_save(kind: str, body: CardIn):
-        return desk.save_card(kind, body.model_dump())
+        return desk.save_card(kind, body.model_dump(exclude_unset=True))
 
     app.mount("/mcp", mcp_http)
     webapp.dress(app, core, HERE, LOCALES)

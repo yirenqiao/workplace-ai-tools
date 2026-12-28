@@ -70,7 +70,7 @@ async function lessonPage(code) {
     if (!d.logged) return [el("p.verdict.plain", "–"), el("p.small", t("sight.nothing_to_see"))];
     if (!x.watch) return [el("p.verdict.plain.busy", t("lesson.waiting")), el("p.small.muted", t("lesson.waiting_long"))];
     const w = x.watch, good = x.through ? w.got === "yes" || w.got === "maybe" : w.got !== "none";
-    return [el(`p.verdict.${!x.through ? "ok" : w.got === "none" ? "bad" : good ? "ok" : "warn"}`, t(`got.${w.got}`)), x.through && el("p.small", t(`sight.${x.sight}`)), el("p.small.muted", w.by === "simple" ? el("span.tag.warn", t("sentinel.simple")) : `LogSentinel AI　${t("lesson.took", { n: num(w.seconds, 1) })}`),
+    return [el(`p.verdict.${!x.through ? "ok" : w.got === "none" ? "bad" : good ? "ok" : "warn"}`, t(`got.${w.got}`)), x.through && el("p.small", t(`sight.${x.sight}`)), el("p.small.muted", w.by === "simple" ? el("span.tag.warn", t("sentinel.simple")) : `LogSentinel AI · ${t("lesson.took", { n: num(w.seconds, 1) })}`),
       w.late && el("p.small.muted", t("sentinel.late")), w.url && el("a.small", { href: w.url, target: "_blank", rel: "noopener" }, t("lesson.open_there")), el("p.label", t("lesson.logline")), el("code.box.log", x.log)];
   }
   function draw() {
@@ -120,7 +120,7 @@ async function reportsPage() {
     if (key === last) return;
     last = key;
     whenCalm(() => list.replaceChildren(...(d.length ? d.map((r) => el(".case", el(".row.between", el("a.row.plainlink", { href: `#report/${r.id}` }, el("b.name", r.name), el("span.tag.plain", t(`source.${r.source}`)), el("span.small.muted", when(r.about.at || r.added))), el("button.quiet.danger", { type: "button", "aria-label": `${r.name} ${t("common.delete")}`, onclick: act(async () => { if (await confirmBox(t("reports.remove_title"), t("reports.remove_text", { name: r.name }), t("common.delete"))) { await api(`/api/reports/${r.id}`, { method: "DELETE" }); await draw(); } }) }, t("common.delete"))),
-      el("p.small.muted", `ZAP ${r.about.version}　${t("reports.places", { alerts: num(r.counts.alerts), places: num(r.counts.places) })}`), el(".row", el("span.tag.bad", t("reports.now", { n: num(r.counts.now) })), el("span.tag.warn", t("reports.real", { n: num(r.counts.real - r.counts.done) })), el("span.tag.plain", t("reports.unsure", { n: num(r.counts.unsure) })), el("span.tag.ok", t("reports.false", { n: num(r.counts.false) }))))) : [el("section.panel.empty", t("reports.none"))])));
+      el("p.small.muted", `ZAP ${r.about.version} · ${t("reports.places", { alerts: num(r.counts.alerts), places: num(r.counts.places) })}`), el(".row", el("span.tag.bad", t("reports.now", { n: num(r.counts.now) })), el("span.tag.warn", t("reports.real", { n: num(r.counts.real - r.counts.done) })), el("span.tag.plain", t("reports.unsure", { n: num(r.counts.unsure) })), el("span.tag.ok", t("reports.false", { n: num(r.counts.false) }))))) : [el("section.panel.empty", t("reports.none"))])));
   }
   async function drawLab() {
     const d = await api("/api/lab"), key = JSON.stringify(d);
@@ -150,7 +150,7 @@ async function reportPage(id) {
       el("span.small.muted", g.source === "own" ? el("span.tag.plain", t("report.own_tag")) : g.name, " ", t("report.places", { n: num(g.count) }), g.said ? el("span.tag.warn", t("report.said")) : null), el("span.small.reason", because(p))), body);
     const fill = () => {
       if (body.childElementCount) return;
-      const note = el("textarea", { rows: 2, maxLength: 1000, lang: "ja", "aria-label": t("report.note") }, g.note), ai = el("div");
+      const note = el("textarea", { rows: 2, maxLength: 1000, lang, "aria-label": t("report.note") }, g.note), ai = el("div");
       note.addEventListener("change", act(async () => { const now = note.value; const r = await put(`/api/reports/${id}/findings/${g.key}`, { note: now }); g.note = r.note; toast(t("common.saved")); }));
       const opinion = (o) => o && ai.replaceChildren(el(`.note.small${o.found ? "" : ".warn"}`, o.found ? [el("b", t(`report.ai_${o.verdict}`)), el("p", o.why), el("p.muted", t("report.ai_quote")), el("code.box", o.quote)] : el("p", t("report.ai_none")), el("p.muted", t("report.ai_note"), " ", o.model)));
       const decide = (verdict) => act(async () => { await put(`/api/reports/${id}/findings/${g.key}`, { verdict }); await fresh(); });
@@ -177,36 +177,36 @@ async function reportPage(id) {
   }
   open.add("report.g_false");
   draw();
-  box.append(el("a.small", { href: "#reports" }, t("report.back")), el(".row.between", el(".row", el("b.big-name", d.name), el("span.tag.plain", t(`source.${d.source}`)), el("span.small.muted", `ZAP ${d.about.version}　${when(d.about.at || d.added)}`)), el("a.button.go", { href: `#paper/${id}` }, t("report.write"))), tiles, own, groups);
+  box.append(el("a.small", { href: "#reports" }, t("report.back")), el(".row.between", el(".row", el("b.big-name", d.name), el("span.tag.plain", t(`source.${d.source}`)), el("span.small.muted", `ZAP ${d.about.version} · ${when(d.about.at || d.added)}`)), el("a.button.go", { href: `#paper/${id}` }, t("report.write"))), tiles, own, groups);
   return box;
 }
 
-// ---------------------------------------------------------------- the report in Japanese
+// ---------------------------------------------------------------- the report
 async function paperPage(id) {
-  let d = await api(`/api/reports/${id}`);
+  let d = await api(`/api/reports/${id}?lang=${lang}`);
   const box = el(".stack", { style: "gap:16px" }), left = el(".stack"), company = await api("/api/company");
   let queue = Promise.resolve();          // one save after the other
   const saveField = (k, input) => { queue = queue.catch(() => {}).then(() => put("/api/company", { [k]: input.value })).then(() => toast(t("common.saved")), report); return queue; };
   function draw() {
-    const text = el("textarea.paper-text", { rows: 16, maxLength: 6000, lang: "ja", "aria-label": t("paper.summary") }, d.summary || d.draft), note = el("div");
+    const text = el("textarea.paper-text", { rows: 16, maxLength: 6000, lang, "aria-label": t("paper.summary") }, d.summary || d.draft), note = el("div");
     const polish = act(async () => {
       note.replaceChildren(el("p.muted", t("common.loading")));
-      for await (const e of lines(`/api/reports/${id}/polish`, { text: text.value })) {
+      for await (const e of lines(`/api/reports/${id}/polish`, { text: text.value, lang })) {
         if (e.type === "error") note.replaceChildren(el(".note.warn", errorText(e.code, e.params)));
         if (e.type !== "result") continue;
         const bad = [["missing", e.missing], ["new_numbers", e.new_numbers], ["calm", e.calm]].filter(([, list]) => list.length).map(([k, list]) => el("p", t(`paper.${k}`, { list: comma(list) })));
-        note.replaceChildren(el("section.panel", el(".row.between", el("b", t("paper.polished")), el("span.small.muted", e.model)), el("pre.text", { lang: "ja" }, e.text), bad.length ? el(".note.bad", bad) : el(".note.ok", t("paper.same")), el(".row", { style: "margin-top:10px" }, el("button", { type: "button", onclick: () => { text.value = e.text; note.replaceChildren(); text.focus(); } }, t("paper.use")), el("button.quiet", { type: "button", onclick: () => note.replaceChildren() }, t("paper.drop")))));
+        note.replaceChildren(el("section.panel", el(".row.between", el("b", t("paper.polished")), el("span.small.muted", e.model)), el("pre.text", { lang }, e.text), bad.length ? el(".note.bad", bad) : el(".note.ok", t("paper.same")), el(".row", { style: "margin-top:10px" }, el("button", { type: "button", onclick: () => { text.value = e.text; note.replaceChildren(); text.focus(); } }, t("paper.use")), el("button.quiet", { type: "button", onclick: () => note.replaceChildren() }, t("paper.drop")))));
         note.scrollIntoView({ block: "nearest" });
       }
     });
-    const store = async (value) => { d = await put(`/api/reports/${id}/summary`, { text: value }); };
+    const store = async (value) => { d = await put(`/api/reports/${id}/summary?lang=${lang}`, { text: value }); };
     left.replaceChildren(el("h2", t("paper.summary")), text, el(".row", el("button", { type: "button", onclick: act(async () => { await store(text.value); draw(); toast(t("common.saved")); }) }, t("paper.save")), el("button", { type: "button", onclick: polish }, t("paper.polish")), d.summary && el("button.quiet", { type: "button", onclick: act(async () => { await store(""); draw(); }) }, t("paper.reset"))), note);
-    word.onclick = act(async () => { if (text.value !== (d.summary || d.draft)) await store(text.value); await queue; get(`/api/reports/${id}/word`); });
+    word.onclick = act(async () => { if (text.value !== (d.summary || d.draft)) await store(text.value); await queue; get(`/api/reports/${id}/word?lang=${lang}`); });
   }
   const word = el("button.primary", { type: "button" }, t("paper.word")), c = d.counts;
-  const fields = info.fields.map((k) => { const f = el("input", { type: "text", value: company[k], maxLength: 200, lang: "ja" }); f.addEventListener("change", () => saveField(k, f)); return el("label.field", el("span", t(`company.${k}`)), f); });
+  const fields = info.fields.map((k) => { const f = el("input", { type: "text", value: company[k], maxLength: 200, lang }); f.addEventListener("change", () => saveField(k, f)); return el("label.field", el("span", t(`company.${k}`)), f); });
   draw();
-  box.append(el("a.small", { href: `#report/${id}` }, t("paper.back")), el("p.lead", { style: "margin:0" }, t("paper.lead"), lang === "ja" ? "" : ` ${t("paper.ja")}`),
+  box.append(el("a.small", { href: `#report/${id}` }, t("paper.back")), el("p.lead", { style: "margin:0" }, t("paper.lead")),
     el(".paper-desk", el("section.panel", left), el(".stack", { style: "gap:16px" }, el("section.panel", el("h2", d.name), word, el("p.label", t("paper.inside")), el("ol.small", ["p1", "p2", "p3", "p4", "p5", "p6"].map((k) => el("li", t(`paper.${k}`, { n: num({ p2: c.real, p4: c.unsure, p5: c.false }[k] ?? 0) }))))), el("section.panel", el("h2", t("paper.who")), el(".stack", fields)))));
   return box;
 }
