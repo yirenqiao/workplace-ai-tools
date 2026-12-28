@@ -511,5 +511,6 @@
  "check.ai_nothing": "AI判断：最相近的段落中没有相关内容。",
  "check.ai_off": "无法使用AI，只显示规则找到的内容。{reason}",
  "check.note": "请注意",
- "check.answer_unsure": "有内容似乎符合，但只有一种方式找到。请阅读后决定。"
+ "check.answer_unsure": "有内容似乎符合，但只有一种方式找到。请阅读后决定。",
+ "check.worded_note": "在测试中约有一半的建议含有错误。使用前请与上面的原句对照。"
 }
