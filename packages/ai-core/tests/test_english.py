@@ -255,7 +255,7 @@ SOURCE = ["Travel Policy 7.1\nHotel costs are paid back up to £130 a night in L
 
 @pytest.mark.parametrize("text", [
     "The limit is £130 a night in London and £95 elsewhere [1].", "You can claim up to £95 per night outside London [1]. Send the claim within 2 weeks [1].", "Claims have to be sent within two weeks [1].",
-    "Working from home is allowed for up to 3 days a week [2].", "The turnover was £1,500,000 [2]."])
+    "Working from home is allowed for up to 3 days a week [2].", "The turnover was £1,500,000 [2].", "The limit is £95 a night [1]. The sources disagree on the specific amount for Leeds [1][2]."])
 def test_a_right_answer_passes(text):
     assert verify.check_answer(text, SOURCE, "How much is a hotel?")["ok"], verify.check_answer(text, SOURCE)
 
