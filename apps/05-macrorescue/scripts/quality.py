@@ -79,8 +79,9 @@ def answered(ask, macro_id: int, q: dict) -> dict:
     began, events = time.time(), list(ask.stream(macro_id, q["question"], "en"))
     text = "".join(e["text"] for e in events if e["type"] == "delta")
     last = next((e["type"] for e in reversed(events) if e["type"] in ("checked", "not_found", "no_ai")), "nothing")
-    plain = re.sub(r"(?<=\d),(?=\d{3})", "", text).lower()
-    right = last == "checked" and all(str(w).replace(",", "").lower() in plain for w in q["must"]) if q["in_code"] else last == "not_found"
+    plain = re.sub(r"(?<=\d),(?=\d{3})", "", text)
+    words = [str(w).replace(",", "") for w in q["must"]]          # Mcdonald is not McDonald: a piece with a capital letter has to stand there exactly like that
+    right = last == "checked" and all(w in (plain.lower() if w == w.lower() else plain) for w in words) if q["in_code"] else last == "not_found"
     return {**q, "said": text, "end": last, "right": right, "seconds": round(time.time() - began, 1), "read": [[s["heading"], s["from"], s["to"]] for e in events if e["type"] == "sources" for s in e["sources"]]}
 
 

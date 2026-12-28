@@ -16,7 +16,8 @@ from .shelf import Shelf
 from .tell import Texts
 from .work import Work
 
-READ, PIECE = 3, 14          # pieces that the model reads; lines in a piece. Five pieces took a minute on 4 cores
+PIECE = 6           # lines in a piece
+ROOM = {"ja": 1700, "en": 3500}          # characters that the model reads, about 900 tokens: half a minute on 4 cores
 ROLE = {"ja": "Excel マクロの引き継ぎを手伝う人", "en": "the person who helps somebody to take over an Excel macro"}
 SHAPE = {"ja": "3文以内で答える。最初の文で、聞かれたことに答える。前置きは書かない。シートや列の見出しなど、資料の言葉をそのまま使う。",
          "en": "answer in at most 3 sentences. The first sentence answers the question. No introduction. Use the words of the sources, such as the names of sheets and headings."}
@@ -41,6 +42,8 @@ class Ask:
         if r["rules"]:
             text = "\n".join(t("src.line", n=x["line"], text=x["text"]) + (" → " + t("x.comma").join(x["then"]) if x["then"] else "") + (" " + t("src.note", text=x["comment"]) if x["comment"] else "") for x in r["rules"][:24])
             out.append({"doc": r["title"], "heading": t("tab.rules"), "text": text, "level": r["level"], "module": r["rules"][0]["module"], "from": r["rules"][0]["line"], "to": r["rules"][-1]["line"]})
+        if r["risks"]:
+            out.append({"doc": r["title"], "heading": t("tab.risks"), "text": "\n".join(t("src.line", n=x["line"], text=x["text"]) for x in r["risks"][:14]), "level": r["level"], "module": r["risks"][0]["module"], "from": min(x["line"] for x in r["risks"][:14]), "to": max(x["line"] for x in r["risks"][:14])})
         for p in r["procs"]:
             own = {n: c for n, c in notes.get(p["module"], {}).items() if p["line"] - 2 <= n <= p["end"]}
             lines = [(s["line"], t("src.line", n=s["line"], text="\u2003" * s["depth"] + s["text"])) for s in p["steps"] if s["kind"] not in ("quiet", "look")]
@@ -77,11 +80,14 @@ class Ask:
         pieces = self.pieces(macro_id, lang)
         texts = [p["text"] for p in pieces]
         search = answer.same_language(self.core.gateway, question, texts)
-        order = [h["index"] for h in TextIndex(texts, [p["heading"] for p in pieces]).search(search if search == question else f"{search} {question}", READ)]
-        order += [i for i in range(len(pieces)) if i not in order][:max(0, READ - len(order))] if len(pieces) <= READ + 2 else []
+        found = [h["index"] for h in TextIndex(texts, [p["heading"] for p in pieces]).search(search if search == question else f"{search} {question}", len(pieces))]
         first = [1] if self.work.report(macro_id)["rules"] else []          # the buried rules: condition and result in one line are the easiest to read correctly
-        order = (first + [i for i in order if i not in first])[:READ]
-        yield from self._answer([pieces[i] for i in order] or pieces[:READ], question, "ask_macro", lang, SHAPE, confirmed, 400)
+        order, room = [], ROOM["ja" if lang == "ja" else "en"]
+        for i in dict.fromkeys([*first, *found, *range(len(pieces))]):
+            if len(texts[i]) <= room or not order:
+                order.append(i)
+                room -= len(texts[i])
+        yield from self._answer([pieces[i] for i in order], question, "ask_macro", lang, SHAPE, confirmed, 400)
 
     def purpose(self, macro_id: int, lang: str = "en", confirmed: bool = False) -> Iterator[dict]:
         pieces = self.pieces(macro_id, lang)

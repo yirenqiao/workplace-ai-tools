@@ -678,7 +678,8 @@ class Teller:
             if t.has(key):
                 self._step(n, depth, t(key, a=where, b=self.x(v)), "look" if part or low in ("numberformat", "numberformatlocal", "columnwidth", "rowheight", "horizontalalignment", "verticalalignment", "wraptext") else "step")
                 return
-            self._step(n, depth, t("x.s.setting", a=self.t("x.of", a=where, b=(owner.name + "." if part else "") + tg.name), b=self.x(v)), "look")
+            # the look of a cell, or something of another object: the address of a mail is more than looks
+            self._step(n, depth, t("x.s.setting", a=self.t("x.of", a=where, b=(owner.name + "." if part else "") + tg.name), b=self.x(v)), "look" if part or place is not None else "step")
             return
         if tg.kind == "Call":
             f = tg.func
