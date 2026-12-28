@@ -1,6 +1,6 @@
 # Test plan and report
 
-What is tested in these 14 applications, how, what was found, and what is still open. State: 28 December 2026.
+What is tested in these 14 applications, how, what was found, and what is still open. State: 28 December 2026. The tests and this report were written with the help of generative AI.
 
 ## What could go wrong, and what is done about it
 
@@ -19,12 +19,12 @@ The plan starts from the damage, not from the code. The first three rows decide 
 
 | Level | Tool | When | Size |
 |---|---|---|---|
-| Rules and calculations | pytest | every push, on Linux and Windows | see the table below |
-| Whole application in a real browser | Playwright | every push, on Linux | see the table below |
-| Storage engine | cargo test | every push | 74 tests |
+| Rules and calculations | pytest | every push to `main`, on Linux and Windows | see the table below |
+| Whole application in a real browser | Playwright | every push to `main`, on Linux | see the table below |
+| Storage engine | cargo test | every push to `main` | 74 tests |
 | Windows package | `scripts/try_windows.py` | before every release | the zip is extracted on a real Windows, started with a double-click file, and has to answer in English |
-| Blind measurement | `scripts/quality.py` in each application | once, after the rules are final | between 40 and 660 cases |
-| Secrets in the repository | gitleaks | every push | whole history |
+| Blind measurement | `scripts/quality.py` in each application | each set once, after the rules were committed | from 14 questions (manuals of HelpDesk AI) to 660 pairs of questions (StrataDB) |
+| Secrets in the repository | gitleaks | every push to `main` | whole history |
 
 The language model is replaced by a stand-in for the automated tests. It gives fixed answers, and in a second mode wrong ones: invented numbers, invented sources, advice that follows an order hidden in a mail. The application has to notice.
 
@@ -49,13 +49,13 @@ A few tests are skipped where something is missing, for example a real Windows o
 
 | Found by | Defect | What was done |
 |---|---|---|
-| Browser test that types slowly | In eight applications, text disappeared while it was being typed, because an answer of the server drew the field again | Fields keep what is being typed; one test for each application |
-| Browser test on a phone | The dates of a chart in HelpDesk made the page wider than the screen | Labels are thinned out on narrow screens |
-| Browser test on a slow machine | Two buttons of the first start had nearly the same name in English, and one was pressed instead of the other | New name; a test that names at the first start do not contain each other |
-| Review of the tests | A test for "confidential text is not sent" could never fail, because the program ignored the test server | The test uses the right connection, and a harmless text shows that it can fail |
-| Blind measurement | AnswerLantern said "fully shown" where this was wrong in 4 of 10 cases | It no longer proposes a "yes". It shows the passage, and a person decides |
-| Blind measurement | InvoiceLantern found only 11 of 18 differences between order, delivery note and invoice, and did not say what it had not compared | 18 of 22 on new groups, and the page now says which lines could not be compared |
-| Blind measurement | BreachLantern raised 7 false alarms in 6 companies | 0 on a new set of 6 companies |
+| Slow typing in a real browser | In eight applications, text could disappear while it was being typed, because the page was drawn again after another value had been saved | Fields are not replaced any more while the page is drawn, and values are saved one after the other. One test for each application; each fails with the version before |
+| Browser test on a phone | The dates under a chart in HelpDesk AI made the page wider than the screen | The labels share the width of the chart equally and cannot push the page any more. The repair is in the shared style, so it holds for all applications |
+| Browser test on a slow machine | One button of the first start had a name that contained the name of another one, and the test pressed the wrong one. A person who reads quickly could do the same | New name, and a test that no name of these buttons contains another |
+| Review of the tests | In four applications, the test for "confidential text is not sent" could never fail, because the program ignored the address of the test server | The tests use a connection that reaches the test server, and a harmless text shows that they can fail |
+| Blind measurement | AnswerLantern said "evidence found" 33 times with AI, and 13 of these were wrong (8 of 16 without AI) | It no longer proposes a "yes". It shows the passage, and a person decides |
+| Blind measurement | InvoiceLantern found only 11 of 18 differences between order, delivery note and invoice, and did not say what it had not compared | 18 of 22 on new groups, with 5 wrong reports (4 before). The page now says which lines could not be compared, and in none of the 12 groups with differences did it say that everything fits |
+| Blind measurement | BreachLantern raised 7 false alarms in 6 made-up companies | After two rounds of repairs: 5 in the next set of 6 companies, 0 in the one after that |
 
 ## When a test may be changed
 
