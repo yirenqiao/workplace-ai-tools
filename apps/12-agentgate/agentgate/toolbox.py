@@ -65,10 +65,10 @@ class Toolbox:
     def __init__(self, office: Office):
         self.office, self._apps, self._at, self._lock = office, {}, 0.0, asyncio.Lock()
 
-    def _client(self, app: str, lang: str, url: str = "", seconds: float = CALL_SECONDS):
+    def _client(self, app: str, url: str = "", seconds: float = CALL_SECONDS):
         info = Implementation(name="AgentGate", version=__version__)
         if app == OFFICE:
-            return Client(create(self.office, lang), client_info=info, validate_tool_results=False, cache=None)
+            return Client(create(self.office), client_info=info, validate_tool_results=False, cache=None)
         # no proxy of the company between two programs on the same PC
         http = httpx2.AsyncClient(trust_env=False, timeout=httpx2.Timeout(seconds, connect=2.0))
         return Client(streamable_http_client(url, http_client=http), client_info=info, validate_tool_results=False, cache=None)
@@ -80,7 +80,7 @@ class Toolbox:
             return {**out, "error": "not_local"}
         try:
             async with asyncio.timeout(6):
-                async with self._client(app, "ja", url, 5.0) as c:
+                async with self._client(app, url, 5.0) as c:
                     found = (await c.list_tools()).tools
                     out["name"] = (c.server_info.name if c.server_info else "")[:60] or app
         except Exception:  # noqa: BLE001 - not running, another program on the port, anything: no tools
@@ -109,11 +109,11 @@ class Toolbox:
             raise AIError("tool_missing", tool=f"{app} {name}")
         return apps[app]["tools"][name]
 
-    async def call(self, tool: Tool, args: dict, lang: str = "ja") -> tuple[bool, object]:
+    async def call(self, tool: Tool, args: dict) -> tuple[bool, object]:
         """(worked, result). The result is data and stays data."""
         url = "" if tool.app == OFFICE else self._apps[tool.app]["url"]
         async with asyncio.timeout(CALL_SECONDS + 10):
-            async with self._client(tool.app, lang, url) as c:
+            async with self._client(tool.app, url) as c:
                 r = await c.call_tool(tool.name, args)
         text = "\n".join(b.text for b in r.content if getattr(b, "text", None))
         if r.is_error:
@@ -138,8 +138,8 @@ def clean(tool: Tool, args) -> dict:
     out = {}
     for k, v in args.items():
         kind = (props.get(k) or {}).get("type")
-        if isinstance(v, str) and kind in ("integer", "number") and re.fullmatch(r"\s*-?[\d,，]+(?:\.\d+)?\s*", v):
-            number = float(re.sub(r"[,，\s]", "", v))
+        if isinstance(v, str) and kind in ("integer", "number") and re.fullmatch(r"\s*£?\s*-?[\d,，]+(?:\.\d+)?\s*", v):
+            number = float(re.sub(r"[£,，\s]", "", v))
             v = int(number) if number.is_integer() else number
         elif isinstance(v, str) and kind == "boolean" and v.strip().lower() in ("true", "false"):
             v = v.strip().lower() == "true"
@@ -152,5 +152,5 @@ def clean(tool: Tool, args) -> dict:
     except jsonschema.exceptions.SchemaError as exc:
         raise AIError("bad_args", fields="schema") from exc
     if wrong:
-        raise AIError("bad_args", fields="、".join(dict.fromkeys(wrong)))
+        raise AIError("bad_args", fields=", ".join(dict.fromkeys(wrong)))
     return out
