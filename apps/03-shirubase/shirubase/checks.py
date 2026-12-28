@@ -17,7 +17,7 @@ from .search import Search
 
 STATES = ("open", "working", "fixed", "fine")        # fine = looked at, no problem
 SOON = 60
-MOST = 80           # pairs that are read in one run
+MOST = 60           # pairs that are read in one run. In the companies used for tuning, 41 of the 42 contradictions that can be found were among them
 
 
 class Checks:
