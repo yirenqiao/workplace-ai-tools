@@ -6,6 +6,7 @@ pattern of the months was taken out. The thresholds were set with the data sets 
 from __future__ import annotations
 
 import math
+import re
 from statistics import median
 
 from .calc import OTHER, Cube, correlation
@@ -33,7 +34,7 @@ def windows(q: Cube) -> tuple[list[int], list[int]]:
         return [0, k - 1], [12, n - 1]
     if q.grain in ("year", "fiscal", "quarter", "half") or n < 6:
         return [0, 0], [n - 1, n - 1]
-    k = min(7 if q.grain == "day" else 3, n // 3)
+    k = min({"day": 7, "week": 4}.get(q.grain, 3), n // 3)
     return [0, k - 1], [n - k, n - 1]
 
 
@@ -283,7 +284,7 @@ def _overtakes(q: Cube, m: int, d: int) -> list[dict]:
             for k in range(need if q.n > 4 else 1, q.n - need + 1 if q.n > 4 else q.n):
                 before, after = gap[:k], gap[k:]
                 fit = sum(x < 0 for x in before) / len(before) + sum(x > 0 for x in after) / len(after)
-                if fit >= 1.72 and gap[k] > 0 and real[k] > 0 and gap[k - 1] <= 0 and (best is None or fit > best[1]):
+                if fit >= 1.72 and gap[k] > 0 and real[k] > 0 and min(gap[k - 1], real[k - 1]) <= 0 and (best is None or fit > best[1]):
                     best = (k, fit)
             if best is None:
                 continue
@@ -309,7 +310,7 @@ def _season(q: Cube, m: int, line: list) -> list[dict]:
     hits = sum(max(range(c), key=lambda i: y[k * c + i]) in ((high - 1) % c, high, (high + 1) % c) for k in range(years))
     # two years agree with each other: the pattern is real, not noise
     first, second = y[:c], y[c:2 * c]
-    r = correlation(list(zip(first, second))) or 0
+    r = (correlation(list(zip(first, second))) if c > 4 else correlation(list(zip(y, y[c:])))) or 0          # four quarters are too few to compare: all the years together
     swing = f[high] - f[low]
     if swing < .18 or r < .55 or hits < max(2, .6 * years):
         return []
@@ -346,6 +347,13 @@ def _ranking(q: Cube, m: int, d: int, now, additive: bool) -> list[dict]:
     return [{"kind": "rank", "score": score + (.3 if q.n < 3 else 0), "m": m, "dim": d, "order": [g for _v, g in values], "t": now, "few": n3, "fewshare": few}]
 
 
+def _words(name: str) -> set[str]:
+    """What two names have in common: whole words in English, pairs of letters in Japanese and Chinese"""
+    if name.isascii():
+        return {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", name.lower())} - {"average", "total", "number", "rate", "time", "minute", "hour", "percentage"}
+    return {a + b for a, b in zip(name, name[1:])} - {"年間", "平均", "合計"}
+
+
 def _relation(q: Cube, m: int, now) -> list[dict]:
     out = []
     for d in range(len(q.dims)):
@@ -356,7 +364,7 @@ def _relation(q: Cube, m: int, now) -> list[dict]:
             if o == m or q.measures[o]["count"]:
                 continue
             x = {"op": "r", "m": m, "m2": o, "dim": d, **({"t": list(now)} if now else {})}
-            if {a + b for a, b in zip(q.measures[m]["name"], q.measures[m]["name"][1:])} & {a + b for a, b in zip(q.measures[o]["name"], q.measures[o]["name"][1:])} - {"年間", "平均", "合計"}:
+            if _words(q.measures[m]["name"]) & _words(q.measures[o]["name"]):
                 continue          # leftovers and the rate of leftovers: of course they go together
             r = q.value(x)
             if r is not None and abs(r) >= max(.7, 2.8 / math.sqrt(k)):

@@ -1,9 +1,11 @@
 """Measures DataStory with data sets that were made by a generative AI that had not seen the program (tests/tables).
 
-    python scripts/quality.py [a|b] [-v]
+    python scripts/quality.py [en-a|en-b|a|b] [-v]
 
+en-a, en-b: British tables; a, b: mostly Japanese ones. a is for tuning, b was measured once.
 stories:    of the things that were planted in a table on purpose, how many does the article tell? (without AI, first reading of the columns)
 sentences:  of the wrong numbers in sentences, how many are stopped, and how many right ones are stopped by mistake?
+reasons:    of the sentences that claim to know why, how many are marked, and how many that only describe are marked by mistake? (en only)
 """
 import json
 import sys
@@ -38,9 +40,9 @@ def told(story: dict, q, chapters: list[dict]) -> bool:
 
 
 def main() -> None:
-    which = next((a for a in sys.argv[1:] if a in "ab"), "a")
+    which = next((a for a in sys.argv[1:] if not a.startswith("-")), "en-a")
     loud, folder = "-v" in sys.argv, HERE / "tests/tables" / which
-    n = {k: 0 for k in ("must", "must_told", "may", "may_told", "wrong", "stopped", "right", "false_alarm", "own", "own_ok", "reason")}
+    n = {k: 0 for k in ("must", "must_told", "may", "may_told", "wrong", "stopped", "right", "false_alarm", "own", "own_ok", "reason", "why", "why_seen", "plain", "plain_seen", "top")}
     for f in sorted(folder.glob("*.json")):
         truth = json.loads(f.read_text("utf-8"))
         w = words(truth["lang"])
@@ -57,6 +59,10 @@ def main() -> None:
                 print(f"{f.stem} not told ({s['importance']}): {s['type']} {s['subject'] or ''} {s['measure'] or ''} {s['period'] or ''}")
         for s in truth["sentences"]:
             got = judge.check(s["text"])["numbers"]
+            tops = [g for g in got if g["status"] == "top"]
+            n["top"] += len(tops)
+            if loud and tops:
+                print(f"{f.stem} superlative marked: {[(g['text'], g['whose']) for g in tops]} | {s['text']}")
             for want in s["numbers"]:
                 place = s["text"].find(want["written"])
                 hit = next((g for g in got if g["a"] <= place < g["b"] or place <= g["a"] < place + len(want["written"])), None)
@@ -70,6 +76,12 @@ def main() -> None:
                     n["reason"] += bad and hit is not None and hit["status"] == want["error"]
                 if loud and (bad if want["ok"] else not bad or hit is None):
                     print(f"{f.stem} {'false alarm' if want['ok'] else 'missed ' + want['error']}: {want['written']} {hit and (hit['status'], hit.get('right'), hit.get('whose'))} | {s['text']}")
+        for s in truth.get("reasons", []):
+            seen, key = bool(judge.check(s["text"])["causes"]), "why" if s["reason"] else "plain"
+            n[key] += 1
+            n[key + "_seen"] += seen
+            if loud and seen != s["reason"]:
+                print(f"{f.stem} {'reason not seen' if s['reason'] else 'no reason, but marked'}: {s['text']}")
         for c in article["chapters"]:
             for text in [c["head"], *(s["text"] for s in c["steps"])]:
                 for g in judge.check(text, c["facts"], c["subject"], c["head"])["numbers"]:
@@ -79,6 +91,8 @@ def main() -> None:
                         print(f"{f.stem} own text: {g} | {text}")
     print(f"\nstories that must be told: {n['must_told']} of {n['must']}; stories that may be told: {n['may_told']} of {n['may']}")
     print(f"wrong numbers stopped: {n['stopped']} of {n['wrong']} (with the right reason: {n['reason']}); right numbers stopped by mistake: {n['false_alarm']} of {n['right']}")
+    if n["why"]:
+        print(f"claims of a cause marked: {n['why_seen']} of {n['why']}; sentences without one marked by mistake: {n['plain_seen']} of {n['plain']}")
     print(f"numbers in the article itself that found their calculation: {n['own_ok']} of {n['own']}")
 
 

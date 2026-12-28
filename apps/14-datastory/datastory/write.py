@@ -8,14 +8,12 @@ from __future__ import annotations
 import re
 
 from . import find
-
-
 from .calc import Cube
 from .find import per, two, val
 from .words import Words
 
 
-MONEY = re.compile(r"売上|金額|料金|費|収入|代金|原価|利益|sales|revenue|cost|amount|profit|bill|费|销售额|营业额|金额", re.I)
+MONEY = re.compile(r"sales|revenue|cost|amount|profit|\bbills?\b|takings|turnover|income|spend|expenditure|donations|fees|売上|金額|料金|費|収入|代金|原価|利益|费|销售额|营业额|金额", re.I)
 
 
 class Pen:
@@ -32,8 +30,7 @@ class Pen:
         return self.w.number(v, form, self.q.measures[_measure(x)]["unit"] if unit is None and form == "level" else unit or "")
 
     def what(self, m: int) -> str:
-        name = self.q.measures[m]["name"]
-        return name[0].lower() + name[1:] if self.w.lang == "en" and name[1:2].islower() else name          # no capital in the middle of a sentence
+        return self.w.low(self.q.measures[m]["name"])
 
     def kind(self, m: int) -> str:
         return ".mean" if self.q.measures[m]["agg"] == "mean" else ""
@@ -41,27 +38,36 @@ class Pen:
     def percent(self, m: int) -> bool:
         return self.q.measures[m]["unit"] in ("%", "％")
 
-    def change(self, m: int, later: dict, earlier: dict, style: str = "phrase") -> str:
-        """「12.3%増えた」, 「3.2ポイント下がった」, 「2.4倍に増えた」"""
+    def change(self, m: int, later: dict, earlier: dict, style: str = "phrase", base: str = "") -> str:
+        """rose by 12.3%, fell by 3.2 percentage points, rose to 2.4 times the earlier figure"""
         a, b = self.q.value(later), self.q.value(earlier)
         if a is None or b is None or not b and not self.percent(m):
             raise Missing
         way = "up" if a >= b else "down"
         if self.percent(m):
-            return self.w(f"{style}.{way}.points", n=self.n(two("diff", later, earlier), "points"))
+            return self.w(f"{style}.{way}.points", n=self.n(two("diff", later, earlier), "points"), base=base)
         if a >= 2 * b > 0:
-            return self.w(f"{style}.{way}.times", n=self.n(two("times", later, earlier), "times"))
-        return self.w(f"{style}.{way}{self.kind(m)}", n=self.n(two("pct", later, earlier), "pct"))
+            return self.w(f"{style}.{way}.times", n=self.n(two("times", later, earlier), "times"), base=base)
+        return self.w(f"{style}.{way}{self.kind(m)}", n=self.n(two("pct", later, earlier), "pct"), base=base)
 
-    def more(self, m: int, later: dict, earlier: dict) -> str:
-        """「12.3%少ない」"""
-        return self.change(m, later, earlier, "than")
+    def more(self, m: int, later: dict, earlier: dict, base: str) -> str:
+        """12.3% lower than a year earlier"""
+        return self.change(m, later, earlier, "than", base)
 
     def difference(self, m: int, later: dict, earlier: dict) -> str:
         return self.n(two("diff", later, earlier), "points" if self.percent(m) else "level", self.q.measures[m]["unit"]).lstrip("−")
 
     def span(self, t: list[int]) -> str:
         return self.w.span(self.q.times, t)
+
+    def when(self, **t: int | list[int] | None) -> dict:
+        """For every period its name and the form with a preposition: t="June 2025", on_t="in June 2025". The preposition differs: on 3 June, from April to June."""
+        out = {}
+        for name, x in t.items():
+            pair = [x, x] if isinstance(x, int) else x
+            out[name] = self.span(pair) if pair else ""
+            out[f"on_{name}"] = self.w.during(self.q.times, pair) if pair else ""
+        return out
 
     def adj(self, name: str, m: int) -> str:
         return self.w(f"adj.{name}{self.kind(m)}")
@@ -130,10 +136,15 @@ def _unique(facts: list[dict]) -> list[dict]:
     return out
 
 
-def _who(q: Cube, w: Words, f: dict) -> str:
+def _about(q: Cube, w: Words, p: Pen, f: dict) -> dict:
+    """Who and what a chapter speaks of: "Dunmere", "sales", "Dunmere sales" """
+    what = p.what(f["m"])
     if "g2" in f:
-        return w("story.both", a=q.dims[f["dim"]]["groups"][f["g"]], b=q.dims[f["dim2"]]["groups"][f["g2"]])
-    return q.dims[f["dim"]]["groups"][f["g"]] if f.get("dim") is not None else w("story.whole")
+        who = w("story.both", a=q.dims[f["dim"]]["groups"][f["g"]], b=q.dims[f["dim2"]]["groups"][f["g2"]])
+    else:
+        who = q.dims[f["dim"]]["groups"][f["g"]] if f.get("dim") is not None else w("story.whole")
+    whole = f.get("dim") is None
+    return {"who": who, "what": what, "whose": what if whole and p.kind(f["m"]) and w.lang == "en" else w.whose(what, who, whole), "whos": w.possessive(who)}
 
 
 def _overall(q, w, p, f):
@@ -143,15 +154,16 @@ def _overall(q, w, p, f):
     hi, lo = max(known, key=lambda i: line[i]), min(known, key=lambda i: line[i])
     flat = abs(f["change"]) < (1 if p.percent(m) else 3)
     way = "flat" if flat else "up" if f["change"] > 0 else "down"
-    size = {"what": p.what(m)}
+    at = {"what": p.what(m), **p.when(A=A, B=B, hi=hi, lo=lo)}
     first = f"story.overall.first{'.sum' if wide and q.measures[m]['agg'] == 'sum' else '.mean' if wide and q.measures[m]['agg'] == 'mean' else ''}"
+    record = ".record" if hi == q.n - 1 and q.n >= 8 else ""
     chart = lines(q, w, m, [(p.what(m), {})])
     return {"chart": chart,
-            "head": lambda: w(f"story.overall.head.{way}", **size, A=p.span(A), B=p.span(B), change=p.change(m, b, a)),
-            "short": lambda: w("story.overall.short.flat", **size) if flat else w("story.overall.short", **size, change=p.change(m, b, a, "noun")),
-            "steps": [(lambda: w(first, **size, t=p.span(A), v=p.n(a)), {"upto": A[1], "span": A}),
-                      (lambda: w("story.overall.range", most=p.adj("most", m), least=p.adj("least", m), hi=w.period(q.times[hi]), hv=p.n(val(m, [hi, hi])), lo=w.period(q.times[lo]), lv=p.n(val(m, [lo, lo]))), {"marks": [[0, hi], [0, lo]]}),
-                      (lambda: w("story.overall.last" + (".flat" if flat else ""), t=p.span(B), v=p.n(b), A=p.span(A), change=p.change(m, b, a)), {"span": B, "marks": [[0, B[1]]], "ghost": A})]}
+            "head": lambda: w(f"story.overall.head.{way}", **at, change=p.change(m, b, a)),
+            "short": lambda: w("story.overall.short.flat", **at) if flat else w("story.overall.short", **at, change=p.change(m, b, a), noun=p.change(m, b, a, "noun")),
+            "steps": [(lambda: w(first, **at, t=at["A"], on_t=at["on_A"], v=p.n(a)), {"upto": A[1], "span": A}),
+                      (lambda: w("story.overall.range" + record, **at, most=p.adj("most", m), least=p.adj("least", m), hv=p.n(val(m, [hi, hi])), lv=p.n(val(m, [lo, lo]))), {"marks": [[0, hi], [0, lo]]}),
+                      (lambda: w("story.overall.last" + (".flat" if flat else ""), **at, t=at["B"], on_t=at["on_B"], v=p.n(b), change=p.change(m, b, a), more=p.more(m, b, a, at["on_A"])), {"span": B, "marks": [[0, B[1]]], "ghost": A})]}
 
 
 def _base(q, w, k):
@@ -162,7 +174,7 @@ def _base(q, w, k):
 
 
 def _break(q, w, p, f):
-    m, k, who = f["m"], f["k"], _who(q, w, f)
+    m, k = f["m"], f["k"]
     d = {str(f["dim"]): [f["g"]]} if f["dim"] is not None else {}
     size = min(6 if q.n >= 12 else 3, k)
     size2 = min(6 if q.n >= 12 else 3, q.n - k)
@@ -174,15 +186,15 @@ def _break(q, w, p, f):
     me = next(i for i, s in enumerate(series) if s[1] == d)
     count = lambda t: p.n({"op": "n", "of": "times", "m": m, "t": t}, "count", w(f"time.unit.{q.grain}"))          # noqa: E731
     stays = lambda: abs((q.value(post) or 0) - (q.value(pre) or 0)) >= .5 * abs(f["post"] - f["pre"]) if "post" in f else True          # noqa: E731
-    params = {"who": who, "what": p.what(m), "t": w.period(q.times[k])}
+    params = {**_about(q, w, p, f), **p.when(t=k, prev=k - 1, base=base), "each": w(f"time.each.{q.grain}")}
     mean = "" if q.measures[m]["agg"] == "sum" else ".mean"
     return {"chart": lines(q, w, m, series), "ask": params,
             "head": lambda: w(f"story.break.head.{way}{p.kind(m)}", **params), "short": lambda: w(f"story.break.short.{way}{p.kind(m)}", **params),
-            "steps": [(lambda: w("story.break.last_year", **params, base=w.period(q.times[base]), v=p.n(val(m, [base, base], d))), {"focus": [me], "upto": k - 1, "marks": [[me, base]]}) if yearly else
-                      (lambda: w("story.break.before" + mean, **params, prev=w.period(q.times[k - 1]), n=count(before), v=p.n(pre)), {"focus": [me], "upto": k - 1, "avg": [me, *before]}),
-                      (lambda: w(f"story.break.at.{way}{p.kind(m)}", **params, v=p.n(at), base=base_name, more=p.more(m, at, val(m, [base, base], d))), {"focus": [me], "marks": [[me, k], [me, base]], "upto": k}),
-                      *([(lambda: w("story.break.after.yearly", **params, n=count(after), change=p.change(m, val(m, after, d), val(m, [i - q.cycle for i in after], d))), {"focus": [me], "span": after, "ghost": [i - q.cycle for i in after]}) if yearly else
-                         (lambda: w("story.break.after" + (".stay" if stays() else ""), **params, n=count(after), v=p.n(post)), {"focus": [me], "avg": [me, *after]})] if size2 >= 2 else [])]}
+            "steps": [(lambda: w("story.break.last_year", **params, v=p.n(val(m, [base, base], d))), {"focus": [me], "upto": k - 1, "marks": [[me, base]]}) if yearly else
+                      (lambda: w("story.break.before" + mean, **params, n=count(before), v=p.n(pre)), {"focus": [me], "upto": k - 1, "avg": [me, *before]}),
+                      (lambda: w(f"story.break.at.{way}{p.kind(m)}", **{**params, "base": base_name}, v=p.n(at), more=p.more(m, at, val(m, [base, base], d), base_name)), {"focus": [me], "marks": [[me, k], [me, base]], "upto": k}),
+                      *([(lambda: w("story.break.after.yearly", **params, n=count(after), change=p.change(m, val(m, after, d), val(m, [i - q.cycle for i in after], d)), more=p.more(m, val(m, after, d), val(m, [i - q.cycle for i in after], d), base_name)), {"focus": [me], "span": after, "ghost": [i - q.cycle for i in after]}) if yearly else
+                         (lambda: w("story.break.after" + (".stay" if stays() else "") + (mean if w.lang == "en" else ""), **params, n=count(after), v=p.n(post)), {"focus": [me], "avg": [me, *after]})] if size2 >= 2 else [])]}
 
 
 def _around(q, w, f, most=5):
@@ -196,24 +208,24 @@ def _around(q, w, f, most=5):
 
 
 def _spike(q, w, p, f):
-    m, k, who = f["m"], f["k"], _who(q, w, f)
+    m, k = f["m"], f["k"]
     d = {str(f["dim"]): [f["g"]]} if f["dim"] is not None else {}
     if "g2" in f:
         d[str(f["dim2"])] = [f["g2"]]
     size = min(6 if q.n >= 12 else 3, k)
     before, way = [k - size, k - 1], "up" if f["up"] else "down"
-    series = _around(q, w, f) if "g2" not in f else [(q.dims[f["dim2"]]["groups"][h] if h != f["g2"] else who, d | {str(f["dim2"]): [h]}) for h in range(min(6, len(q.dims[f["dim2"]]["groups"])))]
+    params = {**_about(q, w, p, f), **p.when(t=k, prev=k - 1, next=k + 1), "each": w(f"time.each.{q.grain}")}
+    series = _around(q, w, f) if "g2" not in f else [(q.dims[f["dim2"]]["groups"][h] if h != f["g2"] else params["who"], d | {str(f["dim2"]): [h]}) for h in range(min(6, len(q.dims[f["dim2"]]["groups"])))]
     if "g2" in f and f["g2"] >= 6:
-        series.append((who, d))
+        series.append((params["who"], d))
     me = next(i for i, s in enumerate(series) if s[1] == d)
-    pre, at = per(m, before, d), val(m, [k, k], d)
-    params = {"who": who, "what": p.what(m), "t": w.period(q.times[k])}
+    pre, at, base = per(m, before, d), val(m, [k, k], d), w(f"base.prev.{q.grain}")
     mean = "" if q.measures[m]["agg"] == "sum" else ".mean"
     return {"chart": lines(q, w, m, series), "ask": params,
             "head": lambda: w(f"story.spike.head.{way}{p.kind(m)}", **params), "short": lambda: w(f"story.spike.short.{way}", **params),
-            "steps": [(lambda: w("story.break.before" + mean, **params, prev=w.period(q.times[k - 1]), n=p.n({"op": "n", "of": "times", "m": m, "t": before}, "count", w(f"time.unit.{q.grain}")), v=p.n(pre)), {"focus": [me], "upto": k - 1, "avg": [me, *before]}),
-                      (lambda: w("story.spike.at", **params, v=p.n(at), base=w(f"base.prev.{q.grain}"), more=p.more(m, at, val(m, [k - 1, k - 1], d))), {"focus": [me], "marks": [[me, k]], "upto": k}),
-                      (lambda: w("story.spike.after", **params, next=w.period(q.times[k + 1]), v=p.n(val(m, [k + 1, k + 1], d))), {"focus": [me], "marks": [[me, k], [me, k + 1]]})]}
+            "steps": [(lambda: w("story.break.before" + mean, **params, n=p.n({"op": "n", "of": "times", "m": m, "t": before}, "count", w(f"time.unit.{q.grain}")), v=p.n(pre)), {"focus": [me], "upto": k - 1, "avg": [me, *before]}),
+                      (lambda: w("story.spike.at", **params, v=p.n(at), base=base, more=p.more(m, at, val(m, [k - 1, k - 1], d), base)), {"focus": [me], "marks": [[me, k]], "upto": k}),
+                      (lambda: w("story.spike.after" + (".far" if abs((q.value(val(m, [k + 1, k + 1], d)) or 0) - (q.value(pre) or 0)) > .25 * abs(q.value(pre) or 0) else ""), **params, v=p.n(val(m, [k + 1, k + 1], d))), {"focus": [me], "marks": [[me, k], [me, k + 1]]})]}
 
 
 def _overtake(q, w, p, f):
@@ -227,12 +239,12 @@ def _overtake(q, w, p, f):
         B = next([i, i] for i in range(q.n - 1, k - 1, -1) if (q.value(v(a, [i, i])) or 0) > (q.value(v(b, [i, i])) or 0))
     series = _around(q, w, f)
     ia, ib = (next(i for i, s in enumerate(series) if s[1] == {d: [g]}) for g in (a, b))
-    params = {"a": names[a], "b": names[b], "what": p.what(m), "t": w.period(q.times[k]), "most": p.adj("than_most", m)}
+    params = {"a": names[a], "b": names[b], "what": p.what(m), **p.when(t=k, A=A, B=B), "most": p.adj("than_most", m)}
     return {"chart": lines(q, w, m, series), "ask": params,
             "head": lambda: w("story.overtake.head" + (".first" if f["first"] else ""), **params), "short": lambda: w("story.overtake.short", **params),
-            "steps": [(lambda: w("story.overtake.before", **params, A=p.span(A), vb=p.n(v(b, A)), va=p.n(v(a, A))), {"focus": [ia, ib], "upto": max(A[1], 1), "marks": [[ia, A[1]], [ib, A[1]]]}),
+            "steps": [(lambda: w("story.overtake.before", **params, vb=p.n(v(b, A)), va=p.n(v(a, A))), {"focus": [ia, ib], "upto": max(A[1], 1), "marks": [[ia, A[1]], [ib, A[1]]]}),
                       (lambda: w("story.overtake.at", **params, va=p.n(v(a, [k, k])), vb=p.n(v(b, [k, k]))), {"focus": [ia, ib], "upto": k, "marks": [[ia, k], [ib, k]]}),
-                      (lambda: w("story.overtake.after", **params, B=p.span(B), va=p.n(v(a, B)), vb=p.n(v(b, B)), gap=p.difference(m, v(a, B), v(b, B))), {"focus": [ia, ib], "marks": [[ia, B[1]], [ib, B[1]]]})]}
+                      (lambda: w("story.overtake.after", **params, va=p.n(v(a, B)), vb=p.n(v(b, B)), gap=p.difference(m, v(a, B), v(b, B))), {"focus": [ia, ib], "marks": [[ia, B[1]], [ib, B[1]]]})]}
 
 
 def _driver(q, w, p, f):
@@ -246,7 +258,7 @@ def _driver(q, w, p, f):
     if not opposite:
         against = max((i for i in deltas if i != g), key=lambda i: abs(deltas[i]), default=None)
     rows = sorted(({"name": names[i], "g": i, "b": v, "a": None} for i, v in deltas.items()), key=lambda r: -abs(r["b"]))[:12]
-    params = {"who": names[g], "what": p.what(m), "A": p.span(A), "B": p.span(B)}
+    params = {**_about(q, w, p, f), "total": w.whose(p.what(m), "", True), **p.when(A=A, B=B)}
     share = two("share", gap(g), whole)
     over = f["part"] > 1
     third = {"story": "story.driver.against" if opposite else "story.driver.next", "way": "up" if against is not None and deltas[against] > 0 else "down"}
@@ -261,7 +273,7 @@ def _opposite(q, w, p, f):
     m, A, B, d, g = f["m"], f["A"], f["B"], str(f["dim"]), f["g"]
     names, way = q.dims[f["dim"]]["groups"], "up" if f["up"] else "down"
     a, b = val(m, A, {d: [g]}), val(m, B, {d: [g]})
-    params = {"who": names[g], "what": p.what(m), "A": p.span(A), "B": p.span(B), "dim": q.dims[f["dim"]]["name"]}
+    params = {**_about(q, w, p, f), **p.when(A=A, B=B), "dim": q.dims[f["dim"]]["name"], "dims": w.plural(q.dims[f["dim"]]["name"])}
     return {"chart": groups_chart(q, m, f["dim"], A, B, w), "ask": params,
             "head": lambda: w(f"story.opposite.head{'.alone' if f['alone'] else ''}.{way}{p.kind(m)}", **params), "short": lambda: w(f"story.opposite.short.{way}{p.kind(m)}", **params),
             "steps": [(lambda: w("story.opposite.whole", **params, change=p.change(m, val(m, B), val(m, A))), {"show": "a"}),
@@ -273,7 +285,7 @@ def _share(q, w, p, f):
     m, A, B, d, g = f["m"], f["A"], f["B"], str(f["dim"]), f["g"]
     names, way = q.dims[f["dim"]]["groups"], "up" if f["up"] else "down"
     a, b = (two("share", val(m, t, {d: [g]}), val(m, t)) for t in (A, B))
-    params = {"who": names[g], "what": p.what(m), "A": p.span(A), "B": p.span(B)}
+    params = {**_about(q, w, p, f), **p.when(A=A, B=B)}
     return {"chart": {"type": "squares", "name": names[g], "a": q.value(a), "b": q.value(b), "la": p.span(A), "lb": p.span(B)}, "ask": params,
             "head": lambda: w(f"story.share.head.{way}", **params, a=p.n(a, "share"), b=p.n(b, "share")), "short": lambda: w(f"story.share.short.{way}", **params, b=p.n(b, "share")),
             "steps": [(lambda: w("story.share.before", **params, v=p.n(a, "share")), {"show": "a"}),
@@ -286,7 +298,6 @@ def _peak(q, w, p, f, low=False):
     pick = min if low else max
     known = [i for i, v in enumerate(line) if v is not None]
     top = pick(known, key=lambda i: line[i])
-    params = {"what": p.what(m), "t": w.period(q.times[k])}
     kind = "valley" if low else "peak"
     last = q.n - 1
     first = 0
@@ -294,11 +305,12 @@ def _peak(q, w, p, f, low=False):
         first, last = k % q.cycle, k + (q.n - 1 - k) // q.cycle * q.cycle
         if first == k or last == k:
             first, last = 0, q.n - 1
+    params = {"what": p.what(m), **p.when(t=k, first=first, last=last)}
     return {"chart": lines(q, w, m, [(p.what(m), {})]), "ask": params,
             "head": lambda: w(f"story.{kind}.head{p.kind(m)}", **params), "short": lambda: w(f"story.{kind}.short", **params),
-            "steps": [(lambda: w("story.peak.before", **params, first=w.period(q.times[first]), v=p.n(val(m, [first, first]))), {"upto": max(first, 1), "marks": [[0, first]]}),
+            "steps": [(lambda: w("story.peak.before", **params, v=p.n(val(m, [first, first]))), {"upto": max(first, 1), "marks": [[0, first]]}),
                       (lambda: w(f"story.{kind}.at" + (".top" if top == k else ""), **params, most=p.adj("least" if low else "most", m), v=p.n(val(m, [k, k]))), {"upto": k, "marks": [[0, first], [0, k]]}),
-                      (lambda: w("story.peak.after", **params, last=w.period(q.times[last]), v=p.n(val(m, [last, last])), more=p.more(m, val(m, [last, last]), val(m, [k, k]))), {"marks": [[0, k], [0, last]]})]}
+                      (lambda: w("story.peak.after", **params, v=p.n(val(m, [last, last])), more=p.more(m, val(m, [last, last]), val(m, [k, k]), params["on_t"])), {"marks": [[0, k], [0, last]]})]}
 
 
 def _valley(q, w, p, f):
@@ -313,7 +325,7 @@ def _season(q, w, p, f):
     for x in (hi, lo):
         x.pop("t")
     name = lambda h: w.period(f"M{int(q.times[h][5:7]):02d}") if q.grain == "month" else w(f"time.{q.grain}.name", n=q.times[h][-1])          # noqa: E731
-    params = {"what": w("story.of", what=p.what(m), who=_who(q, w, f)) if d else p.what(m), "hi": name(f["high"]), "lo": name(f["low"]), "most": p.adj("most", m), "least": p.adj("least", m)}
+    params = {"what": _about(q, w, p, f)["whose"] if d else p.what(m), "hi": name(f["high"]), "lo": name(f["low"]), "most": p.adj("most", m), "least": p.adj("least", m)}
     rows, line = [], q.line(m, d)
     for i in range(0, q.n, c):
         rows.append({"name": w.span(q.times, [i, min(q.n, i + c) - 1]), "values": line[i:i + c] + [None] * (c - len(line[i:i + c]))})
@@ -328,14 +340,15 @@ def _apart(q, w, p, f):
     m, o, A, B = f["m"], f["o"], f["A"], f["B"]
     way = "up" if f["up"] else "down"
     base = [[(q.value({"op": "share", "a": val(k, [i, i]), "b": val(k, A) if q.measures[k]["agg"] != "sum" else per(k, A)})) for i in range(q.n)] for k in (m, o)]
-    params = {"what": p.what(m), "other": p.what(o), "A": p.span(A), "B": p.span(B)}
-    if MONEY.search(q.measures[o]["name"]) and not MONEY.search(q.measures[m]["name"]):          # money per piece, never pieces per yen
-        params |= {"num": p.what(o), "den": p.what(m)}
-        ratio, unit, each = (lambda t: two("times", val(o, t), val(m, t))), q.measures[o]["unit"], q.measures[m]["unit"]          # noqa: E731
+    params = {"what": p.what(m), "other": p.what(o), **p.when(A=A, B=B)}
+    if MONEY.search(q.measures[o]["name"]) and not MONEY.search(q.measures[m]["name"]):          # money per piece, never pieces per pound
+        top, under = o, m
     else:
-        params |= {"num": p.what(m), "den": p.what(o)}
-        ratio, unit, each = (lambda t: two("times", val(m, t), val(o, t))), q.measures[m]["unit"], q.measures[o]["unit"]          # noqa: E731
-    both = q.measures[m]["agg"] == q.measures[o]["agg"] == "sum" and each and not MONEY.search(params["den"]) and (q.value(ratio(B)) or 0) >= .1
+        top, under = m, o
+    ratio, unit, each = (lambda t: two("times", val(top, t), val(under, t))), q.measures[top]["unit"], q.measures[under]["unit"]          # noqa: E731
+    one = w.singular(p.what(under))          # "visitors" -> per visitor; a weight has no singular: per kg
+    params |= {"num": p.what(top), "den": p.what(under), "one": one if one != p.what(under) or not each else each}
+    both = q.measures[m]["agg"] == q.measures[o]["agg"] == "sum" and (each or one != p.what(under)) and not MONEY.search(params["den"]) and (q.value(ratio(B)) or 0) >= .1
     return {"chart": {"type": "line", **_axis(q, w), "unit": "", "index": p.span(A), "series": [{"name": p.what(m), "values": base[0]}, {"name": p.what(o), "values": base[1]}], "zero": False}, "ask": params,
             "head": lambda: w(f"story.apart.head.{way}", **params), "short": lambda: w(f"story.apart.short.{way}", **params),
             "steps": [(lambda: w("story.apart.one", **params, change=p.change(m, val(m, B), val(m, A))), {"focus": [0]}),
@@ -347,7 +360,7 @@ def _rank(q, w, p, f):
     m, d, t, order = f["m"], str(f["dim"]), f["t"], f["order"]
     names, additive = q.dims[f["dim"]]["groups"], q.measures[m]["agg"] != "mean"
     one = lambda *g: val(m, t, {d: list(g)})          # noqa: E731
-    params = {"who": names[order[0]], "last": names[order[-1]], "what": p.what(m), "most": p.adj("most", m), "least": p.adj("least", m), "in": w("story.in", t=p.span(t)) if t else "", "dim": q.dims[f["dim"]]["name"]}
+    params = {"who": names[order[0]], "last": names[order[-1]], "what": p.what(m), "most": p.adj("most", m), "least": p.adj("least", m), "in": w("story.in", t=p.span(t)) if t else "", **p.when(t=t), "dim": q.dims[f["dim"]]["name"]}
     few = order[:f["few"]]
     share = lambda *g: two("share", one(*g), val(m, t))          # noqa: E731
     return {"chart": groups_chart(q, m, f["dim"], None, t, w), "ask": params,
@@ -355,7 +368,7 @@ def _rank(q, w, p, f):
             "short": lambda: w("story.rank.short", **params, share=p.n(share(order[0]), "share")) if additive else w("story.rank.short.mean", **params),
             "steps": [(lambda: w("story.rank.top" + ("" if additive else ".mean"), **params, v=p.n(one(order[0])), share=p.n(share(order[0]), "share") if additive else ""), {"show": "b", "focus": [names[order[0]]]}),
                       (lambda: w("story.rank.bottom", **params, v=p.n(one(order[-1])), times=p.n(two("times", one(order[0]), one(order[-1])), "times")) if not p.percent(m) else w("story.rank.bottom.points", **params, v=p.n(one(order[-1])), gap=p.difference(m, one(order[0]), one(order[-1]))), {"show": "b", "focus": [names[order[0]], names[order[-1]]]}),
-                      *([(lambda: w("story.rank.few", **params, n=len(few), names=w("story.and").join(names[g] for g in few), share=p.n(share(*few), "share")), {"show": "b", "focus": [names[g] for g in few]})] if additive and len(few) > 1 else [])]}
+                      *([(lambda: w("story.rank.few", **params, n=len(few), names=w.listing([names[g] for g in few]), share=p.n(share(*few), "share")), {"show": "b", "focus": [names[g] for g in few]})] if additive and len(few) > 1 else [])]}
 
 
 def _relation(q, w, p, f):
@@ -364,12 +377,13 @@ def _relation(q, w, p, f):
     at = lambda k, g: q.value(val(k, t, {d: [g]}))          # noqa: E731
     points = [{"name": names[g], "x": at(o, g), "y": at(m, g)} for g in range(len(names)) if at(m, g) is not None and at(o, g) is not None]
     top = max(range(len(names)), key=lambda g: at(m, g) if at(m, g) is not None else -1e99)
-    params = {"what": p.what(m), "other": p.what(o), "dim": q.dims[f["dim"]]["name"], "who": names[top]}
+    dim = q.dims[f["dim"]]["name"]
+    params = {"what": p.what(m), "other": p.what(o), "dim": dim, "one": w.singular(w.low(dim)), "who": names[top]}
     way = "up" if f["r"] > 0 else "down"
     x = {"op": "r", "m": m, "m2": o, "dim": f["dim"], **({"t": list(t)} if t else {})}
     return {"chart": {"type": "dots", "points": points, "xname": p.what(o), "yname": p.what(m), "xunit": q.measures[o]["unit"], "unit": q.measures[m]["unit"]},
             "head": lambda: w(f"story.relation.head.{way}", **params), "short": lambda: w(f"story.relation.short.{way}", **params),
-            "steps": [(lambda: w("story.relation.top", **params, v=p.n(val(m, t, {d: [top]})), x=p.n(val(o, t, {d: [top]}))), {"focus": [names[top]]}),
+            "steps": [(lambda: w("story.relation.top" + p.kind(m), **params, v=p.n(val(m, t, {d: [top]})), x=p.n(val(o, t, {d: [top]}))), {"focus": [names[top]]}),
                       (lambda: w("story.relation.r", **params, r=p.n(x, "r")), {"trend": True}),
                       (lambda: w("story.relation.care", **params), {"trend": True})]}
 
@@ -377,6 +391,7 @@ def _relation(q, w, p, f):
 # ---------------------------------------------------------------- the article
 def compose(q: Cube, w: Words, most: int = 7, spare: int = 6) -> dict:
     """The article: title, lead, key figures and chapters. What was found but not chosen comes along switched off."""
+    w = w.like(q.table)
     found = find.findings(q)
     chosen = find.choose(found, most)
     picked = [c for f in chosen if (c := chapter(q, w, f))]
@@ -399,7 +414,7 @@ def compose(q: Cube, w: Words, most: int = 7, spare: int = 6) -> dict:
     if f:
         m, A, B = f["m"], f["A"], f["B"]
         try:
-            lead.append(w("story.lead.time", what=p.what(m), A=p.span(A), B=p.span(B), a=p.n(val(m, A)), b=p.n(val(m, B)), change=p.change(m, val(m, B), val(m, A))))
+            lead.append(w("story.lead.time", what=p.what(m), **p.when(A=A, B=B), a=p.n(val(m, A)), b=p.n(val(m, B)), change=p.change(m, val(m, B), val(m, A)), noun=p.change(m, val(m, B), val(m, A), "noun")))
             figures.append({"label": w("story.figure.last", what=p.what(m), t=p.span(B)), "text": p.n(val(m, B))})
             figures.append({"label": w("story.figure.change", what=p.what(m), A=p.span(A), B=p.span(B)), "text": p.change(m, val(m, B), val(m, A), "noun")})
         except Missing:

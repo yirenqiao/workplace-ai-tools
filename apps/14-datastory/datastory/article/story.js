@@ -11,16 +11,32 @@
   const narrow = () => innerWidth <= 860;
 
   // ------------------------------------------------------------ numbers, written as in the text
-  const plain = (v, digits) => v.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: digits }).replace("-", "−");
+  const plain = (v, digits) => v.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: digits }).replace("-", "−");
+  const SIZE = { "000": 1e3, k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, bn: 1e9 }, BIG = [[1e9, " billion", "bn"], [1e6, " million", "m"]];
+  /** £000 -> [£, 1000, ""], thousand kWh -> ["", 1000, "kWh"]: the same as parts_of() in words.py */
+  const unitParts = (u) => { let m = /^([£$€])\s?(000|k|m|bn)?$/.exec(u); if (m) return [m[1], SIZE[m[2]] ?? 1, ""]; m = /^(thousand|million)\b\s?(.*)$/i.exec(u); return m ? ["", SIZE[m[1].toLowerCase()], m[2]] : ["", 1, u]; };
+  const english = (unit) => D.lang === "en" || unitParts(unit)[0];
+  const unitName = (unit) => { const [sign, , rest] = unitParts(unit); return english(unit) ? sign || rest : unit; };
   function fmt(v, unit = "", exact = false) {
     if (v === null || v === undefined) return "–";
     const a = Math.abs(v), minus = v < 0 ? "−" : "";
     if (unit === "%") return `${minus}${exact ? plain(a, 6) : a.toFixed(1)}%`;
+    if (english(unit)) {
+      const [sign, factor, name] = unitParts(unit), x = a * factor, rest = name ? ` ${name}` : "";
+      if (!exact) for (const [size, word, letter] of BIG) if (x >= size * .9999995) return `${minus}${sign}${plain(x / size, x / size < 9.995 ? 2 : 1)}${sign ? letter : word}${rest}`;
+      if (!exact && sign && factor === 1 && x < 1000 && !Number.isInteger(x)) return `${minus}${sign}${x.toFixed(2)}`;
+      return `${minus}${sign}${plain(factor > 1 && !exact ? Math.round(x) : x, exact ? 6 : Number.isInteger(x) || factor > 1 || x >= 1000 ? 0 : x >= 10 ? 1 : 2)}${rest}`;
+    }
     const gap = unit ? D.gap : "";
     if (!exact && a >= 1e6 && !/^(?:百?万|千|億|thousand|million|billion|k)/i.test(unit)) for (const [size, name] of D.scales) if (a >= size) { const x = a / size; return `${minus}${plain(x, Math.max(0, 4 - String(Math.floor(x)).length))}${name}${gap}${unit}`; }
     return `${minus}${plain(a, exact ? 6 : Number.isInteger(a) || a >= 1000 ? 0 : a >= 10 ? 1 : 2)}${gap}${unit}`;
   }
-  const axis = (v, unit) => { if (unit === "%") return `${plain(v, 1)}%`; if (Math.abs(v) >= 1e6) for (const [size, name] of D.scales) if (Math.abs(v) >= size) return `${plain(v / size, 1)}${name}`; return plain(v, 2); };
+  function axis(v, unit) {
+    if (unit === "%") return `${plain(v, 1)}%`;
+    if (english(unit)) { const [sign, factor] = unitParts(unit), x = Math.abs(v) * factor, minus = v < 0 ? "−" : ""; for (const [size, , letter] of [...BIG, ...(sign ? [[1e4, "", "k"]] : [])]) if (x >= size) return `${minus}${sign}${plain(x / (letter === "k" ? 1e3 : size), 1)}${letter}`; return `${minus}${sign}${plain(x, 2)}`; }
+    if (Math.abs(v) >= 1e6) for (const [size, name] of D.scales) if (Math.abs(v) >= size) return `${plain(v / size, 1)}${name}`;
+    return plain(v, 2);
+  }
 
   // ------------------------------------------------------------ calculating again, from the rows inside this file
   const agg = (m) => D.measures[m].agg;
@@ -133,8 +149,8 @@
   /** Lines over time. Only what the text speaks of has a colour; the line is drawn as far as the story has come. */
   function line(box, c, cap) {
     const { w, h, svg, show, hide } = frame(box), many = c.series.length > 1, n = c.times.length, small = w < 520;
-    const label = (s) => clip(s, small ? 7 : 14);
-    const wide = many ? Math.min(small ? 84 : 150, 14 + d3.max(c.series, (s) => [...label(s.name)].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 13 : 7.4), 0))) : small ? 18 : 34;
+    const label = (s) => /[^\x00-\xff]/.test(s) ? clip(s, small ? 7 : 14) : clip(s, small ? 11 : 20);
+    const wide = many ? Math.min(small ? 96 : 168, 14 + d3.max(c.series, (s) => [...label(s.name)].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 13 : 7.4), 0))) : small ? 18 : 34;
     const all = c.series.flatMap((s) => s.values).filter((v) => v !== null), lo = d3.min(all), hi = d3.max(all);
     const y = d3.scaleLinear().domain(c.zero ? [Math.min(0, lo), hi * 1.12 || 1] : [lo - (hi - lo) * .18, hi + (hi - lo) * .22]).nice(5);
     const ticks = y.ticks(5), left = 12 + d3.max(ticks, (v) => axis(v, c.unit).length) * (small ? 7.6 : 8.4), top = 26, bottom = 30;
@@ -183,7 +199,7 @@
         put.append("text").attr("class", "strong halo").attr("x", Math.max(left + wide2 / 2, Math.min(w - (many ? wide : 4) - wide2 / 2, x(i)))).attr("y", ty).attr("text-anchor", "middle").text(text);
       }
       if (ms(1)) put.transition().delay(s.upto !== undefined ? 650 : 250).duration(300).attr("opacity", 1);
-      cap(c.index ? [say("page.index", { t: c.index })] : [c.unit && !c.zero ? say("page.not_zero") : !c.zero ? say("page.not_zero") : "", c.unit ? say("page.unit", { u: c.unit }) : ""]);
+      cap(c.index ? [say("page.index", { t: c.index })] : [!c.zero ? say("page.not_zero") : "", unitName(c.unit) && !unitParts(c.unit)[0] ? say("page.unit", { u: unitName(c.unit) }) : ""]);
     };
   }
 
@@ -274,7 +290,7 @@
     const g = svg.append("g").attr("class", "grid");
     for (const v of y.ticks(5)) { g.append("line").attr("x1", left).attr("x2", w - 24).attr("y1", y(v)).attr("y2", y(v)); svg.append("text").attr("x", left - 8).attr("y", y(v) + 4).attr("text-anchor", "end").text(axis(v, c.unit)); }
     for (const v of x.ticks(w < 520 ? 4 : 6)) svg.append("text").attr("x", x(v)).attr("y", h - bottom + 20).attr("text-anchor", "middle").text(axis(v, c.xunit));
-    svg.append("text").attr("x", left).attr("y", 16).text(`↑ ${c.yname}${c.unit ? ` (${c.unit})` : ""}`); svg.append("text").attr("x", w - 24).attr("y", h - 6).attr("text-anchor", "end").text(`${c.xname}${c.xunit ? ` (${c.xunit})` : ""} →`);
+    svg.append("text").attr("x", left).attr("y", 16).text(`↑ ${c.yname}${c.unit ? ` (${unitName(c.unit)})` : ""}`); svg.append("text").attr("x", w - 24).attr("y", h - 6).attr("text-anchor", "end").text(`${c.xname}${c.xunit ? ` (${unitName(c.xunit)})` : ""} →`);
     const mx = d3.mean(c.points, (p) => p.x), my = d3.mean(c.points, (p) => p.y), k = d3.sum(c.points, (p) => (p.x - mx) * (p.y - my)) / d3.sum(c.points, (p) => (p.x - mx) ** 2), [x0, x1] = d3.extent(c.points, (p) => p.x);
     const trend = svg.append("line").attr("x1", x(x0)).attr("y1", y(my + k * (x0 - mx))).attr("x2", x(x0)).attr("y2", y(my + k * (x0 - mx))).attr("stroke", "var(--ink-2)").attr("stroke-width", 2);
     const spots = svg.append("g").selectAll("circle").data(c.points).join("circle").attr("cx", (p) => x(p.x)).attr("cy", (p) => y(p.y)).attr("r", 7).attr("stroke", "#fff").attr("stroke-width", 2).on("pointermove", (_e, p) => show(x(p.x), y(p.y), p.name, [`${c.xname}: ${fmt(p.x, c.xunit)}`, `${c.yname}: ${fmt(p.y, c.unit)}`])).on("pointerleave", hide);

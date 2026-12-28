@@ -19,13 +19,14 @@ sync = pytest.importorskip("playwright.sync_api")
 
 PORT = 9061
 SHOTS = os.environ.get("SHOTS")
+SETUP = ("See the suggested model", "Use this model", "Open the app")
 
 
 @pytest.fixture(scope="module")
 def browser():
     with sync.sync_playwright() as p:
         try:
-            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--lang=ja-JP"])
+            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--lang=en-GB"])
         except sync.Error as exc:
             pytest.skip(f"no browser: {exc}")
         yield b
@@ -36,7 +37,7 @@ def browser():
 def server(home, model, request):
     port = PORT + int(os.environ.get("PYTEST_XDIST_WORKER", "gw0")[2:])
     model("qwen3.5-2b"), model("qwen3.5-4b")
-    env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), PYTHONIOENCODING="utf-8", **getattr(request, "param", {}))
+    env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), FAKE_REPLIES=str(Path(__file__).with_name("fake_replies.py")), PYTHONIOENCODING="utf-8", **getattr(request, "param", {}))
     proc = subprocess.Popen([sys.executable, "-m", "datastory", "--no-browser", "--port", str(port)], env=env)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     for _ in range(100):
@@ -53,8 +54,7 @@ def server(home, model, request):
 @pytest.fixture
 def page(browser, request):
     width, height = getattr(request, "param", (1366, 800))
-    context = browser.new_context(viewport={"width": width, "height": height}, locale="ja-JP", accept_downloads=True)
-    context.add_init_script("try { localStorage.getItem('lang') || localStorage.setItem('lang', 'ja') } catch {}")  # these tests read the Japanese screens
+    context = browser.new_context(viewport={"width": width, "height": height}, locale="en-GB", accept_downloads=True)
     p = context.new_page()
     p.set_default_timeout(10000)
     p.problems = []
@@ -82,10 +82,10 @@ def button(page, name, exact=False):
     return page.get_by_role("button", name=name, exact=exact)
 
 
-def make(page, sample="港町の観光施設"):
+def make(page, sample="Attractions of a seaside town"):
     page.locator(".card", has_text=sample).get_by_role("button").click()
     page.locator(".roles").wait_for()
-    button(page, "この読み方で、記事を作る").click()
+    button(page, "Make the article").click()
     page.locator(".write textarea").first.wait_for()
     page.frame_locator("iframe").locator("h1").wait_for()
 
@@ -108,107 +108,112 @@ def read_through(page):
     return n
 
 
+def start_with_ai(page, server):
+    page.goto(server)
+    button(page, SETUP[0]).click(timeout=60000)
+    button(page, SETUP[1]).first.click(timeout=60000)
+    button(page, SETUP[2]).click(timeout=60000)
+    page.locator(".drop").wait_for()
+
+
 @pytest.mark.parametrize("page", [(1366, 800), (390, 844)], indirect=True, ids=["pc", "phone"])
 def test_whole_tour(page, server, tmp_path):
     size = "pc" if page.viewport_size["width"] > 500 else "phone"
-    page.goto(server)
-    button(page, "合うモデルを見る").click(timeout=60000)
-    button(page, "このモデルを使う").first.click(timeout=60000)
-    button(page, "使いはじめる").click(timeout=60000)
-    page.locator(".drop").wait_for()
+    start_with_ai(page, server)
     shot(page, f"{size}-01-home")
 
     # how the file was read
-    page.locator(".card", has_text="港町の観光施設").get_by_role("button").click()
-    page.get_by_text("見出しの上の1行").wait_for()
-    page.get_by_text("文字で書かれた数字1個を、数として読みました").wait_for()
+    page.locator(".card", has_text="Attractions of a seaside town").get_by_role("button").click()
+    page.get_by_text("Read as a title above the headings").wait_for()
+    page.get_by_text("Numbers that were stored as text: 1 (for example 15,165").wait_for()
     shot(page, f"{size}-02-read")
-    button(page, "この読み方で、記事を作る").click()
+    button(page, "Make the article").click()
 
     # writing: a number of another place is caught, explained and put right
-    page.get_by_text("すべて表と一致").wait_for()
+    page.get_by_text(re.compile(r"All \d+ numbers agree with the table")).wait_for()
     frame = page.frame_locator("iframe")
     if size == "phone":
-        button(page, "できあがり").click()
-    frame.locator("h1", has_text="水族館は2025年6月に急減").wait_for()
+        button(page, "Preview", exact=True).click()
+    frame.locator("h1", has_text="Wexcliffe Aquarium dropped sharply in June 2025").wait_for()
     if size == "phone":
-        button(page, "文章", exact=True).click()
-    part = page.locator(".part", has=page.locator(".name", has_text="急な変化"))
+        button(page, "Text", exact=True).click()
+    part = page.locator(".part", has=page.locator(".name", has_text="sudden change"))
     field = part.locator("textarea").nth(1)
     field.click()
-    field.fill("2024年6月の朝市の来場者数は17,861人だった。")
-    page.get_by_text("は「水族館」の数字です").wait_for()
-    page.get_by_text("表と合わない数字が1個").wait_for()
+    field.fill("In June 2024, Harbour Market had 17,861 visitors.")
+    page.get_by_text('belongs to "Wexcliffe Aquarium"').wait_for()
+    page.get_by_text("Numbers that do not agree with the table: 1").wait_for()
     shot(page, f"{size}-03-caught")
-    button(page, "HTMLで書き出す").click()
-    page.get_by_role("dialog").get_by_text("まだ書き出せません").wait_for()
-    button(page, "閉じる").click()
-    part.get_by_role("button", name="に直す").click()
-    page.get_by_text("すべて表と一致").wait_for()
-    assert "17,861" not in field.input_value() and "朝市" in field.input_value()
+    button(page, "Export as HTML").click()
+    page.get_by_role("dialog").get_by_text("Not yet").wait_for()
+    button(page, "Close").click()
+    part.get_by_role("button", name="Change to").click()
+    page.get_by_text(re.compile(r"All \d+ numbers agree with the table")).wait_for()
+    assert field.input_value() == "In June 2024, Harbour Market had 7,814 visitors."
 
     # a reason that is not in the table, a number from elsewhere
-    field.fill("2024年6月の朝市は、雨の影響で7,814人だった。開設から30年になる。")
-    page.get_by_text("理由はこの表に書かれていません").wait_for()
-    button(page, "資料の外の数字にする").click()
-    page.get_by_role("dialog").get_by_label("だれが").fill("朝市の組合に電話で確認")
-    button(page, "保存する").click()
-    page.get_by_text("資料の外の数字1個").wait_for()
+    field.fill("In June 2024, Harbour Market had 7,814 visitors because of the rain. It opened 30 years ago.")
+    page.get_by_text("the table does not say why").wait_for()
+    button(page, "It is from outside the data").click()
+    page.get_by_role("dialog").get_by_label("Who checked it").fill("Asked the market office by phone")
+    button(page, "Save", exact=True).click()
+    page.get_by_text("from outside the data: 1").wait_for()
 
     # AI
-    button(page, "AIで文章を整える").click()
-    button(page, "始める", exact=True).click()
-    page.get_by_text("か所を書き直しました").wait_for(timeout=60000)
-    page.get_by_text("すべて表と一致").wait_for()
-    assert "開設から30年" in page.locator(".part", has=page.locator(".name", has_text="急な変化")).locator("textarea").nth(1).input_value()
+    button(page, "Rewrite with AI").click()
+    button(page, "Start", exact=True).click()
+    page.get_by_text(re.compile(r"rewrote \d+ passages")).wait_for(timeout=60000)
+    page.get_by_text(re.compile(r"All \d+ numbers agree with the table")).wait_for()
+    assert "opened 30 years ago" in page.locator(".part", has=page.locator(".name", has_text="sudden change")).locator("textarea").nth(1).input_value()
 
     # chapters
-    names = [re.split(r"\s", x, maxsplit=1)[1] for x in page.locator(".part .name", has_text=re.compile(r"^\d+章")).all_inner_texts()]
-    button(page, "2章を上へ").click()
+    names = [re.split(r": ", x, maxsplit=1)[1] for x in page.locator(".part .name", has_text=re.compile(r"^Chapter \d+")).all_inner_texts()]
+    button(page, "Move chapter 2 up").click()
     until(page, "(n) => document.querySelectorAll('.part .name')[1].textContent.endsWith(n)", arg=names[1])
-    button(page, "外す 1").click()
-    page.locator(".part.off", has_text="毎年8月ごろ").wait_for()
-    button(page, "入れる").first.click()
-    page.get_by_label("書いた人・部署").fill("調査係")
-    page.get_by_label("書いた人・部署").press("Tab")
+    button(page, "Take out 1").click()
+    page.locator(".part.off", has_text="Every year brings a peak").wait_for()
+    button(page, "Put in").first.click()
+    page.get_by_label("Author or department").fill("Research team")
+    page.get_by_label("Author or department").press("Tab")
     shot(page, f"{size}-04-write")
-    button(page, "HTMLで書き出す").click()          # one claim of a cause: the person is asked
-    path = save(page, page.get_by_role("dialog").get_by_role("button", name="HTMLで書き出す"), tmp_path)
-    button(page, "数字の一覧").wait_for()
+    button(page, "Export as HTML").click()          # one claim of a cause: the person is asked
+    path = save(page, page.get_by_role("dialog").get_by_role("button", name="Export as HTML"), tmp_path)
+    button(page, "List of numbers").wait_for()
 
     # the file, opened by itself like the reader does
     page.goto(path.as_uri())
     page.locator("h1").wait_for()
-    assert "調査係" in page.inner_text("body") and "架空データ" in page.inner_text(".hero")
+    assert "Research team" in page.inner_text("body") and "Made-up data" in page.inner_text(".hero") and not re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", page.inner_text("body"))
     shot(page, f"{size}-05-article")
     assert read_through(page) >= 12
     page.wait_for_timeout(900)
     shot(page, f"{size}-06-chapter")
     page.evaluate("scrollTo(0, 0)")
     page.locator(".lead .n").first.click()
-    page.get_by_text("一致しています").wait_for()
-    page.get_by_text("もとの行を見る").first.click()
+    page.get_by_text("It agrees.").wait_for()
+    page.get_by_text("See the rows").first.click()
     page.locator("dialog tbody tr").nth(19).wait_for()
     assert page.locator("dialog tbody tr").count() == 20
-    button(page, "残りの").click()
+    button(page, re.compile("^Show ")).click()
     assert page.locator("dialog tbody tr").count() == 60
     shot(page, f"{size}-07-proof")
     page.keyboard.press("Escape")
     assert page.locator("dialog").count() == 0
     page.locator(".n.own").click()
-    page.get_by_text("朝市の組合に電話で確認").wait_for()
-    button(page, "閉じる").click()
+    page.get_by_text("Asked the market office by phone").wait_for()
+    button(page, "Close").click()
 
     # money saved, log
     page.goto(server + "#savings")
-    page.get_by_text("計算の中身").wait_for()
+    page.locator("main h1, main h2").first.wait_for()
+    page.locator("main").get_by_text("£").first.wait_for()
     shot(page, f"{size}-08-savings")
     page.goto(server + "#audit")
-    page.locator("main").get_by_text("記事の文を整える").first.wait_for()
+    page.locator("main").get_by_text("Rewriting an article").first.wait_for()
     shot(page, f"{size}-09-audit")
 
 
-@pytest.mark.parametrize("lang, sample", [("ja", "町の建物の電気使用量"), ("ja", "給食の食べ残し"), ("zh", "港口小镇的观光设施"), ("zh", "学校午餐的剩余"), ("en", "Sights of a harbour town"), ("en", "School lunch leftovers")])
+@pytest.mark.parametrize("lang, sample", [("en", "Attractions of a seaside town"), ("en", "Sales of a wholesaler"), ("en", "Delivery rounds"), ("ja", "海辺の町の観光施設"), ("zh", "批发公司的销售额")])
 def test_every_sample_calculates_the_same_in_the_browser(page, server, tmp_path, lang, sample):
     """The exported file works every number out again in JavaScript; Python and JavaScript have to agree on each."""
     start_without_ai(page, server, 0)
@@ -239,52 +244,52 @@ def test_typing_while_a_save_is_under_way(page, server):
     start_without_ai(page, server, 500)
     make(page)
     page.evaluate("puts.length = 0")
-    field = page.get_by_label("リード文")
+    field = page.get_by_label("Lead", exact=True)
     field.click()
     field.fill("")
-    for word in ("水族館の", "来場者数は、", "2025年6月に", "9,123人", "だった。"):
+    for word in ("Wexcliffe Aquarium", " had ", "9,123", " visitors in", " June 2025."):
         field.press_sequentially(word, delay=20)
         page.wait_for_timeout(720)
-    text = "水族館の来場者数は、2025年6月に9,123人だった。"
-    assert field.input_value() == text and page.evaluate("document.activeElement.getAttribute('aria-label')") == "リード文"
+    text = "Wexcliffe Aquarium had 9,123 visitors in June 2025."
+    assert field.input_value() == text and page.evaluate("document.activeElement.getAttribute('aria-label')") == "Lead"
     until(page, "(t) => puts.length && puts.at(-1).text === t", arg=text)
-    page.get_by_text("確かめています").wait_for(state="hidden")
-    page.get_by_text("すべて表と一致").wait_for()
+    page.get_by_text("Checking…").wait_for(state="hidden")
+    page.get_by_text(re.compile(r"All \d+ numbers agree with the table")).wait_for()
     page.reload()
-    page.get_by_label("リード文").wait_for()
-    assert page.get_by_label("リード文").input_value() == text
-    button(page, "外す 2").click()          # pressed at once after typing: both have to arrive
-    page.locator(".part.off", has_text="毎年8月ごろ").wait_for()
+    page.get_by_label("Lead", exact=True).wait_for()
+    assert page.get_by_label("Lead", exact=True).input_value() == text
+    button(page, "Take out 2").click()          # pressed at once after typing: both have to arrive
+    page.locator(".part.off", has_text="Every year brings a peak").wait_for()
 
 
 def test_an_export_waits_for_every_save(page, server, tmp_path):
     """The name of the writer, the order of the chapters, and what is written meanwhile: nothing is lost on a slow PC."""
     start_without_ai(page, server, 900)
     make(page)
-    page.get_by_label("いちばん上の言葉").click()
+    page.get_by_label("Line at the top").click()
     page.keyboard.press("Control+A")
-    page.keyboard.type("町のいま")
+    page.keyboard.type("Wexcliffe today")
     page.keyboard.press("Tab")          # saves, and the next field is being filled in when the answer comes
-    page.keyboard.type("調査係の田中", delay=220)
-    assert page.get_by_label("書いた人・部署").input_value() == "調査係の田中"
-    button(page, "2章を上へ").click()
-    lead = page.get_by_label("リード文")
+    page.keyboard.type("T. Baker", delay=220)
+    assert page.get_by_label("Author or department").input_value() == "T. Baker"
+    button(page, "Move chapter 2 up").click()
+    lead = page.get_by_label("Lead", exact=True)
     lead.click()
     page.keyboard.press("Control+End")
-    page.keyboard.type("くわしくは下へ。", delay=220)
+    page.keyboard.type(" More below.", delay=220)
     at, text = page.evaluate("[document.activeElement.getAttribute('aria-label'), document.activeElement.value]")          # both at once: the field may just be drawn anew
-    assert at == "リード文" and text.endswith("くわしくは下へ。")
+    assert at == "Lead" and text.endswith("More below.")
     with page.expect_download() as d:
-        button(page, "HTMLで書き出す").click()
+        button(page, "Export as HTML").click()
     d.value.save_as(tmp_path / "a.html")
     html = (tmp_path / "a.html").read_text("utf-8")
-    assert "町のいま" in html and "調査係の田中" in html and "くわしくは下へ。" in html
+    assert "Wexcliffe today" in html and "T. Baker" in html and "More below." in html
 
 
 def test_no_motion_and_keyboard(browser, server, page, tmp_path):
     start_without_ai(page, server, 0)
     make(page)
-    path = save(page, button(page, "HTMLで書き出す"), tmp_path)
+    path = save(page, button(page, "Export as HTML"), tmp_path)
     quiet = browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     p = quiet.new_page()
     p.goto(path.as_uri())
@@ -296,62 +301,59 @@ def test_no_motion_and_keyboard(browser, server, page, tmp_path):
     assert p.locator("#c1 .chart circle").first.is_visible() and p.evaluate("document.getAnimations().length") == 0          # the marks stand there at once
     # keyboard only: to a number, open, close, and the focus is back
     p.evaluate("scrollTo(0, 0)")
-    p.locator("h1 .n").focus()
+    p.locator("h1 .n").first.focus()
     p.keyboard.press("Enter")
-    p.get_by_text("この数字の出どころ").wait_for()
+    p.get_by_text("Where this number comes from").wait_for()
     p.keyboard.press("Escape")
     assert p.evaluate("document.activeElement.classList.contains('n')")
     p.locator(".chart").first.focus()
     p.keyboard.press("ArrowLeft")
-    assert "2026年2月" in p.locator(".chart .tip").first.inner_text()
+    assert "February 2026" in p.locator(".chart .tip").first.inner_text()
     assert p.evaluate("[...document.querySelectorAll('.chart')].every((c) => c.getAttribute('aria-label').length > 10)")
     quiet.close()
     # without JavaScript the text is still there
     bare = browser.new_context(java_script_enabled=False)
     p = bare.new_page()
     p.goto(path.as_uri())
-    assert "水族館" in p.inner_text("h1") and p.locator(".step").count() >= 12
+    assert "Wexcliffe Aquarium" in p.inner_text("h1") and p.locator(".step").count() >= 12
     bare.close()
 
 
 @pytest.mark.parametrize("server", [{"FAKE_LLAMA": "wrong"}], indirect=True, ids=["model that invents"])
 def test_invented_sentences_are_not_used(page, server):
-    page.goto(server)
-    button(page, "合うモデルを見る").click(timeout=60000)
-    button(page, "このモデルを使う").first.click(timeout=60000)
-    button(page, "使いはじめる").click(timeout=60000)
+    start_with_ai(page, server)
     make(page)
     before = page.locator(".write textarea").nth(3).input_value()
-    button(page, "AIで文章を整える").click()
-    button(page, "始める", exact=True).click()
-    page.get_by_text("か所を書き直しました").wait_for(timeout=60000)
-    page.get_by_text("AI の文を使わず、もとの文を残しました").first.wait_for()
+    button(page, "Rewrite with AI").click()
+    button(page, "Start", exact=True).click()
+    page.get_by_text(re.compile(r"rewrote \d+ passages")).wait_for(timeout=60000)
+    page.get_by_text("A sentence from the AI was not used").first.wait_for()
     assert page.locator(".write textarea").nth(3).input_value() == before
-    page.get_by_text("すべて表と一致").wait_for()
+    page.get_by_text(re.compile(r"All \d+ numbers agree with the table")).wait_for()
     shot(page, "pc-dropped")
 
 
 def test_own_file_and_errors(page, server, tmp_path):
     start_without_ai(page, server, 0)
-    good, bad = tmp_path / "部門別.csv", tmp_path / "手紙.csv"
-    good.write_text("年度,総務,営業,製造\n" + "\n".join(f"{y}年度,{100 + i},{200 + i * 30},{300 - i * 4}" for i, y in enumerate(range(2019, 2026))), encoding="cp932")
-    bad.write_text("前略 お元気ですか。", encoding="utf-8")
+    good, bad = tmp_path / "Overtime by department.csv", tmp_path / "Letter.csv"
+    good.write_text("Year,Finance,Sales,Warehouse\n" + "\n".join(f"{y}/{y - 1999},{100 + i},{200 + i * 30},{300 - i * 4}" for i, y in enumerate(range(2019, 2026))), encoding="cp1252")
+    bad.write_text("Dear Ms Whitfield, how are you?", encoding="utf-8")
     page.locator("input[type=file]").set_input_files(str(bad))
-    page.get_by_text("表が見つかりませんでした").wait_for()
+    page.get_by_text("No table was found").wait_for()
     page.locator("input[type=file]").set_input_files(str(good))
     page.locator(".roles").wait_for()
-    page.get_by_label("記事での呼び名").fill("残業時間")
-    page.get_by_label("記事での呼び名").press("Tab")
-    page.get_by_text("「残業時間」。分け方は").wait_for()
-    page.get_by_label("単位").fill("時間")
-    page.get_by_label("単位").press("Tab")
-    button(page, "この読み方で、記事を作る").click()
-    page.get_by_text("すべて表と一致").wait_for()
-    assert "残業時間" in page.get_by_label("題名").input_value()
+    page.get_by_label("What to call it").fill("Overtime")
+    page.get_by_label("What to call it").press("Tab")
+    page.get_by_text("“Overtime” over 7 periods, 2019/20 to 2025/26").wait_for()
+    page.get_by_label("Unit").fill("hours")
+    page.get_by_label("Unit").press("Tab")
+    button(page, "Make the article").click()
+    page.get_by_text(re.compile(r"All \d+ numbers agree with the table")).wait_for()
+    assert "Overtime" in page.get_by_label("Title", exact=True).input_value()
     page.goto(server + "#stories")
-    page.locator(".works li").first.get_by_role("button", name="削除").click()
-    page.get_by_role("dialog").get_by_role("button", name="削除").click()
-    page.get_by_text("まだ記事がありません").wait_for()
+    page.locator(".works li").first.get_by_role("button", name="Delete").click()
+    page.get_by_role("dialog").get_by_role("button", name="Delete").click()
+    page.get_by_text("No articles yet").wait_for()
     assert json.loads(page.evaluate("fetch('/api/stories').then((r) => r.text())")) == []
 
 
@@ -365,3 +367,20 @@ def test_first_start_is_in_english(browser, server):
     assert p.evaluate("document.documentElement.lang") == "en"
     assert choice.input_value() == "en" and sorted(choice.locator("option").evaluate_all("all => all.map((o) => o.value)")) == ["en", "ja", "zh"]
     context.close()
+
+
+@pytest.mark.parametrize("lang, sample, make_it, ai, go, done, title", [("ja", "海辺の町の観光施設", "この読み方で、記事を作る", "AIで文章を整える", "始める", "か所を書き直しました", "Wexcliffe Aquariumは2025年6月に急減"), ("zh", "海滨小镇的观光设施", None, None, None, None, "Wexcliffe Aquarium在2025年6月骤减")])
+def test_the_screen_in_japanese_and_chinese(page, server, lang, sample, make_it, ai, go, done, title):
+    """The language of the screen is the language of the article; the sample table stays English."""
+    start_with_ai(page, server)
+    page.locator("header select").select_option(lang)
+    page.locator(".card", has_text=sample).get_by_role("button").click()
+    page.locator(".roles").wait_for()
+    page.locator("button.primary", has_text=make_it).click() if make_it else page.locator("button.primary").click()
+    page.frame_locator("iframe").locator("h1", has_text=title).wait_for()
+    assert not page.locator(".state.bad").count()
+    if ai:
+        button(page, ai).click()
+        button(page, go, exact=True).click()
+        page.get_by_text(done).wait_for(timeout=60000)
+    shot(page, f"{lang}-desk")

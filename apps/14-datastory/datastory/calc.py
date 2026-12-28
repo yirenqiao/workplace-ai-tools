@@ -17,15 +17,22 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 
 from . import when
+from .words import words
 
-MEAN = re.compile(r"率|割合|平均|単価|価格$|気温|温度|湿度|点数|得点|スコア|満足|密度|時給|年齢|当たり|あたり|(?<![a-z])rates?(?![a-z])|ratio|average|avg|price|temperature|score|percent|\bper\b|均价|人均|比例|℃|°C", re.I)
-STOCK = re.compile(r"人口|在庫|会員数|世帯数|残高|従業員|職員数|在籍|登録者|生徒数|児童数|園児|部員|利用者登録|members|population|inventory|headcount|\bstock\b|balance|enrol|会员数|库存|员工", re.I)
-MONEY = re.compile(r"売上|売り上げ|金額|収入|収益|販売額|sales|revenue|amount|销售额|营业额|金额", re.I)
-MAIN = re.compile(r"^(?:売上(?:金額|高|額)?|金額|販売額|sales|revenue|销售额|金额)$", re.I)
-SKIP = re.compile(r"^(?:単価|価格|通し|連番|年齢|緯度|経度|price|unit price|lat|lon|age|单价)", re.I)
-OTHER = re.compile(r"^(?:その他|他|そのほか|other|others|其他|其它)", re.I)
-PERSON = re.compile(r"担当|氏名|名前|社員|職員$|staff|employee|person|负责人|姓名", re.I)
-WORDY = re.compile(r"数|額|率|量|高$|費|売上|原価|利益|人$|件$|円|時間|平均|日数|点|気温|sales|cost|profit|count|number|visitors|rate|total|hours|amount|人次|费|率", re.I)
+# the words of English column names stand beside the Japanese and Chinese ones
+MEAN = re.compile(r"(?<![a-z])(?<!business )rates?(?![a-z])|ratio|average|avg|\bmean\b|median|price|temperature|humidity|score|rating|satisfaction|per ?cent|occupancy|utili[sz]ation|capacity used|(?:waiting|response|handling|delivery|journey|turnaround|queue|lunch) time|length of stay|\bspeed\b|\bmpg\b|density|on[- ]time|\bper\b|^(?:days|weeks|hours|minutes) (?:to|taken|until|waited)\b|率|割合|平均|単価|価格$|気温|温度|湿度|点数|得点|スコア|満足|密度|時給|年齢|当たり|あたり|均价|人均|比例|℃|°C", re.I)
+STOCK = re.compile(r"\bmembers(?:hip)?\b|population|inventory|headcount|\bstock\b(?! (?:sold|loss|issued))|balance|enrol|on roll|tenants|subscribers|registered|residents|employees|staff in post|\bfte\b|waiting list|outstanding|arrears|caseload|open (?:cases|tickets|jobs)|vacanc|人口|在庫|会員数|世帯数|残高|従業員|職員数|在籍|登録者|生徒数|児童数|園児|部員|利用者登録|会员数|库存|员工", re.I)
+MONEY = re.compile(r"sales|revenue|turnover|takings|income|amount|売上|売り上げ|金額|収入|収益|販売額|销售额|营业额|金额", re.I)
+PLAN = re.compile(r"budget|target|\bplan|forecast|previous|last year|prior", re.I)          # what was meant to be, not what was
+PIECES = re.compile(r"^(?:units|qty|quantity|items|pieces|cases|boxes)(?: sold| ordered)?$", re.I)
+PEOPLE = re.compile(r"visit|journeys|passenger|admission|attendance|footfall|appointment|booked|bookings|\bcalls|loans|customers|borrowers|members|patients|donors", re.I)
+MAIN = re.compile(r"^(?:(?:net |total |gross )?(?:sales|revenue|turnover|spend)(?: value)?|売上(?:金額|高|額)?|金額|販売額|销售额|金额)$", re.I)
+SKIP = re.compile(r"^(?:(?:unit |list )?price|lat(?:itude)?\b|lon(?:gitude)?\b|age$|floor|capacity$|単価|価格|通し|連番|年齢|緯度|経度|单价)", re.I)
+OTHER = re.compile(r"^(?:(?:all )?others?\b|misc|sundry|その他|他|そのほか|其他|其它)", re.I)
+PERSON = re.compile(r"\bstaff|employee|person|driver|manager|adviser|officer|handled by|entered by|担当|氏名|名前|社員|職員$|负责人|姓名", re.I)
+WORDY = re.compile(r"sales|cost|profit|count|number|\bno\. of|visit|rate|total|hours|minutes|amount|takings|turnover|income|revenue|spend|expenditure|donation|members|footfall|orders|calls|attend|admission|appointment|loans|issues|passenger|journeys|trips|bookings|enquir|complaint|incident|repairs|jobs|deliver|parcels|weight|volume|kwh|electricity|\bgas\b|water|energy|usage|\buse\b|consumption|"
+                   r"rainfall|temperature|emission|waste|mileage|\bmiles|score|average|price|value|margin|budget|stock|headcount|absence|sick|pupils|students|patients|tickets|meals|covers|harvest|yield|production|output|percent|arrears|satisfaction|occupancy|users|customers|records|units|litres|tonnes|数|額|率|量|高$|費|売上|原価|利益|人$|件$|円|時間|平均|日数|点|気温|人次|费|率", re.I)
+TOTAL = re.compile(r"計$|合计|\btotal|^all\b|^overall|^average|^mean$|change|variance|difference|^ytd|%$", re.I)
 MAX_GROUPS, CYCLE = 60, {"month": 12, "quarter": 4, "half": 2}
 
 
@@ -36,7 +43,7 @@ def guess(table: dict, money: str = "", hint: str = "") -> dict:
     times = [c for c in cols if c["kind"] == "time"]
     n = len(table["rows"])
 
-    dated = [(c, *_split(c["name"])) for c in numbers]
+    dated = [(c, *_split(c)) for c in numbers]
     dated = [d for d in dated if d[1]]
     months = next((c for c in numbers if re.fullmatch(r"月|month|月份", c["name"], re.I)), None)
     if months:          # 年 | 月 | …
@@ -46,12 +53,12 @@ def guess(table: dict, money: str = "", hint: str = "") -> dict:
             numbers.remove(months)
     elif len(times) >= 2:
         a = next((c for c in times if when.grain_of(_first(table, c)) in ("year", "fiscal")), None)
-        b = next((c for c in times if when.grain_of(_first(table, c)) == "name"), None)
+        b = next((c for c in times if when.grain_of(_first(table, c)) in ("name", "quartername")), None)
         times = [a, b] if a and b else [max(times, key=lambda c: (-when.GRAINS[when.grain_of(_first(table, c))], len({r[cols.index(c)] for _r, r in table["rows"]})))]
     config = {"layout": "long", "time": [c["col"] for c in times], "dims": [], "measures": [], "main": 0, "off": []}
     values = {c["col"]: [r[i] for _r, r in table["rows"]] for i, c in enumerate(cols)}
     texts = [c for c in cols if c["kind"] == "text"]
-    if len(dated) >= 2 and not times:
+    if len({p for _c, p, _r in dated}) >= 2 and (not times or len(times) == 1 and when.grain_of(_first(table, times[0])) in ("name", "quartername") and all(when.grain_of(p) in ("year", "fiscal") for _c, p, _r in dated)):          # months down the side, years across the top
         config["layout"] = "periods"
         numbers = [c for c, _p, _rest in dated]
     limit = MAX_GROUPS if times else 200
@@ -59,34 +66,37 @@ def guess(table: dict, money: str = "", hint: str = "") -> dict:
         kinds = Counter(v for v in values[c["col"]] if v is not None)
         if 2 <= len(kinds) <= limit and (not times or len(kinds) <= max(2, n / 2)):
             config["dims"].append(c["col"])
-    if times and not config["dims"] and len(numbers) >= 3 and sum(bool(WORDY.search(c["name"])) for c in numbers) < len(numbers) / 2 and len({c["unit"] for c in numbers}) == 1:
-        config["layout"] = "groups"          # 年月 | 東店 | 西店 | 南店
+    if config["layout"] == "long" and times and not config["dims"] and len(numbers) >= 3 and (_adds_up(table, numbers) or sum(bool(WORDY.search(c["name"])) for c in numbers) < len(numbers) / 2 and len({c["unit"] for c in numbers if not TOTAL.search(c["name"])}) == 1):
+        config["layout"] = "groups"          # Month | Ashcombe | Dunmere | Wexcliffe
     config["dims"] = sorted(config["dims"], key=lambda c: (bool(PERSON.search(_name(cols, c))), len(set(values[c])) > 12))[:3]
     if config["layout"] == "long":
         order = [c for c in numbers if not SKIP.search(c["name"])] or numbers
         about = when.norm(f"{table['title']} {hint}").replace("_", " ")
-        order = sorted(order, key=lambda c: (not MAIN.search(c["name"]), -_shared(c["name"], about, order), {"sum": 0, "last": 0 if times else 1, "mean": 2}[_agg(c["name"], c["unit"])], not MONEY.search(c["name"])))
+        order = sorted(order, key=lambda c: (bool(PLAN.search(c["name"])), not MAIN.search(c["name"]), -_shared(c["name"], about, order), {"sum": 0, "last": 0 if times else 1, "mean": 2}[_agg(c["name"], c["unit"])], bool(PIECES.search(c["name"])), not (MONEY.search(c["name"]) or PEOPLE.search(c["name"]) or c["unit"][:1] == "£")))
         config["measures"] = [{"col": c["col"], "name": c["name"], "unit": c["unit"] or table["unit"] if not c["unit"] and _agg(c["name"], "") != "mean" else c["unit"], "agg": _agg(c["name"], c["unit"])} for c in order[:6]]
         if len(table["rows"]) > 60:          # many single events: their minutes are added up, not averaged
             for m in config["measures"]:
-                if m["agg"] == "mean" and m["unit"] in ("分", "秒", "min") and not MEAN.search(m["name"]):
+                if m["agg"] == "mean" and m["unit"] in ("分", "秒", "minutes", "seconds") and not MEAN.search(m["name"]):
                     m["agg"] = "sum"
         if len(table["rows"]) > 60 and (times or not numbers) and not any(re.search(r"件数|records|笔数", c["name"], re.I) for c in numbers):          # many rows per period: how many there are is a measure too
-            config["measures"].append({"col": -1, "name": "", "unit": "", "agg": "sum"})
+            one = next((m[1] for c in texts if (m := re.match(r"(\w[\w ]*?) (?:no\.?|number|ref|reference|id)$", c["name"], re.I))), "")          # "Order no": the rows are orders
+            config["measures"].append({"col": -1, "name": words("en").plural(one).capitalize() if one else "", "unit": "", "agg": "sum"})
     else:
-        rest = list(dict.fromkeys(r for _c, _p, r in dated)) if config["layout"] == "periods" else [""]
+        rest = list(dict.fromkeys(r for _c, _p, r in dated if not TOTAL.search(r))) if config["layout"] == "periods" else [""]
+        if by := re.search(r"\bby (?!month|week|year|quarter|day|financial)([a-z][a-z -]{2,24}?)(?:,| and | \(|$| per |:| [–-] | \d| for | in )", table["title"], re.I):
+            config["group"] = by[1]
         for r in rest[:6]:
             name = r or _title_measure(table)
             unit = next((c["unit"] for c, _p, x in dated if x == r and c["unit"]), "") if config["layout"] == "periods" else numbers[0]["unit"]
             config["measures"].append({"col": -2, "part": r, "name": name, "unit": unit or table["unit"], "agg": _agg(name, unit or table["unit"])})
     for m in config["measures"]:
-        if not m["unit"] and m["agg"] == "sum" and MONEY.search(m["name"]) and not re.search(r"数|件|count|number", m["name"], re.I):
-            m["unit"] = money          # 「金額」 without a unit is in the money of the country; shown on the page of the data, can be changed
+        if not m["unit"] and m["agg"] == "sum" and not m["name"].isascii() and MONEY.search(m["name"]) and not re.search(r"数|件", m["name"]):
+            m["unit"] = money          # 「金額」 without a unit is in the money of the country; shown on the page of the data, can be changed. English names: no guess, "Sales" may be pieces
     return config
 
 
 def _shared(name: str, title: str, columns: list[dict]) -> int:
-    """Does the title speak of this column? 「残食調査の結果」 of 「残食率」. A word that several columns share is the topic."""
+    """Does the title speak of this column? A word that several columns share is the topic."""
     name = when.norm(name)
     pairs = {name[i:i + 2] for i in range(len(name) - 1) if re.fullmatch(r"[\u3400-\u9fff\u30a1-\u30fa]{2}", name[i:i + 2]) and name[i:i + 2] in title}
     return max([sum(p in when.norm(c["name"]) for c in columns) for p in pairs], default=int(len(name) > 3 and name.lower() in title.lower()))
@@ -101,26 +111,44 @@ def _first(table: dict, c: dict) -> str:
     return next(r[i] for _r, r in table["rows"] if r[i] is not None)
 
 
-def _split(name: str) -> tuple[str | None, str]:
-    """「2024年度 売上」 -> (FY2024, 売上)"""
+def _adds_up(table: dict, numbers: list[dict]) -> bool:
+    """One column is the total of the others: they are parts of one thing."""
+    cols = [table["columns"].index(c) for c in numbers]
+    whole = next((i for c, i in zip(numbers, cols) if re.search(r"^(?:grand |overall )?total|計$|合计", c["name"], re.I)), None)
+    parts = [i for c, i in zip(numbers, cols) if i != whole and not TOTAL.search(c["name"])]
+    rows = [r for _r, r in table["rows"] if whole is not None and r[whole] is not None]
+    return len(parts) >= 2 and bool(rows) and sum(abs(r[whole] - sum(r[i] or 0 for i in parts)) <= max(1, abs(r[whole]) * .002) for r in rows) >= .8 * len(rows)
+
+
+def _split(c: dict) -> tuple[str | None, str]:
+    """A column "2025/26 Sales" -> (FY2025, Sales)"""
+    name = c["name"]
+    if c.get("when"):
+        return c["when"], ""
     whole = when.period(name)
     if whole:
         return whole, ""
     found = when.mentions(name)
     if len(found) == 1:
         a, b, key = found[0]
-        rest = (name[:a] + name[b:]).strip(" 　_-・の")
+        rest = re.sub(r"\s+", " ", name[:a] + name[b:]).strip(" 　_-・の,()")
         return key, rest
     return None, name
 
 
 def _title_measure(table: dict) -> str:
-    """The only name a cross table has for its numbers is its title: 「店舗別 来客数の推移」 -> 来客数"""
+    """The only name a cross table has for its numbers is its title."""
     t = re.sub(r"\s*[(（][^)）]*(?:[)）]|$)", "", table["title"])
     for _a, _b in ((a, b) for a, b, _k in reversed(when.mentions(t))):
-        t = t[:_a] + t[_b:]
-    if t.isascii():
-        return re.split(r"\s+(?:by|of|per|for|in|and)\s|[,:–-]", t.strip())[0].strip()[:40]
+        t = t[:_a] + "\0" + t[_b:]
+    if t.isascii() or not re.search(r"[\u3040-\u9fff]", t):          # "Brackenmoor Trading Ltd: Monthly sales by branch, 2023/24 to 2025/26" -> Sales
+        parts = [x.strip(" \0") for x in re.split(r"[:|–—;\0]|\s-\s|,", t) if len(x.strip(" \0")) > 2]
+        part = next((x for x in parts if re.search(r"\s(?:by|per)\s", x)), None) or next((x for x in parts if WORDY.search(x)), parts[0] if parts else "")
+        part = re.split(r"\s+(?:by|per|for|in|at|from|to|and|over|across|since|during|between)\b", part)[0]
+        while (short := re.sub(r"^(?:the|our|monthly|weekly|daily|annual|yearly|quarterly|total|number of|(?:summary|table|overview|breakdown|analysis|list) of|report on)\s+|\s+(?:report|summary|analysis|figures|data|statistics|table|return|log)$", "", part, flags=re.I)) != part:
+            part = short
+        return part[:1].upper() + part[1:40]
+    t = t.replace("\0", "")
     t = re.sub(r"^.*(?:別の|別|ごとの)\s*", "", t)
     t = re.sub(r"(?:の)?(?:推移|一覧表?|集計表?|実績|状況|統計|月次|年次|年度|推计|按月|按年|(?<=.)表$|まとめ|について)+", " ", t)
     t = re.sub(r"^各(?:门店|分店|店舗|店|地区|区|校|部门|部門|路线|路線|科)(?:的|の)?", "", t.strip())
@@ -130,7 +158,7 @@ def _title_measure(table: dict) -> str:
 
 
 def _agg(name: str, unit: str) -> str:
-    if unit in ("%", "％", "℃", "°C", "点") or unit in ("分", "秒", "min") and "延べ" not in name or MEAN.search(name):
+    if unit in ("%", "％", "℃", "°C", "点", "points", "mph") or unit in ("分", "秒", "minutes", "seconds") and not re.search(r"延べ|total", name, re.I) or MEAN.search(name):
         return "mean"
     return "last" if STOCK.search(name) else "sum"
 
@@ -138,13 +166,14 @@ def _agg(name: str, unit: str) -> str:
 class Cube:
     """The table as periods x groups. Every value keeps the cells that it was made of."""
 
-    def __init__(self, table: dict, config: dict, count_name: str = "件数", count_unit: str = "件", group_name: str = "区分", value_name: str = "値"):
+    def __init__(self, table: dict, config: dict, count_name: str = "records", count_unit: str = "", group_name: str = "group", value_name: str = "value"):
         self.table, self.config, self.notes = table, config, []
         cols = {c["col"]: i for i, c in enumerate(table["columns"])}
         found: list[list[tuple]] = []          # per measure: (row, col, period, groups, value)
         self.measures, self.dims = [], []
         layout, dims = config["layout"], [d for d in config["dims"] if d in cols]
         self.names = [_name(table["columns"], d) for d in dims]
+        self.names = [(config.get("group") or group_name) if re.fullmatch(r"[A-Z]{1,2}", n) else n for n in self.names]          # a column without a heading
         time = [cols[c] for c in config["time"] if c in cols]
 
         def at(line: list) -> str | None:
@@ -152,10 +181,7 @@ class Cube:
                 return None
             if len(time) == 2:
                 y, m = line[time[0]], line[time[1]]
-                m = int(m[1:]) if isinstance(m, str) and m.startswith("M") else m
-                if y is None or not isinstance(m, (int, float)) or not 1 <= m <= 12:
-                    return None
-                return f"{int(y[2:]) + (m < 4)}-{int(m):02d}" if y.startswith("FY") else f"{y[:4]}-{int(m):02d}"
+                return when.within(y, m) if y and m else None
             return line[time[0]]
         if layout == "long":
             for m in config["measures"]:
@@ -171,15 +197,15 @@ class Cube:
             for m in config["measures"]:
                 cells = []
                 for c in table["columns"]:
-                    if c["kind"] != "number" or groups and re.search(r"計$|total|合计", c["name"], re.I):
+                    if c["kind"] != "number" or groups and TOTAL.search(c["name"]):
                         continue
-                    key, rest = (None, c["name"]) if groups else _split(c["name"])
+                    key, rest = (None, c["name"]) if groups else _split(c)
                     if not groups and (key is None or rest != m.get("part", "")):
                         continue
                     i = cols[c["col"]]
                     for r, line in table["rows"]:
-                        if line[i] is not None and (key or at(line)):
-                            cells.append((r, c["col"], key or at(line), (c["name"],) if groups else tuple(line[cols[d]] or "—" for d in dims), line[i]))
+                        if line[i] is not None and (t := when.within(key, line[time[0]]) if key and time and line[time[0]] else key or at(line)):
+                            cells.append((r, c["col"], t, (c["name"],) if groups else tuple(line[cols[d]] or "—" for d in dims), line[i]))
                 self.measures.append({"name": m["name"] or value_name, "unit": m["unit"], "agg": m["agg"], "count": False})
                 found.append(cells)
             if groups:
@@ -225,15 +251,15 @@ class Cube:
                 cells[:] = [(r, col, t[:7], d, v) for r, col, t, d, v in cells]
             keys = list(dict.fromkeys(c[2] for cells in found for c in cells))
         self.grain = grain
-        if grain == "name":
-            self.times = keys          # in the order of the file: April first in Japan
+        if grain in ("name", "quartername"):
+            self.times = keys          # in the order of the file: April comes first in a financial year
         else:
             keys.sort()
-            self.times = [keys[0]]
+            self.times, every = [keys[0]], set(keys)
             while self.times[-1] != keys[-1] and len(self.times) < 2000:          # a missing month is a gap, not the next month
                 nxt = when.end(self.times[-1])
-                key = {"day": nxt.isoformat(), "month": nxt.isoformat()[:7], "year": str(nxt.year), "fiscal": f"FY{nxt.year}"}.get(grain) or _next(self.times[-1])
-                if grain != "day" or key in set(keys):
+                key = {"day": nxt.isoformat(), "week": f"W{nxt.isoformat()}", "month": nxt.isoformat()[:7], "year": str(nxt.year), "fiscal": f"FY{nxt.year}"}.get(grain) or _next(self.times[-1])
+                if grain not in ("day", "week") or key in every:
                     self.times.append(key)
                 else:
                     self.times.append(next(k for k in keys if k > self.times[-1]))

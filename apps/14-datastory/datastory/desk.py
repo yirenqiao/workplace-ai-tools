@@ -94,7 +94,7 @@ class Desk:
         """How the file was read: for the page on which a person checks it."""
         source, table = self.source(sid), self.table(sid, n)
         config = tidy(config, table) if config else guess(table, w("calc.money"), source["name"])
-        q = self.build(table, config, w)
+        q, w = self.build(table, config, w), w.like(table)
         cells = q.cells[q.main]
         return {"source": source, "sheets": [s["name"] for s in self.sheets(sid)], "sheet": n, "config": config, "title": table["title"], "unit": table["unit"], "fixes": table["fixes"], "totals": table["totals"], "notes": table["notes"], "blanks": table["blanks"],
                 "columns": [{**c, "letter": read.column(c["col"])} for c in table["columns"]], "preview": [{"row": r + 1, "cells": [table["raw"].get((r, c["col"]), v) for c, v in zip(table["columns"], line)]} for r, line in table["rows"][:6]], "rows": len(table["rows"]),
@@ -171,7 +171,7 @@ class Desk:
             if len(self._cubes) > 6:
                 self._cubes.clear()
             have = self._cubes[r["id"]] = (key, q, Checker(q, w))
-        return have[1], have[2], w
+        return have[1], have[2], have[2].w
 
     # -- the blocks of an article, checked -----------------------------------------------------------------------------------------
     @staticmethod
@@ -253,7 +253,7 @@ class Desk:
         return r
 
     def settle(self, story: int, key: str, number: str, note: str) -> dict:
-        """A number that is not in the data (「創業50年」): a person says where it comes from."""
+        """A number that is not in the data ("founded 50 years ago"): a person says where it comes from."""
         with self._lock:
             r = self.row(story)
             if key not in self.texts(r["data"]) or not note.strip():
@@ -321,13 +321,13 @@ class Desk:
         return rows
 
     # -- samples ----------------------------------------------------------------------------------------------------------------------------
-    def sample(self, name: str, lang: str) -> int:
+    def sample(self, name: str) -> int:
         if name not in samples.NAMES:
             raise AIError("bad_input", field="sample")
-        file, raw = samples.table(name, words(lang))
+        file, raw = samples.table(name)
         with self._open() as db:          # the file is written anew every time and never has the same bytes
-            old = db.execute("SELECT id FROM sources WHERE sample=? AND name=?", (f"{name}.{lang}", file)).fetchone()
-        return old["id"] if old else self.add(file, raw, f"{name}.{lang}")
+            old = db.execute("SELECT id FROM sources WHERE sample=? AND name=?", (name, file)).fetchone()
+        return old["id"] if old else self.add(file, raw, name)
 
 
 def _leaves(x: dict) -> list[dict]:

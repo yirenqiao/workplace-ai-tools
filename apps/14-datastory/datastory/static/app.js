@@ -18,7 +18,7 @@ async function storiesPage() {
   for (const x of ["dragleave", "drop"]) drop.addEventListener(x, () => drop.classList.remove("over"));
   drop.addEventListener("drop", (e) => { e.preventDefault(); act(() => send(e.dataTransfer.files[0]))(); });
   return el(".stack", { style: "gap:18px" }, el("p.lead", { style: "margin:0" }, t("home.lead")), drop,
-    el("section.panel", el("h2", t("home.samples")), el(".trio", info.samples.map((s) => el(".card", el("div", el("b", t(`home.sample.${s}`)), el("p.small.muted", t(`home.sample.${s}_text`))), el("button", { type: "button", "aria-label": `${t(`home.sample.${s}`)} ${t("home.try")}`, onclick: act(async () => { const { id } = await post(`/api/samples/${s}`, { lang }); location.hash = `#read/${id}`; }) }, t("home.try")))))),
+    el("section.panel", el("h2", t("home.samples")), el(".trio", info.samples.map((s) => el(".card", el("div", el("b", t(`home.sample.${s}`)), el("p.small.muted", t(`home.sample.${s}_text`))), el("button", { type: "button", "aria-label": `${t(`home.sample.${s}`)} ${t("home.try")}`, onclick: act(async () => { const { id } = await post(`/api/samples/${s}`); location.hash = `#read/${id}`; }) }, t("home.try")))))),
     el("section.panel", el("h2", t("home.stories")), list.length ? el("ul.works", list.map((s) => el("li", el("div", el("a", { href: `#story/${s.id}` }, s.title), el("p.small.muted", [s.sample && t("common.sample"), s.file, t("home.chapters", { n: num(s.chapters) }), when(s.changed)].filter(Boolean).join(t("home.dot")))),
       el("button.quiet.danger", { type: "button", "aria-label": `${s.title} ${t("common.delete")}`, onclick: act(async () => { if (await confirmBox(t("home.delete"), t("home.delete_text", { title: s.title }), t("common.delete"))) { await api(`/api/stories/${s.id}`, { method: "DELETE" }); dispatchEvent(new HashChangeEvent("hashchange")); } }) }, t("common.delete"))))) : el("p.empty", t("home.empty"))));
 }
@@ -34,7 +34,7 @@ async function readPage(arg) {
     const change = (part) => again(look.sheet, { ...structuredClone(c), ...part }), main = c.measures[look.main], shown = look.measures[look.main];
     const texts = cols.filter((x) => x.kind === "text"), wide = c.layout !== "long";
     const role = (x) => c.time.includes(x.col) ? "time" : c.dims.includes(x.col) ? "group" : wide && x.kind === "number" ? "value" : c.measures.some((m) => m.col === x.col) ? "value" : "unused";
-    const notes = [...look.totals.map((x) => t(x.wrong.length ? "read.total_wrong" : "read.total", { row: x.row, label: x.label, column: x.wrong[0]?.column, written: x.wrong.length ? num(x.wrong[0].written, 2) : "", added: x.wrong.length ? num(x.wrong[0].added, 2) : "" })),
+    const notes = [...look.totals.map((x) => t(x.wrong.length ? "read.total_wrong" : x.result ? "read.result" : "read.total", { row: x.row, label: x.label, column: x.wrong[0]?.column, written: x.wrong.length ? num(x.wrong[0].written, 2) : "", added: x.wrong.length ? num(x.wrong[0].added, 2) : "" })),
       ...Object.entries(look.fixes).filter(([k]) => k !== "total").map(([k, v]) => t(`read.fix.${k}`, { n: num(v.count), example: v.examples[0] ?? "" })), ...look.blanks.map((b) => t("read.blank", { column: b.column, n: num(b.count) })), ...look.cube_notes.map((x) => t(`read.note.${x.code}`, { period: x.period, until: x.until, group: x.group }))];
     const name = el("input", { type: "text", value: main.name || shown.name, maxLength: 60 }), unit = el("input", { type: "text", value: main.unit, maxLength: 12, placeholder: t("read.unit_none") });
     const measure = (part) => change({ measures: c.measures.map((m, i) => i === look.main ? { ...m, ...part } : m) });
@@ -100,7 +100,7 @@ async function storyPage(arg) {
       fill(told, ...b.bad.map((n) => el(".issue", el("span", el("b", n.text), ` ${n.why}`), el(".row",
         n.right && el("button", { type: "button", onclick: () => { if (!same || field.value.slice(n.a, n.b) !== n.text) { go(); return; } field.value = field.value.slice(0, n.a) + n.right + field.value.slice(n.b); go(); } }, t("story.fix", { right: n.right })),
         el("button", { type: "button", onclick: act(async () => { const note = el("input", { type: "text", maxLength: 300, style: "width:100%", "aria-label": t("story.own_note") }); if (await dialog(t("story.own_title", { n: n.text }), el(".stack", el("p", t("story.own_text")), el("label.field", el("span", t("story.own_note")), note)), [{ label: t("common.cancel"), value: false }, { label: t("common.save"), value: true, primary: true }]) && note.value.trim()) { await queue; took(await post(`${path}/own`, { key, number: n.text, note: note.value, lang })); } }) }, t("story.own"))))),
-        ...b.causes.map((c) => el(".issue.soft", t("story.cause", { text: c }))), ...view.dropped.filter((d) => d.key === key).map((d) => el(".issue.plain", el("span", t("story.dropped")), el("span", `「${d.text}」`), el("span.small", d.why))));
+        ...b.causes.map((c) => el(".issue.soft", t("story.cause", { text: c }))), ...view.dropped.filter((d) => d.key === key).map((d) => el(".issue.plain", el("span", t("story.dropped")), el("span", t("story.quote", { text: d.text })), el("span.small", d.why))));
     };
     issues.set(key, draw); fields.set(key, field); draw(view.blocks[key]);
     return wrap;

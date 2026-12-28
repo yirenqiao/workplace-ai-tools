@@ -96,6 +96,7 @@ def _text(parts: list) -> str:
 
 def build(q: Cube, w: Words, story: dict, blocks: dict[str, dict], source: dict, edit: bool = False) -> str:
     """blocks: {key: {parts: [text | {text, x, …}], exprs: {key: expression}}}"""
+    w = w.like(q.table)
     on = [c for c in story["chapters"] if c["on"]]
     exprs = {k: x for key, b in blocks.items() for k, x in b["exprs"].items() if edit or "." not in key or key.split(".")[0] in {c["id"] for c in on} | {"figure"}}
     used = set().union(*map(_uses, exprs.values())) if exprs else set()
