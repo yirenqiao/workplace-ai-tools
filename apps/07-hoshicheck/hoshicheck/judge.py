@@ -358,15 +358,6 @@ def first(*judges: Judge) -> Judge:
     return run
 
 
-def either(*judges: Judge) -> Judge:
-    """The best answer of several ways to show the same thing."""
-    order = {MET: 3, PARTLY: 2, NO: 1, NONE: 0}
-
-    def run(m: Material) -> dict:
-        return max((j(m) for j in judges), key=lambda x: (order[x["status"]], sum(x["need"].values())))
-    return run
-
-
 def number(m: Material, near: str, pattern: str, kinds=(IS, DONE, RULE), where: tuple[str, ...] = OWN, skip: str = "") -> list[tuple[int, Unit, str, str]]:
     """Values such as "at least 12 characters" together with the sentence they stand in."""
     out = []
