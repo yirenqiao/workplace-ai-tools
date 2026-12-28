@@ -282,7 +282,7 @@
  "group.done": "Answered",
  "group.done_text": "Confirmed by a person.",
  "home.of_answered": "{n} of {all} answered",
- "home.bulk_text": "Read each short draft, tick what is right, and confirm. In a list only answers with two matching signs can be confirmed. Some of them are still wrong: another paper may say something else.",
+ "home.bulk_text": "Read each short draft, tick what is right, and confirm. Be careful: in the test with unknown companies about four of ten of these answers were wrong with AI, and half without AI, mostly because another paper told of an exception.",
  "home.bulk_all": "Tick all",
  "home.choose": "Tick question {no}",
  "home.confirm_n": "Confirm {n} answers",
