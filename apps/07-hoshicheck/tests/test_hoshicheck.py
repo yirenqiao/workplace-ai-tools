@@ -22,7 +22,7 @@ from ai_core.core import Core
 from ai_core.errors import AIError
 from ai_core.files import read_file
 from hoshicheck import asked, connect, draft, export, forms, judge, lifecycle, pcs, plan, reading, review, specs, topics
-from hoshicheck.ai import Ask, _as_written, _reply, _strong
+from hoshicheck.ai import Ask, _as_written, _reply
 from hoshicheck.app import LOCALES, create_app
 from hoshicheck.desk import SAMPLES, Desk
 
@@ -229,10 +229,34 @@ def test_rules_and_model_together(rules, why, verdict, status):
     """The "yes" of the model counts only where the rules have no objection. An objection of the rules always stays."""
     m = company(Policy="# Policy\n\n1.1 The doors are locked in the evening by the last one who leaves.\n")
     u = m.units[0]
-    found = {"status": rules, "why": why, "need": {}, "facts": {}, "near": [], "evidence": []}
+    found = {"status": rules, "why": why, "need": {}, "facts": {}, "near": [], "others": [], "evidence": []}
     got = asked.with_model(found, {"answer": verdict, "missing": [], "quotes": [{"doc_id": u.doc, "label": u.label, "name": u.name, "text": "The doors are locked in the evening"}]}, m)
     assert got["status"] == status and ([w[0] for w in why if w[0] not in judge.SOFT] == [w[0] for w in got["why"]] or status in ("no", "partly"))
     assert not got["evidence"] if status == "none" else got["evidence"][0]["ai"] and got["evidence"][0]["name"] == "Policy.md"
+
+
+def test_a_passage_that_was_found_is_no_yes(client):
+    """In the measurement four of ten such passages did not show the whole answer. So nothing is proposed, and other documents stand beside it."""
+    seen = 0
+    for x in client.get("/api/forms/2").json()["items"]:
+        c = client.get(f"/api/forms/2/items/{x['n']}").json()
+        if c["found"]["status"] == "met":
+            seen += 1
+            assert (c["draft"]["state"], c["draft"]["choice"]) == ("", "") and c["draft"]["text"]
+            docs = [e["doc"] for e in c["found"]["others"]]
+            assert len(docs) == len(set(docs)) == 3 and not {e["doc"] for e in c["found"]["evidence"]} & set(docs)
+        else:
+            assert c["found"]["others"] == [] and c["draft"]["state"] != "yes"
+    assert seen > 5
+
+
+def test_the_exception_in_another_document_is_shown():
+    m = company(Backup_report_csv="Date,Backup of,Result\n2026-12-12,Server,successful\n2026-12-13,Server,successful\n", Procedure="# Backup Procedure\nVersion: 1.0\n\n1.1 The server is backed up every night.\n",
+                Meeting="# Team meeting\n7 September 2026\n\nThe mailboxes are in none of these copies, that is planned for January.\n")
+    got = ask_("Are backups of the server made every day?", m)
+    assert got["status"] == "met" and [e["name"] for e in asked.elsewhere(got)] == ["Procedure.md", "Meeting.md"]
+    given = {"answer": "yes", "quotes": [], "missing": [], "given": [{"doc_id": u.doc, "label": u.label, "text": u.text} for u in m.units if u.name == "Meeting.md"]}
+    assert asked.elsewhere(asked.with_model(got, given, m))[0]["name"] == "Meeting.md"          # what was found by meaning comes first
 
 
 def test_every_question_leads_to_passages():
@@ -404,7 +428,9 @@ def test_a_new_customer_from_start_to_end(client):
     f = client.get(f"/api/forms/{fid}").json()
     assert f["count"]["none"] >= 1 and f["count"]["done"] == 0 and f["items"][2]["status"] == "none"
     ready = [x["n"] for x in f["items"] if x["group"] == "ready"]
-    assert client.post(f"/api/forms/{fid}/confirm", json={"items": [0, 1, 2, 3]}).json()["confirmed"] == len(ready) >= 1          # what needs a look cannot be confirmed in one go
+    assert ready and client.post(f"/api/forms/{fid}/confirm", json={"items": ready}).status_code in (404, 405)          # there is no way to confirm several at once
+    draft_ = client.get(f"/api/forms/{fid}/items/{ready[0]}").json()["draft"]
+    client.put(f"/api/forms/{fid}/items/{ready[0]}", json={"state": "yes", "text": draft_["text"]})
     client.put(f"/api/forms/{fid}/items/2", json={"state": "no", "text": "Not yet. We plan it for spring 2027.", "owner": "A. Bell", "due": "2027-03-01"})
     book = openpyxl.load_workbook(io.BytesIO(client.get(f"/api/forms/{fid}/filled").content)).active
     assert book["C4"].value.startswith("No") and "spring 2027" in book["C4"].value and book[f"C{ready[0] + 2}"].value and "Source: " in book[f"D{ready[0] + 2}"].value
@@ -479,9 +505,6 @@ def ask(home, model, monkeypatch):
 
 def test_the_ai_can_only_show_what_stands_in_a_paper(ask):
     n = next(x["n"] for x in ask.desk.items(2) if x["no"] == "4.6")
-    with pytest.raises(AIError) as e:          # nothing was found here, and what is not there is not put into fine words
-        list(ask.word(2, n))
-    assert e.value.code == "nothing_to_word"
     out = ask.read(2, n)
     assert out["quotes"] and out["dropped"] == 0 and out["place"] == "local"
     squeeze = lambda s: re.sub(r"[\s|]", "", s)  # noqa: E731
@@ -489,12 +512,9 @@ def test_the_ai_can_only_show_what_stands_in_a_paper(ask):
     assert all(squeeze(q["text"])[:12] in texts[q["doc_id"]] or ": " in q["text"] for q in out["quotes"])
     mine = ask.desk.answers(2)[ask.desk.items(2)[n]["key"]]
     assert mine["hint"] == out and mine["state"] == ""            # a hint is no decision
-    out = ask.read(2, n := next(x["n"] for x in ask.desk.items(2) if x["no"] == "3.2"))
-    done = list(ask.word(2, n))[-1]
-    assert done["type"] == "checked" and done["text"].startswith("We can confirm this. ") and out["quotes"][0]["text"][:40] in done["text"]
 
 
-def test_an_invented_quote_is_dropped_and_an_invented_number_is_named(home, model, monkeypatch):
+def test_an_invented_quote_is_dropped_and_an_invented_number_in_the_note_is_named(home, model, monkeypatch):
     monkeypatch.setenv("FAKE_LLAMA", "wrong")
     monkeypatch.setenv("FAKE_REPLIES", str(HERE / "fake_replies.py"))
     core, desk = Core("hoshicheck"), Desk()
@@ -503,17 +523,10 @@ def test_an_invented_quote_is_dropped_and_an_invented_number_is_named(home, mode
         ask = Ask(core, desk)
         out = ask.read(2, 5)
         assert out["quotes"] == [] and out["dropped"] == 1
-        for last in (list(ask.clause(2, "mfa"))[-1], list(ask.word(2, 9))[-1]):
-            assert last["type"] == "checked" and [n["number"] for n in last["unknown_numbers"]] == ["99"]
-        assert last["strong"] == ["every"]
+        last = list(ask.report(["There are 30 questions. 7 are answered."], "en"))[-1]          # the only text that the model writes: from counted figures, for the management
+        assert [n["number"] for n in last["unknown_numbers"]] == ["98,765"]
     finally:
         core.close()
-
-
-@pytest.mark.parametrize("text, facts, shown, words", [("Yes, we patch every device.", ["Updates must be installed within 14 days."], False, ["every", "yes"]), ("All laptops are encrypted.", ["All laptops are encrypted with BitLocker."], True, []),
-                                                       ("Yes, we do.", ["Backups run daily."], True, []), ("We have never had an incident.", ["No entry in 2026."], True, ["never"])])
-def test_words_that_go_further_than_the_papers(text, facts, shown, words):
-    assert _strong(text, facts, shown) == words
 
 
 def test_a_reply_that_was_cut_off():
@@ -556,15 +569,38 @@ def test_without_ai_everything_else_works(client):
 
 def test_nothing_confidential_leaves_the_pc(client, api):
     core = client.app.state.core
-    core.settings.update({"engine": "auto", "external_max": "internal", "confirm_external": False, "provider": "openai", "provider_url": api.url, "provider_model": "fake-1"})
+    core.settings.update({"engine": "auto", "external_max": "internal", "confirm_external": False, "provider": "compatible", "provider_url": api.url + "/v1", "provider_model": "fake-1"})
     from ai_core import keys
-    keys.save("openai", "sk-test-1234567890")
+    keys.save("compatible", "sk-test-1234567890")
     desk = client.app.state.desk
     for p in desk.papers(1):
         desk.paper_level(1, p["id"], "confidential")
-    for path, topic in (("items/5/read", ""), ("items/9/word", ""), ("clause", "mfa")):
-        client.post(f"/api/forms/2/{path}", json={"confirmed": True, "topic": topic})
+    client.post("/api/forms/2/items/16/read", json={"confirmed": True})
     assert api.requests == []
+    for p in desk.papers(1):          # the way out is open: without the mark the same question goes there
+        desk.paper_level(1, p["id"], "internal")
+    client.post("/api/forms/2/items/16/read", json={"confirmed": True})
+    assert api.requests
+
+
+def test_what_is_shown_before_is_what_is_sent(client, api):
+    """Whoever allows a commercial API sees the text first. It has to be the same text, and a counted line has the level of the list it comes from."""
+    core, desk = client.app.state.core, client.app.state.desk
+    core.settings.update({"engine": "auto", "external_max": "internal", "confirm_external": True, "provider": "compatible", "provider_url": api.url + "/v1", "provider_model": "fake-1"})
+    from ai_core import keys
+    keys.save("compatible", "sk-test-1234567890")
+    for p in desk.papers(1):
+        desk.paper_level(1, p["id"], "internal")
+    first = [json.loads(x) for x in client.post("/api/forms/2/items/16/read", json={}).text.splitlines()][-1]
+    assert first["type"] == "confirm" and api.requests == []
+    client.post("/api/forms/2/items/16/read", json={"confirmed": True})
+    shown = next(m["content"] for m in first["outgoing"] if m["role"] == "user")
+    assert "COUNTED IN THE LISTS" in shown and shown in [m["content"] for q in api.requests if q["raw"] for m in json.loads(q["raw"])["messages"]]
+    log = next(p for p in desk.papers(1) if p["name"] == "Update log 2026.csv")
+    desk.paper_level(1, log["id"], "confidential")
+    ask = client.app.state.ask
+    ask.passages = lambda *a: [h for h in Ask.passages(ask, *a) if h["name"] != log["name"]]          # even when the list itself is not among the passages
+    assert ask.prepare(2, 16)[2] == "confidential"
 
 
 # ---------------------------------------------------------------- the other programs
@@ -626,7 +662,7 @@ def test_what_this_program_tells_others(client):
         data = result.get("structuredContent") or json.loads(result["content"][0]["text"])
         return data.get("result", data) if isinstance(data, dict) else data
     s = call("assessment_status")
-    assert (s["id"], s["questions"], s["answered"]) == (2, 30, 7) and s["ready_to_confirm"] + s["needs_a_look"] + s["no_evidence"] == 23
+    assert (s["id"], s["questions"], s["answered"]) == (2, 30, 7) and s["passage_found"] + s["needs_a_look"] + s["nothing_recognised"] == 23
     assert call("assessment_status", form=1)["questions"] == 59 and call("assessment_status", form=99) == {"error": "not found"}
     rows = call("open_checks", limit=5)
     assert len(rows) == 5 and set(rows[0]) == {"check", "title", "found", "missing"}

@@ -97,7 +97,7 @@
     "zh": "有安全制度吗？由谁批准，上次检查是什么时候？"
    },
    "look": {
-    "en": "A paper in force with the name of the person who approved it and a date. A draft does not count.",
+    "en": "A document in force with the name of the person who approved it and a date. A draft does not count.",
     "ja": "承認者と日付のある、有効な規程。案は数えない。",
     "zh": "写有批准人和日期的有效制度。草案不算。"
    },
@@ -209,7 +209,7 @@
     "zh": "有哪些办公地点和网络，由谁管理？"
    },
    "look": {
-    "en": "A paper that names the sites, the internet connection of each and who runs IT.",
+    "en": "A document that names the sites, the internet connection of each and who runs IT.",
     "ja": "拠点、それぞれのインターネット接続、ITの担当を書いた資料。",
     "zh": "写明地点、各自的互联网连接和IT负责人的资料。"
    },

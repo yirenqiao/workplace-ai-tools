@@ -33,6 +33,7 @@ with sync_playwright() as p:
 
         shot("questions", "questions/2", ".lineto", lambda g: g.locator("section.req").nth(1), 0)
         shot("question", "question/2-9", ".verdict", lambda g: g.locator("section.panel", has=g.locator(".decide")))
+        shot("found", "question/2-24", ".others .proof", lambda g: g.locator(".others"))
         shot("review", "review", ".views a", lambda g: g.locator("#v-consistent"), first="#v-exact")
         shot("plan", "plan", "details.task", lambda g: g.locator("details.task").nth(4))
         browser.close()

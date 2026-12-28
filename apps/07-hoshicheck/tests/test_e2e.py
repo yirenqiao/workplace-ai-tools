@@ -125,22 +125,33 @@ def test_whole_tour(page, server, tmp_path):
     button(page, "Read again with these columns").click()
     page.get_by_text(re.compile("2 questions")).first.wait_for()
 
-    # the questions of the sample: the three numbers, and confirming several at once
+    # the questions of the sample: the three numbers, and what a passage that was found promises
     page.get_by_label("Questionnaire", exact=True).select_option("2")
     page.get_by_text("Fennick & Pask: 30 questions").wait_for()
     numbers = page.locator(".tile b").all_inner_texts()
     assert sum(map(int, numbers[:3])) == 23 and numbers[3] == "7 / 30"
     shot(page, f"{size}-03-questions")
     page.locator(".tile.ready").click()
-    page.locator(".line input").first.check()
-    page.locator(".line input").nth(1).check()
-    button(page, "Confirm 2").click()
-    page.get_by_text("9 / 30").wait_for()
+    assert page.locator(".line input").count() == 0          # each answer is decided on its own page
+    page.get_by_role("link", name=re.compile("Who is responsible for information security")).click()
+    page.get_by_role("heading", name="Read these too: they may name an exception").wait_for()
+    assert page.locator(".others .proof").count() == 3 and page.locator(".others .proof").first.is_visible()
+    assert page.locator(".decide [aria-pressed=true]").count() == 0 and page.locator(".cols select").input_value() == ""          # nothing is proposed ...
+    green = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ok').trim()")
+    rgb = "rgb(" + ", ".join(str(int(green[k:k + 2], 16)) for k in (1, 3, 5)) + ")"
+    used = "[...document.querySelectorAll('.cols > .stack:first-child *, .cols > .stack:last-child > section:first-child *')].flatMap((e) => { const c = getComputedStyle(e); return [c.color, c.backgroundColor, c.borderTopColor, c.borderLeftColor]; })"
+    assert rgb not in page.evaluate(used)          # ... and nothing is green before a person has decided
+    shot(page, f"{size}-04-found")
+    page.locator(".decide button.yes").click()
+    page.locator(".decide button.yes[aria-pressed=true]").wait_for()
+    assert rgb in page.evaluate(used)
+    page.get_by_role("link", name="Back to the list").click()
+    page.get_by_text("8 / 30").wait_for()
 
     # one question: what was found, the AI, the decision, what was said before
     page.locator("[data-f=all]").click()
     page.get_by_role("link", name=re.compile("minimum length of passwords")).click()
-    page.get_by_role("heading", name="What your papers say").wait_for()
+    page.get_by_role("heading", name="What your documents say").wait_for()
     until(page, "scrollY === 0")             # a page opens at its top ...
     page.go_back()
     page.locator(".lineto").first.wait_for()
@@ -150,10 +161,8 @@ def test_whole_tour(page, server, tmp_path):
     body = page.inner_text("body")
     assert "only 3 of 4; not: SA-LT-05" in body and "Passwords must have at least 12 characters." in body and "At least 10 characters." in body and "has changed" in body
     button(page, "Let the AI read again").click()
-    page.get_by_text("The AI says: the papers show only a part of it.").wait_for(timeout=60000)
-    button(page, "Let the AI word the answer").click()
-    page.locator("section.panel", has=page.get_by_role("heading", name="Suggested wording")).get_by_role("button", name="Use this text").click(timeout=60000)
-    until(page, "document.querySelector('.cols textarea').value.startsWith('We can confirm this.')")
+    page.get_by_text("The AI thinks that the passages answer only a part of it.").wait_for(timeout=60000)
+    page.locator(".cols textarea").first.fill("At least 12 characters. One laptop is still set to 8.")
     page.locator(".decide button.partly").click()
     page.locator(".decide button.partly[aria-pressed=true]").wait_for()
     until(page, "document.querySelector('.cols select').value === 'Partially'")          # the customer's own word for it
@@ -161,17 +170,16 @@ def test_whole_tour(page, server, tmp_path):
     page.get_by_label("Notes for yourselves", exact=True).fill("Set the laptop to 12 characters")
     page.get_by_label("Notes for yourselves", exact=True).press("Tab")
     page.get_by_text("Saved").first.wait_for()
-    button(page, "Fit it to our own rules (AI)").click()
-    page.locator(".clause").nth(1).wait_for(timeout=60000)
+    assert button(page, re.compile("AI")).count() == 1          # the AI reads, and it writes nothing for a customer
     shot(page, f"{size}-04-question")
     page.get_by_role("link", name="Information Security Policy.docx").first.click()
     page.get_by_text("4.1 Passwords must have at least 12 characters.").wait_for()
     shot(page, f"{size}-05-paper")
 
-    # papers: a new one closes a gap
+    # documents: a new one closes a gap
     page.goto(server + "#question/2-20")
-    page.get_by_text("Nothing was found in the papers").wait_for()
-    go(page, "Our papers")
+    page.get_by_text("No answer was recognised in the documents").wait_for()
+    go(page, "Our documents")
     page.locator("input[type=file]").first.set_input_files([{"name": "Website monitoring.md", "mimeType": "text/markdown", "buffer": b"# Website monitoring\nVersion: 1.0\nEffective from: 1 June 2026\n\n1.1 Our website is monitored for changes around the clock by Fenwater IT Services.\n"},
                                                             {"name": "broken.docx", "mimeType": "application/octet-stream", "buffer": b"no"}])
     page.get_by_text("broken.docx: ").wait_for()
@@ -185,7 +193,7 @@ def test_whole_tour(page, server, tmp_path):
     # the last look
     go(page, "Final look")
     page.get_by_text("The rule says 12 characters, but PCs are set to 8 (SA-LT-05).").wait_for()
-    assert "The answer names version 2.0 of “Information Security Policy”, but the paper is version 3.0." in page.inner_text("body")
+    assert "The answer names version 2.0 of “Information Security Policy”, but the document is version 3.0." in page.inner_text("body")
     page.locator(".views a", has_text="Consistent").click()
     button(page, "I went through the remarks").click()
     shot(page, f"{size}-07-review")
@@ -206,7 +214,7 @@ def test_whole_tour(page, server, tmp_path):
 
     # the customer's file, filled in
     go(page, "Send back")
-    page.get_by_text("20 of 30 questions are still open").wait_for()
+    page.get_by_text("21 of 30 questions are still open").wait_for()
     with page.expect_download() as d:
         button(page, "Download", exact=True).first.click()
     sheet = tmp_path / "filled.xlsx"
@@ -214,7 +222,7 @@ def test_whole_tour(page, server, tmp_path):
     import openpyxl
     new = openpyxl.load_workbook(sheet)
     assert d.value.suggested_filename == "Fennick & Pask supplier questionnaire 2026 - answered.xlsx"
-    assert new["Technology"]["D7"].value == "Partially" and new["Technology"]["E7"].value.startswith("We can confirm this.") and new["Technology"]["B7"].value == "What is the minimum length of passwords?"
+    assert new["Technology"]["D7"].value == "Partially" and new["Technology"]["E7"].value.startswith("At least 12 characters. One laptop") and new["Technology"]["B7"].value == "What is the minimum length of passwords?"
     with page.expect_download() as d:
         button(page, "Download", exact=True).nth(1).click()
     assert d.value.suggested_filename.endswith("overview.xlsx")
@@ -226,9 +234,9 @@ def test_whole_tour(page, server, tmp_path):
     button(page, "New company").click()
     page.locator("dialog input[type=text]").fill("Hollowbrook")
     button(page, "Save", exact=True).click()
-    page.get_by_text("No papers yet.").wait_for()
+    page.get_by_text("No documents yet.").wait_for()
     go(page, "Questionnaires")
-    page.get_by_text("There are no papers yet").wait_for()
+    page.get_by_text("There are no documents yet").wait_for()
     shot(page, f"{size}-10-new")
     button(page, "Edit company").click()
     page.locator("dialog").get_by_role("button", name="Delete").click()
@@ -236,7 +244,7 @@ def test_whole_tour(page, server, tmp_path):
     go(page, "Questionnaires")
     page.locator(".formcard", has_text="Fennick & Pask").wait_for()
 
-    for name, wait in (("Savings", "Answering a question"), ("Usage log", "Wording an answer"), ("Models", "Qwen"), ("Settings", "Republished courtesy")):
+    for name, wait in (("Savings", "Answering a question"), ("Usage log", "Reading evidence"), ("Models", "Qwen"), ("Settings", "Republished courtesy")):
         go(page, name)
         page.get_by_text(wait).first.wait_for()
         shot(page, f"{size}-11-{name}")
@@ -245,8 +253,8 @@ def test_whole_tour(page, server, tmp_path):
     page.get_by_text("7 of 30 answered").wait_for()
 
 
-@pytest.mark.parametrize("lang, words", [("ja", {"nav": ("質問票", "質問", "自社の資料", "最後の確認", "改善計画", "返送"), "read": "AIに読み直してもらう", "found": "AIの判定"}),
-                                         ("zh", {"nav": ("问卷", "问题", "公司资料", "最后检查", "改善计划", "回传"), "read": "让AI重新阅读", "found": "AI判断"})])
+@pytest.mark.parametrize("lang, words", [("ja", {"nav": ("質問票", "質問", "自社の資料", "最後の確認", "改善計画", "返送"), "read": "AIに読み直してもらう", "found": "AIの見立て"}),
+                                         ("zh", {"nav": ("问卷", "问题", "公司资料", "最后检查", "改善计划", "回传"), "read": "让AI重新阅读", "found": "AI认为"})])
 def test_japanese_and_chinese(page, server, lang, words):
     """The other two languages: every page once, and the main thing done once."""
     begin(page, server)
@@ -256,7 +264,7 @@ def test_japanese_and_chinese(page, server, lang, words):
         go(page, w)
         page.wait_for_timeout(400)
         shot(page, f"{lang}-{w}")
-        assert not re.search(r"\b(?:Ready to confirm|Needs a look|What your papers say|Save)\b", page.inner_text("main")), w
+        assert not re.search(r"\b(?:Passage found|Needs a look|What your documents say|Save)\b", page.inner_text("main")), w
     page.goto(server + "#question/2-10")
     page.locator(".verdict").wait_for()
     button(page, words["read"]).click()

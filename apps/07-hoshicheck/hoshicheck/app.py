@@ -23,7 +23,7 @@ from ai_core.errors import AIError
 from ai_core.files import MAX_BYTES
 from ai_core.server import STATUS
 
-from . import APP, NAME, __version__, connect, export, forms, mcp_app, pcs, plan, review, topics
+from . import APP, NAME, __version__, asked, connect, export, forms, mcp_app, pcs, plan, review, topics
 from .ai import Ask
 from .desk import BASICS, Desk
 
@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 LOCALES = HERE / "locales"
 # minutes saved: looking for the evidence of one answer / the look before the file is sent / writing the plan
 DEFAULT_MINUTES = {"answer_confirmed": 8, "answers_reviewed": 45, "plan_written": 90}
-STATUS.update(project_missing=404, paper_missing=404, form_missing=404, item_missing=404, connect_refused=403, connect_missing=409, connect_failed=502, ai_busy=409, no_papers=409, nothing_to_word=409, pc_windows_only=409, form_type=400, form_write=400)
+STATUS.update(project_missing=404, paper_missing=404, form_missing=404, item_missing=404, connect_refused=403, connect_missing=409, connect_failed=502, ai_busy=409, no_papers=409, pc_windows_only=409, form_type=400, form_write=400)
 WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 SHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 MEDIA = {".xlsx": SHEET, ".docx": WORD, ".csv": "text/csv; charset=utf-8"}
@@ -59,10 +59,6 @@ class AnswerIn(BaseModel):
     due: str | None = Field(default=None, max_length=10)
 
 
-class ReadyIn(BaseModel):
-    items: list[int] = Field(max_length=2000)
-
-
 class SentIn(BaseModel):
     sent: bool
 
@@ -74,7 +70,6 @@ class PaperIn(BaseModel):
 class AskIn(BaseModel):
     lang: str = "en"
     confirmed: bool = False
-    topic: str = Field(default="", max_length=40)
 
 
 class ConnectIn(BaseModel):
@@ -156,7 +151,7 @@ def create_app(autostart: bool = True) -> FastAPI:
 
     # -- questionnaires -------------------------------------------------------------------------------------
     def counts(fid: int) -> dict:
-        """What a busy person wants to see first: how many are ready to confirm, need a look, or have no evidence."""
+        """What a busy person wants to see first: for how many a passage was found, how many need a look, and for how many nothing was recognised."""
         items, found, said = desk.items(fid), desk.findings(fid), desk.answers(fid)
         out = {"all": len(items), "done": 0, "ready": 0, "look": 0, "none": 0}
         for x, f in zip(items, found):
@@ -206,18 +201,6 @@ def create_app(autostart: bool = True) -> FastAPI:
     def form_sent(fid: int, body: SentIn):
         return {"sent": desk.handed_over(fid, body.sent)["sent"]}
 
-    @app.post("/api/forms/{fid}/confirm")
-    def confirm_ready(fid: int, body: ReadyIn):
-        """Confirms several drafts that a person has gone through in the list. Only complete evidence can be confirmed like this, everything else one by one."""
-        found, said, items, done = desk.findings(fid), desk.answers(fid), desk.items(fid), 0
-        for n in dict.fromkeys(body.items):
-            if 0 <= n < len(items) and found[n]["draft"]["group"] == "ready" and not (said.get(items[n]["key"]) or {}).get("state"):
-                d, have = found[n]["draft"], said.get(items[n]["key"]) or {}
-                desk.answer(fid, n, {"state": d["state"] or "yes", "choice": d["choice"], "text": have.get("text") or d["text"]})
-                saved("answer_confirmed", f"answer-{fid}-{n}")
-                done += 1
-        return {"confirmed": done}
-
     # -- one question ------------------------------------------------------------------------------------------
     @app.get("/api/forms/{fid}/items/{n}")
     def item_one(fid: int, n: int):
@@ -230,7 +213,7 @@ def create_app(autostart: bool = True) -> FastAPI:
         open_ = [i["n"] for i in items if not (said.get(i["key"]) or {}).get("state")]
         return {"n": n, "all": len(items), "no": x["no"], "section": x["section"], "text": x["text"], "choices": x["choices"], "at": x.get("at", ""), "kind": form["kind"], "form": form["name"], "customer": form["customer"],
                 "topic": f["topic"], "about": {k: about[k] for k in ("title", "ask", "look", "csf", "ncsc", "kind")}, "outcomes": {c: topics.data()["csf"]["outcomes"][c] for c in about["csf"]},
-                "found": {k: f[k] for k in ("status", "why", "evidence", "facts", "near")}, "draft": f["draft"], "before": f["before"], "open": f["open"], "answer": {k: a[k] for k in ("state", "choice", "text", "memo", "owner", "due", "hint")},
+                "found": {k: f[k] for k in ("status", "why", "evidence", "facts", "near")} | {"others": asked.elsewhere(f)}, "draft": f["draft"], "before": f["before"], "open": f["open"], "answer": {k: a[k] for k in ("state", "choice", "text", "memo", "owner", "due", "hint")},
                 "twins": [{"n": m, "no": items[m]["no"], "text": items[m]["text"], "state": (said.get(items[m]["key"]) or {}).get("state", "")} for m in twin][:4], "template": topics.clauses().get(f["topic"]),
                 "next_open": next((i for i in open_ if i > n), next((i for i in open_ if i != n), -1))}
 
@@ -244,25 +227,14 @@ def create_app(autostart: bool = True) -> FastAPI:
     @app.post("/api/forms/{fid}/items/{n}/read")
     def item_read(fid: int, n: int, body: AskIn):
         def source():
-            x, m, f = desk.item(fid, n), desk.material(desk.form(fid)["project"]), desk.findings(fid)[n]
-            hits = ask.passages(m, x, f)
-            route = core.gateway.plan([{"role": "user", "content": "\n".join(h["text"] for h in hits)}], floor="confidential" if any(h["level"] == "confidential" for h in hits) else "internal")
+            _, messages, floor = ask.prepare(fid, n, body.lang)
+            route = core.gateway.plan(messages, floor=floor)
             if route["needs_confirm"] and not body.confirmed:
                 yield {"type": "confirm", **route}
                 return
             yield {"type": "route", **{k: v for k, v in route.items() if k != "outgoing"}}
             yield {"type": "hint", "hint": ask.read(fid, n, body.lang, confirmed=body.confirmed)}
         return events(source)
-
-    @app.post("/api/forms/{fid}/items/{n}/word")
-    def item_word(fid: int, n: int, body: AskIn):
-        desk.item(fid, n)
-        return events(lambda: ask.word(fid, n, body.confirmed))
-
-    @app.post("/api/forms/{fid}/clause")
-    def clause(fid: int, body: AskIn):
-        desk.form(fid)
-        return events(lambda: ask.clause(fid, body.topic, body.confirmed))
 
     @app.post("/api/forms/{fid}/read")
     def read_all(fid: int, body: AskIn):

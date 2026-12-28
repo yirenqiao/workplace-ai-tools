@@ -29,7 +29,7 @@ function why([code, params]) {
   if (p.day) p.day = day(p.day);
   return t(`why.${code}`, p);
 }
-const foundTag = (s) => el(`span.tag.${{ met: "ok", partly: "warn", no: "bad", none: "none" }[s]}`, t(`found.${s}`));
+const foundTag = (s) => el(`span.tag.${{ met: "found", partly: "warn", no: "bad", none: "none" }[s]}`, t(`found.${s}`));
 const stateTag = (s) => el(`span.tag.${{ yes: "ok", partly: "warn", no: "bad", out: "plain" }[s]}`, t(`state.${s}`));
 
 // ---------------------------------------------------------------- which company, which questionnaire
@@ -95,19 +95,14 @@ async function formsPage() {
 async function questionsPage(arg) {
   if (arg && Number(arg) !== fid) { fid = Number(arg); keep("form", fid); drawBar(); }
   if (!fid) return formsPage();
-  const f = await api(form()), group = (x) => x.state ? "done" : x.group, chosen = new Set(), list = el(".stack", { style: "gap:10px" });
+  const f = await api(form()), group = (x) => x.state ? "done" : x.group, list = el(".stack", { style: "gap:10px" });
   const all = { all: f.items, ...Object.fromEntries([...GROUPS, "done"].map((g) => [g, f.items.filter((x) => group(x) === g)])) };
   const seg = el(".seg", Object.keys(all).map((k) => el("button", { type: "button", "data-f": k, onclick: () => { filter = k; draw(); } }, `${t(k === "all" ? "home.filter_all" : `group.${k}`)} ${num(all[k].length)}`)));
-  const button = el("button.primary", { type: "button", onclick: act(async () => { const r = await post(`${form()}/confirm`, { items: [...chosen] }); toast(t("home.confirmed", { n: num(r.confirmed) })); await loadForms(); reload(); }) });
-  const bulk = el(".note.bulk", el("p", t("home.bulk_text")), el(".row", el("button", { type: "button", onclick: () => { const mine = all.ready.map((x) => x.n), every = mine.every((n) => chosen.has(n)); mine.forEach((n) => every ? chosen.delete(n) : chosen.add(n)); draw(); } }, t("home.bulk_all")), button));
-  const line = (x) => el(".line", { "data-n": x.n }, filter === "ready" ? el("input", { type: "checkbox", checked: chosen.has(x.n), "aria-label": t("home.choose", { no: x.no || x.n + 1 }), onchange: (e) => { e.target.checked ? chosen.add(x.n) : chosen.delete(x.n); count(); } }) : el("span"),
-    el("a.lineto", { href: itemUrl(x.n) }, el("span.no", x.no || num(x.n + 1)), el("span", el("span.t", pick(x.text)), filter === "ready" ? el("span.why", x.short) : x.status !== "met" && !x.state && x.why.length > 0 && el("span.why", comma(x.why.slice(0, 3).map(why)))),
+  const line = (x) => el(".line", { "data-n": x.n }, el("a.lineto", { href: itemUrl(x.n) }, el("span.no", x.no || num(x.n + 1)), el("span", el("span.t", pick(x.text)), !x.state && (x.status === "met" ? el("span.why", x.short) : x.why.length > 0 && el("span.why", comma(x.why.slice(0, 3).map(why))))),
       el("span.tags", x.read && !x.state && el("span.tag", t("home.ai_read")), x.before && !x.state && el(`span.tag${x.stale ? ".warn" : ""}`, t(x.stale ? "home.before_stale" : "home.before")), x.state ? stateTag(x.state) : foundTag(x.status))));
-  const count = () => { button.disabled = !chosen.size; button.textContent = t("home.confirm_n", { n: num(chosen.size) }); };
   const draw = () => {
     if (!all[filter]) filter = "all";
     seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === filter)));
-    bulk.hidden = filter !== "ready" || !all.ready.length; count();
     const sections = [...new Set(all[filter].map((x) => pick(x.section)))];
     list.replaceChildren(...(all[filter].length ? sections.map((s) => el("section.req", s && el("h3", s), all[filter].filter((x) => pick(x.section) === s).map(line))) : [el("p.empty", t("home.nothing"))]));
   };
@@ -115,7 +110,7 @@ async function questionsPage(arg) {
   const reading = el("div");
   return el(".stack", { style: "gap:18px" }, !f.papers && el(".note.warn", t("home.no_papers"), " ", el("a", { href: "#papers" }, t("nav.papers"))),
     el(".row.between", el("p.lead", { style: "margin:0" }, f.kind === "basics" ? t("form.basics_lead") : t("form.lead", { customer: f.customer || f.name, n: num(f.items.length) })), f.kind === "file" && el(".row", el("button.quiet", { type: "button", onclick: act(() => editForm(f)) }, t("form.edit")), el("a", { href: "#columns" }, t("form.columns")))),
-    tiles(f.count, (g) => { filter = g; draw(); list.scrollIntoView({ block: "nearest" }); }), f.papers > 0 && el("section.panel", el(".row.between", el("p.small.muted", { style: "flex:1;min-width:260px" }, t("home.read_text")), readOpen(reading)), reading), seg, bulk, list, f.kind === "basics" ? sourcesNote() : el("p.small.muted", named("legal.short")));
+    tiles(f.count, (g) => { filter = g; draw(); list.scrollIntoView({ block: "nearest" }); }), f.papers > 0 && el("section.panel", el(".row.between", el("p.small.muted", { style: "flex:1;min-width:260px" }, t("home.read_text")), readOpen(reading)), reading), seg, list, f.kind === "basics" ? sourcesNote() : el("p.small.muted", named("legal.short")));
 }
 async function editForm(f) {
   const customer = el("input", { type: "text", maxLength: 120, value: f.customer }), due = el("input", { type: "date", value: f.due });
@@ -159,7 +154,7 @@ async function questionPage(arg) {
   const move = el(".row", n > 0 && el("a", { href: itemUrl(n - 1) }, `← ${t("check.before")}`), n + 1 < c.all && el("a", { href: itemUrl(n + 1) }, `${t("check.after")} →`), c.next_open >= 0 && el("a", { href: itemUrl(c.next_open) }, t("check.next_open")));
   return el(".stack", { style: "gap:16px" }, el(".row.between", el("a.small", { href: "#questions" }, t("check.back")), move),
     el("div", el("p.small.muted", comma([c.no, pick(c.section)].filter(Boolean))), el("h2.question", pick(c.text)), c.topic && el("p.small.muted", c.kind === "file" ? t("check.topic", { topic: pick(c.about.title) }) : pick(c.about.title))),
-    el(".cols", el(".stack", { style: "gap:16px" }, foundPanel(c), aiPanel(c, url, text), aboutPanel(c)), el(".stack", { style: "gap:16px" }, answerPanel(c, a, save, text), beforePanel(c, text), templatePanel(c))));
+    el(".cols", el(".stack", { style: "gap:16px" }, foundPanel(c), aiPanel(c, url), aboutPanel(c)), el(".stack", { style: "gap:16px" }, answerPanel(c, a, save, text), beforePanel(c, text), templatePanel(c))));
 }
 function proof(e, kind = "") {
   if (e.source === "pc") return el(`.proof${e.ok < e.of ? ".against" : ""}`, el("blockquote", t("check.pcs", { ok: num(e.ok), of: num(e.of) })), e.ok < e.of && el("p.small", t("check.pcs_not", { names: e.quote })), el(".from", el("span.tag", t("kindof.pc"))));
@@ -175,10 +170,10 @@ function foundPanel(c) {
     bad.length > 0 && el(".stack", { style: "gap:8px" }, el("h3", t("check.concern")), bad.map((e) => proof(e))),
     good.length > 0 && el(".stack", { style: "gap:8px" }, el("h3", t("check.proof")), good.map((e) => proof(e))),
     !f.evidence.length && el("p.muted", t("check.nothing")),
-    f.near.length > 0 && el("details", { open: f.status !== "met" }, el("summary.small", t("check.near")), el(".stack", { style: "gap:8px;margin-top:10px" }, f.near.map((e) => proof(e, ".near"))))));
+    f.status === "met" ? f.others.length > 0 && el(".stack.others", { style: "gap:8px" }, el("h3", t("check.others")), f.others.map((e) => proof(e, ".near"))) : f.near.length > 0 && el("details", { open: true }, el("summary.small", t("check.near")), el(".stack", { style: "gap:8px;margin-top:10px" }, f.near.map((e) => proof(e, ".near"))))));
 }
-function aiPanel(c, url, text) {
-  const box = el(".stack"), button = el("button", { type: "button" }, t("check.ai")), word = el("button", { type: "button" }, t("check.word"));
+function aiPanel(c, url) {
+  const box = el(".stack"), button = el("button", { type: "button" }, t("check.ai"));
   const show = (h) => box.replaceChildren(...[el("p", el("b", t(`check.ai_${h.answer}`))), h.missing.length > 0 && el("div", el("h3", t("check.ai_missing")), el("ul.miss", h.missing.map((x) => el("li", x)))), h.dropped > 0 && el("p.small.muted", t("check.ai_dropped", { n: num(h.dropped) })), h.model && el("p.small.muted", h.model)].filter(Boolean));
   if (c.answer.hint) show(c.answer.hint);
   const run = async (confirmed) => {
@@ -190,15 +185,7 @@ function aiPanel(c, url, text) {
     }
   };
   button.onclick = act(() => run(false));
-  word.onclick = act(() => written(box, `${url}/word`, {}, "check.worded", (x) => el("button", { type: "button", onclick: () => { text.value = x; text.dispatchEvent(new Event("change")); toast(t("check.taken")); } }, t("check.take"))));
-  return el("section.panel", el("h2", t("check.ai_title")), el(".stack", el("p.small.muted", t("check.ai_text")), el(".row", button, word), box));
-}
-/** A text of the model, with what the program found out about it afterwards. */
-async function written(box, url, body, title, use) {
-  const item = { text: "", state: "running" };
-  item.draw = () => box.replaceChildren(...[item.route && routeLine(item.route), item.error ? el(".note.warn", t("check.ai_off", { reason: errorText(item.error.code, item.error.params) })) : el("div", el("h3", t(title)), el(".clause", { style: "margin-top:6px" }, item.text || t("check.ai_reading"))),
-    item.check?.unknown_numbers.length > 0 && el(".note.bad.small", t("check.fitted_numbers", { numbers: comma(item.check.unknown_numbers.map((x) => x.number)) })), item.check?.filled.length > 0 && el(".note.warn.small", t("check.fitted_holes", { items: comma(item.check.filled) })), item.check?.strong?.length > 0 && el(".note.bad.small", t("check.strong", { words: comma(item.check.strong) })), item.check && use && el("p.small.muted", t("check.worded_note")), item.check && use && el(".row", use(item.text.trim()))].filter(Boolean));
-  await follow(url, (confirmed) => ({ lang, confirmed, ...body }), item, undefined, { checked: (e) => { item.check = e; item.state = "done"; } });
+  return el("section.panel", el("h2", t("check.ai_title")), el(".stack", el("p.small.muted", t("check.ai_text")), el(".row", button), box));
 }
 function answerPanel(c, a, save, text) {
   const buttons = el(".decide", STATES.map((s) => el(`button.${s}`, { type: "button", "data-s": s, onclick: act(async () => { const off = a.state === s; await save(off ? { state: "" } : { state: s, text: text.value, choice: c.choices.length ? choiceFor(s) : "" }); draw(); await loadForms(); toast(t(off ? "check.reopened" : "check.saved")); }) }, t(c.open && s === "yes" && c.kind === "file" ? "state.right" : `state.${s}`))));
@@ -220,7 +207,7 @@ function beforePanel(c, text) {
   const b = c.before;
   if (!b) return null;
   return el("section.panel", el("h2", t("check.earlier")), el(".stack", el("p.small.muted", t("check.earlier_from", { customer: b.customer, day: when(b.at) })), el("p", b.question), el(".row", stateTag(b.state)), b.text && el(".clause", b.text),
-    b.stale.length ? el(".note.warn", el("b", t("check.stale")), el("ul.miss", b.stale.map(([code, p]) => el("li", t(`stale.${code}`, { ...p, ...(p.day ? { day: day(p.day) } : {}) }))))) : el(".note.ok", t("check.still_true")),
+    b.stale.length ? el(".note.warn", el("b", t("check.stale")), el("ul.miss", b.stale.map(([code, p]) => el("li", t(`stale.${code}`, { ...p, ...(p.day ? { day: day(p.day) } : {}) }))))) : el(".note", t("check.still_true")),
     b.text && el(".row", el("button", { type: "button", onclick: () => { text.value = b.text; text.dispatchEvent(new Event("change")); toast(t("check.taken")); } }, t("check.take")))));
 }
 function aboutPanel(c) {
@@ -229,8 +216,8 @@ function aboutPanel(c) {
 }
 function templatePanel(c) {
   if (!c.template || c.found.status === "met" || unsure(c.found)) return null;
-  const box = el(".stack"), button = el("button", { type: "button", onclick: act(() => written(box, `${form()}/clause`, { topic: c.topic }, "check.fitted")) }, t("check.fit")), cols = c.template.columns;
-  return el("section.panel", el("h2", t("check.template")), el(".stack", el(".clause", c.template.text), cols && el(".scroll", el("table.mid", el("thead", el("tr", cols.map((x) => el("th", x)))), el("tbody", el("tr", cols.map(() => el("td", " ")))))), el("p.small.muted", t("check.template_help")), el(".row", el("button", { type: "button", onclick: act(async () => { await navigator.clipboard.writeText(c.template.text); toast(t("common.copied")); }) }, t("common.copy")), button), box));
+  const cols = c.template.columns;
+  return el("section.panel", el("h2", t("check.template")), el(".stack", el(".clause", c.template.text), cols && el(".scroll", el("table.mid", el("thead", el("tr", cols.map((x) => el("th", x)))), el("tbody", el("tr", cols.map(() => el("td", " ")))))), el("p.small.muted", t("check.template_help")), el(".row", el("button", { type: "button", onclick: act(async () => { await navigator.clipboard.writeText(c.template.text); toast(t("common.copied")); }) }, t("common.copy")))));
 }
 
 // ---------------------------------------------------------------- papers
@@ -286,7 +273,7 @@ async function planPage() {
     files.hidden = order.hidden = !s.tasks.length;
     const open = new Set([...order.querySelectorAll("details[open]")].map((x) => x.dataset.product));
     order.replaceChildren(el("h2", t("plan.order")), ...s.tasks.map((g, i) => el("details.task", { "data-product": g.product, open: open.has(g.product) }, el("summary", el("span.n", i + 1), el("div", el("b", t(`product.${g.product}`)), el("p.small.muted", comma([t("plan.questions_n", { n: num(g.items.length) }), t("plan.hours_n", { n: num(g.hours, 1) }), t("plan.dates", { from: day(g.from), to: day(g.due || g.to) }), g.owner].filter(Boolean)))), el(".track", { "aria-hidden": "true" }, el("i", { style: `left:${Math.min(98, at(g.from))}%;width:${Math.max(1.5, at(g.to) - at(g.from))}%` }))),
-      g.items.map((n) => { const x = s.rows[n]; return el(".line", el("span"), el("a.lineto", { href: itemUrl(n) }, el("span.no", x.no), el("span", el("span.t", pick(info.titles[x.topic])), el("span.why", comma(x.why.map(why)))), el("span.tags", foundTag(x.status)))); }))));
+      g.items.map((n) => { const x = s.rows[n]; return el(".line", el("a.lineto", { href: itemUrl(n) }, el("span.no", x.no), el("span", el("span.t", pick(info.titles[x.topic])), el("span.why", comma(x.why.map(why)))), el("span.tags", foundTag(x.status)))); }))));
   }
   const report_ = async () => { const item = { text: "", state: "running", sources: [] }, card = el("article.a"); item.draw = () => card.replaceChildren(...answerParts(item, card).flat().filter(Boolean)); note.replaceChildren(card); item.draw(); await follow(`${own}/plan/report`, (confirmed) => ({ lang, confirmed }), item); item.draw(); };
   files.append(el("button.primary", { type: "button", onclick: () => get(`${own}/plan.docx?lang=${lang}`) }, t("plan.get")), el("button", { type: "button", onclick: () => get(`${own}/clauses.docx?lang=${lang}`) }, t("plan.get_clauses")), el("button", { type: "button", onclick: act(report_) }, t("plan.report")));

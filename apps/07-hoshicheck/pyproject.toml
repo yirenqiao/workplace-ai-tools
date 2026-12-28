@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hoshicheck"
 version = "0.2.0"
-description = "Answers the security questionnaires of customers from a company's own papers: finds the questions, shows the sentence behind each draft, and fills in only the answer cells"
+description = "Finds the answers to a customer's security questionnaire in the company's own documents, and shows the sentence; a person decides, and only the answer cells are filled in"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "openpyxl>=3.1", "mcp>=2.4"]
