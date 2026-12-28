@@ -243,6 +243,16 @@ def test_word_forms_count_as_one_word(words):
     assert len({words_en.stem(w) for w in words.split()}) == 1, [words_en.stem(w) for w in words.split()]
 
 
+def test_the_model_is_only_asked_for_search_words_when_they_are_needed():
+    class Gateway:
+        def text(self, messages, *a, **k):
+            return "public wifi café", {}
+    texts = ["Do not use public Wi-Fi, for example in a café."]
+    ask = lambda q, **k: answer.same_language(Gateway(), q, texts, **k)  # noqa: E731
+    assert ask("Is a coffee shop all right?") == "Is a coffee shop all right?" and ask("Is a coffee shop all right?", always=True) == ask("喫茶店で仕事をしてもいい？") == "public wifi café"
+    assert answer.same_language(Gateway(), "Is a coffee shop all right?", [], always=True) == "Is a coffee shop all right?"
+
+
 # ---------------------------------------------------------------- the shared texts of the pages
 def test_the_shared_english_texts_are_british_and_say_nothing_about_japanese():
     texts = json.loads((Path(answer.__file__).parent / "locales/en.json").read_text(encoding="utf-8"))
