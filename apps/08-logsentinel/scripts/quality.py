@@ -53,7 +53,7 @@ def score(archive: str | Path, talk: bool = True) -> dict:
             used |= {id(i) for i in hit}
             total["found"] += 1
             total["surely"] += any(i.got == "yes" for i in hit)
-            total["right_entry"] += (entry := any(i.entry and (names[i.entry.file], i.entry.line) == (want["entry"]["file"], want["entry"]["line"]) for i in hit))
+            total["right_entry"] += (entry := any(i.entry and names[i.entry.file] == want["entry"]["file"] and want["entry"]["line"] in (i.entry.line, *i.entry.more) for i in hit))
             if not entry:
                 missed.append(f"entry {want['entry']['file']}:{want['entry']['line']}, not {[(names[i.entry.file], i.entry.line, i.entry.code) for i in hit if i.entry]}")
             lines = {(names[s.file], n) for i in hit for s in i.steps for n in (s.line, *s.more)}
