@@ -30,7 +30,7 @@ HIT = .88               # below this a vector does not even propose a question
 ASK = .95               # nearer than this, and only words differ: a person may decide
 LOG_DAYS = 400
 DEFAULTS = {"days": 90, "rates": {}, "prices": {}}          # rates: {currency: what the user says one US dollar costs}
-APPS = {"localmind": "LocalMind", "helpdesk": "HelpDesk AI", "shirubase": "ShiruBase", "macrorescue": "MacroRescue", "hoshicheck": "HoshiCheck"}          # those that answer from texts through ai-core
+APPS = {"localmind": "LocalMind", "helpdesk": "HelpDesk AI", "shirubase": "ShiruBase", "macrorescue": "MacroRescue", "evidencedesk": "EvidenceDesk"}          # those that answer from texts through ai-core
 LEVELS = sensitivity.LEVELS
 
 

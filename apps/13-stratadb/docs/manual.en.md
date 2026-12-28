@@ -77,7 +77,7 @@ When you change a document and save it, all answers made from it go out of use. 
 
 ### Connecting other apps
 
-Under “Connect and prices” tick “Use” for LocalMind, HelpDesk AI, ShiruBase, MacroRescue or HoshiCheck. While StrataDB is running, these apps use remembered answers too. All of them are off at first.
+Under “Connect and prices” tick “Use” for LocalMind, HelpDesk AI, ShiruBase, MacroRescue or EvidenceDesk. While StrataDB is running, these apps use remembered answers too. All of them are off at first.
 
 | Choice | What it means |
 |---|---|

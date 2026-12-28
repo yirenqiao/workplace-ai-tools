@@ -23,7 +23,7 @@ def parse(raw: bytes) -> dict:
         data = json.loads(raw.decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError) as exc:
         raise AIError("pc_unknown") from exc
-    if not isinstance(data, dict) or data.get("format") != "hoshicheck-pc-1" or not str(data.get("name", "")).strip():
+    if not isinstance(data, dict) or data.get("format") != "evidencedesk-pc-1" or not str(data.get("name", "")).strip():
         raise AIError("pc_unknown")
     out: dict = {k: re.sub(r"[\x00-\x1f|]", " ", str(data.get(k) or ""))[:n].strip() for k, n in _TEXT.items()}
     out.update({k: data[k] if isinstance(data.get(k), bool) else None for k in _FLAG})

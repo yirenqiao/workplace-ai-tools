@@ -1,4 +1,4 @@
-"""python -m hoshicheck [--port 8771] [--no-browser]"""
+"""python -m evidencedesk [--port 8771] [--no-browser]"""
 from ai_core import webapp
 
 from . import APP, NAME

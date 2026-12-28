@@ -1,10 +1,10 @@
-# HoshiCheck manual
+# EvidenceDesk manual
 
 ## What it is
 
 A program for the person in the company who gets the security questionnaires of customers.
 
-HoshiCheck reads the policies, lists and records that you already have, and does five things:
+EvidenceDesk reads the policies, lists and records that you already have, and does five things:
 
 1. It finds the questions and the answer cells in the customer's file.
 2. For each question it searches your documents and shows the sentence, word for word, with its place, and what is missing.
@@ -20,8 +20,8 @@ There is also a self-check with 59 questions, so that you find the gaps before a
 
 ### Windows
 
-1. Right-click `HoshiCheck-windows.zip` and choose “Extract All”.
-2. Double-click `Start_HoshiCheck.bat` in the extracted folder.
+1. Right-click `EvidenceDesk-windows.zip` and choose “Extract All”.
+2. Double-click `Start_EvidenceDesk.bat` in the extracted folder.
 3. The browser opens and the first setup begins.
 
 > If you see “Windows protected your PC”, choose “More info” and then “Run anyway”. It appears because this is a personal project without a signature.
@@ -179,10 +179,10 @@ Other programs can read the progress and the list of open questions over MCP (`h
 Documents, questionnaires and answers are in this folder. It is also shown at the bottom of “Settings”.
 
 ```
-%LOCALAPPDATA%\GenbaAI\hoshicheck
+%LOCALAPPDATA%\GenbaAI\evidencedesk
 ```
 
-- Backup: quit HoshiCheck, then copy the folder.
+- Backup: quit EvidenceDesk, then copy the folder.
 - Removing the sample: use the button in “Settings”. Your own companies stay.
 - The folder describes the weak points of your company. Be careful whom you give it to.
 
@@ -191,7 +191,7 @@ Documents, questionnaires and answers are in this folder. It is also shown at th
 | What you see | What to do |
 |---|---|
 | The browser does not open | open `http://127.0.0.1:8771/` |
-| Port 8771 is used by another program | start with another number: `Start_HoshiCheck.bat --port 9771` |
+| Port 8771 is used by another program | start with another number: `Start_EvidenceDesk.bat --port 9771` |
 | Questions are missing | press “Wrong questions or answer cells?” and choose the columns |
 | A document says it, but nothing was found | your company may word it in its own way. Let the AI read it again, or read the document and answer yourself |
 | An unrelated sentence is shown | do not confirm it. Write the right sentence into the answer |
@@ -211,4 +211,4 @@ Documents, questionnaires and answers are in this folder. It is also shown at th
 
 The 45 outcomes shown under “Where this comes from” are quoted unchanged from: National Institute of Standards and Technology (2024) The NIST Cybersecurity Framework (CSF) 2.0. NIST CSWP 29. https://doi.org/10.6028/NIST.CSWP.29. Republished courtesy of the National Institute of Standards and Technology.
 
-Consulted, not quoted: National Cyber Security Centre, Cyber Essentials: Requirements for IT Infrastructure v3.3 (UK Crown Copyright). The questions and explanations were written for this program. HoshiCheck has nothing to do with NIST or the NCSC.
+Consulted, not quoted: National Cyber Security Centre, Cyber Essentials: Requirements for IT Infrastructure v3.3 (UK Crown Copyright). The questions and explanations were written for this program. EvidenceDesk has nothing to do with NIST or the NCSC.

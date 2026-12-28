@@ -18,7 +18,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ai_core.wordfile import Word  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[1] / "hoshicheck" / "sample_data"
+OUT = Path(__file__).resolve().parents[1] / "evidencedesk" / "sample_data"
 FILES, FORMS = OUT / "files", OUT / "questionnaires"
 NOTE = "Made-up sample: the company, the people and the figures in this document do not exist."
 
@@ -60,7 +60,7 @@ def table(name: str, rows: list[list]) -> None:
 
 
 def pc(name: str, **changes) -> None:
-    data = {"format": "hoshicheck-pc-1", "name": name, "checked": "2026-12-10", "maker": "Dell Inc.", "model": "Latitude 5450", "os": "Windows 11 Pro", "os_version": "25H2", "os_build": "26200.7462", "server": False, "firewall_on": True, "inbound_block": True, "guest_off": True, "min_password": 12,
+    data = {"format": "evidencedesk-pc-1", "name": name, "checked": "2026-12-10", "maker": "Dell Inc.", "model": "Latitude 5450", "os": "Windows 11 Pro", "os_version": "25H2", "os_build": "26200.7462", "server": False, "firewall_on": True, "inbound_block": True, "guest_off": True, "min_password": 12,
             "lockout_threshold": 10, "autorun_off": True, "auto_update": True, "last_update": "2026-12-09", "admins": 1, "user_is_admin": False, "encrypted": True, "av": "Microsoft Defender", "av_on": True, "av_realtime": True, "av_signature_age": 0, "scan_age": 2, "web_protection": True, **changes}
     (FILES / f"pc_{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 

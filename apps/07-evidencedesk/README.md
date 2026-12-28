@@ -1,6 +1,6 @@
-# HoshiCheck
+# EvidenceDesk
 
-**Finds the answers to a customer's security questionnaire in the company's own documents, and shows the sentence. A person decides.** A customer sends an Excel, Word or CSV file with a hundred questions: "Is multi-factor authentication used for all cloud services?" "When was a backup last restored?" HoshiCheck finds the questions and the answer cells, searches the policies, lists and records that the company already has, and shows the sentence with its document and section. After a person has decided, only the answer cells of the customer's file are filled in.
+**Finds the answers to a customer's security questionnaire in the company's own documents, and shows the sentence. A person decides.** A customer sends an Excel, Word or CSV file with a hundred questions: "Is multi-factor authentication used for all cloud services?" "When was a backup last restored?" EvidenceDesk finds the questions and the answer cells, searches the policies, lists and records that the company already has, and shows the sentence with its document and section. After a person has decided, only the answer cells of the customer's file are filled in.
 
 ![One question: multi-factor authentication is on for only three of four cloud services](docs/img/en/question.png)
 
@@ -23,13 +23,13 @@ Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github
 
 ## Running it
 
-Windows: extract the zip file and double-click `Start_HoshiCheck.bat`.
+Windows: extract the zip file and double-click `Start_EvidenceDesk.bat`.
 
 From source:
 
 ```bash
-pip install -e packages/ai-core -e apps/07-hoshicheck
-python -m hoshicheck
+pip install -e packages/ai-core -e apps/07-evidencedesk
+python -m evidencedesk
 ```
 
 The browser opens `http://127.0.0.1:8771/`. 24 documents of a made-up company, one open questionnaire and one that was answered earlier are included, so you can try it at once.
@@ -106,8 +106,8 @@ AI (if switched on): reads the closest passages for every question and says how 
 
 ```bash
 pip install pytest playwright && playwright install chromium
-pytest packages/ai-core/tests apps/07-hoshicheck/tests
-python apps/07-hoshicheck/scripts/quality.py apps/07-hoshicheck/tests/companies/c1 apps/07-hoshicheck/tests/companies/c2
+pytest packages/ai-core/tests apps/07-evidencedesk/tests
+python apps/07-evidencedesk/scripts/quality.py apps/07-evidencedesk/tests/companies/c1 apps/07-evidencedesk/tests/companies/c2
 ```
 
 The tests check among other things:
@@ -143,6 +143,6 @@ The PC check is also run on a real Windows (GitHub Actions). `scripts/make_sampl
 
 - The 45 outcomes shown under "Where this comes from" are quoted unchanged from: National Institute of Standards and Technology (2024) *The NIST Cybersecurity Framework (CSF) 2.0.* NIST CSWP 29. https://doi.org/10.6028/NIST.CSWP.29. Republished courtesy of the National Institute of Standards and Technology. The Japanese and Chinese names of the functions, the questions and all explanations are not NIST's.
 - For the questions of the self-check, the UK National Cyber Security Centre's [*Cyber Essentials: Requirements for IT Infrastructure* v3.3](https://www.ncsc.gov.uk/sites/default/files/2026-11/Cyber-Essentials-Requirements-for-IT-Infrastructure-v3-3.pdf) (April 2026) was consulted, not quoted; UK Crown Copyright. All questions and explanations were written for this app.
-- HoshiCheck has nothing to do with NIST or the NCSC, is not endorsed by them, and passing its self-check is no certification of any kind.
+- EvidenceDesk has nothing to do with NIST or the NCSC, is not endorsed by them, and passing its self-check is no certification of any kind.
 - All companies, people and customers in the samples and tests are made up.
 - Code and texts are under Apache-2.0. This is a personal project, and much of the code was written with generative AI.
