@@ -227,9 +227,23 @@ def test_named_sections_and_who_may_read():
     assert d["clauses"][1]["text"].count("\n") == 1
 
 
+@pytest.mark.parametrize("said,scope", [("All staff", None), ("Everyone", None), ("Finance and IT only", ["Finance", "IT"]), ("All staff in the Sales department", ["Sales"]), ("All staff who drive a company van", []), ("Staff with customer contact", [])])
+def test_who_may_read_is_never_guessed(said, scope):
+    """"All staff who drive a van" must not become the name of a department (then nobody could read it), and not everybody either."""
+    assert regulation.parse(f"Van Policy\nOwner: Fleet\nEffective from: 1 April 2026\nAudience: {said}\n\n1. Purpose\n1.1 This policy is about vans.\n")["scope"] == scope
+
+
+def test_headings_that_are_questions_or_have_a_verb():
+    """British guides head their sections "Who pays" and "If you cannot answer". They must not end up in the text of the clause before."""
+    d = regulation.parse("Purchasing Guide\nOwner: Finance\nEffective from: 1 April 2026\n\n1. Purpose\n1.1 This guide is for all staff.\n2. Who can approve a purchase\n2.1 Your line manager can approve up to £500.\n"
+                         "2.2 If nobody is there\nAsk Finance.\n## 3. What you must not buy\n3.1 Gift cards must not be bought.\n4. Company sick pay\n4.1 Who pays?\nThe company pays.\n4.2 Staff pay nothing.\n5. Checking that everyone is safe\n5.1 Answer the message.\n")
+    assert [regulation.label(c) for c in d["clauses"]] == ["1.1 (Purpose)", "2.1 (Who can approve a purchase)", "2.2 If nobody is there", "3.1 (What you must not buy)", "4.1 Who pays?", "4.2 (Company sick pay)", "5.1 (Checking that everyone is safe)"]
+    assert [c["text"] for c in d["clauses"]][:2] == ["This guide is for all staff.", "Your line manager can approve up to £500."]
+
+
 @pytest.mark.parametrize("title,base,rank", [
     ("Travel policy v5 (draft)", "Travel policy", 3), ("Travel Policy - 5th edition", "Travel Policy", 3), ("Remote working policy (from April 2027)", "Remote working policy", 3),
-    ("Travel_and_Expenses_Policy_2026", "Travel_and_Expenses_Policy", 3), ("Password standard", "Password standard", 2), ("Expenses policy: a short guide", "Expenses policy: a short guide", 1), ("Price list", "Price list", 0)])
+    ("Travel_and_Expenses_Policy_2026", "Travel_and_Expenses_Policy", 3), ("Password standard", "Password standard", 2), ("Partners' meeting 24 Nov 2026", "Partners' meeting", 0), ("Rev 3 checklist", "Rev 3 checklist", 1), ("Expenses policy: a short guide", "Expenses policy: a short guide", 1), ("Price list", "Price list", 0)])
 def test_titles(title, base, rank):
     assert (regulation.base_title(title), regulation.rank(title)) == (base, rank)
 
@@ -241,7 +255,7 @@ SOURCE = ["Travel Policy 7.1\nHotel costs are paid back up to £130 a night in L
 
 @pytest.mark.parametrize("text", [
     "The limit is £130 a night in London and £95 elsewhere [1].", "You can claim up to £95 per night outside London [1]. Send the claim within 2 weeks [1].", "Claims have to be sent within two weeks [1].",
-    "Working from home is allowed for up to 3 days a week [2].", "The turnover was £1,500,000 [2]."])
+    "Working from home is allowed for up to 3 days a week [2].", "The turnover was £1,500,000 [2].", "The limit is £95 a night [1]. The sources disagree on the specific amount for Leeds [1][2]."])
 def test_a_right_answer_passes(text):
     assert verify.check_answer(text, SOURCE, "How much is a hotel?")["ok"], verify.check_answer(text, SOURCE)
 
@@ -252,6 +266,24 @@ def test_a_right_answer_passes(text):
 def test_a_wrong_answer_is_marked(text, why):
     got = verify.check_answer(text, SOURCE)
     assert got[why] and not got["ok"]
+
+
+def test_the_laptop_s_microphone_is_the_microphone_of_the_laptop():
+    assert verify.support_en("Do not use the laptop's microphone", "Choose the headset, not the microphone in the laptop. Use the headset.") == 1.0
+
+
+POLICY_SOURCES = ["You can work from home once you have been with the company for one year.", "There are five ratings: A, B, C, D and E. No more than 30% of a department may be rated A or B.",
+                  "Do not lift more than 25 kg on your own. Use a trolley or ask a colleague.", "Taxis are only paid for when there is no public transport or after 10 pm.", "The offices close between Christmas and New Year. Three days of your holiday are set aside for this.", "For meetings of company staff only, the limit is £8 a head."]
+
+
+@pytest.mark.parametrize("question,text,right", [
+    ("Was I allowed to yet?", "You were not allowed to work from home because you had not been with the company for one year [1].", True), ("Can I give everybody in my team a B?", "No, you cannot give everyone in your team a B rating because no more than 30% of a department may be rated A or B [2].", True),
+    ("how heavy a box can I lift by myself", "You may lift a box weighing up to 25 kg on your own [3].", True), ("Can I take a cab?", "You can take a cab because it is after 10 pm [4].", True),
+    ("Just us for lunch, what is the budget per person?", "The budget is £8 per person [6].", True),
+    ("What happens to them in January?", "The remaining day is lost because only three days are reserved for that period [5].", False), ("Can I bring my dog?", "Dogs are welcome in the warehouse on Fridays and in the canteen [3].", False)])
+def test_answers_in_other_words_pass_and_invented_ones_do_not(question, text, right):
+    """Found in the answers of a real model to 150 questions about British policies: right answers were rejected for words such as "because" and "everyone"."""
+    assert verify.check_answer(text, POLICY_SOURCES, question)["ok"] == right, verify.check_answer(text, POLICY_SOURCES, question)
 
 
 def test_a_quote_may_differ_only_in_its_marks():
@@ -290,8 +322,27 @@ def test_word_forms_count_as_one_word(words):
     assert len({words_en.stem(w) for w in words.split()}) == 1, [words_en.stem(w) for w in words.split()]
 
 
+def test_the_model_is_only_asked_for_search_words_when_they_are_needed():
+    class Gateway:
+        def text(self, messages, *a, **k):
+            return "public wifi café", {}
+    texts = ["Do not use public Wi-Fi, for example in a café."]
+    ask = lambda q, **k: answer.same_language(Gateway(), q, texts, **k)  # noqa: E731
+    assert ask("Is a coffee shop all right?") == "Is a coffee shop all right?" and ask("Is a coffee shop all right?", always=True) == ask("喫茶店で仕事をしてもいい？") == "public wifi café"
+    assert answer.same_language(Gateway(), "Is a coffee shop all right?", [], always=True) == "Is a coffee shop all right?"
+
+
 # ---------------------------------------------------------------- the shared texts of the pages
 def test_the_shared_english_texts_are_british_and_say_nothing_about_japanese():
     texts = json.loads((Path(answer.__file__).parent / "locales/en.json").read_text(encoding="utf-8"))
     found = {k: v for k, v in texts.items() if re.search(r"Japan|\blicense\b|(?:recogn|summar|organ|author)iz|\bcolor|¥|\byen\b", v, re.I)}
     assert found == {}
+
+
+def test_no_two_buttons_of_the_first_start_can_be_mixed_up():
+    """A test (or a person who only skims) that looks for "Open the app" must not press the button that does not wait for the model."""
+    import json
+    from pathlib import Path
+    texts = json.loads((Path(words_en.__file__).parent / "locales" / "en.json").read_text(encoding="utf-8"))
+    buttons = [texts[k].lower() for k in ("setup.see_recommend", "setup.use_installed", "setup.open_app", "setup.background", "setup.without_ai", "setup.use_api") if k in texts]
+    assert not [(a, b) for a in buttons for b in buttons if a != b and a in b]

@@ -1,5 +1,5 @@
-//! 向量检索：把所有向量放在一块连续内存里逐个比较（精确，不是近似）。
-//! 本软件的规模是几千到几万条、每条 256 个数，逐个比较只要几毫秒；近似索引会漏掉候选，反而多一层不确定。
+//! Vector search: all vectors lie in one block of memory and are compared one by one (exact, not approximate).
+//! This program has a few thousand to a few ten thousand vectors of 256 numbers each, which takes a few milliseconds. An approximate index would miss candidates and only add uncertainty.
 
 use std::collections::HashMap;
 
@@ -11,7 +11,7 @@ pub struct VectorIndex {
     place: HashMap<Vec<u8>, usize>,
 }
 
-/// 小端 f32 数组；长度不是 4 的倍数或含有 NaN / 无穷时返回 None。
+/// An array of little-endian f32; None when the length is no multiple of 4 or when a number is NaN or infinite.
 pub fn decode(bytes: &[u8]) -> Option<Vec<f32>> {
     if bytes.is_empty() || bytes.len() % 4 != 0 {
         return None;
@@ -21,7 +21,7 @@ pub fn decode(bytes: &[u8]) -> Option<Vec<f32>> {
 }
 
 fn dot(a: &[f32], b: &[f32]) -> f32 {
-    // 8 路分开累加：编译器可以自动向量化
+    // eight separate sums, so that the compiler can vectorise the loop
     let mut acc = [0f32; 8];
     let (ca, cb) = (a.chunks_exact(8), b.chunks_exact(8));
     let rest: f32 = ca.remainder().iter().zip(cb.remainder()).map(|(x, y)| x * y).sum();
@@ -42,7 +42,7 @@ impl VectorIndex {
         self.keys.is_empty()
     }
 
-    /// 维数由第一条决定；维数不同的向量不收（返回 false）。
+    /// The first vector decides the number of dimensions; one with another number is refused (returns false).
     pub fn put(&mut self, key: &[u8], v: &[f32]) -> bool {
         if self.keys.is_empty() {
             self.dims = v.len();
@@ -71,7 +71,7 @@ impl VectorIndex {
         self.data.truncate(last * self.dims);
     }
 
-    /// 键以 `prefix` 开头的向量里，内积最大的 `k` 个，从大到小；相同时按键排序，结果固定。
+    /// Among the vectors whose key begins with `prefix`, the `k` with the largest inner product, largest first. Ties are sorted by key, so the result is always the same.
     pub fn nearest(&self, prefix: &[u8], query: &[f32], k: usize) -> Vec<(&[u8], f32)> {
         if query.len() != self.dims || k == 0 {
             return Vec::new();
