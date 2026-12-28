@@ -195,7 +195,7 @@ class Ask:
             raise AIError("nothing_to_word")
         t, docs = export.T("en"), {doc for doc, _ in notes.values()}
         floor = max((p.level for p in m.papers if p.id in docs), key=sensitivity.LEVELS.index, default="internal")
-        gaps = [t.why(code, params) for code, params in found["why"]]
+        gaps = [t.why(code, params) for code, params in found["why"] if code not in ("concern", "asks_more", "not_said", "second_part")]          # these are remarks for the person who answers, no facts about the company
         lines = [f"- ({kind}) {text}" for text, (_, kind) in reversed(notes.items())] + [f"- (gap) {x}" for x in gaps]
         messages = [{"role": "system", "content": _WORD}, {"role": "user", "content": f"QUESTION\n{self._question(item)}\n\nNOTES\n" + "\n".join(lines) + "\n\nANSWER"}]
         for event in self._write(messages, "word_answer", floor, confirmed, [*notes, *gaps, self._question(item)]):
