@@ -27,6 +27,7 @@ class Bundle:
     made: list[Node] = field(default_factory=list)
     idle: bool = False          # nothing arrived, so there was nothing to do
     checked: bool = False          # a check stands right before: what follows was wanted, even with nothing in hand
+    told: list[Node] | None = None          # packed or cleared away: a notice behind it speaks of these files, not of the one zip or of nothing
 
 
 @dataclass
@@ -60,26 +61,36 @@ def back(now: dt.datetime, n: int, unit: str) -> dt.datetime:
     return now.replace(year=year, month=month + 1, day=min(now.day, last))
 
 
+ENDINGS = frozenset("pdf csv tsv xls xlsx xlsm doc docx ppt pptx txt rtf md odt ods jpg jpeg png gif bmp tif tiff heic svg psd dwg dxf zip eml msg log tmp bak mp3 mp4 wav mov xml json htm html".split())
+
+
 def patterns(text: str, day: dict[str, str]) -> list[str]:
-    """*.pdf; 請求書*  Several with ; or 、 between them. A word without * is looked for anywhere in the name, an ending such as pdf or .pdf as an ending."""
+    """*.pdf; Invoice*; !*draft*  Several with ; or , between them, and with ! in front what is left out. A word without * is looked for
+    anywhere in the name, an ending such as pdf or .pdf as an ending. A blank belongs to the name: "Stock list*" is one pattern."""
     out = []
-    for p in re.split(r"[;；,、\s]+", tokens.fill(text, day).strip()):
+    parts = [x for p in re.split(r"[;；,、]+", tokens.fill(text, day)) for x in (p.split() if re.fullmatch(r"\s*(?:!?\*?\.\w{1,5}\s+)+!?\*?\.\w{1,5}\s*", p) else [p])]
+    for p in parts:
         p = unicodedata.normalize("NFC", p).strip()
+        p, no = p.lstrip("!！ "), "!" if p[:1] in ("!", "！") else ""
         if not p:
             continue
         if "*" not in p and "?" not in p:
-            p = f"*.{p.lstrip('.')}" if re.fullmatch(r"\.?(?:[A-Za-z]{2,4}\d?|xlsx|xlsm|docx|pptx|jpeg)", p) and p.islower() else p if re.search(r"\.[A-Za-z0-9]{1,5}$", p) else f"*{p}*"
-        out.append(p.casefold())
-    return out or ["*"]
+            p = f"*.{p.lstrip('.')}" if p.lstrip(".") in ENDINGS else p if re.search(r"\.[A-Za-z0-9]{1,5}$", p) else f"*{p}*"
+        out.append(no + p)
+    return out if any(p[0] != "!" for p in out) else ["*", *out]
 
 
 def fits(name: str, wanted: list[str]) -> bool:
-    return any(fnmatch.fnmatchcase(unicodedata.normalize("NFC", name).casefold(), p.replace("[", "[[]")) for p in wanted)
+    has = lambda p: fnmatch.fnmatchcase(unicodedata.normalize("NFC", name).casefold(), p.casefold().replace("[", "[[]"))          # noqa: E731
+    return any(has(p) for p in wanted if p[0] != "!") and not any(has(p[1:]) for p in wanted if p[0] == "!")
+
+
+_ONE = re.compile(r"(\{count\} (?:(?!\w*s\b|(?:are|were|have|of|in|and)\b)[a-z]+ ){0,2})(people|(?:file|row|item|line|invoice|contract|report|scan|draft|quote|document|order|customer|product|duplicate|picture|PDF|sale|name|spreadsheet|table)(?=s\b))s?(?: (were|are|have)\b)?")
 
 
 class Run:
-    def __init__(self, flow: dict, space: Space, now: dt.datetime, lang: str = "ja"):
-        self.flow, self.now, self.say = flow, now, words.of(lang)
+    def __init__(self, flow: dict, space: Space, now: dt.datetime, lang: str = "en", mb: int = 1024 ** 2):
+        self.flow, self.now, self.say, self.mb = flow, now, words.of(lang), mb
         self.paper = Overlay(space, now)
         self.day = tokens.of_day(now.date())
         self.notes: list[dict] = []
@@ -132,14 +143,15 @@ class Run:
             if p.table is not None and not any(p.table is t for t in tables):
                 tables.append(p.table)
         joined = tables[0] if len(tables) == 1 else table.join([("", t) for t in tables], "fill") if tables else None
-        return Bundle(list(files.values()), joined, list(made.values()), bool(parts) and all(p.idle for p in parts), any(p.checked for p in parts))
+        return Bundle(list(files.values()), joined, list(made.values()), bool(parts) and all(p.idle for p in parts), any(p.checked for p in parts),
+                      list({key(n.name): n for p in parts for n in (p.files if p.told is None else p.told)}.values()) if any(p.told is not None for p in parts) else None)
 
     # -- files ------------------------------------------------------------------------------------------------------
     def _find(self, s: dict, v: dict, got: Bundle):
         folder = clean(v["folder"], empty=True)
         if folder:
             place = self.paper.space.real(folder)
-            if not place.is_dir() and not any(key(d.get("to", "")).startswith(key(folder) + "/") for d in self.paper.deeds):
+            if not place.is_dir() and not any(key(d.get("to", "")).startswith(key(folder) + "/") for d in self.paper.deeds) and not any(x["do"] in ("move", "copy") and key(x["set"]["to"].strip("/")) == key(folder) for x in self.flow["steps"]):          # on the first day the folder for the copies is not there yet
                 have = self.paper.space.folders()
                 raise AIError("folder_missing", name=folder, have=have[:12], best=table.closest(folder, have))
         wanted, all_files = patterns(v["names"], self.day), self.paper.scan(folder, v["deep"])
@@ -151,6 +163,8 @@ class Run:
             files = [n for n in files if n.mtime < limit]
         elif v["newer"]:
             files = [n for n in files if n.mtime >= limit]
+        if v["bigger"]:
+            files = [n for n in files if n.size > v["bigger"] * self.mb]
         return Bundle(files, got.table, got.made, not files, got.checked), {"n": len(files), "of": len(all_files), "named": named, "files": [n.name for n in files[:200]], "left": [n.name for n in all_files if n not in files][:50]}
 
     def _each(self, got: Bundle, change) -> tuple[Bundle, dict]:
@@ -202,12 +216,12 @@ class Run:
             for n in got.files:
                 if key(n.name) != key(made.name):          # the old zip of the same name went in, the new one stays
                     self.paper.trash(s["id"], n)
-        return Bundle([made] if made else [], got.table, [*got.made, *([made] if made else [])]), {"n": len(got.files), "made": made.name if made else ""}
+        return Bundle([made] if made else [], got.table, [*got.made, *([made] if made else [])], told=got.files), {"n": len(got.files), "made": made.name if made else ""}
 
     def _trash(self, s: dict, v: dict, got: Bundle):
         for n in got.files:
             self.paper.trash(s["id"], n)
-        return Bundle([], got.table, got.made, not got.files), {"n": len(got.files)}
+        return Bundle([], got.table, got.made, not got.files, told=got.files), {"n": len(got.files)}
 
     # -- tables -----------------------------------------------------------------------------------------------------
     def _read(self, s: dict, v: dict, got: Bundle):
@@ -238,11 +252,11 @@ class Run:
         at, op = t.at(v["column"]), v["op"]
         value = tokens.fill(v["value"], self.day)
         m = re.fullmatch(r"\[(.+)\]", value.strip())
-        other = t.at(m[1]) if m else None          # [発注点]: compare with another column of the same row
-        picks = []
+        other = t.at(m[1]) if m else None          # [Reorder level]: compare with another column of the same row
+        picks, several = [], [x.strip() for x in value.split(";") if x.strip()] if other is None and op in ("=", "!=", "contains", "not_contains") and ";" in value else []          # "IT; HR": one of them, or none of them
         for i, r in enumerate(t.rows):
             try:
-                ok = _holds(r[at], op, r[other] if other is not None else value)
+                ok = (any if op in ("=", "contains") else all)(_holds(r[at], op, x) for x in several) if several else _holds(r[at], op, r[other] if other is not None else value)
             except ValueError as exc:
                 raise AIError("not_a_number", column=v["column"], value=str(exc)[:40], place=t.where[i] if t.where else "") from exc
             if ok:
@@ -299,17 +313,20 @@ class Run:
         heads = [t.heads[b] for b in by] + ([self.say("data.count")] if how == "count" else [t.heads[c] if how == "sum" else self.say("data.reckoned", head=t.heads[c], how=self.say(f"data.{how}")) for c in cols])
         if v["label"] and len(heads) > len(by):
             heads[len(by)] = v["label"]
-        rows = [g["show"] + ([Decimal(g["rows"])] if how == "count" else [_reckon(x, how) for x in g["n"]]) for g in groups.values()]
+        both = v["count"] and how != "count"          # the total and, beside it, how many rows it was made of
+        heads += [self.say("data.count")] if both else []
+        rows = [g["show"] + ([Decimal(g["rows"])] if how == "count" else [_reckon(x, how) for x in g["n"]] + ([Decimal(g["rows"])] if both else [])) for g in groups.values()]
         foot = []
         if v["total"] and by and rows:
-            foot = [[self.say("data.total"), *[None] * (len(by) - 1), *([Decimal(len(t.rows))] if how == "count" else [_reckon(x, how) for x in total])]]
+            foot = [[self.say("data.total"), *[None] * (len(by) - 1), *([Decimal(len(t.rows))] if how == "count" else [_reckon(x, how) for x in total] + ([Decimal(len(t.rows))] if both else []))]]
         out = table.Table(heads, rows, foot=foot)
         b, about = self._shown(got, out, len(t.rows))
         return b, about | ({"notes": [("odd_skipped", {"n": skipped})]} if skipped else {})
 
     def _write_table(self, sid: str, t: table.Table, name: str, clash: str) -> Node | None:
         suffix = name.rpartition(".")[2].lower()
-        made = self.paper.write(sid, name, table.to_bytes(t, suffix, self.now), clash, t.digest(), rows=len(t.rows), table=t.sample())
+        # the same table as .csv and as .xlsx: two different contents
+        made = self.paper.write(sid, name, table.to_bytes(t, suffix, self.now), clash, f"{suffix}-{t.digest()}", rows=len(t.rows), table=t.sample())
         if made:
             self.paper.deeds[-1]["_data"] = made.data
         return made
@@ -318,8 +335,11 @@ class Run:
         t = got.table
         if t is None or not t.rows and not got.checked:          # an empty table is only worth a file when a check asked for it
             return Bundle(got.files, t, got.made, True), {"n": 0}
+        chosen = [t.at(c) for c in v["columns"]]
+        shown = t.only(chosen) if chosen else t
+        ended = (lambda x: x.with_total(self.say("data.total"))) if v["total"] and not t.foot else (lambda x: x)
         if not v["split"]:
-            made = [self._write_table(s["id"], t, tokens.fill(v["name"], self.day), v["clash"])]
+            made = [self._write_table(s["id"], ended(shown), tokens.fill(v["name"], self.day), v["clash"])]
         else:
             at, parts, made = t.at(v["split"]), {}, []
             for i, r in enumerate(t.rows):
@@ -329,9 +349,9 @@ class Run:
             for value, picks in parts.items():
                 name = v["name"] if "{value}" in v["name"] else re.sub(r"(\.\w+)$", r"_{value}\1", v["name"])
                 safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]|[. ]+$', "_", value) or "_"
-                made.append(self._write_table(s["id"], t.with_rows(picks), tokens.fill(name, self.day | {"value": safe}), v["clash"]))
+                made.append(self._write_table(s["id"], ended(shown.with_rows(picks)), tokens.fill(name, self.day | {"value": safe}), v["clash"]))
         made = [m for m in made if m]
-        return Bundle(got.files, t, [*got.made, *made]), {"n": len(made), "rows": len(t.rows), "table": t.sample()}
+        return Bundle(got.files, t, [*got.made, *made]), {"n": len(made), "rows": len(t.rows), "table": shown.sample()}
 
     # -- the fork, and words ----------------------------------------------------------------------------------------
     def _check(self, s: dict, v: dict, got: Bundle):
@@ -358,20 +378,22 @@ class Run:
         return total
 
     def _text(self, text: str, got: Bundle) -> str:
-        t = got.table
+        t, files = got.table, got.files if got.told is None else got.told
 
         def more(word: str, arg: str) -> str | None:
             if word == "count" and not arg:
-                return f"{len(t.rows) if t is not None else len(got.files):,}"
+                return f"{len(t.rows) if t is not None else len(files):,}"
             if word == "list" and not arg:
-                return "\n".join(n.base for n in got.files[:100]) or "-"
+                return "\n".join(n.base for n in files[:100]) or "-"
             if word == "made" and not arg:
                 return "\n".join(n.name for n in got.made[:100]) or "-"
             if word == "table" and not arg:
-                return "\n".join(" / ".join(f"{c:,}" if isinstance(c, Decimal) else table.plain(c) for c in r) for r in ([t.heads, *t.rows[:50], *t.foot] if t is not None else [])) or "-"
+                return "\n".join(" / ".join(table.money(c, h) if isinstance(c, (int, float, Decimal)) and not isinstance(c, bool) else table.plain(c) for c, h in zip(r, t.heads)) for r in ([t.heads, *t.rows[:50], *t.foot] if t is not None else [])) or "-"
             if word == "sum" and arg:
-                return f"{self._column(t, arg):,}" if t is not None else "0"
+                return table.money(self._column(t, arg), arg) if t is not None else "0"
             return None
+        if (len(t.rows) if t is not None else len(files)) == 1:          # "{count} files were moved" -> 1 file was moved
+            text = _ONE.sub(lambda m: f"{m[1]}{'person' if m[2].lower() == 'people' else m[2]}{ {'were': ' was', 'are': ' is', 'have': ' has'}.get(m[3], '') if m[3] else ''}", text)
         return tokens.fill(text, self.day, more)
 
     def _note(self, s: dict, v: dict, got: Bundle):

@@ -69,7 +69,7 @@ class Desk:
 
     # -- samples --------------------------------------------------------------------------------------------------------
     def sample_place(self, lang: str) -> Path:
-        return self.folder / "samples" / lang / words.of(lang)("sample.folder")
+        return self.folder / "samples" / lang / samples.FOLDER
 
     def ensure_samples(self, lang: str) -> None:
         """The first time a language is used. Whoever removed the sample does not get it back unasked."""
@@ -80,7 +80,7 @@ class Desk:
         with self._lock:
             self.remove_samples(lang)
             place = self.sample_place(lang)
-            samples.fill(place, lang, self.now())
+            samples.fill(place, self.now())
             fid = self._do("INSERT INTO folders (path,sample,added) VALUES (?,?,?)", (str(place), lang, self.now().isoformat()))
             for name in samples.AT_START:
                 self.add_flow(samples.template(name, lang), fid, lang)
@@ -130,7 +130,7 @@ class Desk:
 
     # -- flows ----------------------------------------------------------------------------------------------------------
     def _flow(self, r: dict) -> dict:
-        f = json.loads(r["flow"])
+        f = flows.tidy(json.loads(r["flow"]))          # a flow of an earlier version gets the settings that did not exist then
         return {**{k: r[k] for k in ("id", "folder", "lang", "minutes", "sample", "updated")}, "active": bool(r["active"]), "flow": f, "problems": flows.problems(f), "rehearsed": r["rehearsed"] == flows.version(f), "when": simple(f["schedule"]),
                 "next": Cron(f["schedule"]).next(self.now()).isoformat() if f["schedule"] and r["active"] else ""}
 
@@ -223,7 +223,7 @@ class Desk:
         result = json.loads(r["result"])
         out = {k: r[k] for k in ("id", "flow_id", "folder", "path", "lang", "by", "at", "state", "digest", "finished", "undone", "sample")} | {"kept": bool(r["kept"]), "error": json.loads(r["error"]) if r["error"] else None, "left": json.loads(r["leftover"]), "name": json.loads(r["flow"])["name"], "notes": result["notes"]}
         counts = {k: sum(d["do"] == k for d in result["deeds"]) for k in ("move", "copy", "write", "zip", "trash")}
-        return out | {"counts": counts} | ({"flow": json.loads(r["flow"]), "result": result} if full else {})
+        return out | {"counts": counts} | ({"flow": flows.tidy(json.loads(r["flow"])), "result": result} if full else {})
 
     def runs(self, lang: str = "", limit: int = 100, states: tuple = ()) -> list[dict]:
         some = f" AND state IN ({','.join('?' * len(states))})" if states else " AND state!='replaced'"

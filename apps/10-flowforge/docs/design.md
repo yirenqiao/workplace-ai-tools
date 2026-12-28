@@ -1,33 +1,38 @@
-# FlowForge AI の設計
+# How FlowForge AI is built
 
-## 解決したいこと
-毎日・毎週・毎月、手でくり返しているファイル整理、表の集計、お知らせづくり。自動化の道具はあるが、「何が起きるか分からないまま動かす」のがこわくて使われない。
+## The problem
+Every day, week and month people tidy files, add up tables and write the same notices by hand. There are tools for that, but nobody uses them who is afraid of what will happen when he presses the button.
 
-## 決めたこと
-1. **先に全部計算し、あとで動かす。** 流れは、フォルダーの写し（Overlay）の上で動く。出てくるのは「することの一覧」（移す、作る、置きかえる、片づける）だけで、本物には触れない。
-2. **3段階。** 練習（作りもののファイル）→ 下見（本物を読むだけ）→ 人が承認して実行。練習していない流れは下見できず、承認していない一覧は実行できない。
-3. **承認したものだけが動く。** 実行の直前に同じ計算をやり直し、承認した一覧と1つでも違えば止める。
-4. **控えと取り消し。** 触る前に控えを取り、1つするごとに記録を書く。途中で失敗したら全部戻す。電源が切れても、次の起動で戻す。あとから取り消せる。人があとで直したファイルは上書きしない。
-5. **できる作業は15種類だけ。** 命令の実行、送信、インターネットへの接続はない。AI が何を書いても、この15種類にならないものは捨てる。
-6. **AI は流れの下書きだけ。** 1つ1つの作業に「文のどの言葉から作ったか」を付けさせ、プログラムが文と照合する。日数、日付、合計はプログラムが計算する。予定の時刻と比べる向きは、文から規則で読む。小さなモデルが何度もまちがえたところだけを規則にし、モデルの答えより優先する。
-7. **AI がなくても同じ流れが作れる。** ひな形と、画面での編集。
+## Decisions
+1. **Work everything out first, move files later.** A flow works on a picture of the folder (`Overlay`). All it produces is a list of deeds (move, make, replace, clear away). The real folder is only read.
+2. **Three gates.** Rehearsal (made-up files), look (the real folder, reading only), then a person agrees and it runs. A flow that was not rehearsed cannot look, and a list nobody agreed to cannot run.
+3. **Only what was agreed to runs.** Right before the run the same sum is done again. If one deed differs from the list, nothing runs.
+4. **Copies and undo.** A copy is put aside before anything is touched, and every deed gets a line in a journal. If one fails, all are taken back. After a power cut that happens at the next start. A run can be undone later. A file that a person has changed since is not overwritten.
+5. **Fifteen kinds of steps, and no others.** No commands, no sending, no internet. Whatever the AI writes: what is not one of the fifteen is dropped.
+6. **The AI only drafts.** For each step it has to quote the words of the request that ask for it, and the program compares the quote with the text. Numbers of days, dates and totals are worked out by the program. The time of a schedule and the direction of a comparison are read from the text by rules. A rule exists only where a small model went wrong again and again, and there it counts more than the answer of the model. An English draft is also held against its request once more at the end: a file name, a figure, a heading, a second time or an "otherwise" that the flow does not show gets a remark, and so does a file that comes out under another name or in another folder when the flow is worked out on a picture of the real folder.
+7. **The same flows without AI**, from templates and by editing on the screen.
 
-## 作業（do）
-find 選ぶ / move 移す / copy 写す / rename 名前を変える / zip まとめる / trash 片づける / read 表を読む / keep 行をしぼる / dedupe 重なりを除く / sort 並べる / sum 集計 / save 表を保存 / check 数を確かめて分かれる / note お知らせ / mail メールの下書き
+## The steps (`do`)
+find, move, copy, rename, zip, trash, read (a table), keep (some rows), dedupe, sort, sum, save (a table), check (a number, and take one way or the other), note, mail (a draft)
 
-流れは有向グラフ。`after` に前の作業、`when` に `ok`（続き）か `else`（check が成り立たなかったとき）。前の作業から「ファイルの一覧」と「表」を受け取り、次へ渡す。
+A flow is a directed graph. `after` names the steps before, `when` is `ok` (go on) or `else` (a check did not hold). A step takes the files and the table of the steps before it and hands them on.
 
-## 以前の作品 FlowForge（Go、github.com/yirenqiao/1219）との関係
-| 引き継いだもの | 変えたもの |
+`find` chooses by folder, by name (`*.pdf; !*draft*`: with `!` what is left out), by age and by size. The time of a flow is one line of cron with two additions: `L`, the last day of the month, and `LW`, its last working day. A flow can run at several times of a day and on several days of a month. What one line cannot say (every other Friday, once a quarter) is refused and named, never bent into something near it.
+
+## English, Japanese and Chinese requests
+The prompt goes by the language of the request, not of the screen: English requests get English examples. The rules that read a request stand in `mend_en.py` for English and in `mend_cjk.py` for Japanese and Chinese; what is done with the result is the same code (`mend.py`). To check a draft the program looks into the tables on this computer, for example to see in which column "Disputed" stands. The model never gets these contents.
+
+## What came from the earlier FlowForge (Go, github.com/yirenqiao/1219)
+| Taken over | Changed |
 |---|---|
-| cron の読み方と次の時刻の計算、逃した分は1回だけ | Python に移し、月末（L）を加えた |
-| 流れの検査（知らない欄、循環、いない相手を、全部まとめて知らせる） | 直し方と、押せば直るボタンを加えた |
-| 図の並べ方（一番長い道で段を決め、重心で並べる） | 縦向きにし、文字を読める大きさにした |
-| 名前の中の `{{…}}` を1回だけ置きかえる | `{today}` のような短い形 |
-| 強制終了のあとの後始末 | 記録を見て、元に戻す |
-| **やめたもの**：シェルの実行、HTTP、失敗時の後始末の枝 | 先に全部計算するので、途中の後始末がいらない |
+| Reading cron and working out the next time; what was missed is made up for once | Written anew in Python; last day and last working day of the month added |
+| Checking a flow (unknown fields, circles, missing partners, all reported at once) | How to mend it, with a button where the program can do it |
+| Layout of the picture (layers by the longest path, sorted by their middle) | From top to bottom, large enough to read |
+| `{{…}}` in names, replaced exactly once | Short forms such as `{today}` |
+| Cleaning up after a crash | Takes everything back, from the journal |
+| **Left out:** shell commands, HTTP, branches for cleaning up after a failure | Because all is worked out first, there is nothing to clean up on the way |
 
-React Flow は使わない。流れは多くて10個ほどで、自分の以前のコードで足りる。ビルドの手順も、配るファイルも増えない。
+React Flow is not used. A flow has about ten steps at most, and the author's earlier code is enough for that. No build step, nothing more to ship.
 
-## 部品
-`tokens.py` 名前の中の日付など / `cron.py` 予定 / `space.py` フォルダーの見張りと写し / `table.py` 表 / `flow.py` 流れの形と検査 / `engine.py` 計算 / `rehearse.py` 練習と「こんな日は」 / `apply.py` 実行、控え、取り消し / `desk.py` 保存と予定 / `ai.py` ことばから下書き / `mend.py` 下書きを、文から確かめて直す規則 / `say_when.py` 文の中の予定の時刻 / `words.py`・`samples.py` 言語ファイルの言葉と見本 / `app.py` 画面との受け渡し
+## Files
+`tokens.py` dates and the like inside names / `cron.py` schedules / `space.py` the guard of the folder, and its picture / `table.py` tables / `flow.py` the form of a flow and what is wrong with one / `engine.py` working it out / `rehearse.py` the rehearsal and the bad days / `apply.py` running, copies, undo / `desk.py` storage and the clock / `ai.py` from words to a draft / `mend.py`, `mend_en.py`, `mend_cjk.py` rules that set a draft right by reading the request again / `say_when.py` the time in a request / `words.py` texts of the language files / `samples.py` the sample office and the templates / `app.py` the web side

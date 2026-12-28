@@ -92,7 +92,7 @@ class Space:
 
     @staticmethod
     def _as_written(folder: Path, part: str) -> Path:
-        """A Mac writes が as two characters. Such a file is shown like any other, and found again here."""
+        """A Mac writes the é of Café as two characters. Such a file is shown like any other, and found again here."""
         path = folder / part
         if part.isascii() or os.path.lexists(path) or not folder.is_dir():
             return path

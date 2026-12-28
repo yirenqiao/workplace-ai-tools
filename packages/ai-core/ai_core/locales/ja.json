@@ -235,7 +235,7 @@
  "settings.engine_auto": "機密度で使い分ける",
  "settings.engine_auto_text": "機密は社内のモデル、それ以外は商用APIで処理します。毎回、どちらで処理したかを表示します。",
  "settings.engine_none": "AIを使わない",
- "settings.engine_none_text": "検索、合計の検算、期限の確認は、AIなしでも使えます。",
+ "settings.engine_none_text": "AI がなくても使えます。AI が書く・読む・提案する部分だけがなくなります。",
  "settings.guard": "社外に出さないための設定",
  "settings.lock": "一律、社外に出さない",
  "settings.lock_text": "管理者向けの設定です。入れると、商用APIはどの場面でも使われません。",

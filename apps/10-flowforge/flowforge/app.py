@@ -36,7 +36,7 @@ STATUS.update(flow_missing=404, run_missing=404, folder_gone=404, run_not_waitin
 class NewFlowIn(BaseModel):
     flow: dict
     folder: int
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
 
 
 class FlowIn(BaseModel):
@@ -49,13 +49,13 @@ class FlowIn(BaseModel):
 class DraftIn(BaseModel):
     text: str = Field(max_length=2000)
     folder: int
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
     confirmed: bool = False
 
 
 class NearIn(BaseModel):
     text: str = Field(default="", max_length=2000)
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
 
 
 class PathIn(BaseModel):
@@ -104,7 +104,7 @@ def create_app(autostart: bool = True, desk: Desk | None = None) -> FastAPI:
 
     # -- flows ----------------------------------------------------------------------------------------------------------
     @app.get("/api/home")
-    def home(lang: str = "ja"):
+    def home(lang: str = "en"):
         lang = words.known(lang)
         desk.ensure_samples(lang)
         return {"flows": desk.flows(lang), "waiting": desk.runs(lang, 20, ("waiting",)), "recent": desk.runs(lang, 6, ("done", "failed", "error", "undone", "nothing")), "folders": desk.folders(lang), "recovered": desk.recovered}
@@ -150,7 +150,7 @@ def create_app(autostart: bool = True, desk: Desk | None = None) -> FastAPI:
 
     # -- runs -----------------------------------------------------------------------------------------------------------
     @app.get("/api/runs")
-    def runs(lang: str = "ja"):
+    def runs(lang: str = "en"):
         return desk.runs(words.known(lang))
 
     @app.get("/api/runs/{rid}")
@@ -173,7 +173,7 @@ def create_app(autostart: bool = True, desk: Desk | None = None) -> FastAPI:
 
     # -- a flow from words, or from a template --------------------------------------------------------------------------
     @app.get("/api/templates")
-    def templates(lang: str = "ja"):
+    def templates(lang: str = "en"):
         lang = words.known(lang)
         return [{"name": n, "flow": samples.template(n, lang)} for n in samples.TEMPLATES]
 
@@ -198,7 +198,7 @@ def create_app(autostart: bool = True, desk: Desk | None = None) -> FastAPI:
 
     # -- folders --------------------------------------------------------------------------------------------------------
     @app.get("/api/folders")
-    def folders(lang: str = "ja"):
+    def folders(lang: str = "en"):
         return desk.folders(words.known(lang))
 
     @app.post("/api/folders")
@@ -232,12 +232,12 @@ def create_app(autostart: bool = True, desk: Desk | None = None) -> FastAPI:
 
     # -- sample ---------------------------------------------------------------------------------------------------------
     @app.post("/api/samples")
-    def samples_again(lang: str = "ja"):
+    def samples_again(lang: str = "en"):
         desk.load_samples(words.known(lang))
         return {"ok": True}
 
     @app.delete("/api/samples")
-    def samples_remove(lang: str = "ja"):
+    def samples_remove(lang: str = "en"):
         desk.remove_samples(words.known(lang))
         return {"ok": True}
 
