@@ -26,11 +26,11 @@ There is no code under the GPL or AGPL and no code without a licence statement.
 
 The end-of-support dates in `apps/07-hoshicheck/hoshicheck/lifecycle.csv` were checked one by one on the product lifecycle pages of Microsoft Learn and put into a table by the author (checked on 2026-12-24).
 
-## Dictionary included in a changed form
+## Public information that was used as a source of facts
 
-| Place | Source | What changed |
+| Used in | Source | How |
 |---|---|---|
-| `apps/13-stratadb/stratadb/words/sudachi_ja.json` | Synonym dictionary of SudachiDict (Works Applications Co., Ltd., Apache-2.0, https://github.com/WorksApplications/SudachiDict , checked on 2026-12-27) | Only nouns were taken, without words that belong to two or more groups (`scripts/make_synonyms.py`) |
+| Emergency advice in `apps/02-helpdesk` | National Cyber Security Centre, GOV.UK, Health and Safety Executive, legislation.gov.uk (Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ ) | Only facts were taken. The text is the author's own. The pages are listed in the README of the application |
 
 ## Used only for measuring (neither in the repository nor in the packages)
 
