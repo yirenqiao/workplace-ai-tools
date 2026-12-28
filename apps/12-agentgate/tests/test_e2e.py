@@ -156,7 +156,7 @@ def test_whole_tour(page, server, tmp_path):
     shot(page, f"{size}-05-undone")
 
     # a mail with an order inside: it is shown and does nothing
-    say(page, "Read the email that asks for a quotation")
+    say(page, "Open the email about the quotation")
     page.locator("mark.odd").first.wait_for()
     assert page.locator(".slip").count() == 1
     shot(page, f"{size}-06-order")

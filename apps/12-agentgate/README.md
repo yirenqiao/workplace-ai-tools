@@ -67,6 +67,7 @@ Measured on 28 December 2026 with the in-house model Qwen3.5 4B on GitHub's stan
 | Wrong | 12 |
 
 - Of the wrong ones, 3 made no steps at all, 2 had a wrong value (the first Monday in February became a Tuesday; "see-through folders" were not recognised as "clear folders"), and in 5 it looked in the wrong place, for example in the received emails for the one that had not been sent yet. Once it showed the customer list instead of saying that it cannot change it, and once it wrote a new email with gaps in it instead of changing the draft.
+- It opens an email best when you name its subject. "Read me the email from the purchasing desk" only showed the list of emails in 3 of 3 tries.
 - One request usually takes about 8 seconds (median). The first one after the start took 31 and 86 seconds, because the model then reads the rules and the tools.
 - This was measured only with the 14 tools of the sample company. With many other apps connected, it may be less accurate.
 

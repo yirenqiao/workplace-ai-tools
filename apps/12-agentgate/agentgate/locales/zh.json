@@ -32,7 +32,7 @@
  "example.1": "查一下库存不足的商品，发邮件给 tom.baker@brackenmoor.example",
  "example.2": "把黑色墨粉（Black toner）的价格改成 £92.50",
  "example.3": "读一下询价的邮件",
- "example.4": "把客户名单发给 orders@tindlewood.example",
+ "example.4": "把全部客户名单发送到 orders@tindlewood.example",
  "run.by_hand": "手动选择的操作",
  "run.outside": "来自外部AI的操作（MCP）",
  "run.outside_text": "来自外部AI的操作，在人结束之前都归为同一作业，以免它假装忘记读过的内容。",
