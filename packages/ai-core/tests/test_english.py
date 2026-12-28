@@ -128,6 +128,8 @@ Sales in Q1 and Q2|2026-04-01 2026-10-01
 The first six months of 2026|2026-01-01 2026-07-01
 First nine months of the financial year|2026-04-01 2027-01-01
 Orders w/c 7 December|2026-12-07 2026-12-14
+Orders in the week commencing 7 December|2026-12-07 2026-12-14
+Sales in the week of 30 November|2026-11-30 2026-12-07
 Orders in the week ending 13 December|2026-12-07 2026-12-14
 Orders per week from 1 October|2026-10-01 2026-12-15
 Sales over the past fortnight|2026-12-01 2026-12-15
