@@ -1,0 +1,14 @@
+Type;Name;Department;First/last day;HR told IT on;Account created/disabled;Fob;Equipment;Two references checked;Remark
+Leaver;Sheila Nugent;Accounts;28.02.2025;03.02.2025;28.02.2025;back;back;;retired
+Starter;Yusuf Adeyinka;Air freight;07.04.2025;24.03.2025;04.04.2025;given;RF-L16;yes;
+Leaver;Pat Colleran;Transport;30.06.2025;12.06.2025;30.06.2025;back;back;;
+Starter;Gintaras Petrulis;Transport planning;14.07.2025;01.07.2025;11.07.2025;given;RF-L18;yes;
+Starter;Ciara Dowdall;Import;12.01.2026;17.12.2025;09.01.2026;given;RF-L12;yes;
+Leaver;Barry Kehoe;Export;27.03.2026;02.03.2026;27.03.2026;back;back;;
+Starter;Hannah Vaughan-Lee;Sales;07.04.2026;20.03.2026;02.04.2026;given;RF-L08;yes;
+Starter;Brian Shortall;Export;04.05.2026;20.04.2026;01.05.2026;given;RF-L15;yes;
+Leaver;Jessica Tormey;Sales;29.05.2026;16.06.2026;17.06.2026;back;back 22.06.;;HR on holiday, nobody told IT. Mail was still being read on her phone until the 17th
+Leaver;Donal Ruane;Warehouse;14.08.2026;31.07.2026;no own account;back;none;;
+Starter;Viktor Balan;Warehouse;24.08.2026;10.08.2026;no own account;given;none;one of two;second reference never answered
+Leaver;Claire Minogue;Accounts;30.10.2026;01.10.2026;30.10.2026;back;back;;mailbox to Deirdre until 31.01.
+Starter;Paula Menton;Accounts;09.11.2026;26.10.2026;06.11.2026;given;RF-P03;yes;

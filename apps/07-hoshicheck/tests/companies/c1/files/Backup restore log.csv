@@ -1,0 +1,10 @@
+Date,System,What was restored,Where from,Time needed,Result,Who,Remark
+18/02/2025,RATH-FS01,Folder Transport 2024,NAS,25 min,OK,DF,
+27/05/2025,RATH-APP01,Customs database (test copy),NAS,1 h 10,OK,DF,
+11/09/2025,RATH-FS01,20 single files,Skerry cloud,2 h 40,OK,DF,slow line
+09/12/2025,RATH-APP01,Customs database (test copy),NAS,1 h 05,OK,DF,
+19/02/2026,RATH-FS01,Folder Accounts 2025,NAS,30 min,OK,DF,opened by Deirdre to check
+21/05/2026,RATH-APP01,Customs database (test copy),Skerry cloud,-,FAILED,DF,password of the cloud job was the old one
+26/05/2026,RATH-APP01,Customs database (test copy),Skerry cloud,3 h 20,OK,DF,repeat after correction
+03/09/2026,RATH-FS01,Folder Personal effects,NAS,20 min,OK,DF,rights came back correctly as well
+08/12/2026,RATH-FS01,Folder Quality + 5 files Niamh had deleted,Skerry cloud,1 h 15,OK,DF,real case and test in one
