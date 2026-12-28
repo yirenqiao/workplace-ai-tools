@@ -81,9 +81,10 @@ Every text on the left can be changed. When you stop typing, it is saved and its
 | wrong unit or a factor of ten | thousand and million, percent and points | correct it |
 | does not agree with the table | cannot be calculated from the table | correct it, or give a source |
 | "highest" is not right | another group or period is higher | correct the sentence |
+| could not be checked (yellow) | the sentence does not say clearly enough whose number it is, from when, or of what. That does not mean it is wrong | write it more clearly, or check it yourself |
 | the table does not say why (yellow) | the text says "because of …", "thanks to …" or the like | keep it only if you checked it elsewhere |
 
-For **a number that is not in the table** ("opened 52 years ago"), press "It is from outside the data" and write who checked it, and how. It gets a dotted line in the article, and pressing it shows your note.
+For **a number that is not in the table** ("opened 52 years ago"), press "I have checked it" (yellow) or "It is from outside the data" (red) and write who checked it, and how. It gets a dotted line in the article, and pressing it shows your note.
 
 Move chapters with ↑ and ↓, remove them with "Take out", and add others from "Also found".
 
@@ -97,7 +98,8 @@ On a PC without a GPU it takes 20 seconds to a minute per chapter.
 
 ![The finished article](img/en/article.png)
 
-- You cannot export while a number disagrees with the table.
+- You cannot export while a number disagrees with the table (red).
+- If some numbers could not be checked (yellow), the program lists them and asks first. If you go on, the article says so when a reader presses one of them.
 - The result is one HTML file. It opens without the internet. Send it by mail, put it into a shared folder or publish it on a web site.
 - With **"Put the original rows into the file"**, readers can calculate the numbers again on their own screen. Only the columns that the article uses are included. **Before you show the article outside your company, consider whether the rows may be seen, and switch this off if not.** The cell addresses and formulas stay.
 - "List of numbers (CSV)" holds every number of the article with its calculated value and cells, for a colleague who checks it.
@@ -114,7 +116,7 @@ On a PC without a GPU it takes 20 seconds to a minute per chapter.
 |---|---|
 | "No table was found" | The file needs a row of headings and at least two rows of numbers. Sheets with only charts, and pictures of tables, cannot be read |
 | The columns of the branches are treated as different measures | Choose "parts of one thing" under "The columns of numbers are" |
-| A correct number turns red | It cannot be checked unless the sentence says whose number it is, and when. Use the name as the table writes it (the program knows "the aquarium" for "Wexcliffe Aquarium", but not "the pool" for "Swimming"), and add the period. If it stays red, use "It is from outside the data" and give the reason |
+| A correct number turns yellow or red | It cannot be checked unless the sentence says whose number it is, and when. Use the name as the table writes it (the program knows "the aquarium" for "Wexcliffe Aquarium", but not "the pool" for "Swimming"), and add the period. If the note stays, use the button below it and write how you checked the number |
 | The last month is missing | A month with only part of its days is left out, because the comparison would be unfair. It is listed under "What was tidied up" |
 | The AI does not work | Carry on without it. The text comes from the program's fixed sentences |
 

@@ -547,6 +547,7 @@
  "base.prev.step": "前一期",
  "drop.times": "“{text}”有两种读法。",
  "drop.thing": "写了所计数的对象（“{text}”），但原句中没有。",
+ "drop.broken": "模型对本章的回答中断了。",
  "why.unsure": "无法核对：从句子看不出指的是什么。",
  "why.fits": "与“{whose}”相符。",
  "story.open": "{n}个数字与表一致，无法核对的有{open}个",

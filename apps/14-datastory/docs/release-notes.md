@@ -4,7 +4,7 @@ DataStory turns an Excel or CSV table into a **web article whose charts move as 
 - User guide: `DataStory_manual_en.pdf` (Japanese: `_ja`, Chinese: `_zh`). The screen is in English, Japanese and Chinese.
 - All articles can be made without AI.
 - A finished article is one HTML file that opens without the internet.
-- The check of the numbers misses some errors and stops some correct numbers. The measured results are in the README.
+- The check of the numbers is not perfect: it stops some correct numbers, and says "could not be checked" where a sentence is not clear. The measured results are in the README.
 - It reads British tables: 14/12/2026, w/c 14 Dec, Nov-26, 2025/26, £1.2m, brackets for a minus. The samples are English; the town, the company and all figures in them are made up.
 - The program is made by one person and is not signed. If "Windows protected your PC" appears, choose "More info", then "Run anyway".
 - Generative AI was used in the development.

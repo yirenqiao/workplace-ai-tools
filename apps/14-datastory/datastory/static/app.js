@@ -102,7 +102,7 @@ async function storyPage(arg) {
         n.right && el("button", { type: "button", onclick: () => { if (!same || field.value.slice(n.a, n.b) !== n.text) { go(); return; } field.value = field.value.slice(0, n.a) + n.right + field.value.slice(n.b); go(); } }, t("story.fix", { right: n.right })),
         from(n, "story.own")))),
         ...b.unsure.map((n) => el(".issue.soft", el("span", el("b", n.text), ` ${n.why}`), from(n, "story.checked"))),
-        ...b.causes.map((c) => el(".issue.soft", t("story.cause", { text: c }))), ...view.dropped.filter((d) => d.key === key).map((d) => el(".issue.plain", el("span", t("story.dropped")), el("span", t("story.quote", { text: d.text })), el("span.small", d.why))));
+        ...b.causes.map((c) => el(".issue.soft", t("story.cause", { text: c }))), ...view.dropped.filter((d) => d.key === key).map((d) => el(".issue.plain", el("span", t("story.dropped")), d.text && el("span", t("story.quote", { text: d.text })), el("span.small", d.why))));
     };
     issues.set(key, draw); fields.set(key, field); draw(view.blocks[key]);
     return wrap;

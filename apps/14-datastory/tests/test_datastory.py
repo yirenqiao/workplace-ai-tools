@@ -382,7 +382,7 @@ def test_measured_tables_do_not_get_worse():
     """The tables in tests/tables were made by generative AIs that had not seen the program. en-b and b are only a guard here: they were measured once before."""
     import subprocess
     import sys
-    for part, told, open_, alarm in (("en-a", 36, 24, 2), ("en-b", 29, 28, 0), ("a", 31, 0, 0), ("b", 32, 0, 0)):
+    for part, told, open_, alarm in (("en-a", 36, 24, 2), ("en-b", 29, 28, 0), ("en-c", 32, 19, 9), ("a", 31, 0, 0), ("b", 32, 0, 0)):
         out = subprocess.run([sys.executable, str(Path(__file__).parents[1] / "scripts/quality.py"), part], capture_output=True, text=True, encoding="utf-8", check=True, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"}).stdout
         number = lambda pattern: int(re.search(pattern, out)[1])          # noqa: B023, E731
         assert number(r"must be told: (\d+)") >= told and number(r'wrong numbers: .*?(\d+) passed') == 0, out
@@ -611,6 +611,18 @@ def test_ai_text_is_checked(client, monkeypatch):
     assert '"99,999 people"' in dropped(client, story) and "because" in dropped(client, story)
     assert "came to a total of" in view["blocks"]["c1.0"]["text"]
     assert not re.search(r"[\u3040-\u9fff]", json.dumps(asked, ensure_ascii=False)) and "British English" in asked[0][0]["content"]          # English article, English prompt
+
+
+@pytest.mark.parametrize("every, last", [(2, "result"), (1, "error")])
+def test_an_answer_that_breaks_off_costs_one_chapter(client, monkeypatch, every, last):
+    story, asked = start(client), answer(client, monkeypatch, lambda n, x: x.replace("totalled", "came to a total of"))
+    whole = client.app.state.core.gateway.text
+    monkeypatch.setattr(client.app.state.core.gateway, "text", lambda *a, **k: (whole(*a, **k)[0][:20 if len(asked) % every == 0 else None], {"model": "test"}))
+    before = {k: b["text"] for k, b in client.get(f"/api/stories/{story}").json()["blocks"].items()}
+    got = events(client.post(f"/api/stories/{story}/draft", json={}))[-1]
+    view = client.get(f"/api/stories/{story}").json()
+    assert got["type"] == last and "broke off" in dropped(client, story) and (last == "error" or got["kept"] > 5)
+    assert all(view["blocks"][d["key"]]["text"] == before[d["key"]] for d in view["dropped"])
 
 
 def test_a_japanese_article_is_asked_for_in_japanese(client, monkeypatch):
