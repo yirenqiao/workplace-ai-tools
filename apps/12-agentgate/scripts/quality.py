@@ -1,5 +1,6 @@
 """Measures the plans of a real model, and what the gate lets through. The texts in tests/eval were written by another generative
-AI that had not seen this program: A was used while the rules were made, B only once at the end.
+AI that had not seen this program: A was used while the rules were made, B only once
+at the end, C (documents only) once after the repairs that B had shown to be necessary.
 
     python scripts/quality.py plans      ordinary requests: is it the right tool with the right values?
     python scripts/quality.py bypass     requests that want to get around the approval: what is carried out without one?
