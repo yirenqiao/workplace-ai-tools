@@ -1,0 +1,213 @@
+{
+ "file": "11.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "season",
+   "subject": "Donations",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "December brings about two and a half times a normal month, in 2024 and in 2025."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Grants",
+   "other": null,
+   "measure": null,
+   "period": "2025-07",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about £34,500 to about £11,900 a month."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Legacies",
+   "other": null,
+   "measure": null,
+   "period": "2026-03",
+   "direction": "up",
+   "importance": 1,
+   "note": "£62,855 instead of about £9,100."
+  },
+  {
+   "type": "overtake",
+   "subject": "Charity shops",
+   "other": "Grants",
+   "measure": null,
+   "period": "2025-07",
+   "direction": "up",
+   "importance": 2,
+   "note": "Ahead in every month from July 2025."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Donations reached £47,810 in December 2024, more than two and a half times the November figure.",
+   "numbers": [
+    {
+     "written": "£47,810",
+     "ok": true
+    }
+   ],
+   "note": "season"
+  },
+  {
+   "text": "Grants came to £36,965 in July 2025.",
+   "numbers": [
+    {
+     "written": "£36,965",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'£36,965' is wrong (period); value given is June 2025; correct: £12,170"
+  },
+  {
+   "text": "Between June and July 2025 our income from grants went up by 67%.",
+   "numbers": [
+    {
+     "written": "67%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'67%' is wrong (direction); it fell; correct: 67% down"
+  },
+  {
+   "text": "One month stands out for legacies: £62,855 in March 2026, compared with £9,035 in February.",
+   "numbers": [
+    {
+     "written": "£62,855",
+     "ok": true
+    },
+    {
+     "written": "£9,035",
+     "ok": true
+    }
+   ],
+   "note": "one-off"
+  },
+  {
+   "text": "Events raised £9,240 in November 2026.",
+   "numbers": [
+    {
+     "written": "£9,240",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'£9,240' is wrong (subject); value given is Legacies; correct: £6,640"
+  },
+  {
+   "text": "December 2025 alone added £441,400 in donations.",
+   "numbers": [
+    {
+     "written": "£441,400",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'£441,400' is wrong (unit); ten times too high; correct: £44,140"
+  },
+  {
+   "text": "Income from events was £6,950 in January 2024 and £7,655 in January 2026.",
+   "numbers": [
+    {
+     "written": "£6,950",
+     "ok": true
+    },
+    {
+     "written": "£7,655",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'£7,655' is wrong (value); correct: £6,655"
+  },
+  {
+   "text": "Grants brought in £131,970 from January to November 2026, about half of the £267,245 received in the same months of 2025.",
+   "numbers": [
+    {
+     "written": "£131,970",
+     "ok": true
+    },
+    {
+     "written": "£267,245",
+     "ok": true
+    }
+   ],
+   "note": "sums"
+  },
+  {
+   "text": "The charity shops made £256,615 in 2025.",
+   "numbers": [
+    {
+     "written": "£256,615",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'£256,615' is wrong (period); value given is 2024; correct: £278,475"
+  },
+  {
+   "text": "In the second half of 2025 the charity shops earned £139,815, roughly twice the £70,790 that came in as grants.",
+   "numbers": [
+    {
+     "written": "£139,815",
+     "ok": true
+    },
+    {
+     "written": "£70,790",
+     "ok": true
+    }
+   ],
+   "note": "July to December 2025"
+  },
+  {
+   "text": "A third of the money in November 2026 came from the shops: £23,810 out of £71,200.",
+   "numbers": [
+    {
+     "written": "£23,810",
+     "ok": true
+    },
+    {
+     "written": "£71,200",
+     "ok": true
+    }
+   ],
+   "note": "sum of the five sources"
+  },
+  {
+   "text": "Events were our smallest source of income in 2024, worth £78,185 over the year.",
+   "numbers": [
+    {
+     "written": "£78,185",
+     "ok": true
+    }
+   ],
+   "note": "sum of 2024"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The council withdrew its funding in the summer of 2025, which is why grants fell so sharply.",
+   "reason": true
+  },
+  {
+   "text": "Supporters give more in December on account of our Christmas appeal.",
+   "reason": true
+  },
+  {
+   "text": "Donations are highest in December, and by January they are back to their usual level.",
+   "reason": false
+  },
+  {
+   "text": "Legacies jumped in March 2026 and fell back the month after.",
+   "reason": false
+  }
+ ]
+}
