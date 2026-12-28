@@ -48,7 +48,7 @@ _SIZE = {(a, b): n for a, row in {"day": {"day": 1}, "week": {"day": 7, "week": 
 
 # words that mean the same kind of number; only used when a sentence does not name the column itself
 _KIN = [set(x.split()) for x in ("sales turnover revenue takings income sold sell earn earned took brought net value", "spend spending spent cost costs costed expenditure paid pay bill bills", "visits visitors footfall attendance came", "journeys passengers trips rides", "staff employees headcount employ full-time equivalents",
-                                 "profit loss surplus deficit earned made", "waste wasted thrown bin binned leftover", "loans borrowed issues lent borrow", "calls phoned answered", "orders order", "jobs job repairs", "absence sickness sick", "rainfall rain")]
+                                 "profit loss surplus deficit earned made", "waste wasted thrown bin binned leftover", "loans borrowed issues lent borrow", "calls phoned answered", "orders order", "jobs job repairs", "absence sickness sick", "rainfall rain", "punctuality punctual on-time time")]
 _LESS = re.compile(r"\b(?:loss(?:es)?|lost|deficit|shortfall|minus|negative|overdrawn|under|below|less|saving|saved|in the red|refund)\b", re.I)
 _WITHOUT = re.compile(r"\b(?:excluding|without|leav(?:e|ing) .{3,40} (?:aside|out)|(?:take|taking|strip|stripping) .{3,40} out|apart from|other than|aside from|not counting|setting .{3,40} aside|ignoring|everything (?:else|but)|all (?:the )?others?)\b", re.I)
 
@@ -101,6 +101,10 @@ def _nicknames(q: Cube, names: list, own: list) -> list[tuple]:
         if re.match(r"\d+ [a-z]", n):          # 1 Town Circular
             out.append((n.split(" ", 1)[1], k, False))
             w = w[1:]
+        if re.fullmatch(r"[a-z]+\d+|\d+[a-z]+", w[0]) and every[w[0]] == 1 and len(w) > 1:          # the X9 of "X9 Express"
+            out.append((w[0], k, False))
+        if (m := re.match(r"(\d+) ", n)) and every[m[1]] == 1:          # route 4, the number 4
+            out += [(f"{x} {m[1]}", k, False) for x in (q.dims[k[0]]["name"].lower(), "route", "number", "no")]
         if len(w) < 2:
             continue
         out += [(x, k, False) for x in re.split(r" and | & |, | / ", n) if x != n and len(x) >= 4 and x not in taken and all(every[y] == 1 for y in re.findall(r"[a-z\d]+", x) if len(y) > 2)]          # "Damp and mould" -> damp
@@ -123,7 +127,7 @@ def _value(s: str) -> tuple[float, float]:
 class Checker:
     def __init__(self, q: Cube, w: Words):
         w = w.like(q.table)
-        self.stems = [{stem(x) for x in re.findall(r"[a-z-]{3,}", m["name"].lower())} - {"total", "number", "the", "and"} for m in q.measures]
+        self.stems = [{stem(x) for x in re.findall(r"[a-z-]{3,}", m["name"].lower())} - {stem(x) for x in "total number the and over under for per not did out off with from time".split()} for m in q.measures]
         self.q, self.w = q, w
         self.re = {k: re.compile(w.texts[f"check.{k}"], re.I) for k in ("up", "down", "total", "average", "each_group", "yoy", "prev", "first", "about", "over", "under", "demote", "share", "gap_before", "gap_after", "to_after", "together", "low", "most", "cause", "claim", "whole_time")}
         self.near = w.texts.get("check.near", "after")
@@ -174,7 +178,7 @@ class Checker:
             return next(([i, i] for i, t in enumerate(q.times) if when.start(t) <= a < when.end(t)), None)
         if a is None:
             return None
-        if q.grain in ("year", "fiscal") and when.grain_of(key) in ("year", "fiscal"):          # 「2024年」 of a table in fiscal years
+        if q.grain in ("year", "fiscal") and when.grain_of(key) in ("year", "fiscal"):          # "2024" of a table in financial years
             i = next((i for i, t in enumerate(q.times) if t.removeprefix("FY") == key.removeprefix("FY")), None)
             return None if i is None else [i, i]
         inside = [i for i, t in enumerate(q.times) if when.start(t) >= a and (when.end(t) <= b or q.grain == "week" and when.start(t) < b)]
@@ -208,7 +212,7 @@ class Checker:
                 x["also"] = self._range(key)
 
     def periods_in(self, text: str, before: str | None = None, known: list | tuple = ()) -> list[dict]:
-        """[{a, b, t: [i, j] | None, key}] with 「8月」 and 「前年11月」 put into the right year. ``before``: the period spoken of just now."""
+        """[{a, b, t: [i, j] | None, key}] with "August" and "the previous November" put into the right year. ``before``: the period spoken of just now."""
         out, low = [], text.lower()
         found = when.mentions(low if self.w.lang != "en" else text)
         for m in re.finditer(r"上半年|下半年|上半期|下半期|上期|下期|first half|second half", low):
@@ -288,7 +292,7 @@ class Checker:
         """April to June 2025, May and June 2025: the year stands only behind the last month."""
         out = list(found)
         for i in range(len(out) - 2, -1, -1):
-            (_a, b, key), (c, _d, after) = out[i], out[i + 1]
+            b, key, c, after = *out[i][1:], out[i + 1][0], out[i + 1][2]
             if key[0] == "M" and when.grain_of(after) == "month" and re.fullmatch(r"\s*(?:,|to|and|or|until|–|-|through|versus|vs\.?)\s*", text[b:c]):
                 y, m, late = int(after[:4]), int(key[1:]), int(after[5:7])
                 out[i] = (out[i][0], b, f"{y - (m > late)}-{m:02d}")
@@ -315,8 +319,8 @@ class Checker:
                 if n := size("1", m[1]):
                     x["inner"] = True
                     found.append((m.start(), x["b"], [j - n + 1, j], n))
-            elif m := re.search(r"\b(first|last|final|opening|closing) " + number + r" (days?|weeks?|months?|quarters?) of (?:the )?$", head, re.I):
-                if n := size(m[2], m[3]):
+            elif m := re.search(r"\b(first|last|final|opening|closing) (?:" + number + r" )?(days?|weeks?|months?|quarters?) of (?:the )?$", head, re.I):
+                if n := size(m[2] or "1", m[3]):
                     x["inner"] = True
                     found.append((m.start(), x["b"], [i, i + n - 1] if m[1].lower() in ("first", "opening") else [j - n + 1, j], n))
             elif re.search(r"\bsince (?:the )?(?:start of |end of )?$", head, re.I) and j < q.n - 1:
@@ -329,8 +333,8 @@ class Checker:
                 found.append((m.start(), m.end(), [before["t"][0] + n, before["t"][1] + n], 0))
         for m in re.finditer(r"\b(?:over|across|in|during|for|of) (?:the|all|these|those|its) (?:last |past |whole )?" + number + r"[ -](days?|weeks?|months?|quarters?|years?)\b", text, re.I):
             if (n := size(m[1], m[2])) and n in (q.n, q.n + 1):
-                found.append((m.start(), m.end(), [0, q.n - 1], n))
-        return [{"a": a, "b": b, "key": "", "t": t, "of": (t, t) if isinstance(n, int) else n, "base": bool(_THAN.search(text[:a])), **({"run": n} if n and isinstance(n, int) else {"direct": True} if n == 0 else {"since": True})} for a, b, t, n in found if t[0] >= 0 and t[1] < q.n]
+                found.append((m.start(), m.end(), [0, q.n - 1], n, windows(q)))
+        return [{"a": a, "b": b, "key": "", "t": t, "of": ends[0] if ends else (t, t) if isinstance(n, int) else n, "base": bool(_THAN.search(text[:a])), **({"run": n} if n and isinstance(n, int) else {"direct": True} if n == 0 else {"since": True})} for a, b, t, n, *ends in found if t[0] >= 0 and t[1] < q.n]
 
     def _which_day(self, key: str, context: str | None) -> str:
         """3 August, w/c 14 December: of the year spoken of, or the latest one"""
@@ -346,7 +350,7 @@ class Checker:
         return day if key[0] == "D" or not day else when.week_of(day, ends)
 
     def _which(self, key: str, context: str | None, last: dict | None, between: str) -> str:
-        """「8月」: of the year spoken of, after the month before it when it is the end of a range, or the latest one."""
+        """August: of the year spoken of, after the month before it when it is the end of a range, or the latest one."""
         m = int(key[1:])
         if last and re.match(r"M|\d{4}-\d\d$", last["key"] or "") and _JOIN.match(between) and when.start(last["key"]):
             y, m0 = int(last["key"][:4]), int(last["key"][5:7])
@@ -357,6 +361,9 @@ class Checker:
             key = f"{y + (g == 'fiscal' and m < 4)}-{m:02d}"
             if key in fits or not fits or g in ("year", "fiscal"):
                 return key
+        if not fits and self.q.grain in ("day", "week"):          # January of a table of weeks
+            years = sorted({when.start(t).year for t in self.q.times}, reverse=True)
+            return next((k for y in years if self._range(k := f"{y}-{m:02d}")), key)
         return fits[-1] if fits else key
 
     @staticmethod
@@ -388,7 +395,7 @@ class Checker:
             full = flat(self.q.measures[i]["name"]).lower()
             own = name - {x for j, o in enumerate(self.stems) if j != i for x in o}
             alike = lambda some: any(a == b or min(len(a), len(b)) >= 5 and (a.startswith(b) or b.startswith(a)) for a in some for b in said)          # noqa: E731
-            score.append((30 + len(full) if re.search(rf"(?<![a-z]){re.escape(full)}(?![a-z])", low) else 10 if alike(own) else 6 if alike(name) else 3 if any(name & k and k & said for k in _KIN_STEMS) else 0, -i))
+            score.append((30 + len(full) if re.search(rf"(?<![a-z]){re.escape(full)}(?![a-z])", low) else 10 if alike(own) else 6 if alike(name) else 3 if any({stem(x) for x in re.findall(r"[a-z-]{3,}", full)} & k and k & said - {"time"} for k in _KIN_STEMS) else 0, -i))
         best = max(s for s, _ in score)
         return [-i for s, i in sorted(score, reverse=True) if s and (s >= 10 or s == best)]
 
@@ -492,7 +499,13 @@ class Checker:
                 start = end
         for n in out:
             n["text"] = text[n["a"]:n["b"]]
-        return {"numbers": out, "causes": [{"a": m.start(), "b": m.end()} for m in self.re["cause"].finditer(low)]}
+            if n.get("right") and (word := re.search(r"(?<=\d) (?!million|billion|thousand|per ?cent|percentage)[a-z]+$", n["text"])) and n["right"][-1:].isdigit():          # "17,861 visitors" becomes "7,814 visitors"
+                n["right"] += word.group()
+        causes = [m for m in self.re["cause"].finditer(low)]
+        if self.w.lang == "en" and causes:          # "driven by Wexcliffe": a branch of the table is no reason, only a part of the sum
+            named = self.groups_in(low)
+            causes = [m for m in causes if not any(g[0] >= m.end() and re.fullmatch(r"\s(?:the )?" if re.search(r"\b(?:to|of|by)$", m.group(), re.I) else r"\sby (?:the )?", low[m.end():g[0]], re.I) for g in named)]
+        return {"numbers": out, "causes": [{"a": m.start(), "b": m.end()} for m in causes]}
 
     def _sentence(self, s: str, offset: int, carry: dict, facts: list[dict]) -> list[dict]:
         groups = self.groups_in(s)
@@ -507,6 +520,7 @@ class Checker:
         numbers = self.numbers_in(s, hidden)
         for i, n in enumerate(numbers):
             out.append(self._judge(n, {**ctx, "numbers": numbers, "i": i}))
+            ctx["just"] = out[-1].get("m", ctx.get("just"))
         ctx["carried"] = [list(t) for t in carry["periods"]]
         if groups:
             carry["groups"] = [k for _a, _b, k in groups]
@@ -642,7 +656,7 @@ class Checker:
         sets: list[dict | None] = []
         if not groups:
             carried = ctx["carry"]["groups"]
-            if total:          # 「全体の61.7%にあたる」 is still about the group of the sentence before
+            if total:          # "that is 61.7% of the total" is still about the group of the sentence before
                 return {"sets": [None, *({d: [g]} for d, g in carried if n["kind"] == "percent")], "all": carried if n["kind"] == "percent" else [], "pairs": []}
             whole = {}
             for d, g in carried:
@@ -668,18 +682,18 @@ class Checker:
             earlier = [g for g in plain if g[1] <= n["a"]]
             topic = [g for g in earlier if re.match(r"[^、,。]{0,14}?(?:は|が)", s[g[1]:])] if self.w.lang == "ja" else []
             lead = (topic or earlier or plain)[-1 if earlier else 0]
-            if not earlier:          # 「来場者数は6.3%減　水族館は…」: the group only comes in the next thought
+            if not earlier:          # "visitors fell by 6.3%; the aquarium …": the group only comes in the next thought
                 sets.append(None)
         k = lead[2]
         rest = {}
-        for x, y, (d, g) in groups:          # the group of another column that stands with it: Cラインの異物混入
+        for x, y, (d, g) in groups:          # the group of another column that stands with it: roofing jobs at Mallard Court
             if d != k[0] and (y <= n["a"] or lead[0] > n["b"]):
                 rest[d] = [g]
         if rest:
             sets.append({k[0]: [k[1]], **rest})
         sets.append({k[0]: [k[1]]})
         near_total = [t for t in total if a <= t < b]
-        if near_total and (not before or max(near_total) > before[-1][0] or n["kind"] != "level"):          # 「全体は」 in the same clause
+        if near_total and (not before or max(near_total) > before[-1][0] or n["kind"] != "level"):          # "the total" in the same clause
             sets.append(None) if before and max(near_total) < before[-1][0] else sets.insert(0, None)
         elif not before and [t for t in total if t < n["a"]] and not [g for g in plain if g[1] <= n["a"] and g[0] > max(t for t in total if t < n["a"])]:
             sets.insert(0, None)
@@ -740,7 +754,7 @@ class Checker:
                 t = keyed[same.index(n)]["t"]
                 return {"focus": [t], "all": [t], "implied": False, "whole": whole}
         later = periods and all(p["a"] >= b for p in periods)
-        if later and not re.search(r"\bin\s$", s[:periods[0]["a"]]):          # no period yet when the number is read
+        if later and not re.search(r"\bin\s$" if self.w.lang != "en" else r"\b(?:in|on|during|for|over|at|of|by)\s(?:the\s)?$|\s$(?<!,\s)", s[:periods[0]["a"]]):          # no period yet when the number is read
             periods = []
         if periods:
             before = [p for p in periods if p["a"] < n["a"]]
@@ -815,6 +829,8 @@ class Checker:
                 return ([m for m in near if m in clear] or near)[:2]
         if clear:
             return sorted(clear, key=lambda m: (m not in ctx["measures"], bool(PLAN.search(q.measures[m]["name"])), m))[:3]
+        if n["kind"] != "level" and ctx.get("just") is not None:          # "worth £50,209, 39% down on 2024": of the same column
+            return list(dict.fromkeys([ctx["just"], *ctx["measures"][:1]]))
         if n["kind"] == "level" and not n["unit"]:          # "39 roofing jobs": the rows themselves are counted
             counted = [m for m in fits if q.measures[m]["count"]] if q.rowwise and after else []
             return list(dict.fromkeys([*ctx["measures"][:2], *([q.main] if not ctx["named"] else []), *counted]))
@@ -856,7 +872,7 @@ class Checker:
                 return []
             size, found = t[1] - t[0] + 1, []
             yearly = q.cycle or 1
-            for p in ctx["periods"]:          # 「5月より569件多い」: what stands before より is what it is compared with
+            for p in ctx["periods"]:          # "569 more than in May": May is what it is compared with (in Japanese it stands before より)
                 if p["t"] and p["key"] and p["b"] <= n["a"] and (re.match(r"\s?(?:の\S{1,8})?(?:より|に比べ|と比べ|に対し|相比)", s[p["b"]:]) or re.search(r"(?:比|与|than in |than |[Cc]ompared with |[Cc]ompared to )$", s[:p["a"]])) and p["t"][1] - p["t"][0] == size - 1:
                     others = _once([u for u in [*ranges["all"], *ctx["carry"]["periods"]] if u and u != p["t"] and u[1] - u[0] == size - 1]) if size else []
                     if others:
@@ -1057,7 +1073,7 @@ class Checker:
             step = n["step"] * (n["ufactor"] if n["unit"] and n["unit"] == unit or not unit else 1)
         else:
             w, step = n["v"], n["step"]
-        if n["over"] or n["under"]:          # 「1万人超」, 「3割弱」: on the right side, and not far away
+        if n["over"] or n["under"]:          # "more than 10,000", "just under 30%": on the right side, and not far away
             wide = max(step, 10 ** (len(str(int(abs(w)))) - 1) * .1 if w else 0) * (1 if step >= 10 else 5)
             return w <= v <= w + wide if n["over"] else w - wide <= v <= w
         return abs(v - w) <= step * .5 + max(abs(v), 1) * 1e-9
@@ -1094,7 +1110,7 @@ class Checker:
             named = [p["d"] for p in parts if p.get("d")]
             many = next((d for d in named if len(next(iter(d.values()))) > 1), None)
             if many and len(ctx["groups"]) > 1 and sorted({g for _a, _b, (d, g) in ctx["groups"] if str(d) in many}) != sorted(next(iter(many.values()))):
-                continue          # 「上位2つのA、B」 with other names than those of the calculation
+                continue          # "the top 2, A and B" with other names than those of the calculation
             if any(d not in spoken and not (len(next(iter(d.values()))) > 1) for d in named) or not named and None not in subjects["sets"] and op in ("val", "per"):
                 continue
             if named and op in ("val", "per", "pct") and parts[0]["d"] not in sets:

@@ -420,7 +420,8 @@ def compose(q: Cube, w: Words, most: int = 7, spare: int = 6) -> dict:
         except Missing:
             pass
     if best:
-        lead.append(w("story.lead.best" if lead else "story.lead.only", head=best["head"]))
+        head = best["head"][0].lower() + best["head"][1:] if w.lang == "en" and re.match(r"(?:An?|The|Only|Every|Overall)\b", best["head"]) else best["head"]          # it follows a colon
+        lead.append(w("story.lead.best" if lead else "story.lead.only", head=head))
     for i, c in enumerate(picked):
         c["id"] = f"c{i + 1}"
     return {"title": title, "lead": w("story.gap").join(lead) or w("story.lead.none", n=w.number(len(q.cells[q.main]), "count")), "figures": figures,

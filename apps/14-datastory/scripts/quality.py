@@ -84,7 +84,10 @@ def main() -> None:
                 print(f"{f.stem} {'reason not seen' if s['reason'] else 'no reason, but marked'}: {s['text']}")
         for c in article["chapters"]:
             for text in [c["head"], *(s["text"] for s in c["steps"])]:
-                for g in judge.check(text, c["facts"], c["subject"], c["head"])["numbers"]:
+                got = judge.check(text, c["facts"], c["subject"], c["head"])
+                if loud and got["causes"]:
+                    print(f"{f.stem} own text marked as a cause: {[text[x['a']:x['b']] for x in got['causes']]} | {text}")
+                for g in got["numbers"]:
                     n["own"] += 1
                     n["own_ok"] += g["status"] == "ok"
                     if loud and g["status"] != "ok":

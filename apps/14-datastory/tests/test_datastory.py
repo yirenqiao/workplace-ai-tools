@@ -420,7 +420,7 @@ def test_a_wrong_number_stops_the_export(client):
     key, text = f"{c}.0", "In June 2024, Harbour Market had 17,861 visitors."
     got = client.put(f"/api/stories/{story}/text", json={"key": key, "text": text}).json()
     issue = got["view"]["blocks"][key]["bad"][0]
-    assert issue["status"] == "subject" and 'belongs to "Wexcliffe Aquarium"' in issue["why"] and issue["right"] == "7,814" and got["view"]["bad"] == 1
+    assert issue["status"] == "subject" and 'belongs to "Wexcliffe Aquarium"' in issue["why"] and issue["right"] == "7,814 visitors" and got["view"]["bad"] == 1
     r = client.get(f"/api/stories/{story}/export")
     assert r.status_code == 409 and r.json()["error"]["code"] == "numbers_left"
     fixed = text[:issue["a"]] + issue["right"] + text[issue["b"]:]

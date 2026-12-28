@@ -1,7 +1,7 @@
 """Takes the pictures of the manual from a running DataStory, in every language.
 
     python -m datastory --no-browser
-    python scripts/screenshots.py [http://127.0.0.1:8778/] [ja zh en]
+    python scripts/screenshots.py [http://127.0.0.1:8778/] [en ja zh]
 """
 import json
 import os
@@ -13,11 +13,11 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8778/"
 OUT = Path(__file__).resolve().parents[1] / "docs/img"
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
+LOCALES = {"en": "en-GB", "ja": "ja-JP", "zh": "zh-CN"}
 # the preview is a frame of its own process, which does not learn of the larger scale of these pictures: hence --disable-features
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 # a true number at the wrong place: what the check has to catch
-WRONG = {"ja": "2024年6月の朝市の来場者数は17,861人だった。", "zh": "2024年6月早市的来客数为17,861人。", "en": "In June 2024, the Morning market had 17,861 visitors."}
+WRONG = {"ja": "2024年6月のHarbour MarketのVisitorsは17,861だった。", "zh": "2024年6月Harbour Market的Visitors为17,861。", "en": "In June 2024, Harbour Market had 17,861 visitors."}
 
 
 def ask(path, body=None, method="POST"):
@@ -28,7 +28,7 @@ def ask(path, body=None, method="POST"):
 with sync_playwright() as p:
     for lang in sys.argv[2:] or LOCALES:
         (OUT / lang).mkdir(parents=True, exist_ok=True)
-        sid = ask("api/samples/visitors", {"lang": lang})["id"]
+        sid = ask("api/samples/visitors")["id"]
         story = ask("api/stories", {"source": sid, "lang": lang})["id"]
         view = ask(f"api/stories/{story}?lang={lang}", method="GET")
         part = next(c["id"] for c in view["chapters"] if c["kind"] == "break")

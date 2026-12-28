@@ -113,7 +113,7 @@ class Words:
         return f"{who} {what}" if plain else self("story.of", what=what, who=who)
 
     def possessive(self, who: str) -> str:
-        return who if self.lang != "en" else who + ("’" if who.endswith("s") else "’s")
+        return who if self.lang != "en" else who + ("’" if re.search(r"[^s]s$", who) else "’s")
 
     def plural(self, name: str) -> str:
         name = self.low(name)
