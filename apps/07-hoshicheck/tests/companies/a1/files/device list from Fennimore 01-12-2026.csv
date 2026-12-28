@@ -1,0 +1,12 @@
+Device;Kind;Main user;Make;Operating system;Version;Last seen;Defender;Definitions of;Windows Firewall;Open updates
+SKB-LT-01;Laptop;Derek Allott;HP ProBook 450;Windows 11 Pro;25H2;30/11/2026 17:48;Running;30/11/2026;On (all networks);0
+SKB-LT-02;Laptop;Priya Nair;HP ProBook 450;Windows 11 Pro;25H2;01/12/2026 08:02;Running;01/12/2026;On (all networks);0
+SKB-LT-03;Laptop;Callum Reid;HP ProBook 450;Windows 11 Pro;25H2;01/12/2026 07:15;Running;01/12/2026;On (all networks);0
+SKB-LT-04;Laptop;Gaz Pickering;Lenovo ThinkPad E14;Windows 11 Pro;25H2;30/11/2026 16:20;Running;30/11/2026;On (all networks);1
+SKB-LT-05;Laptop;Tomasz Zielinski;Lenovo ThinkPad E14;Windows 11 Pro;25H2;30/11/2026 15:55;Running;30/11/2026;On (all networks);0
+SKB-LT-06;Laptop;Danny Firth (was Lee Marsden);Lenovo ThinkPad E14;Windows 11 Pro;25H2;01/12/2026 07:31;Running;01/12/2026;On (all networks);0
+SKB-LT-07;Laptop;spare, van 4;Lenovo ThinkPad E14;Windows 11 Pro;25H2;27/11/2026 12:09;Running;27/11/2026;On (all networks);1
+SKB-LT-08;Laptop;Kieran Booth;Lenovo ThinkPad E14;Windows 11 Pro;25H2;01/12/2026 08:11;Running;01/12/2026;On (all networks);0
+SKB-PC-01;Desktop;Joanne Allott;Dell OptiPlex 7010;Windows 11 Pro;25H2;01/12/2026 08:05;Running;01/12/2026;On (all networks);0
+SKB-PC-02;Desktop;Steph Dunning;Dell OptiPlex 7010;Windows 11 Pro;25H2;30/11/2026 14:30;Running;30/11/2026;On (all networks);0
+SKB-PC-YARD;Desktop;yard, everybody;HP EliteDesk 800 G2;Windows 10 Pro;22H2;01/12/2026 08:10;Running;01/12/2026;On (all networks);none offered - out of support

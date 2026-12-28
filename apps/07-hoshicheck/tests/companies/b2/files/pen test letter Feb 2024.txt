@@ -1,0 +1,29 @@
+KESTREL RIDGE SECURITY
+Unit 11, Harbour Court, Dunmarra, Co. Galway
+
+To:       Hobley Rudge Springs Ltd, for the attention of Ms G. Tranter
+Date:     23 February 2024
+Our ref:  KR-2024-017
+Subject:  Summary of the security test, 5 to 9 February 2024
+
+Dear Gwen,
+
+You asked for two pages without jargon that you can show to customers. The long report went to you separately and should stay in the house.
+
+We tried to get in from the internet for two days and then worked for three days from a desk in your Planning office, with the login of an ordinary employee.
+
+From outside: we did not get in. One old VPN page gave away more about itself than it should (medium).
+
+From inside:
+  1. HIGH    A folder called Public on the file server can be read and changed by anybody on the network. We found drawings of three customers in it.
+  2. MEDIUM  The local administrator has the same password on every PC.
+  3. MEDIUM  Two printers and the camera recorder still have the maker's password.
+  4. LOW     Screens in the press shop stay unlocked.
+
+Your overall result: satisfactory for a company of your size, with one serious weakness that is quick to put right.
+
+We recommend a new test after bigger changes and in any case once a year.
+
+With kind regards,
+Aoife Lannigan
+Kestrel Ridge Security, 020 913 0551

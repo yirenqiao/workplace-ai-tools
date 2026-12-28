@@ -1,0 +1,25 @@
+From: Fergal O'Dowd <fergal@odowd-brokers.example>
+To: Stephen Oakes
+Cc: Cormac Rudge; Gwen Tranter
+Sent: 2 December 2026 15:47
+Subject: RE: cyber cover, what you'd need
+
+Hello Stephen,
+
+To your question first: no, your business policy doesn't pay for any of that. Fire, water, break-in, machines, five days of lost production after a fire. Damage from a hacked computer or a lost customer file is excluded, page 14. The night number on the card is also only for fire, water and break-ins.
+
+A separate cyber policy would cost you €2,340 a year for €500,000. The insurer wants to see before they sign:
+
+- the code on the phone for every single user, without exceptions
+- backups of all servers, brought back once as a trial within the last twelve months
+- everybody trained, including the works
+- a sheet with who does what when it happens
+
+From what Gwen told me on the phone you're there with about half. The offer is good until 28 February.
+
+Slán,
+Fergal
+
+> On 1 December 2026 Stephen Oakes wrote:
+> Fergal, two customers have asked about cyber cover now. Are we covered
+> under the business policy if someone encrypts our server? Stephen

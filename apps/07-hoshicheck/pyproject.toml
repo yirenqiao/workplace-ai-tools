@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hoshicheck"
-version = "0.1.0"
-description = "Self-assessment for ★3 of the SCS evaluation scheme: finds the evidence in the company's own documents, ledgers and settings, and fills in the official sheet"
+version = "0.2.0"
+description = "Finds the answers to a customer's security questionnaire in the company's own documents, and shows the sentence; a person decides, and only the answer cells are filled in"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "openpyxl>=3.1", "mcp>=2.4"]
@@ -20,7 +20,7 @@ hoshicheck = "hoshicheck.__main__:main"
 packages = ["hoshicheck"]
 
 [tool.setuptools.package-data]
-hoshicheck = ["static/*", "locales/*.json", "sample_data/*", "sample_data/files/*", "official/*", "*.json", "*.csv", "pc/*"]
+hoshicheck = ["static/*", "locales/*.json", "sample_data/*", "sample_data/files/*", "sample_data/questionnaires/*", "*.json", "*.csv", "pc/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

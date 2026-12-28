@@ -1,7 +1,7 @@
-"""Takes the pictures of the manual from a running HoshiCheck, in every language.
+"""Takes the pictures of the README and the manual from a running copy, in every language that is asked for.
 
     python -m hoshicheck --no-browser      (with the sample)
-    python scripts/screenshots.py [http://127.0.0.1:8771/] [ja zh en]
+    python scripts/screenshots.py [http://127.0.0.1:8771/] [en ja zh]
 """
 import os
 import sys
@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8771/"
 OUT = Path(__file__).resolve().parents[1] / "docs/img"
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
+LOCALES = {"en": "en-GB", "ja": "ja-JP", "zh": "zh-CN"}
 
 with sync_playwright() as p:
     for lang in sys.argv[2:] or LOCALES:
@@ -31,8 +31,9 @@ with sync_playwright() as p:
             box, top = last(page).bounding_box(), page.locator(first).bounding_box()["y"] - 14 if first else 0
             page.screenshot(path=str(OUT / lang / f"{name}.png"), full_page=True, clip={"x": left, "y": top, "width": 1180 - left, "height": box["y"] + box["height"] + 14 - top})
 
-        shot("checks", "checks", "details.req", lambda g: g.locator("details.req").nth(2), 0)
-        shot("check", "check/1-2-3-1①", ".verdict", lambda g: g.locator("section.panel", has=g.locator(".decide")))
-        shot("review", "review", ".views a", lambda g: g.locator("#v-consistent"), first="#v-timely")
+        shot("questions", "questions/2", ".lineto", lambda g: g.locator("section.req").nth(1), 0)
+        shot("question", "question/2-9", ".verdict", lambda g: g.locator("section.panel", has=g.locator(".decide")))
+        shot("found", "question/2-24", ".others .proof", lambda g: g.locator(".others"))
+        shot("review", "review", ".views a", lambda g: g.locator("#v-consistent"), first="#v-exact")
         shot("plan", "plan", "details.task", lambda g: g.locator("details.task").nth(4))
         browser.close()

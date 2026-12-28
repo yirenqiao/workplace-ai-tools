@@ -1,0 +1,15 @@
+Router: DrayTek Vigor 2865, on the shelf in the small room
+Line: 01632 960714, provider Kestrel Broadband
+Firmware: 4.5.1, put on 11 Jan 2026. Look again in summer
+
+Settings (Ingrid, 11 Jan)
+- firewall on, nothing comes in from outside. No port forwarding (took out the old one for Martin's camera)
+- admin page: only from the office, own long password (1Password)
+- remote management: off
+
+WIFI
+ Quillmere         for our Macs, Synology and printer. WPA3/WPA2. Password in 1Password. Changed 1 Nov 2026 (Kit)
+ Quillmere-Guest   for visitors, private phones, yoga lady when hers is down. Can't see the other one.
+                   Password on the fridge
+
+Printer: Brother MFC, only reachable from Quillmere. Eats envelopes.

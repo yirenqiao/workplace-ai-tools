@@ -1,0 +1,1173 @@
+{
+ "Lindqvist Omsorg - security check suppliers 2027.xlsx": {
+  "country": "Sweden",
+  "questions": [
+   {
+    "at": "A Organisation!B6",
+    "answer": "A Organisation!C6",
+    "comment": "A Organisation!D6",
+    "question": "State the complete postal address from which the service will be delivered.",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Ashgrove insurance renewal.txt"
+    ],
+    "quote": "12 Weavers Row, Millbrook Sands ZZ99 2TC",
+    "note": "The address stands in the insurance letter: 12 Weavers Row, Millbrook Sands ZZ99 2TC.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B7",
+    "answer": "A Organisation!C7",
+    "comment": "A Organisation!D7",
+    "question": "How many persons are employed by you at present?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Council visit September - letter.txt",
+     "colin thursday notes.txt",
+     "training 2026 Angela.xlsx"
+    ],
+    "quote": "Nine of your 58 people have not done the course about keeping things confidential, most of them on nights.",
+    "note": "58 people, the same number in three papers.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B8",
+    "answer": "A Organisation!C8",
+    "comment": "A Organisation!D8",
+    "question": "Turnover of the last closed financial year (in your own currency)",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper gives a yearly turnover.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B9",
+    "answer": "A Organisation!C9",
+    "comment": "A Organisation!D9",
+    "question": "Which amount does your liability insurance towards third parties cover?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Ashgrove insurance renewal.txt"
+    ],
+    "quote": "Public liability              £10,000,000 any one event",
+    "note": "10 million pounds for any one event, valid until 31 March 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B11",
+    "answer": "A Organisation!C11",
+    "comment": "A Organisation!D11",
+    "question": "Is there one appointed person with the overall responsibility for information security?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "Trustees 19 November.docx",
+     "Computers and phones - wiki page.md"
+    ],
+    "quote": "At present it's Bernie for the everyday things and Colin when he's in.",
+    "note": "Two people look after it in practice; who answers for it is to be settled by the trustees in January.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B12",
+    "answer": "A Organisation!C12",
+    "comment": "A Organisation!D12",
+    "question": "Is there a contact person for questions about personal data?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "What we know about people.docx",
+     "Your information - leaflet for clients.docx"
+    ],
+    "quote": "Written by Farida Nasser, who looks after data protection at Tansy Court.",
+    "note": "Yes, Farida Nasser.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B13",
+    "answer": "A Organisation!C13",
+    "comment": "A Organisation!D13",
+    "question": "Do you judge the information security of your own suppliers before you sign a contract with them?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says how suppliers are chosen or looked at.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B15",
+    "answer": "A Organisation!C15",
+    "comment": "A Organisation!D15",
+    "question": "Is an extract from the criminal records checked before a person begins to work with clients?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Council visit September - letter.txt",
+     "New people and leavers.xlsx"
+    ],
+    "quote": "DBS checks were there for all twelve, each of them dated before the first shift.",
+    "note": "Yes; the council checked twelve files, and the joiners list shows a check for everybody new in 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B16",
+    "answer": "A Organisation!C16",
+    "comment": "A Organisation!D16",
+    "question": "Has all personnel gone through a training in secrecy and data protection, and is this documented?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "training 2026 Angela.xlsx",
+     "Council visit September - letter.txt"
+    ],
+    "quote": "nights are behind, reminded in Sept",
+    "note": "It is recorded, but only 49 of 58 people have done it.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B17",
+    "answer": "A Organisation!C17",
+    "comment": "A Organisation!D17",
+    "question": "Is the personnel trained at least every year in recognising false e-mails and SMS?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "training 2026 Angela.xlsx",
+     "office chat Sept-Dec.txt"
+    ],
+    "quote": "Bernie asked in Nov. Looking for something short, spring 2027?",
+    "note": "Nobody has had such a training yet; something short is being looked for.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B19",
+    "answer": "A Organisation!C19",
+    "comment": "A Organisation!D19",
+    "question": "Are visitors registered and accompanied at all your premises?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Keys, alarm, visitors.md"
+    ],
+    "quote": "For everybody else there isn't anything.",
+    "note": "At the office yes, at the day centre not.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B20",
+    "answer": "A Organisation!C20",
+    "comment": "A Organisation!D20",
+    "question": "Is there a current list of who has keys, and are alarm codes changed when somebody quits?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "Keys, alarm, visitors.md"
+    ],
+    "quote": "The code is the same for all of us and was last changed in January 2024.",
+    "note": "The list of keys exists, but the alarm code was not changed although people have left since.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B21",
+    "answer": "A Organisation!C21",
+    "comment": "A Organisation!D21",
+    "question": "If you run an own server hall or data centre: which fire and entrance protection does it have?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Keys, alarm, visitors.md",
+     "office chat Sept-Dec.txt"
+    ],
+    "quote": "There is no server room.",
+    "note": "Not relevant, there is no server and no server room.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B23",
+    "answer": "A Organisation!C23",
+    "comment": "A Organisation!D23",
+    "question": "Is there a continuity plan which says which clients must be helped first?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Winter and power cut plan.docx",
+     "Bernie away - handover October.md"
+    ],
+    "quote": "List 1: people who need medicine at a certain time, and people who can't get out of bed on their own.",
+    "note": "Yes, three lists in the winter plan; the handover note of October says the same.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B24",
+    "answer": "A Organisation!C24",
+    "comment": "A Organisation!D24",
+    "question": "Has the continuity plan been exercised during the last twelve months?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Winter and power cut plan.docx"
+    ],
+    "quote": "We tried it on Saturday 11 January 2025 with a pretend power cut.",
+    "note": "It was tried once, almost two years ago.",
+    "same_as": ""
+   },
+   {
+    "at": "A Organisation!B25",
+    "answer": "A Organisation!C25",
+    "comment": "A Organisation!D25",
+    "question": "Do you have an insurance which covers cyber attacks and loss of data?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Ashgrove insurance renewal.txt"
+    ],
+    "quote": "Not in it: loss of data, hacking, false invoices and anything else that happens through a computer.",
+    "note": "No, it was offered and not taken.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B8",
+    "answer": "B IT and information!E8",
+    "comment": "B IT and information!F8",
+    "question": "Must every new user account be ordered and approved by a manager before it is created?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Computers and phones - wiki page.md",
+     "New people and leavers.xlsx"
+    ],
+    "quote": "Farida says yes or no. No yes, no login.",
+    "note": "Yes, and the joiners list shows who asked, the yes and the day for all ten.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B9",
+    "answer": "B IT and information!E9",
+    "comment": "B IT and information!F9",
+    "question": "Are accounts closed at the latest on the last working day when a person quits?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "New people and leavers.xlsx",
+     "office chat Sept-Dec.txt",
+     "Computers and phones - wiki page.md"
+    ],
+    "quote": "own phone. Nobody told me!!",
+    "note": "That is the rule and mostly so, but one was closed five weeks late and one more than two months late.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B10",
+    "answer": "B IT and information!E10",
+    "comment": "B IT and information!F10",
+    "question": "Is two-step login (for example a code in the phone) used by all who can see client data?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "office chat Sept-Dec.txt",
+     "colin thursday notes.txt",
+     "RE two step and other questions Rotawell.txt"
+    ],
+    "quote": "The carers don't have it yet, Farida wants to wait until after Christmas because of the phones",
+    "note": "Only the five people who plan the visits have it, the carers not.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B11",
+    "answer": "B IT and information!E11",
+    "comment": "B IT and information!F11",
+    "question": "Does every user have a personal login, so that no group logins exist?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "Carer handbook p14-17.docx",
+     "night team whatsapp.txt",
+     "Bernie away - handover October.md"
+    ],
+    "quote": "Your Rotawell login is yours alone.",
+    "note": "The handbook says so, but the night team shares one login and the volunteers another.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B12",
+    "answer": "B IT and information!E12",
+    "comment": "B IT and information!F12",
+    "question": "Which is the shortest password that the client system accepts?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "colin thursday notes.txt",
+     "Computers and phones - wiki page.md",
+     "RE two step and other questions Rotawell.txt"
+    ],
+    "quote": "Bernie found the box, it's 12 now.",
+    "note": "12 characters, set in October 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B13",
+    "answer": "B IT and information!E13",
+    "comment": "B IT and information!F13",
+    "question": "Can the personnel in the field only see the clients on their own rounds?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE two step and other questions Rotawell.txt",
+     "What we know about people.docx"
+    ],
+    "quote": "carers see the clients on their own round, from the day before to the day after.",
+    "note": "Yes, set like this in the program.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B14",
+    "answer": "B IT and information!E14",
+    "comment": "B IT and information!F14",
+    "question": "Is a login locked automatically after a number of wrong tries?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says anything about wrong tries.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B15",
+    "answer": "B IT and information!E15",
+    "comment": "B IT and information!F15",
+    "question": "Are failed logins recorded in a log, and does someone go through this log?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions logs.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B17",
+    "answer": "B IT and information!E17",
+    "comment": "B IT and information!F17",
+    "question": "Do all computers have an operating system which the manufacturer still supports?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Trustees 19 November.docx",
+     "laptops who has what.xlsx"
+    ],
+    "quote": "The reception computer still has Windows 10 and hasn't had updates for a year.",
+    "note": "All but the reception computer, which is to be replaced in January, and one laptop where it isn't certain.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B18",
+    "answer": "B IT and information!E18",
+    "comment": "B IT and information!F18",
+    "question": "Are the disks in portable computers encrypted?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says anything about encryption.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B19",
+    "answer": "B IT and information!E19",
+    "comment": "B IT and information!F19",
+    "question": "Can a phone which is lost be emptied from a distance?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "incident book p28-32 typed.md"
+    ],
+    "quote": "We couldn't clear the phone from here, nobody knew how you do that.",
+    "note": "No, that was found out when a phone was lost in July.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B20",
+    "answer": "B IT and information!E20",
+    "comment": "B IT and information!F20",
+    "question": "Is information erased in a provable way before computers and storage media leave you?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "where the old computers went.csv"
+    ],
+    "quote": "04/09/2025,4 old Nokia phones,carers,?,?,Second Byte (charity),no",
+    "note": "For some there is a paper, for four phones and one laptop there is none.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B22",
+    "answer": "B IT and information!E22",
+    "comment": "B IT and information!F22",
+    "question": "Is traffic from the internet towards your internal network stopped if nobody has asked for it?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE Your two routers.txt",
+     "colin thursday notes.txt"
+    ],
+    "quote": "Out of the box they turn away everything from the internet that nobody on the inside has asked for.",
+    "note": "Yes at both places, and there are no exceptions left.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B23",
+    "answer": "B IT and information!E23",
+    "comment": "B IT and information!F23",
+    "question": "Have the passwords which your routers had from the factory been replaced?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "colin thursday notes.txt"
+    ],
+    "quote": "Changed both, long ones, different, in the sealed envelope in the safe.",
+    "note": "Yes, both on 8 October 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B24",
+    "answer": "B IT and information!E24",
+    "comment": "B IT and information!F24",
+    "question": "Is the wireless network for guests separated from the one for the personnel?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions a network for guests.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B26",
+    "answer": "B IT and information!E26",
+    "comment": "B IT and information!F26",
+    "question": "Are backup copies taken of client data, and have you tested during the last year to read them back?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "RE two step and other questions Rotawell.txt",
+     "colin thursday notes.txt"
+    ],
+    "quote": "we make a copy of everything every night, keep it for 35 days and it's in a different building in a different town.",
+    "note": "The provider of the care program makes copies; nothing shows that anybody tried to get something back.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B27",
+    "answer": "B IT and information!E27",
+    "comment": "B IT and information!F27",
+    "question": "For how many days are the copies of the client system saved?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE two step and other questions Rotawell.txt"
+    ],
+    "quote": "we make a copy of everything every night, keep it for 35 days and it's in a different building in a different town.",
+    "note": "35 days.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B29",
+    "answer": "B IT and information!E29",
+    "comment": "B IT and information!F29",
+    "question": "Is there a written routine for security incidents, with names and telephone numbers?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "incident book p28-32 typed.md",
+     "Council visit September - letter.txt",
+     "What we know about people.docx"
+    ],
+    "quote": "We have no sheet that says who does what at night.",
+    "note": "Not yet written; it is on the list for January and the council wants it by 31 January 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B30",
+    "answer": "B IT and information!E30",
+    "comment": "B IT and information!F30",
+    "question": "Is the supervisory authority informed within 72 hours when the law requires it?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "What we know about people.docx",
+     "incident book p28-32 typed.md",
+     "office chat Sept-Dec.txt"
+    ],
+    "quote": "I have to decide within three days whether the Information Commissioner needs to know.",
+    "note": "Yes, there is the rule, and in November the authority was rung the next morning.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B31",
+    "answer": "B IT and information!E31",
+    "comment": "B IT and information!F31",
+    "question": "Has an independent party tested your IT security during the last two years?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Council visit September - letter.txt"
+    ],
+    "quote": "We have not looked at your computers, and you told us that nobody from outside has done so since you parted from your computer company in 2025.",
+    "note": "No.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B32",
+    "answer": "B IT and information!E32",
+    "comment": "B IT and information!F32",
+    "question": "Do you have data processor agreements with all companies which process personal data for you?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions such agreements.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B33",
+    "answer": "B IT and information!E33",
+    "comment": "B IT and information!F33",
+    "question": "If you develop own software: in which way is the source code reviewed?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Surely not relevant, but no paper says so.",
+    "same_as": ""
+   },
+   {
+    "at": "B IT and information!B35",
+    "answer": "B IT and information!E35",
+    "comment": "B IT and information!F35",
+    "question": "How soon after the last day does a former employee lose the access to your systems?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "New people and leavers.xlsx",
+     "office chat Sept-Dec.txt",
+     "Computers and phones - wiki page.md"
+    ],
+    "quote": "own phone. Nobody told me!!",
+    "note": "Mostly on the same day, twice much later.",
+    "same_as": "B IT and information!B9"
+   },
+   {
+    "at": "B IT and information!B36",
+    "answer": "B IT and information!E36",
+    "comment": "B IT and information!F36",
+    "question": "To whom do we turn if we want to know how personal data is handled at your side?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "What we know about people.docx",
+     "Your information - leaflet for clients.docx"
+    ],
+    "quote": "Written by Farida Nasser, who looks after data protection at Tansy Court.",
+    "note": "To Farida Nasser.",
+    "same_as": "A Organisation!B12"
+   }
+  ]
+ },
+ "Maple Harbour vendor questionnaire VQ-7.docx": {
+  "country": "Canada",
+  "questions": [
+   {
+    "at": "T2R3C2",
+    "answer": "T2R3C3",
+    "comment": "T2R3C4",
+    "question": "Please provide your organization's legal name and mailing address.",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Ashgrove insurance renewal.txt"
+    ],
+    "quote": "Tansy Court Care at Home, 12 Weavers Row, Millbrook Sands ZZ99 2TC",
+    "note": "Tansy Court Care at Home, 12 Weavers Row, Millbrook Sands ZZ99 2TC.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R4C2",
+    "answer": "T2R4C3",
+    "comment": "T2R4C4",
+    "question": "What were your total revenues in your most recent fiscal year?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper gives the yearly income.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R5C2",
+    "answer": "T2R5C3",
+    "comment": "T2R5C4",
+    "question": "How many caregivers do you employ?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Trustees 19 November.docx"
+    ],
+    "quote": "Farida: 48 carers, two vacancies on the south round.",
+    "note": "48, with two vacancies.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R6C2",
+    "answer": "T2R6C3",
+    "comment": "T2R6C4",
+    "question": "Are you able to provide service in French?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions languages.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R3C2",
+    "answer": "T3R3C3",
+    "comment": "T3R3C4",
+    "question": "Who is accountable for privacy in your organization? Please give a name.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "What we know about people.docx"
+    ],
+    "quote": "Written by Farida Nasser, who looks after data protection at Tansy Court.",
+    "note": "Farida Nasser.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R4C2",
+    "answer": "T3R4C3",
+    "comment": "T3R4C4",
+    "question": "Do you give clients a written privacy notice, and is it current?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Your information - leaflet for clients.docx",
+     "Computers and phones - wiki page.md"
+    ],
+    "quote": "Our computers are looked after by a firm called Brightwell.",
+    "note": "There is a leaflet, but it is from May 2023 and names a firm that stopped in March 2025.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R5C2",
+    "answer": "T3R5C3",
+    "comment": "T3R5C4",
+    "question": "What kinds of personal information do you hold, and where is each kind kept?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "What we know about people.docx",
+     "Hut noticeboard.txt",
+     "Your information - leaflet for clients.docx"
+    ],
+    "quote": "Care plans, medicine, visits, key safe codes",
+    "note": "There is a good table, but the photos of clients that the day centre keeps in a Google Drive are missing from it.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R6C2",
+    "answer": "T3R6C3",
+    "comment": "T3R6C4",
+    "question": "How long are client records kept once service has ended?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "What we know about people.docx",
+     "Your information - leaflet for clients.docx"
+    ],
+    "quote": "8 years after the last visit",
+    "note": "The paper for staff says eight years, the leaflet for clients says seven.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R7C2",
+    "answer": "T3R7C3",
+    "comment": "T3R7C4",
+    "question": "Who is able to open a client's care record?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE two step and other questions Rotawell.txt",
+     "What we know about people.docx"
+    ],
+    "quote": "carers see the clients on their own round, from the day before to the day after.",
+    "note": "Carers for their own round, coordinators and the manager for everybody.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R8C2",
+    "answer": "T3R8C3",
+    "comment": "T3R8C4",
+    "question": "Will any information about our members leave the United Kingdom?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Your information - leaflet for clients.docx"
+    ],
+    "quote": "We don't send your information outside the United Kingdom and the European Union.",
+    "note": "Only the leaflet from 2023 says something, and services have been added since.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R9C2",
+    "answer": "T3R9C3",
+    "comment": "T3R9C4",
+    "question": "Can clients ask to see what is written about them, and how much time do you take to respond?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "What we know about people.docx",
+     "Your information - leaflet for clients.docx"
+    ],
+    "quote": "Tell me the same day, we have a month to answer.",
+    "note": "Yes, within a month.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R10C2",
+    "answer": "T3R10C3",
+    "comment": "T3R10C4",
+    "question": "How do you dispose of paper that has personal information on it?",
+    "about": "security",
+    "status": "partly",
+    "why": "rule_only",
+    "files": [
+     "What we know about people.docx"
+    ],
+    "quote": "Paper with names on it goes into the grey bin with the lock, never into the blue one.",
+    "note": "There is a rule, but nothing shows who empties the bin or how the paper is destroyed.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R3C2",
+    "answer": "T4R3C3",
+    "comment": "T4R3C4",
+    "question": "Are police record checks completed before a caregiver enters a member's home?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Council visit September - letter.txt",
+     "New people and leavers.xlsx"
+    ],
+    "quote": "DBS checks were there for all twelve, each of them dated before the first shift.",
+    "note": "Yes, checked by the council in September 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R4C2",
+    "answer": "T4R4C3",
+    "comment": "T4R4C4",
+    "question": "What training do caregivers get on handling confidential information, and has everyone completed it?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "training 2026 Angela.xlsx",
+     "Council visit September - letter.txt"
+    ],
+    "quote": "nights are behind, reminded in Sept",
+    "note": "An online course every two years; 49 of 58 people have done it.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R5C2",
+    "answer": "T4R5C3",
+    "comment": "T4R5C4",
+    "question": "Do you offer phishing awareness training to your staff?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "training 2026 Angela.xlsx",
+     "office chat Sept-Dec.txt"
+    ],
+    "quote": "Bernie asked in Nov. Looking for something short, spring 2027?",
+    "note": "Not so far, something is being looked for.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R6C2",
+    "answer": "T4R6C3",
+    "comment": "T4R6C4",
+    "question": "Are staff required to report a lost phone right away, including after hours?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Carer handbook p14-17.docx",
+     "incident book p28-32 typed.md"
+    ],
+    "quote": "Lost it? Ring the office, day or night. At night that's the on-call number.",
+    "note": "Yes, and it was done in July 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R3C2",
+    "answer": "T5R3C3",
+    "comment": "T5R3C4",
+    "question": "Is multi-factor authentication required for everyone who can access client records?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "office chat Sept-Dec.txt",
+     "colin thursday notes.txt",
+     "RE two step and other questions Rotawell.txt"
+    ],
+    "quote": "The carers don't have it yet, Farida wants to wait until after Christmas because of the phones",
+    "note": "Only for the five people in the office who plan the visits.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R4C2",
+    "answer": "T5R4C3",
+    "comment": "T5R4C4",
+    "question": "May staff use their own phones for work, and if so, how is our members' information protected on them?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "Computers and phones - wiki page.md",
+     "RE two step and other questions Rotawell.txt",
+     "night team whatsapp.txt"
+    ],
+    "quote": "We don't want our email on your own phone, please, only Rotawell.",
+    "note": "Allowed for the care app, which has its own lock; email isn't allowed on them, but a new night carer has it.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R5C2",
+    "answer": "T5R5C3",
+    "comment": "T5R5C4",
+    "question": "Do you have a firewall in place at each of your locations?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE Your two routers.txt",
+     "colin thursday notes.txt"
+    ],
+    "quote": "Out of the box they turn away everything from the internet that nobody on the inside has asked for.",
+    "note": "Yes, the router at each of the two places does that.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R6C2",
+    "answer": "T5R6C3",
+    "comment": "T5R6C4",
+    "question": "Is client data encrypted, both when stored and when transmitted?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says anything about encryption.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R7C2",
+    "answer": "T5R7C3",
+    "comment": "T5R7C4",
+    "question": "Is access from outside the office possible only through a virtual private network (VPN)?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions a VPN.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R8C2",
+    "answer": "T5R8C3",
+    "comment": "T5R8C4",
+    "question": "If you operate your own data centre or server room, please describe how it is secured.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Keys, alarm, visitors.md"
+    ],
+    "quote": "There is no server room.",
+    "note": "Does not apply, there is no server.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R9C2",
+    "answer": "T5R9C3",
+    "comment": "T5R9C4",
+    "question": "If you build your own software or mobile apps, please describe how they are tested.",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Probably does not apply, but no paper says so.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R10C2",
+    "answer": "T5R10C3",
+    "comment": "T5R10C4",
+    "question": "Do you store payment card numbers of clients?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Your information - leaflet for clients.docx"
+    ],
+    "quote": "We never ask for a card number, not on the phone and not at your door.",
+    "note": "No, clients pay by bank transfer, standing order or cheque.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R11C2",
+    "answer": "T5R11C3",
+    "comment": "T5R11C4",
+    "question": "Has an independent assessment of your systems, such as a penetration test, been done in the past 24 months?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Council visit September - letter.txt"
+    ],
+    "quote": "We have not looked at your computers, and you told us that nobody from outside has done so since you parted from your computer company in 2025.",
+    "note": "No.",
+    "same_as": ""
+   },
+   {
+    "at": "T6R3C2",
+    "answer": "T6R3C3",
+    "comment": "T6R3C4",
+    "question": "Do you have a written incident response plan that names whom to call?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "incident book p28-32 typed.md",
+     "Council visit September - letter.txt"
+    ],
+    "quote": "We have no sheet that says who does what at night.",
+    "note": "Not yet; it is on the list for January.",
+    "same_as": ""
+   },
+   {
+    "at": "T6R4C2",
+    "answer": "T6R4C3",
+    "comment": "T6R4C4",
+    "question": "Please describe any privacy incidents in 2026 and what you changed afterwards.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "incident book p28-32 typed.md",
+     "office chat Sept-Dec.txt"
+    ],
+    "quote": "What we changed: window envelopes, nobody writes addresses by hand any more.",
+    "note": "Five are written down with day, cause and what was done.",
+    "same_as": ""
+   },
+   {
+    "at": "T6R5C2",
+    "answer": "T6R5C3",
+    "comment": "T6R5C4",
+    "question": "How soon would you notify us of a breach that involves our members?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says when customers would be told.",
+    "same_as": ""
+   },
+   {
+    "at": "T6R6C2",
+    "answer": "T6R6C3",
+    "comment": "T6R6C4",
+    "question": "How do you keep visits going during a snowstorm or power outage, and when did you last practise this?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Winter and power cut plan.docx",
+     "Bernie away - handover October.md"
+    ],
+    "quote": "We tried it on Saturday 11 January 2025 with a pretend power cut.",
+    "note": "There is a plan, but the last trial is almost two years old and the plan still names somebody who has left.",
+    "same_as": ""
+   },
+   {
+    "at": "T6R7C2",
+    "answer": "T6R7C3",
+    "comment": "T6R7C4",
+    "question": "In the past year, have you restored your own files from a backup to confirm that it works?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "colin thursday notes.txt",
+     "office chat Sept-Dec.txt"
+    ],
+    "quote": "After three months the bin is emptied for good, and we have no copy of our own of anything since the blue box went.",
+    "note": "No, there is no backup of the office files; a folder was only fetched back from the bin.",
+    "same_as": ""
+   },
+   {
+    "at": "T6R8C2",
+    "answer": "T6R8C3",
+    "comment": "T6R8C4",
+    "question": "Does your insurance include cyber liability coverage?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Ashgrove insurance renewal.txt"
+    ],
+    "quote": "Not in it: loss of data, hacking, false invoices and anything else that happens through a computer.",
+    "note": "No.",
+    "same_as": ""
+   },
+   {
+    "at": "T7R3C2",
+    "answer": "T7R3C3",
+    "comment": "",
+    "question": "How do you vet companies that handle client information for you?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says anything about it.",
+    "same_as": ""
+   },
+   {
+    "at": "T7R4C2",
+    "answer": "T7R4C3",
+    "comment": "",
+    "question": "If a breach happened tonight, would your staff have a document telling them what to do?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "incident book p28-32 typed.md",
+     "Council visit September - letter.txt"
+    ],
+    "quote": "We have no sheet that says who does what at night.",
+    "note": "Not yet, planned for January.",
+    "same_as": "T6R3C2"
+   },
+   {
+    "at": "T7R5C2",
+    "answer": "T7R5C3",
+    "comment": "",
+    "question": "What stops outsiders on the internet from getting into your office network?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "RE Your two routers.txt",
+     "colin thursday notes.txt"
+    ],
+    "quote": "Out of the box they turn away everything from the internet that nobody on the inside has asked for.",
+    "note": "The routers at both places, with no exceptions left open.",
+    "same_as": "T5R5C2"
+   },
+   {
+    "at": "T7R6C2",
+    "answer": "T7R6C3",
+    "comment": "",
+    "question": "Is every key to your offices accounted for?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Keys, alarm, visitors.md"
+    ],
+    "quote": "left in March, key never came back, I've written twice",
+    "note": "No, one key is missing since March.",
+    "same_as": ""
+   },
+   {
+    "at": "T7R7C2",
+    "answer": "T7R7C3",
+    "comment": "",
+    "question": "Has your whole team completed privacy training?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "training 2026 Angela.xlsx",
+     "Council visit September - letter.txt"
+    ],
+    "quote": "nights are behind, reminded in Sept",
+    "note": "49 of 58.",
+    "same_as": "T4R4C2"
+   }
+  ]
+ }
+}

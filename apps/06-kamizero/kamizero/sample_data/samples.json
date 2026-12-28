@@ -1,17 +1,23 @@
 {
- "company": "みなと台精工株式会社",
+ "company": "Brackenmoor Trading Ltd",
  "today": "2026-12-21",
  "files": {
-  "ひばり運輸_11月分.pdf": "a clean PDF from a mail: nothing to look at",
-  "ひばり運輸_12月分.pdf": "the account differs from the one of last month",
-  "scan_001.jpg": "a scan with a seal over the name",
-  "scan_002.jpg": "the tax was rounded line by line and added up",
+  "Quillmere_2026-11.pdf": "a clean PDF from a mail: nothing to look at",
+  "Quillmere_2026-12.pdf": "the bank account differs from the one of last month",
+  "scan_001.jpg": "a scan with a stamp over the name of the supplier",
+  "scan_002.jpg": "the tax does not fit the rate: 35.20 was printed as 32.50",
   "IMG_0412.jpg": "a photo, taken sideways",
-  "つきみデザイン_請求書.pdf": "no registration number: only 70% of the tax can be deducted",
-  "fax_1203.png": "an order that came by fax",
-  "スキャン_納品書まとめ.pdf": "three delivery notes in one file",
+  "Pellbrook_Design_2026-19.pdf": "a designer who is not registered for VAT: no tax, and that is right",
+  "Order_BM-2026-118.pdf": "our own order to Northmere",
+  "Delivery_notes_scan.pdf": "three delivery notes in one file; the second one belongs to the order",
+  "Northmere_NP-30418.pdf": "bills 80 boxes although 64 were delivered, at a higher price than ordered, and a line that nobody ordered",
   "IMG_0420.jpg": "a photo of a till receipt",
   "scan_003.jpg": "a flake of toner is missing in the tax",
-  "scan_004.jpg": "the same invoice came once more on paper"
+  "scan_004.jpg": "the same invoice came once more on paper",
+  "copy_1203.png": "a credit note as a poor black and white copy",
+  "Lindenau_RE-2026-4471.pdf": "Germany: euros, 1.234,56, an IBAN and a German VAT number",
+  "CedarHollow_118-2093.pdf": "United States: month before day, and sales tax on the goods but not on the freight",
+  "Billabirra_BB-7702.pdf": "Australia: Australian dollars, ABN and BSB",
+  "Merrow_Spares_5512.pdf": "which day is 04/12/2026, and which dollar? Only a person can say"
  }
 }

@@ -1,0 +1,30 @@
+From: Business Support <support@fenline.example>
+To: Colin Hathersage <colin.hathersage@tansycourt.example>
+Cc: Bernie Stokoe
+Date: Mon, 30 Nov 2026 16:12
+Subject: RE: Your two routers (accounts 40771 and 40772)
+
+Dear Colin,
+
+Thanks for your patience, we've had a lot of storm calls this week.
+
+You asked four things about the boxes in Weavers Row and Canal Street. Both are the same model, supplied new in January 2025.
+
+1. Can we get into them? No. Once it's on your wall it is your box, we only look after the line. We can see whether the line is up, that's all.
+
+2. What comes in? Out of the box they turn away everything from the internet that nobody on the inside has asked for. That's how both of yours were sent out. If you emptied the list of exceptions in October as you say, there's nothing left that gets in.
+
+3. Updates. The maker looks after this model until at least December 2030. You have the automatic updating ticked on both (I can see the version from the line test). New versions normally go on overnight within the first week of coming out, the last one came out on 21 November.
+
+4. The settings page for Canal Street from outside. I'm afraid I can't tell from here whether that is on or off. It's under Advanced > Remote, it should say "off". Could you look next time you're there?
+
+Your December bill will be £3 lower because of the outage on the 9th.
+
+Kind regards,
+Shabnam
+Fenline Business Support, 01632 960414
+
+> From: Colin Hathersage
+> Sent: 24 November 2026
+> Hello, we are a small charity with two of your routers and I'm trying to
+> understand what we have. (...)

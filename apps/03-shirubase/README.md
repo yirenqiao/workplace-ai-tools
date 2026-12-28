@@ -52,6 +52,7 @@ Who wrote the material:
 
 - 8 answers in set B were wrong. In 2 cases the app said that nothing was found although the answer is there. In 3 cases the answer came from the wrong clause or was incomplete. In 3 cases it answered something although the policies do not deal with it.
 - The check of sentences finds statements that nobody wrote, for example an invented date in one answer of set B. It does not notice an answer from the wrong clause: none of the 6 wrong answers in set B was marked. The clauses always appear word for word below the answer, so please look at them.
+- A small model does not answer in exactly the same way on every machine: a second run of set B, after all apps had been put together, gave 43 of 50.
 - One question takes about 8 to 11 seconds on average. On the cloud PC used for development, where other programs were running as well, it was 9 to 28 seconds.
 
 **Contradictions between policies.** Each company has 9 documents with 12 planted contradictions: 5 in figures (amounts, days, times) and 7 only in words, for example who pays or whether something is allowed. It also has 19 pairs that look similar but do not contradict each other.

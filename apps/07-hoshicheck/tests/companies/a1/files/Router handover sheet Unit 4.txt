@@ -1,0 +1,41 @@
+FENNIMORE IT SUPPORT LTD
+Handover sheet - broadband router / firewall
+=============================================
+Customer:      Skelbeck Roofing Ltd, Unit 4 Tannery Yard
+Fitted:        Friday 14 March 2025, A. Khan
+Unit:          DrayTek Vigor 2865, bought new, serial on the lid
+Line:          FTTC, fixed address 203.0.113.86
+Inside:        192.0.2.0/25 office and yard
+               192.0.2.128/26 visitors' wifi, can't see the office
+
+LOGIN
+Name and password that came with the box have been changed. New one is
+19 characters, used here and nowhere else, kept in our password vault
+under your customer number. Derek has a copy in the safe in a sealed
+envelope.
+
+GETTING AT THE SETTINGS PAGE
+From inside: yes, from the office side only (not visitors' wifi).
+From outside: only from our own office, 198.51.100.24, because we look
+after the box from there and it saves you a call-out. Every other address
+gets no answer. Tested from my phone on 4G before I left, no answer.
+OK'd by Derek on the day.
+
+COMING IN FROM OUTSIDE
+Set to drop everything, except what is in this table:
+
+  Port    Goes to                     What for                       Asked by
+  8443    192.0.2.40 CCTV recorder    Derek looks at the yard        D. Allott
+                                      cameras from home at night     14/03/25
+  8081    192.0.2.11 old server       ? was on the BT box you had    -
+                                      before, copied across so
+                                      nothing breaks
+
+GOING OUT
+Not restricted.
+
+LEFT ON SITE
+1 x old BT box (please recycle), 1 x network lead 3 m, 1 x box of teabags
+as I finished yours.
+
+Signed for customer:  D Allott

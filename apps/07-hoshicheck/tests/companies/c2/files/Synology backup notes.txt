@@ -1,0 +1,22 @@
+SYNOLOGY - HOW THE BACKUP WORKS             Ingrid, written 2 Feb 2025, bits added later
+
+What's on it
+  Masters          video from the film clients
+  Finished jobs    subtitles + video, everything since 2016
+  Accounts old     Nuala's stuff before Xero
+  Fonts            don't ask
+
+How
+  - Two USB disks, A and B. Hyper Backup writes to the one that's plugged in, every night at 1.
+  - I swap them on the first Monday of the month and take the other one home. It lives in the
+    drawer with the Christmas lights.
+  - The backup is encrypted. Password is in 1Password > Ingrid + Samir.
+  - If a night fails I get an email.
+
+Does it work?
+  - 23 Feb 2025: got back a whole job (Lakeside, 38 GB) from disk B onto my own Mac. 4 hours. Files opened fine.
+  
+Added 5 Oct 2026: disk A is making noises. New one ordered, came on the 9th.
+Added 7 Dec 2026: swapped, B is at home now.
+
+NOT in here: Google Drive, mail, Lingorail. Lingorail do their own.

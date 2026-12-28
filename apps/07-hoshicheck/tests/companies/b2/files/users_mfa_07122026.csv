@@ -1,0 +1,41 @@
+userPrincipalName,displayName,userType,accountEnabled,assignedRoles,mfaRegistered,methodsRegistered,lastSignIn
+iseult.aherne@hobleyrudge.example,Iseult Aherne,Member,TRUE,,Yes,Authenticator,07/12/2026 07:14
+rhona.bell@hobleyrudge.example,Rhona Bell,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 07:01
+una.collins@hobleyrudge.example,Una Collins,Member,TRUE,,Yes,Authenticator,07/12/2026 08:03
+aisling.crean@hobleyrudge.example,Aisling Crean,Member,TRUE,,Yes,Authenticator,07/12/2026 08:09
+phil.daly@hobleyrudge.example,Phil Daly,Member,TRUE,,Yes,Authenticator,07/12/2026 07:59
+yusuf.demir@hobleyrudge.example,Yusuf Demir,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 07:06
+lorna.duggan@hobleyrudge.example,Lorna Duggan,Member,TRUE,,Yes,Authenticator,07/12/2026 07:03
+niall.egan@hobleyrudge.example,Niall Egan,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 08:05
+malachy.firth@hobleyrudge.example,Malachy Firth,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 08:40
+eoin.garrity@hobleyrudge.example,Eoin Garrity,Member,TRUE,,Yes,Authenticator,07/12/2026 07:23
+sandeep.gill@hobleyrudge.example,Sandeep Gill,Member,TRUE,,Yes,Authenticator,07/12/2026 08:09
+lewis.hart@hobleyrudge.example,Lewis Hart,Member,TRUE,,Yes,Authenticator,04/12/2026 14:46
+marian.hobley@hobleyrudge.example,Marian Hobley,Member,TRUE,,No,,07/12/2026 07:23
+wendy.lambe@hobleyrudge.example,Wendy Lambe,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 08:44
+tariq.mahmood@hobleyrudge.example,Tariq Mahmood,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 07:48
+kieran.moran@hobleyrudge.example,Kieran Moran,Member,TRUE,,Yes,Authenticator; Windows Hello,02/10/2026 16:31
+barry.nolan@hobleyrudge.example,Barry Nolan,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 07:10
+stephen.oakes@hobleyrudge.example,Stephen Oakes,Member,TRUE,,Yes,Authenticator,07/12/2026 08:06
+declan.power@hobleyrudge.example,Declan Power,Member,TRUE,,Yes,Authenticator,04/12/2026 11:05
+eimear.prunty@hobleyrudge.example,Eimear Prunty,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 08:08
+jo.ransome@hobleyrudge.example,Jo Ransome,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 07:42
+cormac.rudge@hobleyrudge.example,Cormac Rudge,Member,TRUE,,Yes,Authenticator,07/12/2026 08:26
+victor.samuels@hobleyrudge.example,Victor Samuels,Member,TRUE,,Yes,Authenticator,07/12/2026 07:02
+hannah.sheehan@hobleyrudge.example,Hannah Sheehan,Member,TRUE,,Yes,Authenticator,07/12/2026 07:58
+raj.thandi@hobleyrudge.example,Raj Thandi,Member,TRUE,,Yes,Authenticator,07/12/2026 07:49
+carmel.tobin@hobleyrudge.example,Carmel Tobin,Member,TRUE,,Yes,Authenticator,04/12/2026 15:56
+gwen.tranter@hobleyrudge.example,Gwen Tranter,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 07:53
+priti.vaghela@hobleyrudge.example,Priti Vaghela,Member,TRUE,,Yes,Authenticator; Windows Hello,07/12/2026 07:26
+tess.wilding@hobleyrudge.example,Tess Wilding,Member,TRUE,,Yes,Authenticator,04/12/2026 12:09
+adm-gtranter@hobleyrudge.example,ADM Gwen Tranter,Member,TRUE,Global Administrator,Yes,Security key; Authenticator,07/12/2026 09:12
+adm-crudge@hobleyrudge.example,ADM Cormac Rudge (safe),Member,TRUE,Global Administrator,Yes,Security key,03/11/2026 10:05
+goodsin@hobleyrudge.example,Goods-in desk,Member,TRUE,,No,,07/12/2026 07:02
+shopfloor@hobleyrudge.example,Shop-floor screens,Member,TRUE,,No,,07/12/2026 06:01
+training@hobleyrudge.example,Training room,Member,TRUE,,No,,19/01/2026 13:27
+tallis.support_tallis.example#EXT#@hobleyrudge.example,Tallis Support,Guest,TRUE,,Yes,Authenticator,27/11/2026 21:40
+ailbhe.poole@hobleyrudge.example,Ailbhe Poole,Member,FALSE,,Yes,Authenticator,29/01/2026 16:12
+brian.scully@hobleyrudge.example,Brian Scully,Member,FALSE,,Yes,Authenticator,27/02/2026 11:50
+deirdre.farrell@hobleyrudge.example,Deirdre Farrell,Member,FALSE,,Yes,Authenticator,22/05/2026 14:03
+hamza.iqbal@hobleyrudge.example,Hamza Iqbal,Member,FALSE,,Yes,Authenticator,31/07/2026 15:37
+ciaran.nagle@hobleyrudge.example,Ciaran Nagle,Member,FALSE,,Yes,Authenticator,16/10/2026 12:44

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kamizero"
 version = "0.1.0"
-description = "Reads invoices, orders and receipts from paper and PDF, checks them by calculation, and shows a person only the places that are uncertain"
+description = "Checks an invoice before it is paid: reads documents in English from any country, checks sums, tax numbers and bank accounts, and compares order, delivery note and invoice"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "openpyxl>=3.1", "mcp>=2.4", "onnxruntime>=1.24", "numpy>=2.1", "pillow>=11", "pypdfium2>=5.0"]
