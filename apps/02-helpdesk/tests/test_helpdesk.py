@@ -140,6 +140,14 @@ def test_sample_data_is_judged_as_labelled():
             assert bool(urgent.find(field[7])) == (field[3] in urgent.KINDS), field[7]
 
 
+@pytest.mark.parametrize("which,least", [("a", 45), ("own", 160)])
+def test_the_measured_messages_stay_right(which, least):
+    """The messages of scripts/quality.py, with the rules alone. A change of the rules must not lose what they could do."""
+    rows = [json.loads(line) for line in (Path(__file__).parent / "material" / f"messages_{which}.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert sum(r["kind"] != "none" and urgent.find(r["text"]) is not None for r in rows) >= least
+    assert [r["text"] for r in rows if r["kind"] == "none" and urgent.find(r["text"])] == []
+
+
 def test_every_card_is_complete_in_three_languages():
     for kind, card in urgent.CARDS.items():
         assert card["contact"]["name"] and card["contact"]["phone"] and all(x["name"] and x["url"].startswith("https://") for x in card["sources"]) and card["sources"], kind
