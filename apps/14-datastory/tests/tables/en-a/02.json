@@ -1,0 +1,229 @@
+{
+ "file": "02.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Cost (£)",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "The repairs bill rises by more than two fifths in two years."
+  },
+  {
+   "type": "driver",
+   "subject": "Damp and mould",
+   "other": null,
+   "measure": "Cost (£)",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "Damp and mould explains more than the whole increase."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Damp and mould",
+   "other": null,
+   "measure": "Cost (£)",
+   "period": "2024-10",
+   "direction": "up",
+   "importance": 1,
+   "note": "From October 2024 three to four times as much work as before, and it stays there."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Roofing",
+   "other": null,
+   "measure": "Cost (£)",
+   "period": "2025-01",
+   "direction": "up",
+   "importance": 1,
+   "note": "39 roofing jobs in one month instead of about five."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "Cost (£)",
+   "measure": "Days to complete",
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "Repairs are finished faster while the cost goes up."
+  },
+  {
+   "type": "season",
+   "subject": "Heating",
+   "other": null,
+   "measure": "Cost (£)",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "Heating repairs peak in the winter months every year."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Repairs cost the association £251,276 in 2025/26, up 43.4% on two years earlier.",
+   "numbers": [
+    {
+     "written": "£251,276",
+     "ok": true
+    },
+    {
+     "written": "43.4%",
+     "ok": true
+    }
+   ],
+   "note": "sum of cost by financial year"
+  },
+  {
+   "text": "In 2024/25 our contractors dealt with 790 jobs.",
+   "numbers": [
+    {
+     "written": "790",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "number of rows; value given is 2023/24; '790' is wrong (period); correct: 874"
+  },
+  {
+   "text": "Take damp and mould out of the figures and the bill would actually have gone down, from £145,023 in 2023/24 to £136,186 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£145,023",
+     "ok": true
+    },
+    {
+     "written": "£136,186",
+     "ok": true
+    }
+   ],
+   "note": "total without Damp and mould"
+  },
+  {
+   "text": "Tenants waited 8.1 days on average for a finished job in 2025/26; in 2023/24 it was 13.6.",
+   "numbers": [
+    {
+     "written": "8.1 days",
+     "ok": true
+    },
+    {
+     "written": "13.6",
+     "ok": true
+    }
+   ],
+   "note": "average of Days to complete"
+  },
+  {
+   "text": "The heating engineers were called out 215 times in 2025/26.",
+   "numbers": [
+    {
+     "written": "215",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "number of jobs; value given is Plumbing; '215' is wrong (subject); correct: 196"
+  },
+  {
+   "text": "Between 2024/25 and 2025/26 the average time taken to complete a repair lengthened by 3.7 days.",
+   "numbers": [
+    {
+     "written": "3.7 days",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "average of Days to complete; '3.7 days' is wrong (direction); correct: 3.7 days shorter"
+  },
+  {
+   "text": "January 2025 stands out with 39 roofing jobs, when five or so a month is normal.",
+   "numbers": [
+    {
+     "written": "39",
+     "ok": true
+    }
+   ],
+   "note": "number of jobs"
+  },
+  {
+   "text": "Roofing work in January 2025 came to £198,000, nearly half of everything spent on repairs that month.",
+   "numbers": [
+    {
+     "written": "£198,000",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too much; '£198,000' is wrong (unit); correct: £19,800"
+  },
+  {
+   "text": "Damp and mould swallowed 35.8% of all the money spent on repairs in 2025/26, compared with 17.2% in 2023/24.",
+   "numbers": [
+    {
+     "written": "35.8%",
+     "ok": false,
+     "error": "value"
+    },
+    {
+     "written": "17.2%",
+     "ok": true
+    }
+   ],
+   "note": "share of cost; '35.8%' is wrong (value); correct: 45.8%"
+  },
+  {
+   "text": "Heating follows the calendar: 31 jobs in December 2025, but a mere five in July of the same year.",
+   "numbers": [
+    {
+     "written": "31",
+     "ok": true
+    }
+   ],
+   "note": "number of jobs"
+  },
+  {
+   "text": "Damp and mould work cost £9,621 in October 2024, about four times as much as in September.",
+   "numbers": [
+    {
+     "written": "£9,621",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is March 2025; '£9,621' is wrong (period); correct: £12,880"
+  },
+  {
+   "text": "Of the five estates Larkmoss Rise is the most expensive to look after, at about £76,600 in 2025/26 - roughly three pounds in every ten.",
+   "numbers": [
+    {
+     "written": "£76,600",
+     "ok": true
+    }
+   ],
+   "note": "cost by estate"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The rise in damp and mould jobs is down to tenants being encouraged to report it.",
+   "reason": true
+  },
+  {
+   "text": "Storm damage pushed up the roofing figures in January 2025.",
+   "reason": true
+  },
+  {
+   "text": "The bill went up while waiting times came down.",
+   "reason": false
+  },
+  {
+   "text": "Most of the extra spending since 2023/24 falls under damp and mould.",
+   "reason": false
+  }
+ ]
+}

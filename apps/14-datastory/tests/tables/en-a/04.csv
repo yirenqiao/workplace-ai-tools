@@ -1,0 +1,145 @@
+Month,Appointment type,Booked,Did not attend
+Apr-23,Face to face,"2,012",138
+Apr-23,Telephone,988,54
+Apr-23,Online consultation,127,3
+Apr-23,Home visit,85,1
+May-23,Face to face,"1,966",153
+May-23,Telephone,971,50
+May-23,Online consultation,151,3
+May-23,Home visit,83,1
+Jun-23,Face to face,"2,074",151
+Jun-23,Telephone,986,54
+Jun-23,Online consultation,177,4
+Jun-23,Home visit,87,1
+Jul-23,Face to face,"2,060",127
+Jul-23,Telephone,957,49
+Jul-23,Online consultation,198,4
+Jul-23,Home visit,89,1
+Aug-23,Face to face,"1,936",139
+Aug-23,Telephone,894,47
+Aug-23,Online consultation,214,4
+Aug-23,Home visit,84,1
+Sep-23,Face to face,"2,071",147
+Sep-23,Telephone,"1,005",49
+Sep-23,Online consultation,254,5
+Sep-23,Home visit,87,1
+Oct-23,Face to face,"2,151",163
+Oct-23,Telephone,983,49
+Oct-23,Online consultation,298,6
+Oct-23,Home visit,85,1
+Nov-23,Face to  face,"2,163",157
+Nov-23,Telephone,959,48
+Nov-23,Online consultation,316,7
+Nov-23,Home visit,78,1
+Dec-23,Face to face,"1,920",151
+Dec-23,Telephone,848,42
+Dec-23,Online consultation,297,6
+Dec-23,Home visit,83,1
+Jan-24,Face to face,"2,191",157
+Jan-24,Telephone,981,52
+Jan-24,Online consultation,375,8
+Jan-24,Home visit,87,1
+Feb-24,Face to face,"2,029",154
+Feb-24,Telephone,900,46
+Feb-24,Online consultation,379,9
+Feb-24,Home visit,92,1
+Mar-24,Face to face,"2,102",150
+Mar-24,Telephone,927,48
+Mar-24,Online consultation,425,9
+Mar-24,Home visit,84,1
+Apr-24,Face to face,"1,937",130
+Apr-24,Telephone,860,43
+Apr-24,Online consultation,409,8
+Apr-24,Home visit,84,1
+May-24,Face to face,"2,013",150
+May-24,Telephone,851,42
+May-24,Online consultation,455,10
+May-24,Home visit,93,1
+Jun-24,Face to face,"2,065",149
+Jun-24,Telephone,870,47
+Jun-24,Online consultation,480,11
+Jun-24,Home visit,91,1
+Jul-24,Face to face,"1,977",142
+Jul-24,Telephone,836,40
+Jul-24,Online consultation,510,12
+Jul-24,Home visit,87,1
+Aug-24,Face to face,"1,986",128
+Aug-24,Telephone,761,37
+Aug-24,Online consultation,482,10
+Aug-24,Home visit,74,1
+Sep-24,Face to face,"2,055",73
+Sep-24,Telephone,843,25
+Sep-24,Online consultation,560,7
+Sep-24,Home visit,89,1
+Oct-24,Face to face,"3,067",119
+Oct-24,Telephone,834,23
+Oct-24,Online consultation,627,8
+Oct-24,Home visit,88,1
+Nov-24,Face to face,"2,112",83
+Nov-24,Telephone,876,24
+Nov-24,Online consultation,628,7
+Nov-24,Home visit,89,1
+Dec-24,Face to  face,"1,937",73
+Dec-24,Telephone,739,22
+Dec-24,Online consultation,571,7
+Dec-24,Home visit,69,0
+Jan-25,Face to face,"2,093",81
+Jan-25,Telephone,820,26
+Jan-25,Online consultation,685,8
+Jan-25,Home visit,95,1
+Feb-25,Face to face,"2,044",81
+Feb-25,Telephone,765,24
+Feb-25,Online consultation,666,8
+Feb-25,Home visit,78,1
+Mar-25,Face to face,"2,085",82
+Mar-25,Telephone,783,20
+Mar-25,Online consultation,736,9
+Mar-25,Home visit,79,1
+Apr-25,Face to face,"2,002",83
+Apr-25,Telephone,727,19
+Apr-25,Online consultation,717,9
+Apr-25,Home visit,89,1
+May-25,Face to face,"2,027",83
+May-25,Telephone,717,23
+May-25,Online consultation,748,9
+May-25,Home visit,89,1
+Jun-25,Face to face,"2,048",88
+Jun-25,Telephone,747,21
+Jun-25,Online consultation,790,9
+Jun-25,Home visit,80,1
+Jul-25,Face to face,"2,003",80
+Jul-25,Telephone,700,19
+Jul-25,Online consultation,787,9
+Jul-25,Home visit,92,1
+Aug-25,Face to face,"1,964",70
+Aug-25,Telephone,655,17
+Aug-25,Online consultation,746,9
+Aug-25,Home visit,72,1
+Sep-25,Face to  face,"2,091",82
+Sep-25,Telephone,741,23
+Sep-25,Online consultation,880,11
+Sep-25,Home visit,81,1
+Oct-25,Face to face,"2,178",92
+Oct-25,Telephone,751,20
+Oct-25,Online consultation,926,10
+Oct-25,Home visit,83,1
+Nov-25,Face to face,"2,131",84
+Nov-25,Telephone,696,19
+Nov-25,Online consultation,978,13
+Nov-25,Home visit,95,1
+Dec-25,Face to face,"1,870",66
+Dec-25,Telephone,625,18
+Dec-25,Online consultation,845,10
+Dec-25,Home visit,75,0
+Jan-26,Face to face,"2,114",80
+Jan-26,Telephone,680,19
+Jan-26,Online consultation,988,12
+Jan-26,Home visit,91,1
+Feb-26,Face to face,"2,110",83
+Feb-26,Telephone,655,17
+Feb-26,Online consultation,"1,007",11
+Feb-26,Home visit,86,1
+Mar-26,Face to face,"2,054",84
+Mar-26,Telephone,657,19
+Mar-26,Online consultation,"1,017",12
+Mar-26,Home visit,89,1

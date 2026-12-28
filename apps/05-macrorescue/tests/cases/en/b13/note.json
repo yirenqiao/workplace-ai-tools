@@ -1,0 +1,25 @@
+{
+ "entry": "NewWeek",
+ "topic": "new weekly rota from a blank sheet",
+ "lines": 22,
+ "today": "2026-12-15",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "Set up the rota for week commencing 21 December 2026?",
+   "buttons": "YesNo",
+   "answer": "Yes"
+  }
+ ],
+ "features": [
+  "Sheets.Copy",
+  "sheet name from date",
+  "WeekdayName",
+  "MsgBox YesNo",
+  "CountIf on dates",
+  "bank holidays",
+  "ColorIndex"
+ ],
+ "libreoffice": "same"
+}

@@ -1,0 +1,10 @@
+{
+  "entry": "Reorder_List",
+  "topic": "Stock reorder list in whole packs, by supplier",
+  "lines": 64,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [{"kind": "MsgBox", "text": "11 items to order"}],
+  "features": ["On Error GoTo", "GoTo inside a loop", "UsedRange", "Val", "WorksheetFunction.Ceiling", "Array to range", "Sort with two keys", "CurrentRegion", "Borders", "FormulaR1C1", "Interior.Color"],
+  "libreoffice": "same"
+}

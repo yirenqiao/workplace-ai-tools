@@ -1,0 +1,17 @@
+{
+ "entry": "DepreciationYears",
+ "topic": "fixed asset register, straight line and reducing balance",
+ "lines": 51,
+ "today": "2026-04-13",
+ "external": false,
+ "dialogs": [],
+ "features": [
+  "FormulaR1C1 mixed references",
+  "AutoFill of dates by year",
+  "AutoFill of a formula",
+  "Select Case",
+  "SUMIF to another sheet",
+  "Borders double"
+ ],
+ "libreoffice": "same"
+}

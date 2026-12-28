@@ -1,0 +1,17 @@
+{
+ "entry": "CheckTemps",
+ "topic": "kitchen fridge and freezer temperature log",
+ "lines": 23,
+ "today": "2026-12-14",
+ "external": false,
+ "dialogs": [],
+ "features": [
+  "For Each cell",
+  "ColorIndex",
+  "IsNumeric",
+  "ElseIf",
+  "A65536 End(xlUp)",
+  "Date"
+ ],
+ "libreoffice": "differs: LibreOffice compares the number kept as text (F14) as text, VBA compares a Variant with a number as numbers (Dec!J2 is 6)."
+}

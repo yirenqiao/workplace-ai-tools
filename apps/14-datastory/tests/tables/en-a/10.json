@@ -1,0 +1,247 @@
+{
+ "file": "10.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 1,
+   "note": "About 16% fewer loans than in 2013/14."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": "FY2020",
+   "direction": "down",
+   "importance": 1,
+   "note": "Loans fall by more than half in 2020/21 and recover the year after."
+  },
+  {
+   "type": "share_change",
+   "subject": "E-books and e-audio",
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "E-books and e-audio go from 1% to 22% of all loans."
+  },
+  {
+   "type": "overtake",
+   "subject": "E-books and e-audio",
+   "other": "Adult non-fiction",
+   "measure": null,
+   "period": "FY2020",
+   "direction": "up",
+   "importance": 1,
+   "note": "Electronic loans pass adult non-fiction in 2020/21 and stay ahead."
+  },
+  {
+   "type": "overtake",
+   "subject": "E-books and e-audio",
+   "other": "DVDs and music",
+   "measure": null,
+   "period": "FY2018",
+   "direction": "up",
+   "importance": 2,
+   "note": "Electronic loans pass DVDs and music in 2018/19."
+  },
+  {
+   "type": "opposite",
+   "subject": "E-books and e-audio",
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "Electronic loans grow against the falling total."
+  },
+  {
+   "type": "driver",
+   "subject": "DVDs and music",
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "DVDs and music lose the most loans, 91% of what they had."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Borrowers took out 468,439 items in 2025/26, 15.7% fewer than in 2013/14.",
+   "numbers": [
+    {
+     "written": "468,439",
+     "ok": true
+    },
+    {
+     "written": "15.7%",
+     "ok": true
+    }
+   ],
+   "note": "column Total"
+  },
+  {
+   "text": "Loans slumped in 2020/21, when just 483,233 items left the shelves or were downloaded.",
+   "numbers": [
+    {
+     "written": "483,233",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2021/22; '483,233' is wrong (period); correct: 218,064"
+  },
+  {
+   "text": "E-lending, on the other hand, jumped by 84% in 2020/21, to 70,826 loans.",
+   "numbers": [
+    {
+     "written": "84%",
+     "ok": true
+    },
+    {
+     "written": "70,826",
+     "ok": true
+    }
+   ],
+   "note": "E-books and e-audio, year on year"
+  },
+  {
+   "text": "Children's books were borrowed 157,087 times in 2025/26.",
+   "numbers": [
+    {
+     "written": "157,087",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Adult fiction; '157,087' is wrong (subject); correct: 141,295"
+  },
+  {
+   "text": "Some 70,000 DVDs and music titles went out in 2025/26, less than a tenth of the number in 2013/14.",
+   "numbers": [
+    {
+     "written": "70,000",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "ten times too many; '70,000' is wrong (unit); correct: some 7,000"
+  },
+  {
+   "text": "Adult fiction loans have grown by 24.1% since 2013/14, measured up to 2025/26.",
+   "numbers": [
+    {
+     "written": "24.1%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "206,958 to 157,087; '24.1%' is wrong (direction); correct: 24.1% down"
+  },
+  {
+   "text": "More than one loan in five - 21.8% - was an e-book or e-audio title in 2025/26.",
+   "numbers": [
+    {
+     "written": "21.8%",
+     "ok": true
+    }
+   ],
+   "note": "share of Total"
+  },
+  {
+   "text": "Adult non-fiction made up 21.2% of all loans in 2013/14 and 17% in 2025/26.",
+   "numbers": [
+    {
+     "written": "21.2%",
+     "ok": true
+    },
+    {
+     "written": "17%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of Total; '17%' is wrong (value); correct: 13%"
+  },
+  {
+   "text": "In 2018/19 digital titles moved past DVDs and music for the first time, with 30,851 loans to 27,836.",
+   "numbers": [
+    {
+     "written": "30,851",
+     "ok": true
+    },
+    {
+     "written": "27,836",
+     "ok": true
+    }
+   ],
+   "note": "by year"
+  },
+  {
+   "text": "Children's books have held up well, with 6.1% fewer loans in 2025/26 than in 2013/14, whereas adult non-fiction lost 38.5%.",
+   "numbers": [
+    {
+     "written": "6.1%",
+     "ok": true
+    },
+    {
+     "written": "38.5%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "2013/14 to 2025/26; '38.5%' is wrong (value); correct: 48.5%"
+  },
+  {
+   "text": "Novels and stories for adults remain the most popular section, with 157,087 loans in 2025/26, about a third of the total.",
+   "numbers": [
+    {
+     "written": "157,087",
+     "ok": true
+    }
+   ],
+   "note": "Adult fiction"
+  },
+  {
+   "text": "In 2013/14 the electronic library was a niche with 5,240 loans; by 2025/26 it had passed 100,000.",
+   "numbers": [
+    {
+     "written": "5,240",
+     "ok": true
+    },
+    {
+     "written": "100,000",
+     "ok": true
+    }
+   ],
+   "note": "E-books and e-audio"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "With streaming in every living room, nobody needs to borrow a film any more.",
+   "reason": true
+  },
+  {
+   "text": "The slump of 2020/21 shows in every kind of item except the electronic ones.",
+   "reason": false
+  },
+  {
+   "text": "Branches had to close their doors in 2020/21, hence the slump.",
+   "reason": true
+  },
+  {
+   "text": "Growth in digital loans has made up for only part of what the shelves have lost.",
+   "reason": false
+  }
+ ]
+}

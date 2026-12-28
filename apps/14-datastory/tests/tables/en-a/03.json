@@ -1,0 +1,247 @@
+{
+ "file": "03.xlsx",
+ "lang": "en",
+ "sheet": "Orders export",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Net value (£)",
+   "period": "2025",
+   "direction": "down",
+   "importance": 1,
+   "note": "Net sales are about an eighth lower in 2025."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Tiles",
+   "other": null,
+   "measure": "Net value (£)",
+   "period": "2025-04",
+   "direction": "down",
+   "importance": 1,
+   "note": "Tiles fall to well under half from April 2025 and stay there."
+  },
+  {
+   "type": "driver",
+   "subject": "Tiles",
+   "other": null,
+   "measure": "Net value (£)",
+   "period": "2025",
+   "direction": "down",
+   "importance": 1,
+   "note": "Tiles lose twice as much as the whole business."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Wallpaper",
+   "other": null,
+   "measure": "Net value (£)",
+   "period": "2025-09",
+   "direction": "up",
+   "importance": 1,
+   "note": "One order of £9,914 on 17 September 2025."
+  },
+  {
+   "type": "opposite",
+   "subject": "Paint",
+   "other": null,
+   "measure": "Net value (£)",
+   "period": "2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "Paint grows by 29% against the falling total."
+  },
+  {
+   "type": "overtake",
+   "subject": "Paint",
+   "other": "Tiles",
+   "measure": "Net value (£)",
+   "period": "2025-04",
+   "direction": "up",
+   "importance": 2,
+   "note": "From April 2025 paint sells more than tiles in every month."
+  },
+  {
+   "type": "share_change",
+   "subject": "Web",
+   "other": null,
+   "measure": "Net value (£)",
+   "period": "2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "Channel: the web goes from 36% to 52% of net sales."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Net sales came to £209,410 in 2025, which is £28,800 less than the year before.",
+   "numbers": [
+    {
+     "written": "£209,410",
+     "ok": true
+    },
+    {
+     "written": "£28,800",
+     "ok": true
+    }
+   ],
+   "note": "sum of net value by calendar year"
+  },
+  {
+   "text": "Orders taken over the phone grew by 38.8% in value from 2024 to 2025.",
+   "numbers": [
+    {
+     "written": "38.8%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "net value of the channel Phone; '38.8%' is wrong (direction); correct: 38.8% down"
+  },
+  {
+   "text": "Tiles are the whole story here: they brought in £119,900 in 2024 and only £62,100 in 2025.",
+   "numbers": [
+    {
+     "written": "£119,900",
+     "ok": true
+    },
+    {
+     "written": "£62,100",
+     "ok": true
+    }
+   ],
+   "note": "net value of Tiles"
+  },
+  {
+   "text": "Just so you know, adhesives made us £9,427 last year (2025).",
+   "numbers": [
+    {
+     "written": "£9,427",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Brushes and rollers; '£9,427' is wrong (subject); correct: £14,895"
+  },
+  {
+   "text": "Paint has had a good 2025, up 29% on 2024.",
+   "numbers": [
+    {
+     "written": "29%",
+     "ok": true
+    }
+   ],
+   "note": "net value of Paint"
+  },
+  {
+   "text": "One trade counter order on 17 September 2025, 612 units of wallpaper for £9,914, makes that month look far better than it was.",
+   "numbers": [
+    {
+     "written": "612",
+     "ok": true
+    },
+    {
+     "written": "£9,914",
+     "ok": true
+    }
+   ],
+   "note": "largest single order"
+  },
+  {
+   "text": "More than half of our 2025 turnover, £109.1m to be exact, came in through the website.",
+   "numbers": [
+    {
+     "written": "£109.1m",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "thousands taken for millions; '£109.1m' is wrong (unit); correct: £109,100"
+  },
+  {
+   "text": "We shifted 3,021 units of paint in 2025.",
+   "numbers": [
+    {
+     "written": "3,021",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "Units; value given is 2024; '3,021' is wrong (period); correct: 3,879"
+  },
+  {
+   "text": "Since April 2025 tiles have averaged about £3,700 a month, well under half of what they made in the first quarter of the year.",
+   "numbers": [
+    {
+     "written": "£3,700",
+     "ok": true
+    }
+   ],
+   "note": "monthly average April to December 2025"
+  },
+  {
+   "text": "In March 2025 tiles were still good for £8,751; in April the figure was £4,813.",
+   "numbers": [
+    {
+     "written": "£8,751",
+     "ok": true
+    },
+    {
+     "written": "£4,813",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "Tiles by month; '£4,813' is wrong (value); correct: £2,813"
+  },
+  {
+   "text": "The website's share of net sales climbed by 15.8 percentage points in 2025, to 52.1%.",
+   "numbers": [
+    {
+     "written": "15.8 percentage points",
+     "ok": true
+    },
+    {
+     "written": "52.1%",
+     "ok": true
+    }
+   ],
+   "note": "share of the channel Web in net value"
+  },
+  {
+   "text": "Only 98 tile orders came in during 2025, down from 281 in 2024.",
+   "numbers": [
+    {
+     "written": "98",
+     "ok": true
+    },
+    {
+     "written": "281",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "number of orders; '281' is wrong (value); correct: 181"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Customers have been buying their tiles elsewhere ever since we put the prices up in spring 2025.",
+   "reason": true
+  },
+  {
+   "text": "Web orders are up, phone orders are down.",
+   "reason": false
+  },
+  {
+   "text": "Without the big wallpaper order, September 2025 would have been an ordinary month.",
+   "reason": false
+  },
+  {
+   "text": "Thanks to the redesigned website, fewer people pick up the phone.",
+   "reason": true
+  }
+ ]
+}

@@ -35,6 +35,21 @@ def heads(path: Path) -> dict[str, dict[int, str]]:
     return out
 
 
+def beside(path: Path, sheet: str, col: int, value: str) -> str:
+    """Who or what is “C015”? The text in the column next to it, when it is the same in every row with this value"""
+    book, found = _open(path), set()
+    try:
+        if sheet not in book.sheetnames:
+            return ""
+        for row in book[sheet].iter_rows(min_col=col, max_col=col + 1, max_row=20000, values_only=True):
+            if len(row) == 2 and str(row[0]) == value:
+                found.add(row[1])
+    finally:
+        book.close()
+    one = found.pop() if len(found) == 1 else None
+    return one if isinstance(one, str) and 0 < len(one) <= 60 else ""
+
+
 def sheets(path: Path) -> list[dict]:
     """[{name, rows, cols}]"""
     book = _open(path)
@@ -44,11 +59,11 @@ def sheets(path: Path) -> list[dict]:
         book.close()
 
 
-def rows(path: Path, sheet: str, first: int = 1, count: int = ROWS) -> list[list[str]]:
+def rows(path: Path, sheet: str, first: int = 1, count: int = ROWS, region: str = "en-GB") -> list[list[str]]:
     book = _open(path)
     try:
         if sheet not in book.sheetnames:
             return []
-        return [[show(v) for v in row] for row in book[sheet].iter_rows(min_row=first, max_row=first + count - 1, max_col=40, values_only=True)]
+        return [[show(c.value, region, c.number_format) if c.value is not None else "" for c in row] for row in book[sheet].iter_rows(min_row=first, max_row=first + count - 1, max_col=40)]
     finally:
         book.close()

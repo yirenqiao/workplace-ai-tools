@@ -1,7 +1,7 @@
 """Takes the pictures of the manual from a running MacroRescue, in every language.
 
     python -m macrorescue --no-browser      (with the samples)
-    python scripts/screenshots.py [http://127.0.0.1:8769/] [ja zh en]
+    python scripts/screenshots.py [http://127.0.0.1:8769/] [en ja zh]
 """
 import json
 import os
@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8769/"
 HERE = Path(__file__).resolve().parents[1]
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
+LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-GB"}
 
 
 def texts(lang: str) -> dict:
@@ -30,7 +30,7 @@ with sync_playwright() as p:
         page.goto(BASE)
         page.locator(".nav a").first.wait_for()
         page.evaluate(f"localStorage.setItem('lang', '{lang}')")
-        number = next(m["id"] for m in page.request.get(BASE + "api/macros").json() if m["title"] == "月次売上集計")
+        number = next(m["id"] for m in page.request.get(BASE + "api/macros").json() if m["title"] == "Monthly sales summary")
 
         def visit(tab):
             page.goto(f"{BASE}?{lang}{tab}#macro/{number}:{tab}")

@@ -43,6 +43,7 @@ h1 { font-size: clamp(1.95rem, 1.1rem + 3.5vw, 3.7rem); line-height: 1.32; font-
 .keep { white-space: nowrap; }
 .n:hover { color: var(--one); text-decoration-color: var(--one); }
 .n.own { text-decoration-style: dotted; text-decoration-color: var(--ink-3); }
+.n.open { background: #fdf3dc; text-decoration-style: dotted; text-decoration-color: #8a5a00; }
 .n.bad { color: #a8261d; background: #fbe9e7; text-decoration: underline wavy #a8261d 1.5px; }
 .cause { background: linear-gradient(transparent 62%, #fbe3b8 62%); }
 .hint { margin-top: 20px; font-size: 14px; color: var(--ink-2); }

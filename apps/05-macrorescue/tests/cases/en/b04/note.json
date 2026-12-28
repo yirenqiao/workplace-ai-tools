@@ -1,0 +1,24 @@
+{
+ "entry": "CoinAnalysis",
+ "topic": "note and coin analysis for cash wages",
+ "lines": 50,
+ "today": "2005-02-10",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "Agrees. Order from bank £4,083.02"
+  }
+ ],
+ "features": [
+  "undeclared variables",
+  "GoTo loop",
+  "array",
+  "FormulaR1C1",
+  "integer division",
+  "CLng",
+  "Format Currency",
+  "Select/Selection"
+ ],
+ "libreoffice": "differs: LibreOffice's IsNumeric(Cells(r, 3)) is False when .Value is left out, in VBA the default property is taken. With .Value in a scratch copy the cells are the same."
+}

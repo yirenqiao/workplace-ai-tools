@@ -14,6 +14,11 @@ _KEEP = {"us", "bus", "gas", "vat", "its", "this", "news", "series", "status", "
 _VOWEL = re.compile(r"[aeiouy]")
 
 
+def joined(text: str) -> str:
+    """Wi-Fi -> WiFi, e-mail -> email: people write both, and they have to count as one word."""
+    return re.sub(r"\b(wi|e)-(?=[a-z])", r"\1", text, flags=re.I)
+
+
 def stem(word: str) -> str:
     """travelled, travelling, travels -> travel; policies -> policy; expenses -> expens. Light on purpose: it only has to be the same for both sides."""
     w = word

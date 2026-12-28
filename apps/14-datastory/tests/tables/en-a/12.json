@@ -1,0 +1,227 @@
+{
+ "file": "12.xlsx",
+ "lang": "en",
+ "sheet": "Shops",
+ "stories": [
+  {
+   "type": "gap",
+   "subject": "Quillbury",
+   "other": null,
+   "measure": "Sales",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "Quillbury sells more than twice as much as the second shop."
+  },
+  {
+   "type": "relation",
+   "subject": null,
+   "other": "Waste (%)",
+   "measure": "Sales",
+   "period": null,
+   "direction": "down",
+   "importance": 1,
+   "note": "The higher the sales, the lower the share of waste."
+  },
+  {
+   "type": "relation",
+   "subject": null,
+   "other": "Staff",
+   "measure": "Sales",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "Shops with higher sales have more staff."
+  },
+  {
+   "type": "concentration",
+   "subject": "Quillbury",
+   "other": null,
+   "measure": "Profit / (loss) (£)",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "A third of the profit of sixteen shops comes from one."
+  },
+  {
+   "type": "concentration",
+   "subject": "Quillbury",
+   "other": null,
+   "measure": "Sales",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "One of sixteen shops has a fifth of all sales."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Quillbury is in a league of its own: sales of £1.24m in the year to 30 September 2026, with Marrowfield next on £517,000.",
+   "numbers": [
+    {
+     "written": "£1.24m",
+     "ok": true
+    },
+    {
+     "written": "£517,000",
+     "ok": true
+    }
+   ],
+   "note": "Sales"
+  },
+  {
+   "text": "Umberdale made a loss of £5,900 on the year, the heaviest of any shop.",
+   "numbers": [
+    {
+     "written": "£5,900",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Kettlemarsh; '£5,900' is wrong (subject); correct: £11,800"
+  },
+  {
+   "text": "The sixteen shops turned over £609,000 between them.",
+   "numbers": [
+    {
+     "written": "£609,000",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "All shops; ten times too little; '£609,000' is wrong (unit); correct: £6.09m"
+  },
+  {
+   "text": "It is the small shops that bin the largest share of what they bake, above all Kettlemarsh with 11.6%.",
+   "numbers": [
+    {
+     "written": "11.6%",
+     "ok": true
+    }
+   ],
+   "note": "Waste (%)"
+  },
+  {
+   "text": "Grindlecombe sold £26,000 more than Nettlemire.",
+   "numbers": [
+    {
+     "written": "£26,000",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "Sales, £412k and £438k; '£26,000' is wrong (direction); correct: £26,000 less"
+  },
+  {
+   "text": "Hobbleswick runs a shop of 1,500 sq ft with 9.5 full-time equivalents.",
+   "numbers": [
+    {
+     "written": "1,500 sq ft",
+     "ok": false,
+     "error": "value"
+    },
+    {
+     "written": "9.5",
+     "ok": true
+    }
+   ],
+   "note": "Floor area and Staff; '1,500 sq ft' is wrong (value); correct: 1,200 sq ft"
+  },
+  {
+   "text": "One pound in five passes over the counter at Quillbury, or 20.4% of all sales to be precise.",
+   "numbers": [
+    {
+     "written": "20.4%",
+     "ok": true
+    }
+   ],
+   "note": "share of Sales"
+  },
+  {
+   "text": "The company made a profit of £277,100 on its shops, a third of it at Quillbury.",
+   "numbers": [
+    {
+     "written": "£277,100",
+     "ok": true
+    }
+   ],
+   "note": "All shops"
+  },
+  {
+   "text": "Ottermouth earned £22,100 on sales of £438,000.",
+   "numbers": [
+    {
+     "written": "£22,100",
+     "ok": true
+    },
+    {
+     "written": "£438,000",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Nettlemire; '£438,000' is wrong (subject); correct: £391,000"
+  },
+  {
+   "text": "Where more is sold, more people work: Quillbury has 29.8 full-time equivalents, Thrupplesea 5.6.",
+   "numbers": [
+    {
+     "written": "29.8",
+     "ok": true
+    },
+    {
+     "written": "5.6",
+     "ok": true
+    }
+   ],
+   "note": "Staff"
+  },
+  {
+   "text": "Dunnockby threw away 11.4% of its goods, which makes its waste rate 3.9% higher than the 7.5% at Marrowfield.",
+   "numbers": [
+    {
+     "written": "11.4%",
+     "ok": true
+    },
+    {
+     "written": "3.9%",
+     "ok": false,
+     "error": "unit"
+    },
+    {
+     "written": "7.5%",
+     "ok": true
+    }
+   ],
+   "note": "Waste (%); per cent instead of percentage points; '3.9%' is wrong (unit); correct: 52% (3.9 percentage points)"
+  },
+  {
+   "text": "Three shops ran at a loss, and the smallest of these losses was Thrupplesea's, at £3,600.",
+   "numbers": [
+    {
+     "written": "£3,600",
+     "ok": true
+    }
+   ],
+   "note": "Profit / (loss)"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Quillbury does so well because of its spot next to the station.",
+   "reason": true
+  },
+  {
+   "text": "Umberdale loses money although its sales are middling.",
+   "reason": false
+  },
+  {
+   "text": "Small shops waste more since they have to bake the full range for fewer customers.",
+   "reason": true
+  },
+  {
+   "text": "The busier a shop is, the smaller the share it throws away.",
+   "reason": false
+  }
+ ]
+}

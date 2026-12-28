@@ -1,0 +1,1 @@
+{"entry": "Mail_expiring", "topic": "scaffolding firm: Outlook reminders for training certificates that run out", "lines": 22, "today": "2027-01-04", "external": true, "dialogs": [], "features": ["CreateObject Outlook.Application", "For Each over a range", "Offset", "IsDate", "Like", "Format of a date", "With"], "libreoffice": "could not run: external, needs Outlook"}

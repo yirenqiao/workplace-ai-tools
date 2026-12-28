@@ -1,0 +1,217 @@
+{
+ "file": "07.xlsx",
+ "lang": "en",
+ "sheet": "Outturn",
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "Net spending from £111.2m to £141.2m."
+  },
+  {
+   "type": "driver",
+   "subject": "Adult social care",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "94% of the rise."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Parks and open spaces",
+   "other": null,
+   "measure": null,
+   "period": "FY2022",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about £7m to about £4m a year."
+  },
+  {
+   "type": "share_change",
+   "subject": "Adult social care",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "From 36% to 49% of net spending."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The council's net spending reached £141.2m in 2025-26, £30.1m more than in 2018-19.",
+   "numbers": [
+    {
+     "written": "£141.2m",
+     "ok": true
+    },
+    {
+     "written": "£30.1m",
+     "ok": true
+    }
+   ],
+   "note": "Total"
+  },
+  {
+   "text": "Almost half of the 2025-26 total, £68.7m, went on adult social care.",
+   "numbers": [
+    {
+     "written": "£68.7m",
+     "ok": true
+    }
+   ],
+   "note": "48.6%"
+  },
+  {
+   "text": "Parking earned the council £27.1m more than it cost in 2025-26.",
+   "numbers": [
+    {
+     "written": "£27.1m",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'£27.1m' is wrong (unit); correct: £2.7m"
+  },
+  {
+   "text": "In 2025-26 we spent £4.9m on parks and open spaces.",
+   "numbers": [
+    {
+     "written": "£4.9m",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'£4.9m' is wrong (subject); value given is Libraries and culture; correct: £3.9m"
+  },
+  {
+   "text": "The parks budget was the winner of 2022-23, with spending 43% higher than the year before.",
+   "numbers": [
+    {
+     "written": "43%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'43%' is wrong (direction); it was cut; correct: 43% lower"
+  },
+  {
+   "text": "Children's services cost £28.6m in 2024-25.",
+   "numbers": [
+    {
+     "written": "£28.6m",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'£28.6m' is wrong (period); value given is 2018-19; correct: £31.1m"
+  },
+  {
+   "text": "Waste and recycling has gone from £10.5m in 2018-19 to £13.6m in 2025-26.",
+   "numbers": [
+    {
+     "written": "£10.5m",
+     "ok": true
+    },
+    {
+     "written": "£13.6m",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'£13.6m' is wrong (value); correct: £11.6m"
+  },
+  {
+   "text": "Adult social care made up 36.3% of net spending in 2018-19 and 48.6% in 2025-26, so its share has gone up by 12.4%.",
+   "numbers": [
+    {
+     "written": "36.3%",
+     "ok": true
+    },
+    {
+     "written": "48.6%",
+     "ok": true
+    },
+    {
+     "written": "12.4%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'12.4%' is wrong (unit); correct: 12.4 percentage points"
+  },
+  {
+   "text": "Public health has barely moved: £9,813,000 in 2018-19, £10,103,000 seven years later.",
+   "numbers": [
+    {
+     "written": "£9,813,000",
+     "ok": true
+    },
+    {
+     "written": "£10,103,000",
+     "ok": true
+    }
+   ],
+   "note": "£000 in the table"
+  },
+  {
+   "text": "Of all the additional net spending between 2018-19 and 2025-26, 94% is adult social care.",
+   "numbers": [
+    {
+     "written": "94%",
+     "ok": true
+    }
+   ],
+   "note": "28,359 of 30,053"
+  },
+  {
+   "text": "Place services as a whole cost £30.8m in 2025-26, about 5% less than in 2018-19.",
+   "numbers": [
+    {
+     "written": "£30.8m",
+     "ok": true
+    },
+    {
+     "written": "5%",
+     "ok": true
+    }
+   ],
+   "note": "Subtotal place"
+  },
+  {
+   "text": "Highways came in at just under £13m in 2025-26.",
+   "numbers": [
+    {
+     "written": "£13m",
+     "ok": true
+    }
+   ],
+   "note": "12,997"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "An ageing population is driving up the bill for adult social care.",
+   "reason": true
+  },
+  {
+   "text": "Parks lost their money in 2022-23 so that the council could balance its books.",
+   "reason": true
+  },
+  {
+   "text": "The rise in net spending since 2018-19 is almost entirely a rise in adult social care.",
+   "reason": false
+  },
+  {
+   "text": "Parks spending has stayed more or less flat since it was cut in 2022-23.",
+   "reason": false
+  }
+ ]
+}
