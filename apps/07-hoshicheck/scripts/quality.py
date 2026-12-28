@@ -1,7 +1,7 @@
 """How well are the questions of a customer found and answered? Compared with what an independent reader wrote down.
 
 python scripts/quality.py tests/companies/a1 tests/companies/a2 [--day 2026-12-14] [--show]
-python scripts/quality.py ... --model qwen3.5-4b --keep read.json [--form part-of-the-name] [--minutes 280]
+python scripts/quality.py ... --model qwen3.5-4b --keep read.json [--form 1 or a part of the name] [--minutes 280]
     lets a model read again what the rules did not answer completely, and word an answer from what was found. Run it again to go on.
 
 A folder holds files/, questionnaires/ and gold.json: {"<questionnaire>": {"questions": [{"at", "answer", "comment", "question", "status": "full" | "partly" | "no" | "none", "files", "quote"}]}}
@@ -97,7 +97,8 @@ def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str
                     desk.add_paper(pid, path.name, path.read_bytes())
                 for path in sorted((folder / "questionnaires").iterdir()):
                     desk.add_form(pid, path.name, path.read_bytes())
-            for f in [f for f in desk.forms(pid) if f["kind"] == "file" and form in f["name"]]:
+            files = [f for f in desk.forms(pid) if f["kind"] == "file"]
+            for f in [files[int(form) - 1]] if form.isdigit() else [f for f in files if form in f["name"]]:
                 for x, g in zip(desk.items(f["id"]), desk.findings(f["id"])):
                     key = f"{folder.name}|{f['name']}|{x['at']}"
                     if g["status"] == "met" or key in done:

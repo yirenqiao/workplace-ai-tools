@@ -156,6 +156,8 @@ def test_questions_and_answer_cells_are_found():
     assert [(x["text"], x["answer"]) for x in got] == [('Is "MFA" used?', "R2C3"), ("How long are logs kept?", "R3C3")]
     new = forms.write("form.csv", text.encode(), {"R2C3": 'Yes; "always"'}).decode()
     assert new == text.replace('"Is ""MFA"" used?";;', '"Is ""MFA"" used?";"Yes; ""always""";') and [r[2] for r in csv.reader(io.StringIO(new), delimiter=";")] == ["Response", 'Yes; "always"', ""]
+    raw = _book([["Due diligence"], ["If a question does not apply, say why."], ["Section", "Sub", "Question", "Answer", "Notes"], ["Access", "1.1", "Is MFA used?", None, None], [None, "1.2", "Are accounts reviewed?", None, None], ["Data", "2.1", "Where is data stored?", None, None]])
+    assert [(x["no"], x["section"], x["answer"]) for x in forms.read("form.xlsx", raw)["items"]] == [("1.1", "Access", "Sheet!D4"), ("1.2", "Access", "Sheet!D5"), ("2.1", "Data", "Sheet!D6")]
     with pytest.raises(AIError) as e:
         forms.read("form.pdf", b"%PDF")
     assert e.value.code == "form_type"
