@@ -1,0 +1,6729 @@
+﻿Keywords,Date and Time,Source,Event ID,Task Category
+Audit Success,11/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4648,Logon,"A logon was attempted using explicit credentials.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Account Whose Credentials Were Used:
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Target Server:
+	Target Server Name:	localhost
+	Additional Information:	localhost
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Network Address:	-
+	Port:			-"
+Audit Success,11/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+
+Logon Information:
+	Logon Type:		5
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		Yes
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x549EC68
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Workstation Name:	FILES01
+	Source Network Address:	-
+	Source Port:		-
+
+Detailed Authentication Information:
+	Logon Process:		Advapi  
+	Authentication Package:	Negotiate
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,11/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4672,Special Logon,"Special privileges assigned to new logon.
+
+Subject:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x549EC68
+
+Privileges:		SeBackupPrivilege
+			SeRestorePrivilege
+			SeSecurityPrivilege"
+Audit Success,11/12/2026 14:10:06,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x36763F6
+
+Logon Type:			3"
+Audit Success,11/12/2026 13:55:06,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x36763F6
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		61138
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 13:32:36,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x44A36B0
+
+Logon Type:			3"
+Audit Success,11/12/2026 13:19:36,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x44A36B0
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		56815
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 13:11:06,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x36763F6
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		57415
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 12:38:36,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x44A36B0
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		63968
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 12:22:06,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x36763F6
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		61820
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 11:51:00,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E0E0F4
+
+Logon Type:			3"
+Audit Success,11/12/2026 11:39:30,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x236E58
+
+Logon Type:			3"
+Audit Success,11/12/2026 11:33:25,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x248AC7A
+
+Logon Type:			3"
+Audit Success,11/12/2026 11:30:06,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x36763F6
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		63486
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 11:29:00,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E0E0F4
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		52206
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 11:19:36,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x44A36B0
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		52074
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 11:16:30,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x236E58
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		59360
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 11:15:25,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x248AC7A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		54027
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 11:11:09,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x9DE63A
+
+Logon Type:			3"
+Audit Success,11/12/2026 10:57:09,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x9DE63A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		51501
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:44:30,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x236E58
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		58352
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:40:36,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x44A36B0
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		51740
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:32:30,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x236E58
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		58318
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:31:00,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E0E0F4
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		56338
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:27:06,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x36763F6
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		55126
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:22:58,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1037C2E
+
+Logon Type:			3"
+Audit Success,11/12/2026 10:22:09,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x9DE63A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		49228
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:19:25,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x248AC7A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		49249
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:13:36,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x44A36B0
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		62984
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:09:58,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1037C2E
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		58255
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 10:02:20,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x337FEFA
+
+Logon Type:			3"
+Audit Success,11/12/2026 09:57:30,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x236E58
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		61819
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:49:20,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x337FEFA
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		58812
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:47:25,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x248AC7A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		57799
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:44:09,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x9DE63A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		57883
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:39:25,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x248AC7A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		55715
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:38:30,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x236E58
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		58514
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:34:25,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x248AC7A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		62030
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:31:00,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E0E0F4
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		51462
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:25:58,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1037C2E
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		56608
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:16:06,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x36763F6
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		64595
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:12:00,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E0E0F4
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		60898
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:10:25,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x248AC7A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		50278
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:08:36,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x44A36B0
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		62087
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 09:05:00,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E0E0F4
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		49441
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 08:56:58,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1037C2E
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		61147
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 08:56:30,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x236E58
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		62699
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 08:46:20,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x337FEFA
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		57861
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 08:38:09,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x9DE63A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		49282
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,11/12/2026 08:37:36,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x44A36B0
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.101
+	Source Port:		52285
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,11/12/2026 08:36:25,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x248AC7A
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.104
+	Source Port:		60540
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,11/12/2026 08:28:00,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E0E0F4
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.102
+	Source Port:		61311
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,11/12/2026 08:23:20,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x337FEFA
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.103
+	Source Port:		57621
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,11/12/2026 08:23:00,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.103
+	Source Port:		58109
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,11/12/2026 08:22:06,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x36763F6
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.108
+	Source Port:		55013
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,11/12/2026 08:18:58,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1037C2E
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.106
+	Source Port:		49856
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,11/12/2026 08:18:38,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.106
+	Source Port:		54778
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,11/12/2026 08:08:30,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x236E58
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.105
+	Source Port:		64324
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,11/12/2026 08:07:09,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x9DE63A
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.107
+	Source Port:		58357
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,11/12/2026 08:06:49,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.107
+	Source Port:		54179
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4648,Logon,"A logon was attempted using explicit credentials.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Account Whose Credentials Were Used:
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Target Server:
+	Target Server Name:	localhost
+	Additional Information:	localhost
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Network Address:	-
+	Port:			-"
+Audit Success,10/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+
+Logon Information:
+	Logon Type:		5
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		Yes
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x181BFEC
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Workstation Name:	FILES01
+	Source Network Address:	-
+	Source Port:		-
+
+Detailed Authentication Information:
+	Logon Process:		Advapi  
+	Authentication Package:	Negotiate
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4672,Special Logon,"Special privileges assigned to new logon.
+
+Subject:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x181BFEC
+
+Privileges:		SeBackupPrivilege
+			SeRestorePrivilege
+			SeSecurityPrivilege"
+Audit Success,10/12/2026 13:51:39,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2DDDF54
+
+Logon Type:			3"
+Audit Success,10/12/2026 13:24:39,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2DDDF54
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		50232
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 12:51:48,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x58897FA
+
+Logon Type:			3"
+Audit Success,10/12/2026 12:37:48,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x58897FA
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		54018
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 12:18:39,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2DDDF54
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		49216
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 12:06:43,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E04E15
+
+Logon Type:			3"
+Audit Success,10/12/2026 11:58:29,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1B6F617
+
+Logon Type:			3"
+Audit Success,10/12/2026 11:54:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E04E15
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		62653
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 11:46:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1B6F617
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		57504
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 11:38:48,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x58897FA
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		54501
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 11:31:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E04E15
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		58788
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 11:18:39,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2DDDF54
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		62354
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 11:06:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E04E15
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		59540
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 11:05:39,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2DDDF54
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		52818
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 11:00:55,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1A15821
+
+Logon Type:			3"
+Audit Success,10/12/2026 11:00:01,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4452361
+
+Logon Type:			3"
+Audit Success,10/12/2026 10:57:49,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x504CC5E
+
+Logon Type:			3"
+Audit Success,10/12/2026 10:47:55,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1A15821
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		61964
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 10:44:49,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x504CC5E
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		63493
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 10:43:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1B6F617
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		61408
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 10:35:01,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4452361
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		51500
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 10:26:53,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x219B796
+
+Logon Type:			3"
+Audit Success,10/12/2026 10:23:48,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x58897FA
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		62006
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 10:21:39,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2DDDF54
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		53558
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 10:09:01,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4452361
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		59397
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 10:02:48,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x58897FA
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		56943
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 09:57:55,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1A15821
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		62829
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 09:56:53,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x219B796
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		64657
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 09:56:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E04E15
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		62488
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 09:55:49,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x504CC5E
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		49456
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 09:46:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1B6F617
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		53225
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 09:42:39,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2DDDF54
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		55004
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 09:26:55,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1A15821
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		54014
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 09:12:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E04E15
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		56215
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 08:58:01,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4452361
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		55233
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 08:53:49,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x504CC5E
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		62794
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 08:50:53,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x219B796
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		57326
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 08:49:55,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1A15821
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		64288
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 08:45:48,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x58897FA
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		58928
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 08:42:39,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2DDDF54
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.106
+	Source Port:		57625
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 08:36:48,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x58897FA
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		62356
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 08:36:01,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4452361
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.105
+	Source Port:		62622
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 08:31:53,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x219B796
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.102
+	Source Port:		49772
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 08:27:43,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2E04E15
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.101
+	Source Port:		54105
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 08:26:29,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1B6F617
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.107
+	Source Port:		62645
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,10/12/2026 08:26:09,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.107
+	Source Port:		62845
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 08:19:55,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1A15821
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.103
+	Source Port:		49164
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 08:18:49,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x504CC5E
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		50387
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,10/12/2026 08:08:48,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x58897FA
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.108
+	Source Port:		52311
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,10/12/2026 08:02:49,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x504CC5E
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.104
+	Source Port:		62329
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4648,Logon,"A logon was attempted using explicit credentials.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Account Whose Credentials Were Used:
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Target Server:
+	Target Server Name:	localhost
+	Additional Information:	localhost
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Network Address:	-
+	Port:			-"
+Audit Success,09/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+
+Logon Information:
+	Logon Type:		5
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		Yes
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x278FB40
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Workstation Name:	FILES01
+	Source Network Address:	-
+	Source Port:		-
+
+Detailed Authentication Information:
+	Logon Process:		Advapi  
+	Authentication Package:	Negotiate
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4672,Special Logon,"Special privileges assigned to new logon.
+
+Subject:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x278FB40
+
+Privileges:		SeBackupPrivilege
+			SeRestorePrivilege
+			SeSecurityPrivilege"
+Audit Success,09/12/2026 13:53:05,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E41351
+
+Logon Type:			3"
+Audit Success,09/12/2026 13:24:05,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E41351
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		57104
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 12:40:32,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x34D9659
+
+Logon Type:			3"
+Audit Success,09/12/2026 12:24:32,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x34D9659
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		58135
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 12:10:32,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x34D9659
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		63654
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 12:08:05,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E41351
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		60093
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 11:47:43,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xF1D1A8
+
+Logon Type:			3"
+Audit Success,09/12/2026 11:43:05,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E41351
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		62158
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 11:42:58,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x517FAB3
+
+Logon Type:			3"
+Audit Success,09/12/2026 11:34:04,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1686B2D
+
+Logon Type:			3"
+Audit Success,09/12/2026 11:30:24,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x587BA87
+
+Logon Type:			3"
+Audit Success,09/12/2026 11:26:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xF1D1A8
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		61621
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 11:22:58,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x517FAB3
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		62586
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 11:22:04,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1686B2D
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		49282
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 11:01:32,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x34D9659
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		60575
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 11:00:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x587BA87
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		59546
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 10:59:05,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E41351
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		54925
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 10:58:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xF1D1A8
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		63796
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 10:54:58,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x517FAB3
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		59134
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 10:49:46,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xD8E5C5
+
+Logon Type:			3"
+Audit Success,09/12/2026 10:49:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xF1D1A8
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		60107
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 10:36:04,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1686B2D
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		58177
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 10:29:46,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xD8E5C5
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		58758
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 10:19:04,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1686B2D
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		62469
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:59:32,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x34D9659
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		55967
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:52:58,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x517FAB3
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		56003
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:47:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xF1D1A8
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		64094
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:44:05,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E41351
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		61302
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:41:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x587BA87
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		63974
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:39:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xF1D1A8
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		56412
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:35:04,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1686B2D
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		63463
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:35:02,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x56DC44
+
+Logon Type:			3"
+Audit Success,09/12/2026 09:34:46,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xD8E5C5
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		51334
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:23:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xF1D1A8
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		52831
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:21:58,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x517FAB3
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		56176
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:18:02,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x56DC44
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		50525
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:14:32,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x34D9659
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		49459
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:08:02,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x56DC44
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		54232
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 09:00:46,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xD8E5C5
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		58350
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 08:59:58,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x517FAB3
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		49864
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 08:52:46,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xD8E5C5
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		57689
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 08:50:02,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x56DC44
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.104
+	Source Port:		49527
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 08:46:24,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x587BA87
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.101
+	Source Port:		61897
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 08:45:05,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E41351
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.107
+	Source Port:		55445
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 08:44:04,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1686B2D
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.102
+	Source Port:		53232
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,09/12/2026 08:43:44,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.102
+	Source Port:		62010
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 08:19:32,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x34D9659
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.106
+	Source Port:		54512
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 08:17:46,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xD8E5C5
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.103
+	Source Port:		62783
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 08:10:43,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0xF1D1A8
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.105
+	Source Port:		53010
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 08:03:58,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x517FAB3
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.108
+	Source Port:		53665
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,09/12/2026 08:03:38,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.108
+	Source Port:		52938
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,09/12/2026 04:01:24,Microsoft-Windows-Eventlog,1102,Log clear,"The audit log was cleared.
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Domain Name:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2"
+Audit Success,09/12/2026 02:41:53,Microsoft-Windows-Security-Auditing,4732,Security Group Management,"A member was added to a security-enabled local group.
+
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Member:
+	Security ID:		FILES01\support2
+	Account Name:		-
+
+Group:
+	Security ID:		BUILTIN\Administrators
+	Group Name:		Administrators
+	Group Domain:		Builtin
+
+Additional Information:
+	Privileges:		-"
+Audit Success,09/12/2026 02:41:12,Microsoft-Windows-Security-Auditing,4720,User Account Management,"A user account was created.
+
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+New Account:
+	Security ID:		FILES01\support2
+	Account Name:		support2
+	Account Domain:		FILES01
+
+Attributes:
+	SAM Account Name:	support2
+	Display Name:		<value not set>
+	User Principal Name:	-
+	Home Directory:		<value not set>
+	Password Last Set:	<never>
+	Account Expires:		<never>
+	Primary Group ID:	513
+	Allowed To Delegate To:	-
+
+Additional Information:
+	Privileges		-"
+Audit Success,09/12/2026 02:32:12,Microsoft-Windows-Security-Auditing,4688,Process Creation,"A new process has been created.
+
+Creator Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Target Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Process Information:
+	New Process ID:		0x12ea
+	New Process Name:	C:\Windows\System32\cmd.exe
+	Token Elevation Type:	%%1936
+	Mandatory Label:		Mandatory Label\High Mandatory Level
+	Creator Process ID:	0x1a3c
+	Creator Process Name:	C:\Windows\explorer.exe
+	Process Command Line:	tar  -a -c -f C:\Users\Public\d.zip D:\Shared\Sales D:\Shared\Purchasing D:\Shared\HR"
+Audit Success,09/12/2026 02:26:12,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Network Information:	
+	Object Type:		File
+	Source Address:		10.212.134.41
+	Source Port:		61592
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Contracts 2026.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 02:25:33,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Network Information:	
+	Object Type:		File
+	Source Address:		10.212.134.41
+	Source Port:		59516
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 02:24:35,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Network Information:	
+	Object Type:		File
+	Source Address:		10.212.134.41
+	Source Port:		63024
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Purchasing\Supplier prices\Cleaning.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 02:23:49,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Network Information:	
+	Object Type:		File
+	Source Address:		10.212.134.41
+	Source Port:		51265
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Purchasing\Supplier prices\Catering.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 02:23:05,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Network Information:	
+	Object Type:		File
+	Source Address:		10.212.134.41
+	Source Port:		53966
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Purchasing\Supplier prices\Paper.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 02:21:56,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Network Information:	
+	Object Type:		File
+	Source Address:		10.212.134.41
+	Source Port:		58591
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Staff records 2026.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 02:21:17,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Network Information:	
+	Object Type:		File
+	Source Address:		10.212.134.41
+	Source Port:		61807
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 02:20:42,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Network Information:	
+	Object Type:		File
+	Source Address:		10.212.134.41
+	Source Port:		62716
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Customer list 2026.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,09/12/2026 02:20:15,Microsoft-Windows-Security-Auditing,4688,Process Creation,"A new process has been created.
+
+Creator Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Target Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Process Information:
+	New Process ID:		0x2887
+	New Process Name:	C:\Windows\System32\cmd.exe
+	Token Elevation Type:	%%1936
+	Mandatory Label:		Mandatory Label\High Mandatory Level
+	Creator Process ID:	0x1a3c
+	Creator Process Name:	C:\Windows\explorer.exe
+	Process Command Line:	net  group ""Domain Admins"" /domain"
+Audit Success,09/12/2026 02:18:15,Microsoft-Windows-Security-Auditing,4688,Process Creation,"A new process has been created.
+
+Creator Subject:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+
+Target Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Process Information:
+	New Process ID:		0x7c24
+	New Process Name:	C:\Windows\System32\cmd.exe
+	Token Elevation Type:	%%1936
+	Mandatory Label:		Mandatory Label\High Mandatory Level
+	Creator Process ID:	0x1a3c
+	Creator Process Name:	C:\Windows\explorer.exe
+	Process Command Line:	net  user /domain"
+Audit Success,09/12/2026 02:17:15,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		10
+	Restricted Admin Mode:	No
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\training
+	Account Name:		training
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5B1C9D2
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	10.212.134.41
+	Source Port:		55549
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,09/12/2026 02:14:58,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		admin
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	10.212.134.41
+	Source Port:		62293
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,09/12/2026 02:14:41,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		administrator
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	10.212.134.41
+	Source Port:		55212
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,09/12/2026 02:14:24,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		administrator
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	10.212.134.41
+	Source Port:		50018
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4648,Logon,"A logon was attempted using explicit credentials.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Account Whose Credentials Were Used:
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Target Server:
+	Target Server Name:	localhost
+	Additional Information:	localhost
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Network Address:	-
+	Port:			-"
+Audit Success,08/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+
+Logon Information:
+	Logon Type:		5
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		Yes
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x387FD61
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Workstation Name:	FILES01
+	Source Network Address:	-
+	Source Port:		-
+
+Detailed Authentication Information:
+	Logon Process:		Advapi  
+	Authentication Package:	Negotiate
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4672,Special Logon,"Special privileges assigned to new logon.
+
+Subject:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x387FD61
+
+Privileges:		SeBackupPrivilege
+			SeRestorePrivilege
+			SeSecurityPrivilege"
+Audit Success,08/12/2026 13:44:29,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x38E230
+
+Logon Type:			3"
+Audit Success,08/12/2026 13:34:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x38E230
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		54151
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 13:06:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x38E230
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		64763
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 12:59:51,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4C1539A
+
+Logon Type:			3"
+Audit Success,08/12/2026 12:49:51,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4C1539A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		58609
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 12:36:51,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4C1539A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		63846
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 12:25:42,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x49A213
+
+Logon Type:			3"
+Audit Success,08/12/2026 12:10:42,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x49A213
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		59310
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 11:49:42,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x49A213
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		59231
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 11:49:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x38E230
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		56725
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 11:27:51,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4C1539A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		63459
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 11:26:24,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1E55A88
+
+Logon Type:			3"
+Audit Success,08/12/2026 11:08:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1E55A88
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		64508
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 10:55:42,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x49A213
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		55235
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 10:52:50,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2F6C3C5
+
+Logon Type:			3"
+Audit Success,08/12/2026 10:49:10,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4E9B27
+
+Logon Type:			3"
+Audit Success,08/12/2026 10:48:51,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4C1539A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		56676
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 10:44:43,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5A1938
+
+Logon Type:			3"
+Audit Success,08/12/2026 10:37:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x38E230
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		64201
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 10:30:41,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2D3D8CD
+
+Logon Type:			3"
+Audit Success,08/12/2026 10:29:51,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4C1539A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		55374
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 10:29:10,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4E9B27
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		58542
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 10:28:50,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2F6C3C5
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		64469
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 10:23:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5A1938
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		64653
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 10:15:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2D3D8CD
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		59218
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:53:50,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2F6C3C5
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		54191
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:53:42,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x49A213
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		50661
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:51:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1E55A88
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		55908
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:30:10,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4E9B27
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		51544
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:29:43,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5A1938
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		60861
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:25:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2D3D8CD
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		61705
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:20:51,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4C1539A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		61352
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:17:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x38E230
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		61092
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:15:42,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x49A213
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		59972
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:15:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1E55A88
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		60716
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 09:11:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2D3D8CD
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		49782
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 08:44:51,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4C1539A
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.104
+	Source Port:		58449
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,08/12/2026 08:44:31,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.104
+	Source Port:		60139
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 08:41:42,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x49A213
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.107
+	Source Port:		63193
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 08:39:50,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2F6C3C5
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.105
+	Source Port:		54829
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 08:35:24,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x1E55A88
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.101
+	Source Port:		51881
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 08:23:29,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x38E230
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		49687
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,08/12/2026 08:20:41,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2D3D8CD
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.108
+	Source Port:		57934
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,08/12/2026 08:20:21,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.108
+	Source Port:		57217
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 08:18:43,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x5A1938
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.103
+	Source Port:		60263
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,08/12/2026 08:18:23,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.103
+	Source Port:		62040
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 08:15:29,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x38E230
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.102
+	Source Port:		50978
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,08/12/2026 08:15:09,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.102
+	Source Port:		55570
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,08/12/2026 08:13:10,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x4E9B27
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.106
+	Source Port:		56858
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,08/12/2026 08:12:50,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.106
+	Source Port:		60087
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4648,Logon,"A logon was attempted using explicit credentials.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Account Whose Credentials Were Used:
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Target Server:
+	Target Server Name:	localhost
+	Additional Information:	localhost
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Network Address:	-
+	Port:			-"
+Audit Success,07/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		SYSTEM
+	Account Name:		FILES01$
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3E7
+
+Logon Information:
+	Logon Type:		5
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		Yes
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2F404AB
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x2f4
+	Process Name:		C:\Windows\System32\services.exe
+
+Network Information:
+	Workstation Name:	FILES01
+	Source Network Address:	-
+	Source Port:		-
+
+Detailed Authentication Information:
+	Logon Process:		Advapi  
+	Authentication Package:	Negotiate
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 22:00:02,Microsoft-Windows-Security-Auditing,4672,Special Logon,"Special privileges assigned to new logon.
+
+Subject:
+	Security ID:		BRACKENMOOR\svc_backup
+	Account Name:		svc_backup
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x2F404AB
+
+Privileges:		SeBackupPrivilege
+			SeRestorePrivilege
+			SeSecurityPrivilege"
+Audit Success,07/12/2026 14:38:13,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x141DDD1
+
+Logon Type:			3"
+Audit Success,07/12/2026 14:10:13,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x141DDD1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		59988
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 13:22:41,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x77696A
+
+Logon Type:			3"
+Audit Success,07/12/2026 13:06:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x77696A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		50180
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 12:55:13,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x141DDD1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		63178
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 12:21:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x77696A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		61389
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 12:15:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x77696A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		51120
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 11:57:13,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x141DDD1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		51419
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 11:22:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x77696A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		52723
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 11:07:13,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x141DDD1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		58624
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 11:04:24,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3A95B1
+
+Logon Type:			3"
+Audit Success,07/12/2026 10:50:13,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x141DDD1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		53370
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 10:48:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x77696A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		54213
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 10:38:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3A95B1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		49332
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 10:37:40,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3C3917D
+
+Logon Type:			3"
+Audit Success,07/12/2026 10:27:47,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x7133E4
+
+Logon Type:			3"
+Audit Success,07/12/2026 10:26:46,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x14A94BF
+
+Logon Type:			3"
+Audit Success,07/12/2026 10:13:40,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3C3917D
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		58171
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 10:11:46,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x14A94BF
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		61675
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 10:10:47,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x7133E4
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		49295
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 10:06:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3A95B1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		51329
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 10:03:01,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x371CBFE
+
+Logon Type:			3"
+Audit Success,07/12/2026 09:58:20,Microsoft-Windows-Security-Auditing,4634,Logoff,"An account was logged off.
+
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3BA3D76
+
+Logon Type:			3"
+Audit Success,07/12/2026 09:54:46,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x14A94BF
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		52904
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:49:13,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x141DDD1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.103
+	Source Port:		51233
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Delivery sheet Dunmere.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:49:01,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x371CBFE
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		60908
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:45:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3A95B1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		61922
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:41:46,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x14A94BF
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		56077
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:37:20,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3BA3D76
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		54309
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:36:46,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x14A94BF
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.106
+	Source Port:		53602
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:36:41,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x77696A
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.102
+	Source Port:		59756
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Sales\Quotes 2026-11.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:06:24,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3A95B1
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.105
+	Source Port:		49671
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 09:00:47,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x7133E4
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.108
+	Source Port:		54995
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	General\Phone list.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 08:58:40,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3C3917D
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		60797
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 08:58:01,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x371CBFE
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		59129
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 08:51:20,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3BA3D76
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.101
+	Source Port:		60661
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	HR\Holiday rota December.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 08:47:40,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3C3917D
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.104
+	Source Port:		49284
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 08:45:01,Microsoft-Windows-Security-Auditing,5145,Detailed File Share,"A network share object was checked to see whether client can be granted desired access.
+	
+Subject:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x371CBFE
+
+Network Information:	
+	Object Type:		File
+	Source Address:		192.168.10.107
+	Source Port:		60923
+	
+Share Information:
+	Share Name:		\\*\Shared
+	Share Path:		\??\D:\Shared
+	Relative Target Name:	Operations\Stock count 2026-12.xlsx
+
+Access Request Information:
+	Access Mask:		0x1
+	Accesses:		ReadData (or ListDirectory)"
+Audit Success,07/12/2026 08:43:41,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\o.price
+	Account Name:		o.price
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x77696A
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.102
+	Source Port:		62201
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 08:41:40,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\p.nair
+	Account Name:		p.nair
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3C3917D
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.104
+	Source Port:		49335
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 08:32:24,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\k.whitfield
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3A95B1
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.105
+	Source Port:		57981
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,07/12/2026 08:32:04,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		k.whitfield
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.105
+	Source Port:		55412
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 08:31:13,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\t.baker
+	Account Name:		t.baker
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x141DDD1
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.103
+	Source Port:		63194
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 08:29:46,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\h.frost
+	Account Name:		h.frost
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x14A94BF
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.106
+	Source Port:		55292
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 08:20:01,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\g.lister
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x371CBFE
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.107
+	Source Port:		55729
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,07/12/2026 08:19:41,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		g.lister
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.107
+	Source Port:		51022
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 08:16:47,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\c.barnes
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x7133E4
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.108
+	Source Port:		55803
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Failure,07/12/2026 08:16:27,Microsoft-Windows-Security-Auditing,4625,Logon,"An account failed to log on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Type:			3
+
+Account For Which Logon Failed:
+	Security ID:		NULL SID
+	Account Name:		c.barnes
+	Account Domain:		BRACKENMOOR
+
+Failure Information:
+	Failure Reason:		Unknown user name or bad password.
+	Status:			0xC000006D
+	Sub Status:		0xC000006A
+
+Process Information:
+	Caller Process ID:	0x0
+	Caller Process Name:	-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.108
+	Source Port:		64368
+
+Detailed Authentication Information:
+	Logon Process:		NTLM
+	Authentication Package:	NTLM
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"
+Audit Success,07/12/2026 08:12:20,Microsoft-Windows-Security-Auditing,4624,Logon,"An account was successfully logged on.
+
+Subject:
+	Security ID:		NULL SID
+	Account Name:		-
+	Account Domain:		-
+	Logon ID:		0x0
+
+Logon Information:
+	Logon Type:		3
+	Restricted Admin Mode:	-
+	Virtual Account:		No
+	Elevated Token:		No
+
+Impersonation Level:		Impersonation
+
+New Logon:
+	Security ID:		BRACKENMOOR\a.khan
+	Account Name:		a.khan
+	Account Domain:		BRACKENMOOR
+	Logon ID:		0x3BA3D76
+	Linked Logon ID:		0x0
+	Network Account Name:	-
+	Network Account Domain:	-
+	Logon GUID:		{00000000-0000-0000-0000-000000000000}
+
+Process Information:
+	Process ID:		0x0
+	Process Name:		-
+
+Network Information:
+	Workstation Name:	-
+	Source Network Address:	192.168.10.101
+	Source Port:		54357
+
+Detailed Authentication Information:
+	Logon Process:		Kerberos
+	Authentication Package:	Kerberos
+	Transited Services:	-
+	Package Name (NTLM only):	-
+	Key Length:		0"

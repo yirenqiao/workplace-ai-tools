@@ -1,4 +1,4 @@
-//! 通用工具：校验和、变长整数、随机数、编码。
+//! Common tools: checksums, varints, random numbers, encodings.
 
 pub mod codec;
 pub mod crc32c;
@@ -6,12 +6,12 @@ pub mod rng;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// 当前系统墙上时钟（Unix 毫秒）。
+/// The wall clock of the system (Unix ms).
 pub fn system_now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
-/// 解析形如 `64mb`、`4kb`、`1gb`、`1024` 的大小。
+/// Reads sizes such as `64mb`, `4kb`, `1gb`, `1024`.
 pub fn parse_size(s: &str) -> Option<u64> {
     let t = s.trim().to_ascii_lowercase();
     if t.is_empty() {
@@ -41,7 +41,7 @@ pub fn parse_size(s: &str) -> Option<u64> {
     num.parse::<u64>().ok()?.checked_mul(mul)
 }
 
-/// 把字节数格式化成人类可读的形式。
+/// Writes a number of bytes so that people can read it.
 pub fn human_bytes(n: u64) -> String {
     const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
     let mut v = n as f64;
@@ -57,7 +57,7 @@ pub fn human_bytes(n: u64) -> String {
     }
 }
 
-/// 把任意字节显示成可打印文本：不可打印字节写成 `\xNN`。
+/// Shows any bytes as printable text; a byte that cannot be printed becomes `\xNN`.
 pub fn escape_bytes(b: &[u8]) -> String {
     let mut s = String::with_capacity(b.len());
     let mut rest = b;
@@ -94,7 +94,7 @@ fn push_escaped(out: &mut String, txt: &str) {
     }
 }
 
-/// 常数时间比较（长度不同也不提前返回）。
+/// Compares in constant time (does not return early for another length either).
 pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     let mut diff = (a.len() ^ b.len()) as u8 | ((a.len() ^ b.len()) >> 8) as u8 | ((a.len() ^ b.len()) >> 16) as u8;
     let n = a.len().max(b.len());
@@ -103,16 +103,16 @@ pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
         let y = if i < b.len() { b[i] } else { 0xff };
         diff |= x ^ y;
     }
-    // black_box 防止编译器把循环优化成提前返回
+    // black_box keeps the compiler from turning the loop into an early return
     std::hint::black_box(diff) == 0 && a.len() == b.len()
 }
 
-/// 把 Unix 毫秒格式化成 UTC 的 `YYYY-MM-DD HH:MM:SS`。
+/// Unix ms as `YYYY-MM-DD HH:MM:SS` in UTC.
 pub fn format_utc(ms: u64) -> String {
     let secs = ms / 1000;
     let days = (secs / 86400) as i64;
     let rem = secs % 86400;
-    // 民用历算法（Howard Hinnant）
+    // the civil calendar algorithm (Howard Hinnant)
     let z = days + 719468;
     let era = z.div_euclid(146097);
     let doe = z.rem_euclid(146097);
@@ -149,7 +149,7 @@ mod tests {
     fn escape() {
         assert_eq!(escape_bytes(b"abc"), "abc");
         assert_eq!(escape_bytes(b"a\x00\xffb\n"), "a\\x00\\xffb\\n");
-        assert_eq!(escape_bytes("中文".as_bytes()), "中文");
+        assert_eq!(escape_bytes("café".as_bytes()), "café");
         assert_eq!(escape_bytes(b"\xe4\xb8"), "\\xe4\\xb8");
     }
 

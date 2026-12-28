@@ -1,4 +1,4 @@
-//! 在线一致性备份、恢复与全量校验。
+//! Consistent backup during use, restore, and full verification.
 
 use super::batch::WriteBatch;
 use super::db::{acquire_lock, classify, list_dir, lock, Db, FileKind};
@@ -8,7 +8,7 @@ use super::logfile::{read_log, TailMode};
 use super::sstable::{sst_name, Table};
 use super::version::{self, FileDesc, Manifest, VersionEdit};
 use super::wal::{wal_name, WAL_MAGIC};
-use crate::i18n::{Error, Result};
+use crate::error::{Error, Result};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering as AtomicOrdering;
 
@@ -21,7 +21,7 @@ pub struct BackupInfo {
     pub duration_ms: u64,
 }
 
-/// 校验结果。`errors` 为空表示一切完好。
+/// The result of a verification. An empty `errors` means that everything is sound.
 #[derive(Clone, Debug, Default)]
 pub struct VerifyReport {
     pub tables: u64,
@@ -30,7 +30,7 @@ pub struct VerifyReport {
     pub bytes: u64,
     pub wal_files: u64,
     pub wal_records: u64,
-    /// 最后一个 WAL 尾部写了一半、恢复时会被丢弃的字节数（不算损坏）。
+    /// Bytes of a half-written record at the end of the last WAL, which recovery drops (this does not count as damage).
     pub wal_torn_bytes: u64,
     pub manifest_edits: u64,
     pub errors: Vec<Error>,
@@ -42,7 +42,7 @@ impl VerifyReport {
     }
 }
 
-/// 目标目录必须不存在或为空。
+/// The target directory must not exist or must be empty.
 fn ensure_empty_target(dest: &Path) -> Result<()> {
     match std::fs::read_dir(dest) {
         Ok(mut rd) => {
@@ -67,7 +67,7 @@ fn copy_synced(from: &Path, to: &Path) -> Result<u64> {
     std::fs::OpenOptions::new().write(true).open(to).and_then(|f| f.sync_all().and_then(|_| f.metadata())).map(|m| m.len()).map_err(|e| Error::io(to.display(), e))
 }
 
-/// 把写好的 `.partial` 目录原子地改名为最终目录。
+/// Renames the finished `.partial` directory to its final name, atomically.
 fn publish(tmp: &Path, dest: &Path) -> Result<()> {
     env::sync_dir(tmp).map_err(|e| Error::io(tmp.display(), e))?;
     std::fs::rename(tmp, dest).map_err(|e| Error::io(dest.display(), e))?;
@@ -79,13 +79,13 @@ fn publish(tmp: &Path, dest: &Path) -> Result<()> {
 }
 
 impl Db {
-    /// 在线备份到 `dest`（必须不存在或为空）。备份期间读写照常进行；
-    /// 备份内容是“内存表刷盘完成那一刻”的一致快照，本身就是一个可以直接打开的数据目录。
+    /// Backs up to `dest` (which must not exist or must be empty) while reads and writes go on.
+    /// The backup is a consistent snapshot of the moment when the memtable was flushed, and it is itself a data directory that can be opened.
     pub fn backup(&self, dest: &Path) -> Result<BackupInfo> {
         let started = std::time::Instant::now();
         ensure_empty_target(dest)?;
         self.flush()?;
-        // 钉住当前版本：持有期间这些文件不会被合并删除
+        // pin the current version: as long as it is held, compaction does not delete these files
         let (version, last_seq, clock) = {
             let st = lock(&self.inner.state);
             (st.version.clone(), self.inner.visible_seq.load(AtomicOrdering::Acquire), self.inner.now())
@@ -100,7 +100,7 @@ impl Db {
             for (level, f) in version.all_files() {
                 let to = tmp.join(sst_name(f.id));
                 info.bytes += copy_synced(f.table.path(), &to)?;
-                // 校验拷贝出来的文件：每个块的校验和、顺序、记录数
+                // verify the copies: checksum of every block, order, number of records
                 let t = Table::open(&to, f.id, None)?;
                 if t.size != f.size {
                     return Err(Error::corruption("err.corrupt.size_mismatch", vec![("file", sst_name(f.id)), ("expected", f.size.to_string()), ("actual", t.size.to_string())]));
@@ -112,7 +112,7 @@ impl Db {
                 descs.push(FileDesc::of(level, &f));
             }
             let snapshot = VersionEdit { clear_all: true, log_number: Some(max_id + 1), next_file: Some(max_id + 3), last_seq: Some(last_seq), clock: Some(clock), added: descs, ..Default::default() };
-            // 空的 WAL：打开时会检查 log_number 对应的日志存在
+            // an empty WAL: opening checks that the log named by log_number exists
             super::wal::Wal::create(&tmp, max_id + 1, None)?;
             if let Some(e) = Manifest::create(&tmp, max_id + 2, &snapshot, None)?.dir_sync_error {
                 return Err(e);
@@ -132,7 +132,7 @@ impl Db {
         }
     }
 
-    /// 在线校验当前版本的所有表文件。
+    /// Verifies all table files of the current version during use.
     pub fn verify_live(&self) -> VerifyReport {
         let version = lock(&self.inner.state).version.clone();
         let mut rep = VerifyReport::default();
@@ -151,8 +151,8 @@ impl Db {
     }
 }
 
-/// 离线校验一个数据目录（或备份目录）里的每一个校验和。
-/// 只有无法开始校验（目录被占用、读不了）时才返回 Err；发现的损坏都记在报告的 `errors` 里。
+/// Verifies every checksum of a data directory (or a backup) that is not in use.
+/// Err only when the verification cannot begin (the directory is locked or unreadable); damage that is found goes into `errors` of the report.
 pub fn verify_dir(dir: &Path) -> Result<VerifyReport> {
     if !dir.is_dir() {
         return Err(Error::new("not_found", "err.dir_not_found", vec![("dir", dir.display().to_string())]));
@@ -177,7 +177,7 @@ pub fn verify_dir(dir: &Path) -> Result<VerifyReport> {
     };
     rep.manifest_edits = st.edits as u64;
 
-    // 表文件
+    // table files
     let mut by_level: Vec<Vec<&FileDesc>> = (0..version::NUM_LEVELS).map(|_| Vec::new()).collect();
     for d in &st.files {
         by_level[d.level].push(d);
@@ -202,7 +202,7 @@ pub fn verify_dir(dir: &Path) -> Result<VerifyReport> {
             Err(e) => rep.errors.push(e),
         }
     }
-    // L1 及以下各层内不能重叠
+    // within L1 and every level below, files must not overlap
     for (level, files) in by_level.iter_mut().enumerate().skip(1) {
         files.sort_by(|a, b| cmp_ikey(&a.smallest, &b.smallest));
         for w in files.windows(2) {
@@ -254,8 +254,8 @@ pub fn verify_dir(dir: &Path) -> Result<VerifyReport> {
     Ok(rep)
 }
 
-/// 把备份（或任何完好的数据目录）恢复到 `dest`（必须不存在或为空）。
-/// 恢复前先完整校验源目录，校验不通过就拒绝恢复。
+/// Restores a backup (or any sound data directory) to `dest` (which must not exist or must be empty).
+/// The source is verified completely first; when that fails, nothing is restored.
 pub fn restore(src: &Path, dest: &Path) -> Result<BackupInfo> {
     let started = std::time::Instant::now();
     ensure_empty_target(dest)?;

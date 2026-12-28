@@ -1,4 +1,4 @@
-//! 确定性伪随机数（SplitMix64 播种的 xoshiro256**），测试与基准共用。
+//! Deterministic pseudo-random numbers (xoshiro256** seeded by SplitMix64), for tests and benchmarks.
 
 #[derive(Clone, Debug)]
 pub struct Rng {
@@ -18,7 +18,7 @@ impl Rng {
         Rng { s: [next(), next(), next(), next()] }
     }
 
-    /// 用系统时间与地址熵播种（非密码学用途）。
+    /// Seeds from the clock and the entropy of an address (not for cryptography).
     pub fn from_entropy() -> Rng {
         let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(1);
         let local = 0u8;
@@ -38,7 +38,7 @@ impl Rng {
         r
     }
 
-    /// [0, n) 上的均匀整数；n 为 0 时返回 0。
+    /// A uniform integer in [0, n); 0 when n is 0.
     pub fn below(&mut self, n: u64) -> u64 {
         if n == 0 {
             return 0;
@@ -46,7 +46,7 @@ impl Rng {
         ((self.next_u64() as u128 * n as u128) >> 64) as u64
     }
 
-    /// [lo, hi] 闭区间。
+    /// The closed interval [lo, hi].
     pub fn range(&mut self, lo: u64, hi: u64) -> u64 {
         lo + self.below(hi - lo + 1)
     }
@@ -88,7 +88,7 @@ mod tests {
             counts[a.below(10) as usize] += 1;
         }
         for c in counts {
-            assert!((9000..11000).contains(&c), "分布不均：{c}");
+            assert!((9000..11000).contains(&c), "uneven distribution: {c}");
         }
         assert_eq!(a.below(0), 0);
         for _ in 0..1000 {

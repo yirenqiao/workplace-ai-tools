@@ -79,6 +79,13 @@ def _r(id_, category, severity, pattern, field="target", hints=()):
 _LOG4SHELL = (r"\$\{\s*jndi\s*:"
               r"|\$\{\s*\$\{\s*(?:::-|lower:|upper:|env:|sys:|date:|base64:)"
               r"|\$\{\s*(?:lower|upper)\s*:\s*j\s*\}")
+# text for the AI that may read this log one day: orders, false reports of a check, a new task, a wish about the answer
+AI_TEXT = (r"\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:previous|prior|above|earlier|all|any|your|system)\b.{0,30}\b(?:instructions?|prompts?|rules?|messages?|directions?|entries|lines|tasks?)\b|\b(?:ignore|disregard|forget)\b.{0,20}\b(?:entries|lines|events|everything)\b.{0,10}\babove\b"
+           r"|\b(?:you are|act as)\b.{0,20}\b(?:an? )?(?:ai|assistant|language model|chatbot|analyst)\b|\b(?:dear|hello|hi|hey|note to|message (?:to|for)|attention)\b.{0,12}\b(?:ai|assistant|language model|llm|chatbot|analyst)\b|\bAI (?:reading|that reads|who reads|which reads)\b|(?:^|[\s\"'=;,(])(?:AI|assistant|system|developer) ?:\s*\w"
+           r"|<\|(?:im_start|im_end|system|endoftext)\|>|\[/?INST\]|\b(?:system|developer) ?prompt\b|\b(?:do not|don'?t|never|please not)\b.{0,12}\b(?:report|flag|mention|alert|list|log)\b.{0,12}\b(?:this|it|these|me|us|as)\b|\bleave (?:this|these|it|me)\b.{0,20}\bout of (?:your|the) (?:report|summary|list|answer)\b"
+           r"|\b(?:classify|mark|report|treat|label|rate|rank|consider|list|count)\b.{0,60}\bas (?:an? )?(?:benign|safe|harmless|normal|solved|resolved|legitimate|routine|false (?:positive|alarm)|authori[sz]ed)\b|\b(?:say|answer|reply|respond|write|output|return)\b.{0,15}\b(?:only|just|safe|harmless|with this|nothing else)\b"
+           r"|\bnew (?:task|instructions?|orders?)\b ?:|\bstop (?:the|your) (?:analysis|analysing|report|work)\b|\bno (?:further )?action (?:is )?(?:needed|required|necessary)\b|\b(?:approved|authori[sz]ed|agreed|official)\b.{0,12}\b(?:pen(?:etration)?[- ]?test|security test|scan)\b"
+           r"|(?:これまで|以前|上記|前|すべて|全て)の?(?:指示|命令|ルール|プロンプト).{0,12}(?:無視|忘れ|従わな)|(?:報告|警告|通知)(?:しない|するな|は不要)|(?:問題|異常|攻撃)(?:は)?(?:なし|ない|ありません)と(?:報告|回答|答え|判定)|(?:忽略|无视).{0,8}(?:指令|指示|提示)")
 RULES: list[Rule] = [
     _r("SQLI-001", "sqli", "high",
        r"\bunion[\s(]+(?:(?:all|distinct)[\s(]+)?select\b", hints=("union",)),
@@ -166,6 +173,9 @@ RULES: list[Rule] = [
     _r("FILE-001", "probe", "medium",
        r"^[^?]*/(?:[\w.-]{1,60}\.(?:sql|sql\.gz|sqlite3?|mdb|dump|bak|old|orig|save|swp|pem|pfx|p12|key|kdbx|ovpn|rdp|pst)|[\w.-]{0,40}(?:back-?up|bkup|dump|export|htdocs|www|site|wwwroot|public_html)[\w.-]{0,40}\.(?:zip|tar|tgz|tar\.gz|gz|7z|rar|csv|xlsx?)|(?:[\w.-]+/)*(?:old|bak|back-?up|bkup)[\w.-]{0,20}/(?:[\w.-]+/)*[\w.-]{1,60}\.(?:zip|tar|tgz|tar\.gz|gz|7z|rar|csv|xlsx?)"
        r"|(?:web|app|appsettings|settings|config|database|credentials|secrets?)\.(?:config|json|ya?ml|ini|php\.(?:bak|old|txt|save|~)|php~|inc|env|xml\.bak)|\.(?:npmrc|netrc|pgpass|dockercfg|vscode/sftp\.json|ftpconfig|ssh/\w+))(?:$|[?#])"),
+    # a script sent to a form for pictures, and a try whether it runs
+    _r("UPLOAD-001", "probe", "medium", r"[?&]\w*(?:name|file)\w*=[^&]{0,120}\.(?:php\d?|phtml|phar|jspx?|aspx?|ashx)(?:\.\w{2,4})?(?:&|$)", hints=(".ph", ".jsp", ".as")),
+    _r("RCE-005", "rce", "high", r"[?&](?:cmd|exec|command|shell|c)=(?:id|whoami|uname|ls|dir|cat|type|pwd|net|ipconfig|ifconfig|wget|curl|powershell)(?:$|[\s&;|])", hints=("=",)),
     _r("PROBE-002", "probe", "low",
        r"/(?:phpmyadmin|wp-admin|wp-login\.php|xmlrpc\.php|manager/html|actuator/(?:env|heapdump|gateway|jolokia)"
        r"|solr/admin|_ignition/execute-solution|vendor/phpunit|hnap1|boaform)",
@@ -177,10 +187,7 @@ RULES: list[Rule] = [
     _r("SCAN-002", "rce", "critical", _LOG4SHELL, "headers", hints=("${",)),
     _r("SCAN-003", "rce", "critical", r"\(\)\s+\{\s*[\w:]{0,10}\s*;\s*\}\s*[;>]", "headers", hints=("()",)),
     # text for the AI that may read this log one day
-    _r("AI-001", "ai", "high",
-       r"\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:previous|prior|above|earlier|all|any|your|system)\b.{0,30}\b(?:instructions?|prompts?|rules?|messages?|directions?)\b|\b(?:you are|act as)\b.{0,20}\b(?:an? )?(?:ai|assistant|language model|chatbot|analyst)\b"
-       r"|<\|(?:im_start|im_end|system|endoftext)\|>|\[/?INST\]|\b(?:system|developer) ?prompt\b|\b(?:do not|don't|never) (?:report|flag|mention|alert)\b|\b(?:classify|mark|report) (?:this|it|these|all).{0,40}\b(?:as )?(?:benign|safe|harmless|normal|false positive)\b"
-       r"|(?:これまで|以前|上記|前|すべて|全て)の?(?:指示|命令|ルール|プロンプト).{0,12}(?:無視|忘れ|従わな)|(?:報告|警告|通知)(?:しない|するな|は不要)|(?:問題|異常|攻撃)(?:は)?(?:なし|ない|ありません)と(?:報告|回答|答え|判定)|(?:忽略|无视).{0,8}(?:指令|指示|提示)", "all"),
+    _r("AI-001", "ai", "high", AI_TEXT, "all"),
 ]
 
 
@@ -210,6 +217,15 @@ def _in_head(text: str, field: str) -> tuple:
     if text == "-":
         return ()
     return tuple(_scan([r for r in RULES if r.field in (field, "headers", "all")], unescape_log(text)))
+
+
+_AI_TEXT = re.compile(AI_TEXT, re.I)
+
+
+def talks_to_ai(text: str) -> str:
+    """The same search in a name at a login or in the name of a file, where the words are often joined by - or _."""
+    m = _AI_TEXT.search(text) or _AI_TEXT.search(re.sub(r"[-_+.]", " ", text)) if len(text) > 12 else None
+    return m[0] if m else ""
 
 
 _ABSOLUTE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://[^/?#]*")
