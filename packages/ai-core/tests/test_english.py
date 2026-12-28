@@ -186,6 +186,14 @@ def test_named_sections_and_who_may_read():
     assert d["clauses"][1]["text"].count("\n") == 1
 
 
+def test_headings_that_are_questions_or_have_a_verb():
+    """British guides head their sections "Who pays" and "If you cannot answer". They must not end up in the text of the clause before."""
+    d = regulation.parse("Purchasing Guide\nOwner: Finance\nEffective from: 1 April 2026\n\n1. Purpose\n1.1 This guide is for all staff.\n2. Who can approve a purchase\n2.1 Your line manager can approve up to £500.\n"
+                         "2.2 If nobody is there\nAsk Finance.\n## 3. What you must not buy\n3.1 Gift cards must not be bought.\n4. Company sick pay\n4.1 Who pays?\nThe company pays.\n4.2 Staff pay nothing.\n5. Checking that everyone is safe\n5.1 Answer the message.\n")
+    assert [regulation.label(c) for c in d["clauses"]] == ["1.1 (Purpose)", "2.1 (Who can approve a purchase)", "2.2 If nobody is there", "3.1 (What you must not buy)", "4.1 Who pays?", "4.2 (Company sick pay)", "5.1 (Checking that everyone is safe)"]
+    assert [c["text"] for c in d["clauses"]][:2] == ["This guide is for all staff.", "Your line manager can approve up to £500."]
+
+
 @pytest.mark.parametrize("title,base,rank", [
     ("Travel policy v5 (draft)", "Travel policy", 3), ("Travel Policy - 5th edition", "Travel Policy", 3), ("Remote working policy (from April 2027)", "Remote working policy", 3),
     ("Travel_and_Expenses_Policy_2026", "Travel_and_Expenses_Policy", 3), ("Password standard", "Password standard", 2), ("Expenses policy: a short guide", "Expenses policy: a short guide", 1), ("Price list", "Price list", 0)])
