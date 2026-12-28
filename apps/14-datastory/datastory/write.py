@@ -112,9 +112,9 @@ def chapter(q: Cube, w: Words, f: dict) -> dict | None:
     pen = Pen(q, w)
     made = globals()[f"_{f['kind']}"](q, w, pen, f)
     steps = []
-    for make, state in made["steps"]:
+    for make, state, *fixed in made["steps"]:
         try:
-            steps.append({"text": make(), "state": state})
+            steps.append({"text": make(), "state": state, **({"fixed": True} if fixed else {})})          # fixed: how to read the chart; the model must not touch it
         except Missing:
             continue
     if len(steps) < 2:
@@ -333,7 +333,7 @@ def _season(q, w, p, f):
             "head": lambda: w("story.season.head" + p.kind(m), **params), "short": lambda: w("story.season.short", **params),
             "steps": [(lambda: w("story.season.high", **params, v=p.n(hi)), {"focus": [f["high"]]}),
                       (lambda: w("story.season.low", **params, v=p.n(lo), times=p.n(two("times", hi, lo), "times")), {"focus": [f["high"], f["low"]]}),
-                      (lambda: w("story.season.note"), {})]}
+                      (lambda: w("story.season.note"), {}, True)]}
 
 
 def _apart(q, w, p, f):
@@ -380,12 +380,13 @@ def _relation(q, w, p, f):
     dim = q.dims[f["dim"]]["name"]
     params = {"what": p.what(m), "other": p.what(o), "dim": dim, "one": w.singular(w.low(dim)), "who": names[top]}
     way = "up" if f["r"] > 0 else "down"
+    params |= {"more": w.degree(p.what(o), q.measures[o]["unit"], True), "then": w.degree(p.what(m), q.measures[m]["unit"], f["r"] > 0)}
     x = {"op": "r", "m": m, "m2": o, "dim": f["dim"], **({"t": list(t)} if t else {})}
     return {"chart": {"type": "dots", "points": points, "xname": p.what(o), "yname": p.what(m), "xunit": q.measures[o]["unit"], "unit": q.measures[m]["unit"]},
             "head": lambda: w(f"story.relation.head.{way}", **params), "short": lambda: w(f"story.relation.short.{way}", **params),
             "steps": [(lambda: w("story.relation.top" + p.kind(m), **params, v=p.n(val(m, t, {d: [top]})), x=p.n(val(o, t, {d: [top]}))), {"focus": [names[top]]}),
-                      (lambda: w("story.relation.r", **params, r=p.n(x, "r")), {"trend": True}),
-                      (lambda: w("story.relation.care", **params), {"trend": True})]}
+                      (lambda: w("story.relation.r", **params, r=p.n(x, "r")), {"trend": True}, True),
+                      (lambda: w("story.relation.care", **params), {"trend": True}, True)]}
 
 
 # ---------------------------------------------------------------- the article

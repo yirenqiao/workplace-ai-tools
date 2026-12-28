@@ -28,7 +28,7 @@ PATTERNS = [
     ("day", r"(?P<mon>" + _M + r")\.? (?P<d>\d{1,2})" + _TH + r",? " + _Y4),
     ("day", _WEEKDAY + r"(?<!\d)(?P<d>\d{1,2})" + _TH + r"(?: of)?[ -]?(?P<mon>" + _M + r")\.?,?[ -]?(?:(?P<y>(?:19|20)\d{2})|['’-](?P<y2>\d{2}))(?!\d)"),
     ("day", r"(?<![\d/])(?P<d>\d{1,2})/(?P<m>\d{1,2})/" + _Y4 + r"(?!\d)"),          # the day first; a column can tell otherwise, see column()
-    ("fiscal", r"(?:financial )?year (?:to|ended|ending)(?: the)?(?: end of)?(?: 31(?:st)?)? Mar(?:ch)? (?P<end>(?:19|20)\d{2})"),
+    ("fiscal", r"(?:(?:financial )?year (?:to|ended|ending|end)|(?<![a-z])y/?e|(?:12|twelve) months to)(?: the)?(?: end of)?(?: 31(?:st)?)? Mar(?:ch)?[ -]['’]?(?P<end>(?:19|20)\d{2}|\d{2})(?!\d)"),
     ("quarter", _Y + r"年?(?P<fy>度)?[- ]?(?:第(?P<q>[1-4一二三四])(?:四半期|季度)|Q(?P<q2>[1-4])|(?P<q3>[1-4])Q|(?P<q4>[1-4])季度)"),
     ("quarter", _FY + r",? ?[- ]? ?(?:Q|Quarter )(?P<q>[1-4])(?!\d)"),
     ("quarter", r"(?:Q(?:uarter |tr )?(?P<q>[1-4])|(?P<nth>first|second|third|fourth|last|final) quarter)(?:,? |-|(?=['’]))(?:of )?(?:the )?(?:financial year |fiscal year )?" + _FY),
@@ -62,6 +62,7 @@ PATTERNS = [
 _ALL = [(g, re.compile(p, re.I)) for g, p in PATTERNS]
 _CELL = [("fiscal", re.compile(r"(?P<y2>\d{2})/(?P<z>\d{2})")), ("dayname", re.compile(r"(?P<d>\d{1,2})/(?P<m>\d{1,2})")), ("quartername", re.compile(r"(?:Q|Quarter ?|Qtr ?)(?P<q>[1-4])", re.I))]          # only as a whole cell
 GRAINS = {"day": 0, "dayname": 0, "week": .5, "month": 1, "name": 1, "quarter": 2, "quartername": 2, "half": 3, "year": 4, "fiscal": 4}
+_MONTHS3 = re.compile(rf"(?:(?P<y>\d{{4}}(?:[/-]\d{{2}})?) )?(?P<a>{_M})\.? ?(?:-|–|to) ?(?P<b>{_M})\.?(?: (?P<y2>\d{{4}}(?:[/-]\d{{2}})?))?", re.I)
 _WEEK = re.compile(r"(?:w ?/ ?(?P<a>[cbe])\.?|(?:week|wk) ?(?P<b>commencing|comm\.?|beginning|starting|from|of|ending|ended|to))\s*:?\s*(?:the )?", re.I)
 
 
@@ -73,7 +74,7 @@ def _key(grain: str, m: re.Match) -> str | None:
     g = m.groupdict()
     y = None
     if g.get("end"):
-        y = int(g["end"]) - 1
+        y = int(g["end"]) - 1 + (2000 if len(g["end"]) == 2 else 0)
     elif g.get("y") or g.get("y2") or g.get("y3"):
         y = int(g.get("y") or g.get("y2") or g.get("y3"))
         y += 2000 if y < 100 else 0
@@ -129,13 +130,18 @@ def period(value) -> str | None:
 
 
 @lru_cache(20_000)
-def _period(s: str) -> str | None:
+def _period(s: str | None) -> str | None:
     s = re.sub(r" ?[(](?:見込|速報|実績|月|火|水|木|金|土|日|FY\d{4}|\d{4}年?度?|令和\S*|平成\S*|p|prov(?:isional)?\.?|e|est(?:imated?)?\.?|r|revised|actuals?|Mon|Tue|Wed|Thu|Fri|Sat|Sun|[A-Z][a-z]{2} ?[-–] ?[A-Z][a-z]{2})[)]$|[*†]+$", "", s, flags=re.I).strip()
     s = re.sub(r"\s*(?:実績|見込み?|(?:[ T]|, )\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?(?: ?[ap]m)?)$", "", s, flags=re.I)
     if not s or len(s) > 36:
         return None
     if week := _WEEK.match(s):
         return _week(week, _period(s[week.end():]))
+    if m := _MONTHS3.fullmatch(s):          # Apr-Jun 2025, 2025/26 Apr-Jun
+        a, b, y = MONTHS[m["a"].lower()], MONTHS[m["b"].lower()], _period(m["y"] or m["y2"])
+        if b - a != 2 or a % 3 != 1 or not y or grain_of(y) not in ("year", "fiscal"):
+            return None
+        return f"{y}-Q{(a - 4) % 12 // 3 + 1}" if y.startswith("FY") else f"{y}-Q{a // 3 + 1}"
     s = re.sub(r"(?<=[年月度])\s+|\s+(?=[年月日])", "", s)
     s = re.sub(r"(?<=年)(?:産|分|期|実績|调查|調査)$|(?<=年度)(?:分|実績|決算)$", "", s)          # 令和3年産
     if re.fullmatch(r"(?:令和|平成|R|H)(?:元|\d{1,2})", s):
@@ -311,5 +317,7 @@ def label(key: str, words, short: bool = False) -> str:
     m = int(k[5:7]) if grain in ("month", "day", "week") else 0
     mon = words("time.months").split(",")[m - 1] if m else ""
     n = k[-1] if grain in ("quarter", "half") else ""
+    months = words("time.months").split(",")
+    first = (int(n) - 1) * 3 + (3 if fy else 0) if grain == "quarter" else 0
     d = int(k[8:]) if grain in ("day", "week") else ""
-    return words(f"time.{grain}{'.fy' if fy and n else ''}{'.short' if short else ''}", y=y, yy=f"{y % 100:02d}", next=f"{(y + 1) % 100:02d}", m=m, mon=mon, mmm=mon[:3], n=n, d=d)
+    return words(f"time.{grain}{'.fy' if fy and n else ''}{'.short' if short else ''}", y=y, yy=f"{y % 100:02d}", next=f"{(y + 1) % 100:02d}", m=m, mon=mon, mmm=mon[:3], n=n, d=d, first=months[first % 12], last=months[(first + 2) % 12], fff=months[first % 12][:3], lll=months[(first + 2) % 12][:3])
