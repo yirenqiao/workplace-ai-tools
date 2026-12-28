@@ -1,4 +1,4 @@
-import { act, api, confirmBox, day, dialog, el, errorText, fill, inTurn, lang, num, poll, report, t, tidy, toast, when } from "/ui/core.js";
+import { act, api, confirmBox, day, dialog, el, errorText, fill, inTurn, lang, locale, num, poll, report, t, tidy, toast, when, withLinks } from "/ui/core.js";
 import { levelTag } from "/ui/ai.js";
 import { answerParts, follow, sourceList, usageText } from "/ui/answer.js";
 import { bars, columns } from "/ui/charts.js";
@@ -9,7 +9,7 @@ const talk = [];            // the inquiries of this browser tab, newest last
 const remember = (key, value) => { try { if (value === undefined) return Number(localStorage.getItem(key)) || null; localStorage.setItem(key, value); } catch { /* private mode */ } return value; };
 const who = (role) => { const list = people.filter((p) => p.role === role); return (list.find((p) => p.id === remember(`helpdesk.${role}`)) || list[0])?.id ?? null; };
 const personSelect = (role, label, changed) => el("label.row.small", { style: "gap:8px" }, el("span", label), el("select", { onchange: (e) => { remember(`helpdesk.${role}`, e.target.value); changed?.(); } },
-  people.filter((p) => p.role === role).map((p) => el("option", { value: p.id, selected: p.id === who(role) }, p.dept ? `${p.name}（${p.dept}）` : p.name))));
+  people.filter((p) => p.role === role).map((p) => el("option", { value: p.id, selected: p.id === who(role) }, p.dept ? `${p.name} (${p.dept})` : p.name))));
 const changed = async (request) => { const result = await request; dispatchEvent(new Event("desk-changed")); return result; };
 const post = (path, body = {}) => changed(api(path, { method: "POST", body }));
 const put = (path, body) => changed(api(path, { method: "PUT", body }));
@@ -19,15 +19,16 @@ const kindTag = (k) => el("span.tag.bad", t(`kind.${k}`));
 const sampleNote = () => info.samples && el("p.small.muted", el("span.tag.warn", t("sample.tag")), ` ${t("sample.text")}`);
 /** The text of a draft without source numbers, and without the sentences that no source supports. */
 const usable = (text, check) => {
-  const bare = (x) => x.normalize("NFKC").replace(/\[\d+\]/g, "").replace(/[\s\u3002\u30fb-]/g, "");
+  const bare = (x) => x.normalize("NFKC").replace(/\[\d+\]/g, "").replace(/^\s*\d{1,2}[.)]\s/, "").replace(/[\s\u3002\u30fb.-]/g, "");
   const bad = new Set((check?.unsupported || []).map(bare));
-  return tidy(text).replace(/\s?\[\d+\]/g, "").split(/(?<=\u3002)|(?<=\n)/).filter((x) => !bad.has(bare(x))).join("").trim();
+  return tidy(text).replace(/\s?\[\d+\]/g, "").split(/(?<=\u3002|\n|[.!?] )/).filter((x) => !bad.has(bare(x))).join("").trim();
 };
 const lines = (text) => text.split("\n").map((x) => x.trim()).filter(Boolean);
 
 // ---------------------------------------------------------------- an emergency: fixed card, no AI
+const pick = (list) => list[lang]?.length ? list[lang] : list.en;
+const basedOn = (card) => el("p.small.muted", t("cards.sources"), " ", card.sources.map((s, i) => [i ? ", " : "", el("a", { href: s.url, target: "_blank", rel: "noopener" }, s.name)]));
 function alarmCard(kind, card, extra) {
-  const pick = (list) => list[lang]?.length ? list[lang] : list.ja;
   return el("article.alarm", { role: "alert" },
     el("header", el("h2", t(`kind.${kind}_title`)), el("p", t("alarm.no_ai"))),
     el(".stack",
@@ -92,7 +93,7 @@ async function askPage() {
   const input = el("textarea", { rows: 3, maxLength: 4000, placeholder: t("ask.placeholder"), "aria-label": t("ask.placeholder"), required: true });
   const send = el("button.primary", { type: "submit" }, t("ask.ask"));
   const intro = el("section.panel", el("h2", t("ask.intro")), el("p.muted", { style: "margin-bottom:12px" }, t("ask.intro_text")),
-    el(".examples", ["1", "2", "3", "4"].map((n) => el("button", { type: "button", onclick: () => run(t(`ask.example_${n}`)) }, t(`ask.example_${n}`)))));
+    el(".examples", ["1", "2", "3", "4"].map((n) => t(`ask.example_${n}`)).map((x) => el("button", { type: "button", onclick: () => run(x.replace(/\s*[(\uff08].*[)\uff09]$/, "")) }, x))));
   const clear = el("button.quiet", { type: "button", onclick: () => { talk.length = 0; reload(); } }, t("ask.clear"));
   const paint = () => { list.replaceChildren(...(talk.length ? talk.flatMap((i) => [el(".q", i.question), i.card]) : [intro])); clear.hidden = !talk.length; };
   talk.forEach((i) => i.draw());      // the language may have changed since
@@ -107,14 +108,14 @@ async function askPage() {
     input, el(".row.between", personSelect("employee", t("ask.person")), el(".row", clear, send)));
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   paint();
-  return el(".talk", list, form, el(".note.bad", el("b", t("alarm.always")), ` ${cards.lost.contact.name} `, el("b", cards.lost.contact.phone), cards.lost.contact.night && ` / ${t("alarm.night", { night: cards.lost.contact.night })}`), sampleNote());
+  return el(".talk", list, form, el(".note.bad", el("b", t("alarm.always")), ` ${cards.lost.contact.name} `, el("b", cards.lost.contact.phone), cards.lost.contact.night && ` / ${t("alarm.night", { night: cards.lost.contact.night })}`, el("br"), el("b", t("alarm.danger")), " ", el("b", cards.danger.contact.phone)), sampleNote());
 }
 
 async function minePage() {
   people = await api("/api/people");
   const rows = await api(`/api/tickets?view=all&asker=${who("employee")}`);
   return el(".stack", { style: "gap:16px;max-width:860px" }, el(".row.between", el("p.lead", { style: "margin:0" }, t("mine.lead")), personSelect("employee", t("ask.person"), reload)),
-    rows.length ? rows.map((x) => el("article.panel", { style: "margin:0" }, el(".row.between", el(".row", stateTag(x.status), x.urgent && kindTag(x.urgent), el("span.small.muted", `#${x.id}　${when(x.created)}`)), x.staff_name && el("span.small.muted", t("mine.staff", { name: x.staff_name }))),
+    rows.length ? rows.map((x) => el("article.panel", { style: "margin:0" }, el(".row.between", el(".row", stateTag(x.status), x.urgent && kindTag(x.urgent), el("span.small.muted", `#${x.id} · ${when(x.created)}`)), x.staff_name && el("span.small.muted", t("mine.staff", { name: x.staff_name }))),
       el("p.words", { style: "margin-top:8px" }, x.text), x.note && el("p.small.muted", x.note),
       x.answer && el(".note.ok", { style: "margin-top:10px" }, el("p.words", x.answer)),
       x.status === "answered" && el(".row", { style: "margin-top:12px" }, el("button.primary", { type: "button", onclick: act(async () => { await put(`/api/tickets/${x.id}`, { version: x.version, who: x.asker, status: "closed" }); reload(); }) }, t("mine.close")),
@@ -141,7 +142,7 @@ async function inboxPage(id) {
   await draw();
   poll(box, 3000, async () => { const p = await api("/api/pulse"); if (p.rev !== rev) { rev = p.rev; await draw(); } });
   return el(".stack", { style: "gap:16px" }, el(".row.between", el("p.lead", { style: "margin:0" }, t("inbox.lead")), personSelect("staff", t("inbox.me"))),
-    el("section.panel", el(".row.between", { style: "margin-bottom:12px" }, tabs, el(".row", search, el("a.small", { href: "/api/tickets.csv", download: "tickets.csv" }, t("inbox.csv")))), box), sampleNote());
+    el("section.panel", el(".row.between", { style: "margin-bottom:12px" }, tabs, el(".row", search, el("a.small", { href: `/api/tickets.csv?lang=${lang}`, download: "tickets.csv" }, t("inbox.csv")))), box), sampleNote());
 }
 
 async function ticketPage(id) {
@@ -159,7 +160,7 @@ async function ticketPage(id) {
       item.state === "done" ? el(".row", el("button", { type: "button", onclick: () => { area.value = usable(item.text, item.check); usedDraft = true; area.focus(); } }, t("ticket.use_draft")), el("span.small.muted.num", usageText(item.usage))) : "");
     draftBox.replaceChildren(card);
     item.draw();
-    try { await follow(`/api/tickets/${id}/reply`, (confirmed) => ({ lang: "ja", confirmed }), item, null); } catch (e) { item.state = "failed"; item.error = e; }
+    try { await follow(`/api/tickets/${id}/reply`, (confirmed) => ({ confirmed }), item, null); } catch (e) { item.state = "failed"; item.error = e; }
     item.draw();
   });
   const send = el("button.primary", { type: "button", onclick: act(async () => {
@@ -189,7 +190,7 @@ async function ticketPage(id) {
   draw();
   return el(".stack", { style: "gap:16px" }, el(".row.between", el("a", { href: "#inbox" }, t("ticket.back")), personSelect("staff", t("inbox.me"))),
     el(".desk", el(".stack", { style: "gap:16px" },
-      el("section.panel", el(".row.between", { style: "margin-bottom:10px" }, tags, el("span.small.muted", `${x.asker_name || t("inbox.outside")}${x.asker_dept ? `（${x.asker_dept}）` : ""}　${when(x.created)}`)),
+      el("section.panel", el(".row.between", { style: "margin-bottom:10px" }, tags, el("span.small.muted", `${x.asker_name || t("inbox.outside")}${x.asker_dept ? ` (${x.asker_dept})` : ""} · ${when(x.created)}`)),
         el("p.words", x.text), x.note && el(".note", { style: "margin-top:10px" }, el("p.small.muted", t("ask.note")), el("p.words", x.note)),
         el(".row", { style: "margin-top:14px" }, el("label.row.small", { style: "gap:8px" }, t("inbox.category"), category), by, take)),
       el("section.panel", el("h2", t(x.urgent ? "ticket.record" : "ticket.answer")),
@@ -197,7 +198,7 @@ async function ticketPage(id) {
         draftBox, area, el(".row", { style: "margin-top:12px" }, send, suggest)),
       manual),
     el(".stack", { style: "gap:16px" },
-      x.card && el("section.panel", el("h2", t("alarm.shown")), el("h3", t("alarm.steps")), el("ol.small", (x.card.steps[lang] || x.card.steps.ja).map((s) => el("li", s))), el("h3", { style: "margin-top:10px" }, t("alarm.ask")), el("ul.small", (x.card.tell[lang] || x.card.tell.ja).map((s) => el("li", s)))),
+      x.card && el("section.panel", el("h2", t("alarm.shown")), el("h3", t("alarm.steps")), el("ol.small", pick(x.card.steps).map((s) => el("li", s))), el("h3", { style: "margin-top:10px" }, t("alarm.ask")), el("ul.small", pick(x.card.tell).map((s) => el("li", s))), el("h3", { style: "margin-top:10px" }, t("alarm.after")), el("ul.small", pick(x.card.after).map((s) => el("li", withLinks(s)))), el("div", { style: "margin-top:10px" }, basedOn(x.card))),
       !x.urgent && el("section.panel", el("h2", t("ticket.past")), x.similar.length ? x.similar.map(past) : el("p.muted.small", t("ticket.past_none"))),
       !x.urgent && el("section.panel", el("h2", t("ticket.near")), x.near.length ? x.near.map((h) => el(".source", el("b", el("a", { href: `#manuals/${h.manual_id}` }, h.doc)), h.heading && el("span.muted.small", ` ${h.heading}`), el("p.small", h.text))) : el("p.muted.small", t("ticket.near_none"))),
       el("section.panel", el("h2", t("ticket.history")), history,
@@ -282,7 +283,7 @@ async function manualPage(id) {
     el("section.panel", el(".row", el("label.row.small", { style: "gap:8px" }, t("manuals.level"), el("select", { onchange: act(async (e) => { await put(`/api/manuals/${id}`, { title: m.title, body: m.body, version: m.version, level: e.target.value }); toast(t("common.saved")); reload(); }) }, ["public", "internal", "confidential"].map((l) => el("option", { value: l, selected: l === m.level }, t(`level.${l}`))))),
       el("button", { type: "button", onclick: act(async () => { await put(`/api/manuals/${id}`, { title: m.title, body: m.body, version: m.version }); toast(t("manuals.reviewed_now")); reload(); }) }, t("manuals.review")), el("span.small.muted", `${t("manuals.reviewed")}: ${day(m.reviewed.slice(0, 10))}`)),
     m.made_from.length > 0 && el("p.small.muted", { style: "margin-top:10px" }, t("manuals.made_from"), " ", m.made_from.map((n) => [el("a", { href: `#inbox/${n}` }, `#${n}`), " "])),
-    m.revisions.length > 0 && el("details", { style: "margin-top:10px" }, el("summary", t("manuals.revisions", { n: m.revisions.length })), m.revisions.map((r) => el(".row.between.small", el("span", `${when(r.ts)}　${r.title}`), el("button.quiet", { type: "button", onclick: act(async () => { await post(`/api/manuals/${id}/restore/${r.id}`); toast(t("common.saved")); reload(); }) }, t("manuals.restore")))))));
+    m.revisions.length > 0 && el("details", { style: "margin-top:10px" }, el("summary", t("manuals.revisions", { n: m.revisions.length })), m.revisions.map((r) => el(".row.between.small", el("span", `${when(r.ts)} · ${r.title}`), el("button.quiet", { type: "button", onclick: act(async () => { await post(`/api/manuals/${id}/restore/${r.id}`); toast(t("common.saved")); reload(); }) }, t("manuals.restore")))))));
   const edit = () => page.replaceChildren(back, editor([el("button.primary", { type: "button", onclick: act(async () => { await put(`/api/manuals/${id}`, { title: title.value, body: body.value, version: m.version }); toast(t("common.saved")); reload(); }) }, t("common.save")), el("button", { type: "button", onclick: show }, t("common.cancel"))]));
   show();
   return page;
@@ -291,7 +292,7 @@ async function manualPage(id) {
 // ---------------------------------------------------------------- fewer inquiries
 async function insightPage() {
   const r = await api("/api/insight");
-  const short = (iso) => new Intl.DateTimeFormat({ ja: "ja-JP", zh: "zh-CN", en: "en-US" }[lang] || lang, { month: "numeric", day: "numeric" }).format(new Date(`${iso}T00:00`));
+  const short = (iso) => new Intl.DateTimeFormat(locale(), { month: lang === "en" ? "short" : "numeric", day: "numeric" }).format(new Date(`${iso}T00:00`));
   const rate = (weeks) => { const s = weeks.reduce((a, w) => a + w.self, 0), all = s + weeks.reduce((a, w) => a + w.staff, 0); return all ? s / all * 100 : null; };
   const early = rate(r.weeks.slice(0, 4)), late = rate(r.weeks.slice(-4)), top = r.staff[0];
   const pct = (x) => x === null ? "–" : `${num(x)}%`;
@@ -314,14 +315,14 @@ async function cardsPage() {
   const edit = (kind, c) => act(async () => {
     const field = (label, value, rows) => { const i = rows ? el("textarea", { rows }) : el("input.wide", { type: "text" }); i.value = value; return [i, el("label.field", el("span", label), i)]; };
     const [name, a] = field(t("cards.name"), c.contact.name), [phone, b] = field(t("cards.phone"), c.contact.phone), [night, n] = field(t("cards.night"), c.contact.night || "");
-    const [steps, s] = field(t("cards.steps"), (c.steps[lang] || c.steps.ja).join("\n"), 5), [tell, l] = field(t("cards.tell"), (c.tell[lang] || c.tell.ja).join("\n"), 4), [extra, w] = field(t("cards.words"), c.words.join("\n"), 3);
-    if (!await dialog(t(`kind.${kind}`), el(".stack", a, b, n, s, l, w, el("p.small.muted", t("cards.edit_note"))), [{ label: t("common.cancel"), value: false }, { label: t("common.save"), value: true, primary: true }])) return;
-    await put(`/api/cards/${kind}`, { contact: { name: name.value.trim(), phone: phone.value.trim(), night: night.value.trim() }, steps: { ...c.steps, [lang]: lines(steps.value) }, tell: { ...c.tell, [lang]: lines(tell.value) }, words: lines(extra.value) });
+    const [steps, s] = field(t("cards.steps"), pick(c.steps).join("\n"), 5), [tell, l] = field(t("cards.tell"), pick(c.tell).join("\n"), 4), [after, f] = field(t("cards.after"), pick(c.after).join("\n"), 5), [extra, w] = field(t("cards.words"), c.words.join("\n"), 3);
+    if (!await dialog(t(`kind.${kind}`), el(".stack", a, b, n, s, l, f, w, el("p.small.muted", t("cards.edit_note"))), [{ label: t("common.cancel"), value: false }, { label: t("common.save"), value: true, primary: true }])) return;
+    await put(`/api/cards/${kind}`, { contact: { name: name.value.trim(), phone: phone.value.trim(), night: night.value.trim() }, steps: { ...c.steps, [lang]: lines(steps.value) }, tell: { ...c.tell, [lang]: lines(tell.value) }, after: { ...c.after, [lang]: lines(after.value) }, words: lines(extra.value) });
     toast(t("common.saved")); reload();
   });
   return el(".stack", { style: "gap:16px" }, el("p.lead", { style: "margin:0" }, t("cards.lead")),
     Object.entries(cards).map(([kind, c]) => el("section.panel", { style: "margin:0" }, el(".row.between", el("h2", t(`kind.${kind}`)), el("button", { type: "button", onclick: edit(kind, c) }, t("cards.edit"))),
-      el("p", { style: "margin:6px 0" }, el("b", `${c.contact.name}　${c.contact.phone}`), c.contact.night && el("span.muted", `　${t("alarm.night", { night: c.contact.night })}`)), el("ol.small", (c.steps[lang]?.length ? c.steps[lang] : c.steps.ja).map((x) => el("li", x))))));
+      el("p", { style: "margin:6px 0" }, el("b", `${c.contact.name}: ${c.contact.phone}`), c.contact.night && el("span.muted", ` · ${t("alarm.night", { night: c.contact.night })}`)), el("ol.small", pick(c.steps).map((x) => el("li", x))), basedOn(c))), el("p.small.muted", withLinks(t("cards.licence"))));
 }
 
 // ---------------------------------------------------------------- frame
@@ -333,7 +334,7 @@ function siren() {
     const key = p.urgent.map((u) => u.id).join();
     if (key === box.dataset.key) return;
     box.dataset.key = key;
-    box.replaceChildren(...(p.urgent.length ? [el(".siren", { role: "alert" }, el("span", el("b", t("siren.text", { n: p.urgent.length })), `　${t(`kind.${p.urgent[0].urgent}`)}${t("common.colon")}${p.urgent[0].text.slice(0, 40)}`), el("a", { href: `#inbox/${p.urgent[0].id}` }, t("siren.open")))] : []));
+    box.replaceChildren(...(p.urgent.length ? [el(".siren", { role: "alert" }, el("span", el("b", t("siren.text", { n: p.urgent.length })), ` · ${t(`kind.${p.urgent[0].urgent}`)}${t("common.colon")}${p.urgent[0].text.slice(0, 40)}`), el("a", { href: `#inbox/${p.urgent[0].id}` }, t("siren.open")))] : []));
   };
   const now = () => { if (box.isConnected) check().catch(() => {}); else removeEventListener("desk-changed", now); };
   addEventListener("desk-changed", now);
