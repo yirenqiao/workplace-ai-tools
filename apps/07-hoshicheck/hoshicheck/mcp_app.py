@@ -10,7 +10,7 @@ from .desk import Desk
 
 
 def create(desk: Desk) -> MCPServer:
-    server = MCPServer(NAME, version=__version__, log_level="WARNING", instructions="State of security questionnaires and of the self-check of a company. It gives figures and titles, never the text of a paper, and it does not say whether a company is secure.")
+    server = MCPServer(NAME, version=__version__, log_level="WARNING", instructions="State of security questionnaires and of the self-check of a company. It gives figures and titles, never the text of a document, and it does not say whether a company is secure.")
 
     def pick(form: int) -> dict | None:
         """The questionnaire with this number; without one the newest that has not been sent, otherwise the self-check."""
@@ -19,19 +19,18 @@ def create(desk: Desk) -> MCPServer:
 
     @server.tool()
     def assessment_status(form: int = 0) -> dict:
-        """How many questions of a questionnaire are answered, and for how many the papers hold evidence. Without a number: the newest open one."""
+        """How many questions of a questionnaire are answered, and for how many a passage was found that a person has to read. Without a number: the newest open one."""
         f = pick(form)
         if f is None:
             return {"error": "not found"}
         items, found, said = desk.items(f["id"]), desk.findings(f["id"]), desk.answers(f["id"])
         states = [(said.get(x["key"]) or {}).get("state", "") for x in items]
         groups = [x["draft"]["group"] for x, s in zip(found, states) if not s]
-        return {"id": f["id"], "kind": f["kind"], "due": f["due"], "questions": len(items), "answered": sum(bool(s) for s in states), "ready_to_confirm": groups.count("ready"), "needs_a_look": groups.count("look"), "no_evidence": groups.count("none"),
-                "evidence_complete": sum(x["status"] == "met" for x in found), "evidence_partly": sum(x["status"] == "partly" for x in found)}
+        return {"id": f["id"], "kind": f["kind"], "due": f["due"], "questions": len(items), "answered": sum(bool(s) for s in states), "passage_found": groups.count("ready"), "needs_a_look": groups.count("look"), "nothing_recognised": groups.count("none")}
 
     @server.tool()
     def open_checks(form: int = 0, limit: int = 20) -> list[dict]:
-        """What is still missing, in the order of the plan: number, topic and what is missing (codes, no text from papers)."""
+        """What is still missing, in the order of the plan: number, topic and what is missing (codes, no text from documents)."""
         f = pick(form)
         if f is None:
             return []

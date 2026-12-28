@@ -15,7 +15,7 @@ from ai_core.words_en import RELATED
 
 from . import specs, topics
 from .judge import MET, NO, NONE, PARTLY, SOFT, Material, Result, _digits, lines, quote, unsure
-from .reading import ASK, RULE, WEAK, norm
+from .reading import ASK, RULE, WEAK, Unit, norm
 from .search import Passages
 
 _I = re.I
@@ -317,7 +317,7 @@ def answer(text: str, about: dict, m: Material, finder: Finder, judged: dict[str
 def second_sign(text: str, about: dict, found: dict, finder: Finder) -> dict:
     """"Evidence found" needs two signs that do not depend on each other. The first is a rule for the topic. The second is a search that knows no topic:
     it has to lead to the same paper, and what stands there must be a record, a list or a setting, unless the question asks for more than yes or no.
-    ``near``: the passages that this search finds. They are shown, so that nobody has to look for the paper."""
+    ``near``: the passages that this search finds. They are shown, so that nobody has to look for the paper. ``others``: the best passage of each document."""
     title = topics.about(about["topic"])["title"].get("en", "") if about["topic"] else ""
     top = finder.passages.find(text, title)
     proof = [e for e in found["evidence"] if e["need"] != "concern" and e["source"] != "pc"]
@@ -326,8 +326,26 @@ def second_sign(text: str, about: dict, found: dict, finder: Finder) -> dict:
         if not any(e["doc"] in first for e in proof) or not about["open"] and not any(e["kind"] in ("record", "ledger", "setting") for e in proof):
             found = _worse(found, "one_sign")
     shown = {(e["doc"], e["label"]) for e in found["evidence"]}
-    near = [{"doc": u.doc, "name": u.name, "label": u.label, "source": u.source, "quote": quote(text_), "need": "near", "kind": u.kind, "day": u.day.isoformat() if u.day else ""} for u, text_, _ in top if (u.doc, u.label) not in shown][:3]
-    return {**found, "near": near}
+    near = [_passage(u, text_) for u, text_, _ in top if (u.doc, u.label) not in shown][:3]
+    best: dict[str, dict] = {}
+    for u, text_, _ in finder.passages.find(text, title, k=60):
+        best.setdefault(u.doc, _passage(u, text_))
+    return {**found, "near": near, "others": list(best.values())}
+
+
+def _passage(u: Unit, text: str) -> dict:
+    return {"doc": u.doc, "name": u.name, "label": u.label, "source": u.source, "quote": quote(text), "need": "near", "kind": u.kind, "day": u.day.isoformat() if u.day else ""}
+
+
+def elsewhere(found: dict) -> list[dict]:
+    """A passage was found. What do the three closest OTHER documents say? In the measurement the exception mostly stood there."""
+    if found["status"] != MET:
+        return []
+    docs, out = {e["doc"] for e in found["evidence"]}, {}
+    for p in found["others"]:
+        if p["doc"] not in docs:
+            out.setdefault(p["doc"], p)
+    return list(out.values())[:3]
 
 
 def with_model(found: dict, hint: dict, m: Material) -> dict:
@@ -354,9 +372,10 @@ def with_model(found: dict, hint: dict, m: Material) -> dict:
         why += [["ai_missing", {"words": hint["missing"]}]] if hint["missing"] and verdict != "nothing" else []
         why = why or [["one_sign", {}]]
     proof = [] if status == NONE else [*quotes, *found["evidence"]] if open_ else [*found["evidence"], *quotes]          # the best comes first
+    given = [_passage(u, g["text"]) for g in hint.get("given", []) if g["doc_id"] in m.by_id and (u := next((u for u in m.by_id[g["doc_id"]].units if u.label == g["label"]), None))]          # searched for by meaning, so they come first
     shown = {(e["doc"], e["label"]) for e in proof}
     seen = [{**e, "need": "near"} for e in (*quotes, *found["evidence"])] if status == NONE else []
-    return {**found, "status": status, "why": why, "evidence": proof[:8], "near": [e for e in (*seen, *found["near"]) if (e["doc"], e["label"]) not in shown][:4]}
+    return {**found, "status": status, "why": why, "evidence": proof[:8], "others": [*given, *found["others"]], "near": [e for e in (*seen, *found["near"]) if (e["doc"], e["label"]) not in shown][:4]}
 
 
 def _answer(text: str, about: dict, m: Material, finder: Finder, judged: dict[str, dict]) -> dict:

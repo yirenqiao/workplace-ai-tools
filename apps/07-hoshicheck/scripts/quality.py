@@ -1,8 +1,8 @@
-"""How well are the questions of a customer found and answered? Compared with what an independent reader wrote down.
+"""How well are the questions of a customer found and answered? Compared with what was noted when the made-up companies were written.
 
 python scripts/quality.py tests/companies/a1 tests/companies/a2 [--day 2026-12-14] [--show]
 python scripts/quality.py ... --model qwen3.5-4b --keep read.json [--form 1 or a part of the name] [--minutes 280]
-    lets a model read again what the rules did not answer completely, and word an answer from what was found. Run it again to go on.
+    lets a model read every question. Run it again to go on.
 
 A folder holds files/, questionnaires/ and gold.json: {"<questionnaire>": {"questions": [{"at", "answer", "comment", "question", "status": "full" | "partly" | "no" | "none", "files", "quote"}]}}
 """
@@ -36,7 +36,7 @@ def material(folder: Path, day: date = DAY) -> Material:
 
 
 def answers(folder: Path, day: date = DAY) -> list[dict]:
-    """One row for each question of the reader: what was expected, whether the question was found, and what the program says."""
+    """One row for each question: what was expected, whether the question was found, and what the program says."""
     m, judged, out = material(folder, day), {}, []
     finder = asked.Finder(m)
     for name, sheet in json.loads((folder / "gold.json").read_text("utf-8")).items():
@@ -76,11 +76,9 @@ def untouched(name: str, raw: bytes) -> tuple[int, int, list]:
     return len(places), back, other
 
 
-def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str, minutes: float, word: bool, first: int = 1) -> None:
+def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str, minutes: float, first: int = 1) -> None:
     """The model reads every question. What it shows is kept, so that a run can be cut into pieces."""
     from ai_core.core import Core
-    from ai_core.errors import AIError
-
     from hoshicheck.ai import Ask
     from hoshicheck.desk import Desk
     done = json.loads(keep.read_text("utf-8")) if keep.is_file() else {}
@@ -110,14 +108,6 @@ def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str
                     began = time.monotonic()
                     hint = ask.read(f["id"], x["n"], local_only=True)
                     done[key] = {"quotes": hint["quotes"], "missing": hint["missing"], "dropped": hint["dropped"], "answer": hint["answer"], "passages": [h["name"] for h in ask.passages(desk.material(pid), x["text"], g)], "seconds": round(time.monotonic() - began, 1)}
-                    if word:
-                        began = time.monotonic()
-                        try:
-                            events = list(ask.word(f["id"], x["n"]))
-                        except AIError:          # nothing was found that could be put into words
-                            events = []
-                    if word and events:
-                        done[key]["worded"] = {"text": "".join(e["text"] for e in events if e["type"] == "delta"), "unknown_numbers": [n["number"] for n in events[-1].get("unknown_numbers", [])], "strong": events[-1].get("strong", []), "seconds": round(time.monotonic() - began, 1)}
                     keep.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
         print("all read:", len(done))
     finally:
@@ -138,14 +128,12 @@ def report_model(folders: list[Path], day: date, rows: list[dict], done: dict) -
     if out:
         hints = [r["hint"] for r in out]
         print(f"read by the model: {len(out)} questions, {sum(h['seconds'] for h in hints) / len(hints):.0f} s each; sentences that stand in no paper, not shown: {sum(h['dropped'] for h in hints)}; right paper among the passages it was given: {sum(bool(set(r['hint'].get('passages', [])) & set(r['files'])) for r in out if r['files'])}/{sum(bool(r['files']) for r in out)}")
-        if worded := [h["worded"] for h in hints if "worded" in h]:
-            print(f"answers worded by the model: {len(worded)}, {sum(w['seconds'] for w in worded) / len(worded):.0f} s each; pointed out on the screen: a number that stands in no source {sum(bool(w['unknown_numbers']) for w in worded)}, words that go further than the papers {sum(bool(w['strong']) for w in worded)}")
     return out
 
 
 def table(title: str, rows: list[dict], folders: list[Path]) -> None:
     count = Counter((r["status"], r["got"]) for r in rows)
-    print(f"\n{title}\nreader \\ program  " + " ".join(f"{k:>7}" for k in KINDS))
+    print(f"\n{title}\nnoted \\ program   " + " ".join(f"{k:>7}" for k in KINDS))
     for want in KINDS:
         print(f"{want:<17} " + " ".join(f"{count[want, got]:>7}" for got in KINDS))
     for name, part in [*((f.name, [r for r in rows if r["company"] == f.name]) for f in folders), ("all", rows)]:
@@ -164,11 +152,10 @@ def main() -> None:
     p.add_argument("--keep", type=Path, nargs="*", default=[], help="what the model said; a run with --model adds to the first file")
     p.add_argument("--form", default="")
     p.add_argument("--first", type=int, default=1, help="begin with this question of the questionnaire")
-    p.add_argument("--word", action="store_true", help="let the model word the answers as well")
     p.add_argument("--minutes", type=float, default=280)
     a = p.parse_args()
     if a.model:
-        with_model(a.folder, a.day, a.model, a.keep[0], a.form, a.minutes, a.word, a.first)
+        with_model(a.folder, a.day, a.model, a.keep[0], a.form, a.minutes, a.first)
     rows = [r for folder in a.folder for r in answers(folder, a.day)]
     table("without AI", rows, a.folder)
     if a.keep:
@@ -181,7 +168,7 @@ def main() -> None:
             print(f"{folder.name}/{path.name}: {back} of {wrote} cells written and read back, changed elsewhere: {other or 'nothing'}")
     for r in rows if a.show else ():
         if r["got"] != r["status"]:
-            print(f"\n[{r['company']}] {r['question']}\n   reader: {r['status']} {r['files']} {r['quote'][:140]!r}\n   program: {r['got']} ({r['topic'] or 'search'}) {r['found']['why']}")
+            print(f"\n[{r['company']}] {r['question']}\n   noted: {r['status']} {r['files']} {r['quote'][:140]!r}\n   program: {r['got']} ({r['topic'] or 'search'}) {r['found']['why']}")
             for e in r["found"]["evidence"][:3]:
                 print(f"   - {e['name']}, {e['label'][:30]}: {e['quote'][:140]}")
 
