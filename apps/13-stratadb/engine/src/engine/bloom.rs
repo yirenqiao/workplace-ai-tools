@@ -1,6 +1,6 @@
-//! 布隆过滤器：每个 SSTable 一个，建立在用户键上。
+//! Bloom filter: one per SSTable, built on the user keys.
 
-/// 64 位哈希（FNV-1a 加一轮雪崩混合）。
+/// A 64-bit hash (FNV-1a and one round of avalanche mixing).
 pub fn hash_key(key: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for &b in key {
@@ -14,7 +14,7 @@ pub fn hash_key(key: &[u8]) -> u64 {
     h ^ (h >> 33)
 }
 
-/// 构建过滤器。布局：位数组 | 探测次数 k（1 字节）。
+/// Builds a filter. Layout: bit array | number of probes k (1 byte).
 pub fn build(hashes: &[u64], bits_per_key: usize) -> Vec<u8> {
     let bits_per_key = bits_per_key.clamp(1, 64);
     let k = ((bits_per_key as f64 * 0.69) as usize).clamp(1, 30);
@@ -35,7 +35,7 @@ pub fn build(hashes: &[u64], bits_per_key: usize) -> Vec<u8> {
     out
 }
 
-/// 可能包含返回 true；一定不包含返回 false。格式异常时保守地返回 true。
+/// True when the key may be in it, false when it certainly is not. A malformed filter answers true, to be safe.
 pub fn may_contain(filter: &[u8], h: u64) -> bool {
     if filter.len() < 2 {
         return true;
@@ -73,8 +73,8 @@ mod tests {
             let probes = 100_000;
             let fp = (0..probes).filter(|i| may_contain(&f, hash_key(format!("absent-{i}").as_bytes()))).count();
             let rate = fp as f64 / probes as f64;
-            // 每键 10 位、k=6 的理论误判率约 0.8%
-            assert!(rate < 0.02, "n={n} 误判率 {rate}");
+            // 10 bits per key and k=6 give about 0.8% false positives in theory
+            assert!(rate < 0.02, "n={n} false positives {rate}");
         }
     }
 
@@ -82,7 +82,7 @@ mod tests {
     fn degenerate_filters() {
         assert!(may_contain(&[], 1));
         assert!(may_contain(&[0], 1));
-        assert!(may_contain(&[0, 0, 0, 99], 1)); // k 不合法：保守处理
+        assert!(may_contain(&[0, 0, 0, 99], 1)); // an invalid k: play safe
         let f = build(&[], 10);
         assert!(!may_contain(&f, hash_key(b"x")));
     }

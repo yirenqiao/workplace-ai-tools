@@ -1,0 +1,13 @@
+{
+ "answers": [
+  {"key": "ja1", "days_ago": 12, "question": "出張の宿泊費の上限はいくらですか", "text": "英国内は1泊95ポンドまでです。ロンドンは1泊130ポンドまでです[1]。", "from": ["travel", "Hotels"], "in": 1840, "out": 210, "seconds": 7.4},
+  {"key": "ja2", "days_ago": 16, "question": "有給休暇は何日前までに申請すればいいですか", "text": "休む日の5営業日前までに、上司に申請します[1]。", "from": ["leave", "Booking annual leave"], "in": 1710, "out": 160, "seconds": 6.1},
+  {"key": "ja3", "days_ago": 33, "question": "今月の経費の締め日はいつですか", "text": "今月の締め日は25日です[1]。", "from": ["closing", "Cut-off for expenses"], "in": 1720, "out": 150, "seconds": 5.9}
+ ],
+ "tries": [
+  {"about": "same", "question": "出張の宿泊費の上限はいくらですか", "person": "staff", "expect": "hit"},
+  {"about": "reworded", "question": "出張のホテル代っていくらまで？", "person": "staff", "expect": "hit"},
+  {"about": "other_thing", "question": "海外出張の宿泊費の上限はいくらですか", "person": "staff", "expect": "near"},
+  {"about": "month", "question": "今月の経費の締め日はいつですか", "person": "staff", "expect": "none"}
+ ]
+}

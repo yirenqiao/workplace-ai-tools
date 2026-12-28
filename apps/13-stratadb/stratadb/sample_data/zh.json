@@ -1,0 +1,13 @@
+{
+ "answers": [
+  {"key": "zh1", "days_ago": 12, "question": "出差住宿费的上限是多少？", "text": "英国国内每晚最多95英镑，伦敦每晚最多130英镑[1]。", "from": ["travel", "Hotels"], "in": 1850, "out": 220, "seconds": 7.6},
+  {"key": "zh2", "days_ago": 16, "question": "年假要提前几天申请？", "text": "请至少提前5个工作日向直属上司申请[1]。", "from": ["leave", "Booking annual leave"], "in": 1720, "out": 160, "seconds": 6.2},
+  {"key": "zh3", "days_ago": 33, "question": "这个月的报销截止日是哪天？", "text": "本月的截止日是25日[1]。", "from": ["closing", "Cut-off for expenses"], "in": 1730, "out": 150, "seconds": 5.8}
+ ],
+ "tries": [
+  {"about": "same", "question": "出差住宿费的上限是多少？", "person": "staff", "expect": "hit"},
+  {"about": "reworded", "question": "请问年休假需要提前多少天申请？", "person": "staff", "expect": "hit"},
+  {"about": "other_thing", "question": "海外出差住宿费的上限是多少？", "person": "staff", "expect": "near"},
+  {"about": "month", "question": "这个月的报销截止日是哪天？", "person": "staff", "expect": "none"}
+ ]
+}

@@ -134,7 +134,7 @@
  "setup.error_go_on": "Everything that works without AI is still available.",
  "setup.ready_title": "{model} is ready",
  "setup.open_app": "Open the app",
- "setup.background": "Open the app while this continues",
+ "setup.background": "Go on now, finish this in the background",
  "recommend.gpu": "It fits into the GPU memory ({need} GB needed), so it runs fast: about {tps} tokens per second.",
  "recommend.cpu_speed": "After leaving room for Windows and Office, about {budget} GB is free for a model. This is the smartest one that still answers at reading speed (about {tps} tokens per second).",
  "recommend.slow_pc": "It will be a little slow here, but it is the lightest model that runs (about {tps} tokens per second).",

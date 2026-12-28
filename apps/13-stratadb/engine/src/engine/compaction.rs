@@ -1,4 +1,4 @@
-//! 刷盘与合并：把内存表写成 L0 文件，以及后台的分层合并。
+//! Flush and compaction: writes memtables to L0 files, and merges the levels in the background.
 
 use super::cache::BlockCache;
 use super::db::{lock, DbInner, Options, State};
@@ -7,34 +7,34 @@ use super::iter::{InternalIter, LevelIter, MemIter, MergingIter};
 use super::memtable::MemTable;
 use super::sstable::{sst_name, BuiltTable, Table, TableBuilder, TableIter};
 use super::version::{FileDesc, FileMeta, Version, VersionEdit, NUM_LEVELS};
-use crate::i18n::{Error, Result};
+use crate::error::{Error, Result};
 use std::path::Path;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-/// 合并流的参数。
+/// Parameters of the merged stream.
 pub(crate) struct StreamParams<'a> {
     pub dir: &'a Path,
     pub opts: &'a Options,
-    /// 序列号 <= 它的旧版本，只要被更新的版本遮住就可以丢弃。
+    /// A version with a sequence number <= this may be dropped as soon as a newer one hides it.
     pub smallest_snapshot: u64,
     pub now: u64,
-    /// 更深的层里是否可能还有这个用户键（有的话删除标记不能丢）。
+    /// Whether a deeper level may still hold this user key (then its tombstone must be kept).
     pub may_exist_below: &'a dyn Fn(&[u8]) -> bool,
-    /// 输出文件的目标大小；0 表示不切分。
+    /// Target size of the output files; 0 means one file.
     pub target_file_size: u64,
 }
 
-/// 把一个内部迭代器的内容写成若干 SSTable，同时丢弃不再需要的记录。
-/// `alloc` 用来分配新文件编号。返回 (文件编号, 摘要) 列表和被丢弃的记录数。
+/// Writes the content of an internal iterator to several SSTables and drops the records that are no longer needed.
+/// `alloc` hands out new file numbers. Returns the list of (file number, summary) and the number of dropped records.
 pub(crate) fn write_stream(p: &StreamParams, iter: &mut dyn InternalIter, alloc: &mut dyn FnMut() -> u64) -> Result<(Vec<(u64, BuiltTable)>, u64)> {
     let mut outputs: Vec<(u64, BuiltTable)> = Vec::new();
     let mut current: Option<(u64, TableBuilder)> = None;
     let mut dropped = 0u64;
     let res = (|| -> Result<()> {
         let mut last_user: Option<Vec<u8>> = None;
-        // 同一个用户键里上一条（更新的）记录的序列号；None 表示当前记录是该键最新的版本
+        // sequence number of the previous (newer) record of the same user key; None means that this record is the newest version of its key
         let mut newer_seq: Option<u64> = None;
         let mut out_last_user: Vec<u8> = Vec::new();
         while iter.valid() {
@@ -46,7 +46,7 @@ pub(crate) fn write_stream(p: &StreamParams, iter: &mut dyn InternalIter, alloc:
             let mut keep = true;
             let mut as_tombstone = false;
             if newer_seq.map(|s| s <= p.smallest_snapshot).unwrap_or(false) {
-                keep = false; // 被一个所有读者都能看到的更新版本遮住
+                keep = false; // hidden by a newer version that every reader can see
             } else {
                 let expired = kind == KIND_PUT && {
                     let (expire, _) =
@@ -55,15 +55,15 @@ pub(crate) fn write_stream(p: &StreamParams, iter: &mut dyn InternalIter, alloc:
                 };
                 if kind == KIND_DEL || expired {
                     if seq <= p.smallest_snapshot && !(p.may_exist_below)(user) {
-                        keep = false; // 下面没有需要它遮住的旧数据了
+                        keep = false; // nothing older is left below that it would have to hide
                     } else if expired {
-                        as_tombstone = true; // 过期的值不再占空间，但仍要遮住更深层的旧版本
+                        as_tombstone = true; // an expired value takes no more space, but it still has to hide older versions in deeper levels
                     }
                 }
             }
             newer_seq = Some(seq);
             if keep {
-                // 只在用户键的边界切换输出文件：同一个键的所有版本必须在同一个文件里
+                // a new output file begins only between two user keys: all versions of a key must be in one file
                 if p.target_file_size > 0 && out_last_user.as_slice() != user {
                     if let Some((_, b)) = &current {
                         if b.estimated_size() >= p.target_file_size {
@@ -97,7 +97,7 @@ pub(crate) fn write_stream(p: &StreamParams, iter: &mut dyn InternalIter, alloc:
         if let Some((id, b)) = current.take() {
             outputs.push((id, b.finish()?));
         }
-        // 目录项落盘之后，清单才可以引用这些文件
+        // the manifest may name these files only when their directory entries are on the disk
         super::env::sync_dir(p.dir).map_err(|e| Error::io(p.dir.display(), e))
     })();
     match res {
@@ -128,7 +128,7 @@ fn open_output(dir: &Path, cache: &Arc<BlockCache>, id: u64, built: &BuiltTable)
     }))
 }
 
-/// 把一张内存表写成一个 L0 文件。内存表为空（或全部记录都可丢弃）时返回 None。
+/// Writes one memtable to one L0 file. None when the memtable is empty (or every record may be dropped).
 pub(crate) fn write_memtable(dir: &Path, opts: &Options, cache: &Arc<BlockCache>, mem: &Arc<MemTable>, id: u64, smallest_snapshot: u64, now: u64) -> Result<Option<Arc<FileMeta>>> {
     let mut it = MemIter::new(mem.clone());
     it.seek_to_first()?;
@@ -150,7 +150,7 @@ pub(crate) fn write_memtable(dir: &Path, opts: &Options, cache: &Arc<BlockCache>
     }
 }
 
-/// 刷盘线程：发现冻结的内存表就把它写成 L0 文件并登记到清单。
+/// The flush thread: writes a frozen memtable to an L0 file and enters it in the manifest.
 pub(crate) fn flush_loop(inner: Arc<DbInner>) {
     let mut backoff = false;
     loop {
@@ -175,7 +175,7 @@ pub(crate) fn flush_loop(inner: Arc<DbInner>) {
         let result = write_memtable(&inner.dir, &inner.opts, &inner.cache, &imm, id, snapshot, inner.now());
         let mut st = lock(&inner.state);
         if st.epoch != epoch {
-            // 期间执行过 FLUSHDB：这张内存表已经作废
+            // a FLUSHDB came in between: this memtable no longer counts
             if let Ok(Some(f)) = result {
                 f.table.mark_obsolete();
             }
@@ -228,14 +228,14 @@ pub(crate) fn flush_loop(inner: Arc<DbInner>) {
     }
 }
 
-/// 一次合并任务。
+/// One compaction job.
 pub(crate) struct Job {
-    /// (层, 文件)
+    /// (level, file)
     pub inputs: Vec<(usize, Arc<FileMeta>)>,
     pub output_level: usize,
     pub epoch: u64,
     pub base: Arc<Version>,
-    /// 只是把一个文件原样移到下一层。
+    /// Only moves a file to the next level as it is.
     pub trivial: bool,
 }
 
@@ -245,7 +245,7 @@ fn user_range(files: &[Arc<FileMeta>]) -> (Vec<u8>, Vec<u8>) {
     (lo, hi)
 }
 
-/// 挑选最需要合并的一层。没有需要合并的返回 None。
+/// Picks the level that needs compaction most. None when no level does.
 pub(crate) fn pick(inner: &DbInner, st: &mut State) -> Option<Job> {
     let v = st.version.clone();
     let mut best: Option<(f64, usize)> = None;
@@ -264,7 +264,7 @@ pub(crate) fn pick(inner: &DbInner, st: &mut State) -> Option<Job> {
     let from: Vec<Arc<FileMeta>> = if level == 0 {
         v.levels[0].clone()
     } else {
-        // 轮转：从上次合并结束的位置之后挑一个文件
+        // round robin: take a file after the point where the last compaction ended
         let ptr = &st.compact_pointer[level];
         let f = v.levels[level].iter().find(|f| ptr.is_empty() || f.largest_user() > ptr.as_slice()).or(v.levels[level].first())?.clone();
         st.compact_pointer[level] = f.largest_user().to_vec();
@@ -282,7 +282,7 @@ pub(crate) fn pick(inner: &DbInner, st: &mut State) -> Option<Job> {
     Some(Job { inputs, output_level: level + 1, epoch: st.epoch, base: v, trivial })
 }
 
-/// 执行合并（不持有任何锁），返回新生成的文件。
+/// Runs a compaction (without holding any lock) and returns the new files.
 fn execute(inner: &DbInner, job: &Job) -> Result<Vec<Arc<FileMeta>>> {
     let mut children: Vec<Box<dyn InternalIter>> = Vec::new();
     let mut by_level: Vec<Vec<Arc<FileMeta>>> = (0..NUM_LEVELS).map(|_| Vec::new()).collect();
@@ -306,8 +306,8 @@ fn execute(inner: &DbInner, job: &Job) -> Result<Vec<Arc<FileMeta>>> {
     merged.seek_to_first()?;
     let base = job.base.clone();
     let out_level = job.output_level;
-    // 只有比输出层更深的层才可能藏着同一个键更旧的版本：
-    // 输入层里同一个键不会跨文件，输出层里与输入范围相交的文件也全部是输入。
+    // Only a level deeper than the output level can hide an older version of the same key:
+    // in the input level a key never spans two files, and every file of the output level that overlaps the input range is an input as well.
     let may_exist_below = move |user: &[u8]| -> bool { base.key_may_exist_below(out_level, user) };
     let params = StreamParams {
         dir: &inner.dir,
@@ -334,7 +334,7 @@ fn execute(inner: &DbInner, job: &Job) -> Result<Vec<Arc<FileMeta>>> {
     Ok(files)
 }
 
-/// 执行一个任务并把结果登记到清单。调用方持有 `compaction_lock`。
+/// Runs one job and enters the result in the manifest. The caller holds `compaction_lock`.
 fn run_job(inner: &DbInner, job: Job) -> Result<()> {
     let started = Instant::now();
     inner.counters.compaction_running.store(true, Ordering::Relaxed);
@@ -369,7 +369,7 @@ fn run_job(inner: &DbInner, job: Job) -> Result<()> {
     };
     let next = st.version.apply(&edit, &new_files);
     if let Err(detail) = next.check_invariants() {
-        // 不变量被破坏说明有程序错误：宁可放弃这次合并，也不能登记一个错误的版本
+        // A broken invariant is a bug: rather give up this compaction than enter a wrong version
         discard(&outputs);
         return Err(Error::new("internal", "err.internal", vec![("detail", detail)]));
     }
@@ -399,7 +399,7 @@ fn run_job(inner: &DbInner, job: Job) -> Result<()> {
     Ok(())
 }
 
-/// 挑选并执行一次合并。返回是否有工作可做。
+/// Picks and runs one compaction. Returns whether there was anything to do.
 pub(crate) fn run_one(inner: &DbInner) -> Result<bool> {
     let _g = lock(&inner.compaction_lock);
     let job = {
@@ -415,7 +415,7 @@ pub(crate) fn run_one(inner: &DbInner) -> Result<bool> {
     }
 }
 
-/// 合并线程。
+/// The compaction thread.
 pub(crate) fn compaction_loop(inner: Arc<DbInner>) {
     loop {
         if inner.shutdown.load(Ordering::Acquire) {
@@ -437,7 +437,7 @@ pub(crate) fn compaction_loop(inner: Arc<DbInner>) {
                     inner.cond.notify_all();
                 }
                 inner.report_bg("compaction", &e);
-                // 出错后退避，避免在磁盘写满时空转
+                // back off after an error, so that a full disk does not make it spin
                 for _ in 0..20 {
                     if inner.shutdown.load(Ordering::Acquire) {
                         return;
@@ -449,7 +449,7 @@ pub(crate) fn compaction_loop(inner: Arc<DbInner>) {
     }
 }
 
-/// 全量合并：所有文件合并到最深的非空层（至少 L1）。
+/// Full compaction: merges all files into the deepest level that is not empty (at least L1).
 pub(crate) fn compact_everything(inner: &DbInner) -> Result<()> {
     let _g = lock(&inner.compaction_lock);
     let job = {
