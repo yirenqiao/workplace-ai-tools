@@ -1,7 +1,7 @@
 AnswerLantern finds the answers to a customer's security questionnaire in the company's own documents, and shows the sentence. A person decides, and only the answer cells of the Excel, Word or CSV file are filled in. This version replaces the first one, which was made for a Japanese rating scheme.
 
 - Extract `AnswerLantern-windows.zip` and double-click `Start_AnswerLantern.bat`. Nothing else has to be installed.
-- User guide: `AnswerLantern_manual_en.pdf`. The screen is in English, Japanese and Chinese. Documents and questionnaires are read in English.
+- User guide: `AnswerLantern_manual_en.pdf`. The interface is in English, Japanese and Chinese. Documents and questionnaires are read in English.
 - Finding questions and passages, earlier answers, the last look, the plan and filling in the file work without AI. A model installed with LocalMind or another app is used as it is.
 - Data of the first version is not taken over. Its file stays where it is (`answerlantern.db`).
 - All companies, people and customers in the samples are made up.

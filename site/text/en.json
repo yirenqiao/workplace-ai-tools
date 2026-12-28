@@ -282,6 +282,12 @@
    "10 real ones wrongly taken out, 18 of 108 others wrongly kept"
   ],
   [
+   "FlowForge AI",
+   "Turning new requests into flows that do the right thing",
+   "40 of 60",
+   "9 of the 20 wrong ones stop or carry a remark, 11 show only in the list of changes. That is why nothing runs before a person has looked"
+  ],
+  [
    "PulseWatch AI",
    "Putting the real cause of an outage first (without AI)",
    "28 of 40",

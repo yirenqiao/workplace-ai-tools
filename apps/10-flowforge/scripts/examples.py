@@ -1,6 +1,6 @@
 """Do the example sentences of the app work with a real model, in every language? The flow of the model has to do the same to the sample folder as the template.
 
-    GENBA_AI_HOME=<folder with a model> python scripts/examples.py [ja zh en] [--all]          (four are shown in the app, --all takes all eight)
+    GENBA_AI_HOME=<folder with a model> python scripts/examples.py [en ja zh] [--all] [--save file]          (four are shown in the app, --all takes all eight)
 """
 import datetime as dt
 import json
@@ -26,9 +26,9 @@ core.runtime.start("qwen3.5-4b")
 right, total, seen, RAW, _shape = 0, 0, [], [], ai.shape
 ai.shape = lambda raw, *a: (RAW.append(json.loads(json.dumps(raw))), _shape(raw, *a))[1]
 try:
-    for lang in [a for a in sys.argv[1:] if not a.startswith("-")] or ("ja", "zh", "en"):
+    for lang in [a for a in sys.argv[1:] if a in ("en", "ja", "zh")] or ("en", "ja", "zh"):
         root = Path(tempfile.mkdtemp()) / "s"
-        samples.fill(root, lang, NOW)
+        samples.fill(root, NOW)
         for name in samples.TEMPLATES if "--all" in sys.argv else samples.TEMPLATES[:4]:
             want = engine.Run(samples.template(name, lang), Space(root), NOW, lang).work()
             total += 1
@@ -45,4 +45,5 @@ try:
 finally:
     core.close()
 print(f"{right} of {total}")
-Path(tempfile.gettempdir(), "examples_raw.json").write_text(json.dumps(seen, ensure_ascii=False), encoding="utf-8")
+if "--save" in sys.argv:
+    Path(sys.argv[sys.argv.index("--save") + 1]).write_text(json.dumps(seen, ensure_ascii=False, indent=1), encoding="utf-8")
