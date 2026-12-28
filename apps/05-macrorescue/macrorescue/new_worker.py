@@ -67,7 +67,6 @@ def main(job_file: str) -> None:
         out = {"status": kind, "error": {"text": text, "at": at, "python": f"{type(exc).__name__}: {exc}"}}
     names = {id(ws): ws.title for ws in book.wb.worksheets}
     out["writes"] = [[names[s], r, c, *(w or ("", 0))] for (s, r, c), w in book.writes.items() if s in names and r]
-    out["paints"] = [[names[s], r, c, *(w or ("", 0))] for (s, r, c), w in book.paints.items() if s in names]
     out["passed"] = sorted(passed)
     out["messages"] = rt.app.messages
     out["events"] = [[k, str(v)[:300]] for k, v in rt.app.events[:200]]

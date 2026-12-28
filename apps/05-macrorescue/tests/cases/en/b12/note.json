@@ -1,0 +1,28 @@
+{
+ "entry": "SendTicketReminders",
+ "topic": "e-mail reminders for plant tickets that run out",
+ "lines": 45,
+ "today": "2026-12-22",
+ "external": true,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "Send the reminder e-mails now?",
+   "buttons": "YesNo",
+   "answer": "Yes"
+  },
+  {
+   "kind": "MsgBox",
+   "text": "7 e-mails sent"
+  }
+ ],
+ "features": [
+  "CreateObject Outlook",
+  "On Error GoTo",
+  "MsgBox YesNo",
+  "With",
+  "Format",
+  "InStr"
+ ],
+ "libreoffice": "could not run: external, the helper leaves it out"
+}

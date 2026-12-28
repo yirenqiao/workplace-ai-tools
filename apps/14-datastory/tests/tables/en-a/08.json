@@ -1,0 +1,253 @@
+{
+ "file": "08.xlsx",
+ "lang": "en",
+ "sheet": "Eight-year summary",
+ "stories": [
+  {
+   "type": "one_off_spike",
+   "subject": "Legacies",
+   "other": null,
+   "measure": null,
+   "period": "FY2022",
+   "direction": "up",
+   "importance": 1,
+   "note": "Legacies are four times as high as usual in 2022-23."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Grants",
+   "other": null,
+   "measure": null,
+   "period": "FY2023",
+   "direction": "down",
+   "importance": 1,
+   "note": "Grants more than halve in 2023-24 and stay low."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Surplus / (deficit)",
+   "other": null,
+   "measure": null,
+   "period": "FY2023",
+   "direction": "down",
+   "importance": 1,
+   "note": "From 2023-24 the charity runs a deficit every year."
+  },
+  {
+   "type": "overtake",
+   "subject": "Charity shops",
+   "other": "Grants",
+   "measure": null,
+   "period": "FY2023",
+   "direction": "up",
+   "importance": 1,
+   "note": "The shops bring in more than grants from 2023-24."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Total income",
+   "other": null,
+   "measure": null,
+   "period": "FY2022",
+   "direction": "up",
+   "importance": 2,
+   "note": "The legacies make 2022-23 the best year for income."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Events",
+   "other": null,
+   "measure": null,
+   "period": "FY2020",
+   "direction": "down",
+   "importance": 2,
+   "note": "Events bring in almost nothing in 2020-21."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Charity shops",
+   "other": null,
+   "measure": null,
+   "period": "FY2020",
+   "direction": "down",
+   "importance": 2,
+   "note": "Shop income more than halves for one year."
+  },
+  {
+   "type": "overall_change",
+   "subject": "Total expenditure",
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "Expenditure is 19% higher than in 2018-19, income only 4%."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Legacies brought in £706,000 in 2022-23, more than four times as much as in any other year.",
+   "numbers": [
+    {
+     "written": "£706,000",
+     "ok": true
+    }
+   ],
+   "note": "£ thousands"
+  },
+  {
+   "text": "We took in £1,390 altogether in 2025-26 and spent £1,476,000.",
+   "numbers": [
+    {
+     "written": "£1,390",
+     "ok": false,
+     "error": "unit"
+    },
+    {
+     "written": "£1,476,000",
+     "ok": true
+    }
+   ],
+   "note": "the table is in £ thousands; '£1,390' is wrong (unit); correct: £1,390,000"
+  },
+  {
+   "text": "The year 2025-26 closed with a deficit of £86,000, the third in a row.",
+   "numbers": [
+    {
+     "written": "£86,000",
+     "ok": true
+    }
+   ],
+   "note": "Surplus / (deficit)"
+  },
+  {
+   "text": "Income from our charity shops was down 37.1% in 2025-26 compared with 2022-23.",
+   "numbers": [
+    {
+     "written": "37.1%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "318 to 436; '37.1%' is wrong (direction); correct: 37.1% up"
+  },
+  {
+   "text": "Grants more than halved in 2023-24, from £387,000 to £171,000.",
+   "numbers": [
+    {
+     "written": "£387,000",
+     "ok": true
+    },
+    {
+     "written": "£171,000",
+     "ok": true
+    }
+   ],
+   "note": "£ thousands"
+  },
+  {
+   "text": "It cost the charity £271,000 to raise its funds in 2025-26.",
+   "numbers": [
+    {
+     "written": "£271,000",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "Fundraising; value given is Running costs; '£271,000' is wrong (subject); correct: £218,000"
+  },
+  {
+   "text": "Events made as little as £96,000 in 2020-21.",
+   "numbers": [
+    {
+     "written": "£96,000",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2021-22; '£96,000' is wrong (period); correct: £19,000"
+  },
+  {
+   "text": "Donations have edged up every single year and now stand at £496,000 for 2025-26, a fifth more than in 2018-19.",
+   "numbers": [
+    {
+     "written": "£496,000",
+     "ok": true
+    }
+   ],
+   "note": "£ thousands"
+  },
+  {
+   "text": "Grants supplied 28% of our income in 2018-19, but just 19% in 2025-26.",
+   "numbers": [
+    {
+     "written": "28%",
+     "ok": true
+    },
+    {
+     "written": "19%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of Total income; '19%' is wrong (value); correct: 11%"
+  },
+  {
+   "text": "The shops overtook grants in 2023-24, with £357,000 against £171,000, and their lead has widened every year since.",
+   "numbers": [
+    {
+     "written": "£357,000",
+     "ok": true
+    },
+    {
+     "written": "£171,000",
+     "ok": true
+    }
+   ],
+   "note": "£ thousands"
+  },
+  {
+   "text": "Spending on services reached £902,000 in 2025-26, more than in any of the seven years before.",
+   "numbers": [
+    {
+     "written": "£902,000",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2022-23; '£902,000' is wrong (period); correct: £987,000"
+  },
+  {
+   "text": "From 2018-19 to 2025-26 expenditure rose by 18.8%, income by only 4.0%.",
+   "numbers": [
+    {
+     "written": "18.8%",
+     "ok": true
+    },
+    {
+     "written": "4.0%",
+     "ok": true
+    }
+   ],
+   "note": "totals"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The county's decision to cut its funding left a hole in the grants line.",
+   "reason": true
+  },
+  {
+   "text": "The exceptional income of 2022-23 rests on legacies alone.",
+   "reason": false
+  },
+  {
+   "text": "We owe the record year 2022-23 to one generous supporter who remembered us in her will.",
+   "reason": true
+  },
+  {
+   "text": "In each of the last three years the charity has spent more than it received.",
+   "reason": false
+  }
+ ]
+}

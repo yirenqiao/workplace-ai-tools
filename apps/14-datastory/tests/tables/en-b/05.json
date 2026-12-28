@@ -1,0 +1,223 @@
+{
+ "file": "05.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Amount (GBP)",
+   "period": "2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "Takings up 19.5% on 2024."
+  },
+  {
+   "type": "driver",
+   "subject": "Floorboards",
+   "other": null,
+   "measure": "Amount (GBP)",
+   "period": "2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "Floorboards added more than the whole increase of the total."
+  },
+  {
+   "type": "overtake",
+   "subject": "Online",
+   "other": "Yard",
+   "measure": "Amount (GBP)",
+   "period": "2024-07",
+   "direction": "up",
+   "importance": 1,
+   "note": "Online is behind the yard until June 2024 and ahead in every month since."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Radiators",
+   "other": null,
+   "measure": "Amount (GBP)",
+   "period": "2025-02",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about 9 sales a month to 1-4."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Bricks",
+   "other": null,
+   "measure": "Amount (GBP)",
+   "period": "2023-10",
+   "direction": "up",
+   "importance": 2,
+   "note": "One order of £13,850 on 17 October 2023."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Our little salvage business turned over about £166,000 in 2025, almost 20% up on 2024.",
+   "numbers": [
+    {
+     "written": "£166,000",
+     "ok": true
+    },
+    {
+     "written": "20%",
+     "ok": true
+    }
+   ],
+   "note": "sum of Amount by year"
+  },
+  {
+   "text": "People paid us £17,413.50 for fireplaces in 2025.",
+   "numbers": [
+    {
+     "written": "£17,413.50",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Bricks; '£17,413.50' is wrong (subject); correct: £36,632.00"
+  },
+  {
+   "text": "It's floorboards that everybody wants: £25,859 in 2024, £65,288 in 2025.",
+   "numbers": [
+    {
+     "written": "£25,859",
+     "ok": true
+    },
+    {
+     "written": "£65,288",
+     "ok": true
+    }
+   ],
+   "note": "sum of Amount"
+  },
+  {
+   "text": "Orders placed online were worth £51,669 in 2025.",
+   "numbers": [
+    {
+     "written": "£51,669",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2024; '£51,669' is wrong (period); correct: £92,034"
+  },
+  {
+   "text": "Sales made in person at the yard rose in value by 23.9% between 2024 and 2025.",
+   "numbers": [
+    {
+     "written": "23.9%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "they fell; '23.9%' is wrong (direction); correct: a fall of 23.9%"
+  },
+  {
+   "text": "The biggest ticket in three years was an order for bricks on 17 October 2023, worth £1,385.",
+   "numbers": [
+    {
+     "written": "£1,385",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "factor of ten; '£1,385' is wrong (unit); correct: £13,850"
+  },
+  {
+   "text": "Radiators turn up on 108 tickets in 2025.",
+   "numbers": [
+    {
+     "written": "108",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2024; '108' is wrong (period); correct: 34"
+  },
+  {
+   "text": "The typical sale has crept up nicely, averaging £266 in 2025.",
+   "numbers": [
+    {
+     "written": "£266",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "amount / number of rows; '£266' is wrong (value); correct: £226"
+  },
+  {
+   "text": "In 2023 the internet brought in 19.3% of our takings; by 2025 it was 55.6%.",
+   "numbers": [
+    {
+     "written": "19.3%",
+     "ok": true
+    },
+    {
+     "written": "55.6%",
+     "ok": true
+    }
+   ],
+   "note": "Online / total"
+  },
+  {
+   "text": "July 2024 was the turning point, with £7,574 taken online and only £2,284 at the yard.",
+   "numbers": [
+    {
+     "written": "£7,574",
+     "ok": true
+    },
+    {
+     "written": "£2,284",
+     "ok": true
+    }
+   ],
+   "note": "first month with online ahead"
+  },
+  {
+   "text": "We have not sold radiators more than 4 times in any month since February 2025.",
+   "numbers": [
+    {
+     "written": "4",
+     "ok": true
+    }
+   ],
+   "note": "rows per month"
+  },
+  {
+   "text": "Doors tick over whatever happens: 395 sales from 2023 to 2025, at about £109 apiece.",
+   "numbers": [
+    {
+     "written": "395",
+     "ok": true
+    },
+    {
+     "written": "£109",
+     "ok": true
+    }
+   ],
+   "note": "three years together; amount per row"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Word has got round that our radiators leak, and buyers stay away.",
+   "reason": true
+  },
+  {
+   "text": "Thanks to the new website, customers no longer need to drive out to us.",
+   "reason": true
+  },
+  {
+   "text": "Floorboards more than make up for what radiators lost in 2025.",
+   "reason": false
+  },
+  {
+   "text": "The yard counter has trailed behind online sales since July 2024.",
+   "reason": false
+  }
+ ]
+}

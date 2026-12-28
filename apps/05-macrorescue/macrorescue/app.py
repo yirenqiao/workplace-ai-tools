@@ -35,7 +35,7 @@ SHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 class AskIn(BaseModel):
     question: str = Field(default="", max_length=500)
-    lang: str = "ja"
+    lang: str = "en"
     confirmed: bool = False
 
 
@@ -48,6 +48,7 @@ class RuleIn(BaseModel):
 class MacroIn(BaseModel):
     title: str | None = Field(default=None, max_length=120)
     level: str | None = None
+    region: str | None = None
     allowed: bool | None = None
     notes: dict[str, str] | None = None
     rule: RuleIn | None = None
@@ -109,12 +110,12 @@ def create_app(autostart: bool = True) -> FastAPI:
         return await asyncio.to_thread(shelf.add, file.filename or "macro.xlsm", raw)
 
     @app.get("/api/macros/{macro_id}")
-    def macro_one(macro_id: int, lang: str = "ja"):
+    def macro_one(macro_id: int, lang: str = "en"):
         r = work.report(macro_id, lang)
         return {**r, "runs": [] if r["locked"] else shelf.runs(macro_id), "recorded": not r["locked"] and work.has_record(shelf.get(macro_id))}
 
     @app.put("/api/macros/{macro_id}")
-    def macro_change(macro_id: int, body: MacroIn, lang: str = "ja"):
+    def macro_change(macro_id: int, body: MacroIn, lang: str = "en"):
         shelf.update(macro_id, {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None})
         return work.report(macro_id, lang)
 
@@ -170,27 +171,27 @@ def create_app(autostart: bool = True) -> FastAPI:
 
     @app.get("/api/macros/{macro_id}/runs/{run_id}/cells")
     def run_cells(macro_id: int, run_id: int, which: str, sheet: str, first: int = 1):
-        return {"rows": workbook.rows(shelf.run_file(macro_id, run_id, which), sheet, max(1, first)), "first": max(1, first)}
+        return {"rows": workbook.rows(shelf.run_file(macro_id, run_id, which), sheet, max(1, first), region=work.region(macro_id)), "first": max(1, first)}
 
     # -- downloads -------------------------------------------------------------------------------------------
     @app.get("/api/macros/{macro_id}/python.zip")
-    def python_zip(macro_id: int, entry: str, lang: str = "ja"):
+    def python_zip(macro_id: int, entry: str, lang: str = "en"):
         return Response(work.package(macro_id, entry, lang), media_type="application/zip", headers=attachment(f"{shelf.get(macro_id)['title']}_python.zip"))
 
     @app.get("/api/macros/{macro_id}/handover")
-    def handover_points(macro_id: int, lang: str = "ja"):
+    def handover_points(macro_id: int, lang: str = "en"):
         from .tell import Texts
         r = work.report(macro_id, lang)
         return {"open": handover.open_points(r, next(iter(shelf.runs(macro_id)), None), Texts(lang))}
 
     @app.get("/api/macros/{macro_id}/handover.docx")
-    def handover_file(macro_id: int, lang: str = "ja"):
+    def handover_file(macro_id: int, lang: str = "en"):
         r = work.report(macro_id, lang)
         if r["locked"]:
             raise AIError("macro_not_allowed")
         data = handover.build(r, next(iter(shelf.runs(macro_id)), None), lang)
         core.store.add_saving(APP, "macro_handover", minutes("macro_handover"), f"handover-{macro_id}")
-        return Response(data, media_type=WORD, headers=attachment(f"{r['title']}_{ {'ja': '引継書', 'zh': '交接书'}.get(lang, 'handover')}.docx"))
+        return Response(data, media_type=WORD, headers=attachment(f"{r['title']}{ {'ja': '_引継書', 'zh': '_交接书'}.get(lang, ' - handover')}.docx"))
 
     # -- samples ---------------------------------------------------------------------------------------------------
     @app.post("/api/samples")

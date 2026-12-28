@@ -35,14 +35,16 @@ To stop, close the black window.
 
 ## Try it in 5 minutes
 
-Three workbooks of a fictional company are included.
+Three workbooks of a made-up firm, Brackenmoor Trading Ltd, are included.
 
-1. Open 月次売上集計 (monthly sales). You see what the macro reads and where it writes.
+1. Open “Monthly sales summary”. You see what the macro reads and where it writes.
 2. Open “Explained code”. The old code is on the left, the explanation on the right. Press “Python” to see the new program instead.
-3. Open “Buried rules”. The rule “12% off, only for customer T015” has no reason written next to it. Press “ask somebody” and write whom.
-4. In “Compare with the old one”, press “Run and compare”. 57 cells were changed and all of them are the same. Below you see the lines this data says nothing about: there is not a single return in it.
-5. On the right, choose “The result of a version with two common mistakes” and press again. 12 cells differ, and the rules behind them appear: the discount for T015 and the way of rounding.
+3. Open “Buried rules”. The rule “12% off, only for customer C015” (line 81) has no reason written next to it. Press “ask somebody” and write whom.
+4. In “Compare with the old one”, press “Run and compare”. 66 cells were changed and all of them are the same. Below you see the lines this data says nothing about: there are no returned goods in it, and no month before the VAT rate changed in 2011.
+5. On the right, choose “The result of a version with two common mistakes” and press again. 7 cells differ, and the rules behind them appear: the discount for C015 and the way of rounding.
 6. In “Handover”, press “Download the handover document (Word)”.
+
+Then look at the other two: “Invoices” sends mail, so it is explained but not started, and “Membership list” turns the 5th of October into the 10th of May (see “Risks”).
 
 ![Old against new](img/en/compare.png)
 
@@ -56,7 +58,7 @@ Three workbooks of a fictional company are included.
 
 ### Explained code
 
-- The explanation uses your column headings, for example: If “商品” (column F, row i) of sheet “売上明細” is “返品”.
+- The explanation uses your column headings, for example: If “Product” (column F, row i) of sheet “Sales lines” is “Returned goods”.
 - To the right of the line numbers, blue marks a buried rule, yellow a risk, and red a risk to look at first.
 - After a comparison, lines that the data never reached are hatched.
 - “Download the Python files” gives you a ZIP with the program and the parts it needs. It runs without MacroRescue.
@@ -65,14 +67,14 @@ Three workbooks of a fictional company are included.
 
 ### Buried rules
 
-- Conditions, fixed values, numbers in formulas, rounding and dates, each with its line. A note of the author is shown as the reason.
+- Conditions, fixed values, numbers in formulas, rounding and dates, each with its line. A note of the author is shown as the reason. For a code such as C015 you see who it is, if the workbook tells.
 - Mark each one as still valid, out of date, or to be asked, and leave a note. All of it goes into the handover document.
 
 ![Buried rules](img/en/rules.png)
 
 ### Risks
 
-Errors that are passed over in silence, fixed folder names, rounding that is not ordinary rounding, passwords in the code, names that look like typing errors, and more. The value of a password is never shown and never given to the AI. The downloaded Python, however, contains it just like the old code.
+Errors that are passed over in silence, fixed folder names, rounding that is not ordinary rounding, dates that swap day and month, years that are counted wrongly, passwords in the code, names that look like typing errors, and more. The value of a password is never shown and never given to the AI. The downloaded Python, however, contains it just like the old code.
 
 ### Compare with the old one
 
@@ -84,6 +86,7 @@ The result of the old macro comes from one of these:
 | Run it now in the Excel of this PC | Only on Windows with Excel, and only when every command in the macro is known. The author could not test this with a real Excel |
 
 - The new result comes from the converted Python. You can also hand in a result file of a version that somebody else wrote.
+- Excel reads and writes dates and money the way Windows is set. The new program does as a British PC does, or as a Japanese one if the code is Japanese. If the macro ran on another PC, press “Name, level and region” and choose the United Kingdom, the United States or Japan.
 - For a macro that uses today's date, set “Day the old one was run” under “More settings”.
 - When the macro asks something on the screen, give the same answers as with the old one.
 - Tiny differences in decimals are ignored. Formulas are compared as formulas. Colours, borders and number formats are counted separately from values.
@@ -108,7 +111,7 @@ Choose in “Settings”.
 | Do not use AI | Explanation, conversion, comparison and handover all work as before |
 
 - A macro marked “confidential” is always handled by the model on this PC.
-- The AI gets the explanation that the rules wrote. Numbers and sentences in its answer are checked against it.
+- The AI gets the explanation that the rules wrote, not your sheets. One thing in it comes from the data: when a rule looks for a code, the name that stands next to it (“C015” is “Northmere Packaging”). Numbers and sentences in its answer are checked against it.
 - Other software can read the list of macros and their explanations through MCP (`http://127.0.0.1:8769/mcp`). Confidential macros are left out, and nothing can be run.
 
 ## Where the data is, and backup
@@ -133,7 +136,7 @@ Files, comparisons and notes are in this folder. You also find it at the bottom 
 | “No macros were found” | An `.xlsx` file cannot hold macros. Hand in the `.xlsm` file |
 | The new program stopped half-way | You see the line. If it could not be converted, somebody has to write that line in `macro.py` |
 | Almost every cell differs | Check that the workbook to start from is the one the old macro ran on |
-| Only dates differ | Set “Day the old one was run” |
+| Only dates differ | Set “Day the old one was run”. If day and month are swapped, check “Name, level and region” |
 | Cells with formulas are empty | The new program writes only the formula. Excel works it out when it opens the file |
 
 ## What it cannot do
@@ -142,6 +145,7 @@ Files, comparisons and notes are in this folder. You also find it at the bottom 
 - Equal results say nothing about lines the data never reached. Those lines are shown.
 - The new result is a workbook with values, formulas and formats. Macros, shapes and charts may be missing.
 - Buried rules are found by the form of the code. Some may be missed. The reasons are only known to people.
+- Nothing has been compared with a real Excel yet. Texts that look like dates are the least certain part.
 - Excel may sort Japanese words by their reading, so the order can differ.
 - With very large workbooks (hundreds of thousands of rows) the converted Python is slower than Excel.
 - It is not meant for looking into other people's or other companies' macros without permission.

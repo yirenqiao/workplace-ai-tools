@@ -1,0 +1,10 @@
+{
+  "entry": "SaveForUpload",
+  "topic": "Pension contributions saved as a CSV file for a website",
+  "lines": 17,
+  "today": "2026-11-30",
+  "external": true,
+  "dialogs": [{"kind": "MsgBox", "text": "File saved: C:\\Payroll\\Pension\\NEST_20261130.csv"}],
+  "features": ["Sheet.Copy to a new workbook", "SaveAs CSV", "Rows.Delete", "DisplayAlerts", "Now", "Format"],
+  "libreoffice": "could not run: saves a CSV file (compiles)"
+}

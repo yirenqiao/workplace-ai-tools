@@ -4,6 +4,7 @@ The sentences live in the locale files (x.…); this file only decides which sen
 """
 from __future__ import annotations
 
+import calendar
 import functools
 import re
 from dataclasses import dataclass, field
@@ -11,9 +12,10 @@ from pathlib import Path
 
 from ai_core import i18n
 
+from . import vba_runtime as rt
 from .extract import Macros
 from .secret import NAME, STARS, mask
-from .vba import Module, Node, source, walk
+from .vba import Module, Node, source, us_date, walk
 
 LOCALES = Path(__file__).resolve().parent / "locales"
 QUIET = {"screenupdating", "calculation", "enableevents", "statusbar", "displaystatusbar", "cutcopymode", "cursor"}
@@ -21,7 +23,7 @@ _FN = {"left", "right", "len", "trim", "ltrim", "rtrim", "ucase", "lcase", "val"
        "instr", "instrrev", "split", "join", "lbound", "ubound", "space", "chr", "asc", "timeserial", "strreverse", "typename", "rnd", "sgn", "dir", "inputbox", "msgbox", "monthname", "weekdayname", "isarray", "string"}
 _WF = {"sum", "sumif", "sumifs", "countif", "countifs", "counta", "countblank", "count", "average", "averageif", "max", "min", "round", "roundup", "rounddown", "vlookup", "match", "index", "large", "small", "rank", "eomonth", "edate", "text", "networkdays", "workday", "median", "sumproduct", "transpose", "trim", "phonetic", "ceiling", "floor", "mod"}
 _NUMERIC = {"integer", "long", "longlong", "longptr", "byte", "double", "single", "currency", "decimal"}
-_ARITH = {"*": "×", "/": "÷", "+": "＋", "-": "－", "^": "^"}
+_ARITH = {"*": "×", "/": "÷", "+": "+", "-": "−", "^": "^"}
 
 
 class Texts:
@@ -72,6 +74,7 @@ class Proc:
     calls: list[str] = field(default_factory=list)
     asks: list[str] = field(default_factory=list)
     says: list[str] = field(default_factory=list)
+    clears: list[str] = field(default_factory=list)         # what it empties or deletes
     starts: list[dict] = field(default_factory=list)            # button, shortcut, event
 
 
@@ -91,7 +94,7 @@ def number(col: str) -> int:
 
 
 class Teller:
-    def __init__(self, macros: Macros, heads: dict[str, dict[int, str]] | None = None, lang: str = "ja"):
+    def __init__(self, macros: Macros, heads: dict[str, dict[int, str]] | None = None, lang: str = "en"):
         self.macros, self.t, self.lang = macros, Texts(lang), lang
         self.heads = {k: dict(v) for k, v in (heads or {}).items()}
         self.codes = {k.lower(): v for k, v in macros.sheets.items()}
@@ -103,6 +106,7 @@ class Teller:
         self.dicts: set[str] = set()
         self.withs: list[Node] = []
         self.now: Proc | None = None
+        self._known: dict[tuple[str, str], tuple] = {}            # (procedure, variable) -> (sheet, column, heading) it was filled from
 
     # -- everything about one procedure --------------------------------------------------------------
     def proc(self, name: str) -> Proc:
@@ -130,7 +134,7 @@ class Teller:
         return out
 
     def _sheet_variables(self, body: list[Node]) -> dict[str, str]:
-        """Set ws = Worksheets("売上") -> {"ws": "売上"}; a variable that gets different sheets is left out"""
+        """Set ws = Worksheets("Sales") -> {"ws": "Sales"}; a variable that gets different sheets is left out"""
         found: dict[str, set[str]] = {}
         for s in walk(body):
             if s.kind == "Set" and s.target.kind == "Name":
@@ -138,7 +142,7 @@ class Teller:
                 if name is not None:
                     found.setdefault(s.target.name.lower(), set()).add(name)
             elif s.kind == "Let" and s.target.kind == "Member" and s.target.name.lower() == "name" and s.target.obj is not None and s.target.obj.kind == "Name" and s.value.kind == "Str":
-                found.setdefault(s.target.obj.name.lower(), set()).add(s.value.value)        # 出力.Name = "集計"
+                found.setdefault(s.target.obj.name.lower(), set()).add(s.value.value)        # wsOut.Name = "Summary"
         return {k: next(iter(v)) for k, v in found.items() if len(v) == 1}
 
     def _sheet_name(self, n: Node | None) -> str | None:
@@ -160,7 +164,7 @@ class Teller:
         return None
 
     def _heads_from_code(self, body: list[Node]) -> None:
-        """出力.Range("A1:C1").Value = Array("担当", …) names the columns of a sheet that the macro makes itself"""
+        """wsOut.Range("A1:C1").Value = Array("Rep", …) names the columns of a sheet that the macro makes itself"""
         for s in walk(body):
             if s.kind != "Let":
                 continue
@@ -261,6 +265,9 @@ class Teller:
             a = args[0]
             if low == "columns":
                 p.col = a.value if a.kind == "Num" and isinstance(a.value, int) else number(a.value) if a.kind == "Str" and a.value.isalpha() else 0
+                if a.kind == "Str" and (m := re.fullmatch(r"\$?([A-Za-z]{1,3}):\$?([A-Za-z]{1,3})", a.value)) and m[1].upper() != m[2].upper():
+                    p.address = self.t("x.whole_cols", a=m[1].upper(), b=m[2].upper())
+                    return p
                 p.address = self.t("x.whole_col", col=a.value if a.kind == "Str" else letters(p.col) if p.col else self.x(a) if not quiet else source(a))
             else:
                 p.address = self.t("x.whole_row", row=(a.value if a.kind == "Str" else self.x(a) if not quiet else source(a)))
@@ -332,9 +339,10 @@ class Teller:
         if k == "Num":
             return str(n.value) if isinstance(n.value, int) else f"{n.value:g}"
         if k == "Str":
-            return t("x.empty") if n.value == "" else t("x.quote", a=n.value)
-        if k == "Date":
-            return n.value
+            return t("x.empty") if n.value == "" else t("x.space") if n.value == " " else t("x.quote", a=n.value)
+        if k == "Date":         # the editor of VBA always writes month/day/year; nobody should have to know that
+            d = rt._parse_date(us_date(n.value))
+            return n.value if d is None or d.year < 1900 or d.hour or d.minute or d.second else self._day(d.year, d.month, d.day)
         if k == "Bool":
             return t("x.true" if n.value else "x.false")
         if k in ("Nothing", "Empty", "Null"):
@@ -350,7 +358,7 @@ class Teller:
             if low in ("date", "now", "time", "timer", "activesheet", "activeworkbook", "thisworkbook", "selection", "activecell"):
                 return t("x.fn." + low)
             name = self._sheet_name(n)
-            if name and low in self.codes:
+            if name:
                 return t("x.sheet", name=name)
             return self._constant(n.name) or n.name
         if k == "Bin":
@@ -370,7 +378,7 @@ class Teller:
             last = self._last_row(n)
             if last:
                 return last
-            return f"{self.x(n.a)} {_ARITH.get(n.op, n.op)} {self.x(n.b)}"
+            return f"{self.x(n.a)} {_ARITH[n.op]} {self.x(n.b)}"
         if k == "Un":
             return self.cond(n) if n.op == "not" else "-" + self.x(n.x)
         if k == "New":
@@ -387,6 +395,9 @@ class Teller:
         if k == "Call":
             return self._call(n)
         return source(n)
+
+    def _day(self, y, m, d) -> str:
+        return self.t("x.ymd", y=y, m=m if self.lang in ("ja", "zh") else calendar.month_name[m] if 1 <= m <= 12 else m, d=d)
 
     def _constant(self, name: str) -> str:
         key = "x.c." + name.lower()
@@ -431,20 +442,33 @@ class Teller:
         a = [self.x(z) for z in args]
         if low in ("cells", "range") and not args:
             return t("x.all_cells", a=owner)
+        if low == "count" and self._is_dict_name(n.obj):
+            return t("x.m.count_entries", a=owner)
         if t.has("x.m." + low):
             return t("x.m." + low, a=owner, b=a[0] if a else "", c=a[1] if len(a) > 1 else "")
         name = self._sheet_name(Node("Call", n.line, func=n, args=[(None, z) for z in args])) if args else None
         if name:
             return t("x.sheet", name=name)
         if low in ("worksheets", "sheets") and args:
-            return t("x.sheet_n" if args[0].kind == "Num" else "x.sheet_by", n=a[0])
+            return self._sheet_no(args[0])
         if low == "item" and args:
             return t("x.lookup", a=owner, b=a[0])
         return f"{owner}.{n.name}" + (f"({', '.join(a)})" if a else "")
 
+    def _sheet_no(self, n: Node) -> str:
+        if re.search(r"(?:work)?sheets\.count$", source(n).lower()):
+            return self.t("x.last_sheet")
+        return self.t("x.sheet_n" if n.kind == "Num" else "x.sheet_by", n=self.x(n))
+
+    def _digits(self, key: str, a: list[str]) -> str:
+        """Rounding: without decimals it is a whole number"""
+        return self.t(key + "_whole", a=a[0]) if len(a) < 2 or a[1] == "0" else self.t(key, a=a[0], b=a[1])
+
     def _wf(self, low: str, args: list[Node]) -> str:
         a = [self.arg(z) for z in args]
         key = f"x.wf.{low}"
+        if low in ("round", "roundup", "rounddown") and a:
+            return self._digits(key, a)
         if low in _WF and self.t.has(key):
             pad = [*a, "", "", "", ""]
             if low in ("sum", "max", "min", "average", "counta", "count", "median"):
@@ -465,7 +489,7 @@ class Teller:
         low = f.name.lower().rstrip("$")
         if low in ("worksheets", "sheets") and args:
             name = self._sheet_name(n)
-            return t("x.sheet", name=name) if name else t("x.sheet_n" if args[0].kind == "Num" else "x.sheet_by", n=self.x(args[0]))
+            return t("x.sheet", name=name) if name else self._sheet_no(args[0])
         if low in self.procs:
             return t("x.own_fn", name=f.name, a=t.join([self.x(a) for a in args])) if args else t("x.own_fn0", name=f.name)
         if low in self.dicts:
@@ -475,14 +499,16 @@ class Teller:
         if low == "mid":
             return t("x.fn.mid" if len(a) > 2 else "x.fn.mid_rest", a=pad[0], b=pad[1], c=pad[2])
         if low == "replace" and len(args) >= 3:
-            return t("x.fn.remove", a=a[0], b=a[1]) if args[2].kind == "Str" and args[2].value == "" else t("x.fn.replace", a=a[0], b=a[1], c=a[2])
+            return t("x.fn.remove_space" if args[1].kind == "Str" and args[1].value == " " else "x.fn.remove", a=a[0], b=a[1]) if args[2].kind == "Str" and args[2].value == "" else t("x.fn.replace", a=a[0], b=a[1], c=a[2])
         if low == "strconv" and len(args) > 1:
             kinds = [k for k in ("narrow", "wide", "katakana", "hiragana", "uppercase", "lowercase", "propercase") if "vb" + k in source(args[1]).lower()]
             return t("x.fn.strconv", a=a[0], b=t.join([t("x.conv." + k) for k in kinds]) or a[1])
         if low == "format" and len(a) > 1:
             return t("x.fn.format", a=a[0], b=a[1])
         if low == "round":
-            return t("x.fn.round", a=a[0], b=pad[1] or "0")
+            return self._digits("x.fn.round", a)
+        if low in ("left", "right") and pad[1] == "1":
+            return t(f"x.fn.{low}_one", a=a[0])
         if low == "dateserial" and len(args) == 3:
             return self._date_serial(args)
         if low == "dateadd" and len(args) == 3 and args[0].kind == "Str":
@@ -523,14 +549,56 @@ class Teller:
                     shift, day = shift - 1, t("x.month_end")
                 else:
                     day = t("x.month_day", d=self.x(args[2]))
-                month = t("x.same_month", a=base) if shift == 0 else t("x.months_later", a=base, n=shift) if shift > 0 else t("x.months_before", a=base, n=-shift)
+                month = t({0: "x.same_month", 1: "x.next_month", -1: "x.last_month"}[shift], a=base) if abs(shift) < 2 else t("x.months_later", a=base, n=shift) if shift > 0 else t("x.months_before", a=base, n=-shift)
                 return t("x.of", a=month, b=day)
         if d == "0":
             plus = re.fullmatch(r"(.+)\+1", m)
             if plus and args[1].kind == "Bin":
                 return t("x.ym_end", y=self.x(args[0]), m=self.x(args[1].a))
             return t("x.ym_before", y=self.x(args[0]), m=self.x(args[1]))
-        return t("x.ymd" if all(a.kind == "Num" for a in args) else "x.date_parts", y=self.x(args[0]), m=self.x(args[1]), d=self.x(args[2]))
+        if all(a.kind == "Num" for a in args):
+            return self._day(*(a.value for a in args))
+        return t("x.date_parts", y=self.x(args[0]), m=self.x(args[1]), d=self.x(args[2]))
+
+    # -- what a variable stands for --------------------------------------------------------------------------
+    def _named(self, n: Node) -> str:
+        """strCode in a condition as strCode (“Code”): when it always comes from the column with this heading, also through the call of a function"""
+        words = self.x(n)
+        heading = self.source_of(n)[2] if n.kind == "Name" and words == n.name else ""
+        return self.t("x.const", name=words, value=self.t("x.quote", a=heading)) if heading else words
+
+    def source_of(self, n: Node) -> tuple[str, int, str]:
+        """(sheet, column, heading) of a cell, or of the variable that was filled from it"""
+        return self._heading_of(self.now.name.lower(), n) if self.now is not None else ("", 0, "")
+
+    def _filled_from(self, proc: str, name: str) -> tuple[str, int, str]:
+        if (proc, name) in self._known:
+            return self._known[proc, name]
+        nothing = self._known[proc, name] = ("", 0, "")            # a variable that is filled from itself ends here
+        _m, p = self.procs[proc]
+        params = [q["name"].lower() for q in p.params]
+        values = [(proc, s.value) for s in walk(p.body) if s.kind == "Let" and s.target.kind == "Name" and s.target.name.lower() == name]
+        if name in params and not values:
+            at = params.index(name)
+            values = [(low, c.args[at][1] if len(c.args) > at and not any(k for k, _ in c.args) else None) for low, (_, q) in self.procs.items() for c in walk(q.body) if c.kind == "Call" and c.func.kind == "Name" and c.func.name.lower() == proc]
+        found = {self._heading_of(low, v) for low, v in values}
+        self._known[proc, name] = found.pop() if len(found) == 1 else nothing
+        return self._known[proc, name]
+
+    def _heading_of(self, proc: str, n: Node | None) -> tuple[str, int, str]:
+        while n is not None and n.kind == "Call" and n.func.kind in ("Name", "Member") and n.func.name.lower() in ("trim", "cstr", "ucase", "lcase", "clng", "cint", "cdbl", "ccur", "cdate", "val") and n.args:
+            n = n.args[0][1]
+        if n is None:
+            return "", 0, ""
+        if n.kind == "Name":
+            return self._filled_from(proc, n.name.lower())
+        saved = self.module, self.sheet_of, self.withs
+        m, p = self.procs[proc]
+        self.module, self.sheet_of, self.withs = m, {**self.global_sheets, **self._sheet_variables(p.body)}, []
+        place = self.place(n, True)
+        self.module, self.sheet_of, self.withs = saved
+        heading = self.head(place.sheet, place.col, place.row) if place is not None and place.col and place.row else ""
+        return (place.sheet, place.col, heading) if heading else ("", 0, "")
 
     # -- conditions -----------------------------------------------------------------------------------------------
     def cond(self, n: Node, no: bool = False) -> str:
@@ -560,12 +628,14 @@ class Teller:
                 return self.cond(a, (op == "<>") == b.value)
             blank = b.kind == "Empty" or b.kind == "Str" and b.value == ""
             if blank and op in ("=", "<>"):
-                return t("x.if.blank" if op == "=" else "x.if.blank_no", a=self.x(a))
+                return t("x.if.blank" if op == "=" else "x.if.blank_no", a=self._named(a))
             if b.kind == "Num" and b.value == 0 and a.kind == "Call" and a.func.kind == "Name" and a.func.name.lower() == "instr" and op in (">", "=", "<>"):
                 args = [z for _, z in a.args]
                 args = args[1:3] if len(args) > 2 else args
                 return t("x.if.contains_no" if op == "=" else "x.if.contains", a=self.x(args[0]), b=self.x(args[1]))
-            return t({"=": "x.if.eq", "<>": "x.if.ne", "<": "x.if.lt", ">": "x.if.gt", "<=": "x.if.le", ">=": "x.if.ge"}[op], a=self.x(a), b=self.x(b))
+            if op in ("<", ">", "<=", ">=") and (b.kind == "Date" or b.kind == "Call" and b.func.kind == "Name" and b.func.name.lower() in ("dateserial", "datevalue", "cdate", "dateadd") or b.kind == "Name" and b.name.lower() in ("date", "now")):
+                return t({"<": "x.if.before", ">": "x.if.after", "<=": "x.if.until", ">=": "x.if.since"}[op], a=self._named(a), b=self.x(b))
+            return t({"=": "x.if.eq", "<>": "x.if.ne", "<": "x.if.lt", ">": "x.if.gt", "<=": "x.if.le", ">=": "x.if.ge"}[op], a=self._named(a), b=self.x(b))
         if n.kind == "Call":
             f = n.func
             low = f.name.lower() if f.kind in ("Name", "Member") else ""
@@ -612,6 +682,9 @@ class Teller:
                 self._step(n, depth, t("x.s.formula", a=where, b=v.value if v.kind == "Str" else self.x(v)))
             elif v.kind == "Str" and v.value == "" or v.kind == "Empty":
                 self._step(n, depth, t("x.s.blank", a=where))
+            elif v.kind == "Bin" and v.op in ("+", "-") and re.sub(r"\.value2?$", "", source(v.a).lower()) == re.sub(r"\.value2?$", "", source(tg).lower()):
+                self._note(v.a, False)
+                self._step(n, depth, t("x.s.add" if v.op == "+" else "x.s.sub", a=where, b=self.x(v.b)))
             else:
                 self._step(n, depth, t("x.s.put", a=where, b=self.x(v)))
             return
@@ -620,7 +693,7 @@ class Teller:
             if v.kind == "Bin" and v.op in ("+", "-") and source(v.a).lower() == low:
                 self._step(n, depth, t("x.s.add" if v.op == "+" else "x.s.sub", a=tg.name, b=self.x(v.b)))
             elif self.now.what != "sub" and low == self.now.name.lower():
-                self._step(n, depth, t("x.s.result", b=self.x(v)))
+                self._step(n, depth, t("x.s.result", a=tg.name, b=self.x(v)))
             else:
                 self._step(n, depth, t("x.s.keep", a=tg.name, b=self.secret(tg.name, v)))
             return
@@ -644,10 +717,14 @@ class Teller:
             if t.has(key + "_none") and source(v).lower() in ("xlnone", "xlpatternnone", "xlcolorindexnone", "false", "xllinestylenone", "xlcolorindexautomatic"):
                 self._step(n, depth, t(key + "_none", a=where), "look" if part else "step")
                 return
+            if low.startswith("numberformat") and v.kind == "Str" and v.value == "@":
+                self._step(n, depth, t("x.s.as_text", a=where), "look")
+                return
             if t.has(key):
                 self._step(n, depth, t(key, a=where, b=self.x(v)), "look" if part or low in ("numberformat", "numberformatlocal", "columnwidth", "rowheight", "horizontalalignment", "verticalalignment", "wraptext") else "step")
                 return
-            self._step(n, depth, t("x.s.setting", a=self.t("x.of", a=where, b=(owner.name + "." if part else "") + tg.name), b=self.x(v)), "look")
+            # the look of a cell, or something of another object: the address of a mail is more than looks
+            self._step(n, depth, t("x.s.setting", a=self.t("x.of", a=where, b=(owner.name + "." if part else "") + tg.name), b=self.x(v)), "look" if part or place is not None else "step")
             return
         if tg.kind == "Call":
             f = tg.func
@@ -724,6 +801,9 @@ class Teller:
             down = "descending" in source(next((v for k, v in args if (k or "").lower() == "order"), None)).lower()
             self._step(n, depth, t("x.s.sort_clear") if low == "clear" else t("x.s.sort_by", a=t("x.s.sort_key", a=self._sort_column(args[0][1]), b=t("x.c.xldescending" if down else "x.c.xlascending"))), "quiet" if low == "clear" else "step")
             return
+        if low == "copy" and ("after" in named or "before" in named):
+            self._step(n, depth, t("x.s.copy_behind" if "after" in named else "x.s.copy_before", a=where, b=named.get("after") or named["before"]))
+            return
         if low in ("copy", "cut") and args:
             self._note(args[0][1], True)
             self._step(n, depth, t(f"x.s.{low}_to", a=where, b=a[0]))
@@ -742,9 +822,13 @@ class Teller:
             return
         key = f"x.s.do.{low}"
         if t.has(key):
+            if low in self.CLEARS and (place is not None or low == "delete"):
+                self.now.clears.append(t(key, a=where))
             self._step(n, depth, t(key, a=where, b=a[0] if a else "", c=a[1] if len(a) > 1 else ""), "look" if low == "autofit" else "quiet" if low in ("select", "activate") else "step")
             return
         self._step(n, depth, t("x.s.other", a=source(c)), "unknown")
+
+    CLEARS = {"clear", "clearcontents", "delete", "removeduplicates"}
 
     def _is_dict_name(self, n: Node | None) -> bool:
         return n is not None and n.kind == "Name" and n.name.lower() in self.dicts
@@ -778,7 +862,7 @@ class Teller:
         t, v = self.t, n.value
         plain = v.kind == "Bool" and v.value
         if not plain:
-            self._step(n, depth, t("x.s.select", a=self.x(v)), "if")
+            self._step(n, depth, t("x.s.select", a=self._named(v)), "if")
         for tests, body, line in n.cases:
             parts = []
             for op, a, b in tests:
