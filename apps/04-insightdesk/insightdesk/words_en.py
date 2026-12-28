@@ -67,7 +67,7 @@ _JUST_WORDS = r"(?:add|adds|added|adding|sum|end|ended|make|made|set|follow|roun
 _TREND = r"trends?|trending|over time|develop(?:s|ed|ing|ment)?|progress(?:ed|ing|ion)?|evol(?:ve|ves|ved|ving|ution)|timeline|trajectory|history|curve|over the (?:months|weeks|years|quarters)|ups and downs"
 _EXCEPT = r"everything (?:but|except)|all (?:but|except)|anything but|except(?:ing)?(?: for)?|excluding|exclude|excl|without|apart from|aside from|other than|but not|not (?:including|counting|in|at|from|for)|not|minus|leaving (?:out|aside)|leave out|ignor(?:e|ing)|outside(?: of)?|omit(?:ting)?|barring|bar|non|ex|after|besides|every(?:one|body|where|thing)(?: \w+)? but|(?:all|every)(?: <c\d+s?>)? but"
 _LEFT_OUT = r"excluded|left out|taken out|removed|not included|aside|omitted"
-_TOGETHER = r"together|combined|added up|jointly|as one|summed"
+_TOGETHER = r"together|between them|combined|added up|jointly|as one|summed"
 _SHARE = r"what (?:share|percentage|proportion|percent|part|fraction)|how much of (?:our|the|all)|(?:share|percentage|proportion|percent|fraction) of (?:our|the|all|total|sales|turnover|revenue|spend|costs?|overheads?)"
 _LIMITS = [("gte", r"at least|no less than|not less than|a minimum of|minimum(?: of)?|from", r"or (?:more|over|above|higher|bigger|up)|and (?:over|above|more|up|upwards)|plus|upwards|\+"),
            ("lte", r"at most|no more than|not more than|up to|a maximum of|maximum(?: of)?|max", r"or (?:less|under|below|fewer|lower|smaller)|and (?:under|below|less)"),
@@ -76,7 +76,7 @@ _LIMITS = [("gte", r"at least|no less than|not less than|a minimum of|minimum(?:
 _DENIED = ("not", "never", "without", "except", "excluding", "nobody", "nothing", "none")        # "have not ordered since June": no plan can say this
 # small talk and words of asking: they never change what is calculated
 _TALK = frozenset("""able about across actually add added again ago ahead all along already also altogether always amount amounts analyse analysis answer anybody anyone anything approximately against are around ask asked associated distinct unique net asking
-as available away back bar based basically because become been before being between bring bringing brings brought bit both break breakdown broken business busy busier calculate came can chart charts check cheers clear come comes coming comparable compare compared compares comparing comparison
+as available away back bar based basically because become been before being between bring bringing brings brought bit both break breakdown broken chance business busy busier calculate came can chart charts check cheers clear come comes coming comparable compare compared compares comparing comparison
 company considered consider contributed contribute count create curious current currently data dataset dated dear decent derived differ differs differences entry entries equal detail details diagram did different difference display distribution divided do doing done down draw drawn each easy either else end ending even ever every everybody everyone everything exactly expensive
 fair far fast feel few figure figures fill final finally find fine firm fork first follow following follows gave general generally generate generated get gets getting give given gives glance go goes going gone good got grand graph graphs great group grouped guess guys had hand
 handle handled handles happen happened happening happens has have having hello help here hey hi highlight how however idea if imagine in including individual info information instead interested into involving it its itself just keep kind know known last let level like
@@ -224,6 +224,7 @@ class _Question:
         kind = words = ""
         self.s = re.sub(r"\b(was|were|is|are|been|paid|came|ran|running|arriv\w+|deliver\w+) late\b", r"\1 late-", self.s)       # "were late last month" is not the end of last month
         if self.dates:
+            self.s = re.sub(r"\band (?=the (?:day|week|month|quarter|year|one) before\b)", "compared with ", self.s)           # "last month and the month before"
             kind, words = periods.compare_in(self.s)
             if kind:
                 self.s = self.s.replace(words, " <compare> ", 1)
@@ -469,7 +470,7 @@ class _Question:
                 top, column = min(100, int(m[1]) if m[1].isdigit() else _NUMBER_WORDS[m[1]]), re.search(_C, m.group())
                 if column and top == len(self.tables.values(self.item, self.columns[int(column[1])]["name"])):         # "rent for the three branches" is for all of them
                     alone = re.sub(rf"(?<= )((?:for|at|in|of|from) (?:the |all |our )*){m[1]} {column.group()}", r"\1", self.s)
-                    self.s = self.s[:m.start(1)] + self.s[m.end(1) + 1:] if alone == self.s or re.search(r"\b(?:compar|each|rank|split)", self.s) else alone
+                    self.s = self.s[:m.start(1)] + self.s[m.end(1) + 1:] if alone == self.s or re.search(rf"\b(?:which|compar|each|rank|split|{_MOST}|{_LEAST})", self.s) else alone
                 else:
                     self.plan["top"] = top
                     self.s = self.s[:m.start(1)] + "<n>" + self.s[m.end(1):]
@@ -494,7 +495,7 @@ class _Question:
             behind_name = re.search(r"<v(\d+)> $", s[:m.start()])
             if behind_name and m[1] and not m[2] and self.values[int(behind_name[1])][0] == names[int(m[1])]:            # "by the Wexcliffe branch"
                 continue
-            if m[3] or joined or re.search(rf"(?:^|[\s,]){marks}(?: <sold>| <m\d+>)? $", lead) or re.match(r" <m\d+>", s[m.end():]) and not behind_name:
+            if m[3] or joined or re.search(rf"(?:^|[\s,]){marks}(?: <sold>| <m\d+>)? $", lead) or re.match(r" <m\d+>", s[m.end():]) and not behind_name and not re.search(rf"\b(?:{_TOGETHER})\b", s):
                 add(names[int(m[1])] if m[1] else self.dates, m[3] or "")
                 last_end = m.end()
             else:
@@ -538,6 +539,8 @@ class _Question:
             ids = [self._resolve("order_value")]
         if not ids and re.search(r"\b(?:cheap(?:est|er)?|dearest|priciest|expensive)\b", s) and self._resolve("average_price") and {b["column"] for b in self.plan["by"]} <= {self.roles.get("product"), self.roles.get("group")}:
             ids = [self._resolve("average_price")]
+        if (m := re.search(rf"\bper {_M}", s)) and int(m[1]) in self.bare and "sales" in self.roles and ids[:1] in ([sales], [found[int(m[1])]]):          # "Who spends the most per order?"
+            ids = [self._resolve("order_value")]
         if ids == [self._resolve("order_value")] and not self.plan["by"] and (m := re.search(r"\b(?:biggest|largest|smallest) <m\d+>", s)) and "order" in self.roles:        # "our ten biggest orders": the orders themselves
             ids, self.plan["by"], self.plan["top"] = [sales], [{"column": self.roles["order"], "grain": ""}], self.plan["top"] or int(not re.search(rf"{_ORDER}s", self.said[said[0]]))
         # "Which reps have the most customers?"
