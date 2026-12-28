@@ -1,0 +1,223 @@
+{
+ "file": "07.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "one_off_spike",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": "2020",
+   "direction": "down",
+   "importance": 1,
+   "note": "13,425 movements against about 30,000 in the years around it."
+  },
+  {
+   "type": "driver",
+   "subject": "Flying school",
+   "other": null,
+   "measure": null,
+   "period": "2025",
+   "direction": "down",
+   "importance": 1,
+   "note": "The flying school lost 7,037 movements between 2014 and 2025, the total 4,027."
+  },
+  {
+   "type": "overtake",
+   "subject": "Helicopters",
+   "other": "Glider launches",
+   "measure": null,
+   "period": "2022",
+   "direction": "up",
+   "importance": 1,
+   "note": "Helicopters ahead of glider launches from 2022."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": "2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "Down 12.5% from 2014 to 2025. The 2016 total is low only because gliders were not counted."
+  },
+  {
+   "type": "opposite",
+   "subject": "Helicopters",
+   "other": null,
+   "measure": null,
+   "period": "2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "From 1,901 in 2014 to 5,234 in 2025 while the total falls."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The skies fell quiet in 2020, when the aerodrome counted 13,425 take-offs and landings, down from 31,272 in 2019.",
+   "numbers": [
+    {
+     "written": "13,425",
+     "ok": true
+    },
+    {
+     "written": "31,272",
+     "ok": true
+    }
+   ],
+   "note": "All movements"
+  },
+  {
+   "text": "Pupils and instructors at the flying school clocked up 10,917 movements in 2025.",
+   "numbers": [
+    {
+     "written": "10,917",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2022; '10,917' is wrong (period); correct: 9,523"
+  },
+  {
+   "text": "More than half of all traffic in 2014 belonged to the flying school; its slice of the 2025 total was 33.9%.",
+   "numbers": [
+    {
+     "written": "33.9%",
+     "ok": true
+    }
+   ],
+   "note": "share of All movements (51.6% in 2014)"
+  },
+  {
+   "text": "Business jets came and went 414 times in 2025.",
+   "numbers": [
+    {
+     "written": "414",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is the air ambulance; '414' is wrong (subject); correct: 858"
+  },
+  {
+   "text": "There were 1,240 more glider launches in 2025 than there had been in 2014.",
+   "numbers": [
+    {
+     "written": "1,240",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "launches fell; '1,240' is wrong (direction); correct: 1,240 fewer"
+  },
+  {
+   "text": "Residents counting helicopters are not imagining things: movements have gone up by 215% between 2014 and 2025.",
+   "numbers": [
+    {
+     "written": "215%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "Helicopters; '215%' is wrong (value); correct: 175%"
+  },
+  {
+   "text": "Helicopters edged ahead of the gliders in 2022, with 4,633 movements to 4,345.",
+   "numbers": [
+    {
+     "written": "4,633",
+     "ok": true
+    },
+    {
+     "written": "4,345",
+     "ok": true
+    }
+   ],
+   "note": "first year ahead"
+  },
+  {
+   "text": "The tower's log for 2025 closes at 26,081 movements of every kind.",
+   "numbers": [
+    {
+     "written": "26,081",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "All movements; '26,081' is wrong (value); correct: 28,081"
+  },
+  {
+   "text": "Back in 2014 the airfield saw 241 business-jet movements; in 2025 it saw 858.",
+   "numbers": [
+    {
+     "written": "241",
+     "ok": true
+    },
+    {
+     "written": "858",
+     "ok": true
+    }
+   ],
+   "note": "Business jets"
+  },
+  {
+   "text": "Alone among the users of the field, the air ambulance flew more in 2020 than in 2019: 384 movements as opposed to 330.",
+   "numbers": [
+    {
+     "written": "384",
+     "ok": true
+    },
+    {
+     "written": "330",
+     "ok": true
+    }
+   ],
+   "note": "the only row that rises in 2020"
+  },
+  {
+   "text": "Helicopter pilots used the runway 8,634 times in 2022.",
+   "numbers": [
+    {
+     "written": "8,634",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is private owners; '8,634' is wrong (subject); correct: 4,633"
+  },
+  {
+   "text": "Set beside 2014, the total for 2025 is 4,027 movements lighter, a loss of 12.5%.",
+   "numbers": [
+    {
+     "written": "4,027",
+     "ok": true
+    },
+    {
+     "written": "12.5%",
+     "ok": true
+    }
+   ],
+   "note": "All movements"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The flying school is losing pupils owing to the rising cost of fuel.",
+   "reason": true
+  },
+  {
+   "text": "Helicopters have taken third place from the gliders.",
+   "reason": false
+  },
+  {
+   "text": "The total recovered after the slump of 2020, but not to its old level.",
+   "reason": false
+  },
+  {
+   "text": "Noise complaints persuaded many glider pilots to go elsewhere.",
+   "reason": true
+  }
+ ]
+}

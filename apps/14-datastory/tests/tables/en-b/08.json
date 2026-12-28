@@ -1,0 +1,217 @@
+{
+ "file": "08.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "season",
+   "subject": "Solar roof",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "Highest in June and July, lowest in December, in each year."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Biogas engine",
+   "other": null,
+   "measure": null,
+   "period": "2025-05",
+   "direction": "up",
+   "importance": 1,
+   "note": "From about 23,000 to about 90,000 kWh a month."
+  },
+  {
+   "type": "share_change",
+   "subject": "Grid",
+   "other": null,
+   "measure": null,
+   "period": "2025-05",
+   "direction": "down",
+   "importance": 1,
+   "note": "The grid gave 79% of the electricity in 2024 and 48% in January-September 2026."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Biogas engine",
+   "other": null,
+   "measure": null,
+   "period": "2026-02",
+   "direction": "down",
+   "importance": 2,
+   "note": "11,400 kWh in one month; the grid jumps in the same month."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "In 2024 the grid supplied about 79% of our electricity; in the first nine months of 2026 the figure was 48%.",
+   "numbers": [
+    {
+     "written": "79%",
+     "ok": true
+    },
+    {
+     "written": "48%",
+     "ok": true
+    }
+   ],
+   "note": "Grid / Total used"
+  },
+  {
+   "text": "Over the calendar year 2025 the biogas engine turned out 819,524 MWh.",
+   "numbers": [
+    {
+     "written": "819,524 MWh",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "MWh instead of kWh; '819,524 MWh' is wrong (unit); correct: 819,524 kWh"
+  },
+  {
+   "text": "The solar roof gave us 47,760 kWh in May 2026.",
+   "numbers": [
+    {
+     "written": "47,760 kWh",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is June 2026; '47,760 kWh' is wrong (period); correct: 37,919 kWh"
+  },
+  {
+   "text": "Our purchases from the grid came to 92,782 kWh in August 2025.",
+   "numbers": [
+    {
+     "written": "92,782 kWh",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is the biogas engine; '92,782 kWh' is wrong (subject); correct: 76,616 kWh"
+  },
+  {
+   "text": "Biogas nearly quadrupled overnight, from 22,930 kWh in April 2025 to 89,495 kWh in May.",
+   "numbers": [
+    {
+     "written": "22,930 kWh",
+     "ok": true
+    },
+    {
+     "written": "89,495 kWh",
+     "ok": true
+    }
+   ],
+   "note": "Biogas engine"
+  },
+  {
+   "text": "Altogether the creamery got through 2.85m kWh of electricity in 2025.",
+   "numbers": [
+    {
+     "written": "2.85m kWh",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "Total used; '2.85m kWh' is wrong (value); correct: 2.58m kWh"
+  },
+  {
+   "text": "With only 11,400 kWh from the engine in February 2026, we had to buy in 185,839 kWh, compared with 100,558 kWh in January.",
+   "numbers": [
+    {
+     "written": "11,400 kWh",
+     "ok": true
+    },
+    {
+     "written": "185,839 kWh",
+     "ok": true
+    },
+    {
+     "written": "100,558 kWh",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "Grid; value given is March 2026; '100,558 kWh' is wrong (period); correct: 115,096 kWh"
+  },
+  {
+   "text": "We bought 27.5% more units from the grid in 2025 than in 2024.",
+   "numbers": [
+    {
+     "written": "27.5%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "grid use fell; '27.5%' is wrong (direction); correct: 27.5% fewer"
+  },
+  {
+   "text": "December sunshine is hardly worth having: the panels managed 4,130 kWh in December 2024 and 4,379 kWh a year later.",
+   "numbers": [
+    {
+     "written": "4,130 kWh",
+     "ok": true
+    },
+    {
+     "written": "4,379 kWh",
+     "ok": true
+    }
+   ],
+   "note": "Solar roof"
+  },
+  {
+   "text": "At its brightest, in June 2026, the roof met roughly 22% of demand.",
+   "numbers": [
+    {
+     "written": "22%",
+     "ok": true
+    }
+   ],
+   "note": "Solar roof / Total used"
+  },
+  {
+   "text": "Demand itself barely changes, never dipping under 203,000 kWh a month and never topping 234,000 kWh.",
+   "numbers": [
+    {
+     "written": "203,000 kWh",
+     "ok": true
+    },
+    {
+     "written": "234,000 kWh",
+     "ok": true
+    }
+   ],
+   "note": "lowest and highest Total used"
+  },
+  {
+   "text": "What we made ourselves in 2024, sun and biogas together, added up to just over 543,000 kWh.",
+   "numbers": [
+    {
+     "written": "543,000 kWh",
+     "ok": true
+    }
+   ],
+   "note": "Solar roof + Biogas engine"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "A fault in the gas pipework knocked the engine out in February 2026.",
+   "reason": true
+  },
+  {
+   "text": "When the engine's output fell in February 2026, grid purchases shot up.",
+   "reason": false
+  },
+  {
+   "text": "Buying less from the grid is the reward for investing in a second digester.",
+   "reason": true
+  },
+  {
+   "text": "Solar output traces the same curve each year, highest around midsummer and lowest in December.",
+   "reason": false
+  }
+ ]
+}
