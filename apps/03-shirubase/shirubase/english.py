@@ -32,6 +32,7 @@ _PATTERNS = [(kind, re.compile(p, re.I)) for kind, p in (
     ("adverb", r"\b(?P<u>daily|weekly|fortnightly|monthly|quarterly|annually|yearly)\b(?!\s+(?:allowance|rate|limit|wage|pay))"),
     ("£", rf"£\s?(?P<n>\d[\d,]*(?:\.\d+)?)\s?(?P<x>k|m|thousand|million)?\b{_RATE}|\b(?P<n2>\d[\d,]*(?:\.\d+)?)\s?pounds\b{_RATE}"),
     ("%", rf"\b(?P<n>{_N})\s?(?:%|per ?cent\b)"),
+    ("times", rf"\b(?P<n>{_N}) times (?:the|your|their)\b"),
     ("o'clock", r"\b(?P<h>\d{1,2})(?:[.:](?P<min>\d{2}))?\s?(?P<half>a|p)\.?m\b\.?|\b(?P<h2>[01]?\d|2[0-3]):(?P<min2>[0-5]\d)\b"),
     ("time", rf"\b(?P<n>{_N})[\s-]+{_DESCRIBING}(?P<u>minute|hour|day|night|week|fortnight|month|year)s?\b{_RATE}"),
     ("time", r"\b(?P<half2>half an?) (?P<u>hour|day)\b"),
@@ -48,7 +49,8 @@ _WORDS = [(re.compile(p, re.I), v) for p, v in (
     (r"\b(?:noon|midday)\b", (12, "o'clock")), (r"\bmidnight\b", (24, "o'clock")),
     (r"\bthe (?:day|evening|afternoon) before\b|\bthe previous (?:working )?day\b|\bthe (?:next|following) (?:working )?day\b", (1, "day")),
     (r"\b(?:the|that) same (?:working )?(?:day|morning|evening|shift)\b|\bon the day\b(?! before)|\b(?:immediately|at once|straight ?away|right away|without delay)\b", (0, "day")),
-    (r"\bfree of charge\b|\bfor free\b|\bat no (?:cost|charge)\b", (0, "£")),
+    (r"\bfree of charge\b|\bfor free\b|\bat no (?:cost|charge)\b|\b(?:is|are) free\b(?! to\b| of\b| from\b)", (0, "£")),
+    (r"\bdouble (?:time|pay|the)\b|\btwice the\b", (2, "times")), (r"\btime and a half\b", (1.5, "times")),
     (r"\bhalf(?:[- ]price| (?:of )?(?:the|your|their) (?:\w+ )?(?:fees?|costs?|price|amount|salary|pay|wages?|charge))\b", (50, "%")),
     (r"\bin full\b|\bfull (?:refund|cost|price|amount|salary|pay)\b", (100, "%")))]
 _ORDINAL = {w: n for n, w in enumerate("first second third fourth fifth sixth seventh eighth ninth tenth".split(), 1)}
@@ -93,7 +95,7 @@ def _read(kind: str, m: re.Match) -> tuple[float, str] | None:
         return _WEEKDAYS.index(g["day"].lower()), "weekday"
     if kind == "count":
         unit = words_en.stem(g["u"].lower())
-        return None if g["u"].lower() in _NO_UNIT or g["n"].lower() == "one" else (_number(g["n"]), "people" if unit in _PEOPLE else "quot" if unit.startswith("quot") else unit)
+        return None if g["u"].lower() in _NO_UNIT or g["n"].lower() == "one" and unit not in _PEOPLE else (_number(g["n"]), "people" if unit in _PEOPLE else "quot" if unit.startswith("quot") else unit)
     return _number(g["n"]), kind
 
 
@@ -179,12 +181,14 @@ _CONDITION = re.compile(r"\b(?:if|when|where|whenever|unless|until|once|anyone w
 _NO = re.compile(r"\b(?:not|never|cannot|nobody|no one|none|neither|forbidden|prohibited|banned|excluded|refused|only)\b|n't\b|\bno (?=[a-z])", re.I)
 _FREE = re.compile(r"\b(?:(?:can|may) (?:decide|choose)|decide for (?:your|them)sel(?:f|ves)|optional|voluntary|up to (?:you|them)|if you (?:like|wish|prefer|want)|(?:own|your) discretion|(?:do|does|did) not (?:have|need) to|don't (?:have|need) to|need not|not (?:required|necessary|compulsory|mandatory)|recommended)\b", re.I)
 _BOUND = re.compile(r"\b(?:must|always|at all times|throughout|everyone|everybody|required|mandatory|compulsory|obligatory|without exception|no (?:discretion|exceptions?)|has to|have to|not allowed)\b", re.I)
-_COMMON = frozenset(words_en.stem(w) for w in "company staff member employee person people work working day time make take use need must ask tell give get place case".split())
+_COMMON = frozenset(words_en.stem(w) for w in "company staff member employee person people work working day time make take use need must ask tell give get place case allowed permitted possible required necessary".split())
+_FORMS = {form: verb for verb, forms in {"eat": "eaten ate", "take": "taken took", "give": "given gave", "drive": "driven drove", "wear": "worn", "keep": "kept", "send": "sent", "pay": "paid", "leave": "left", "bring": "brought", "hold": "held", "do": "done",
+                                         "tell": "told", "buy": "bought", "lose": "lost", "write": "written", "choose": "chosen", "sell": "sold", "put": "putting", "make": "made", "wash": "washed"}.items() for form in forms.split()}
 
 
 @lru_cache(maxsize=8192)
 def content(text: str) -> set[str]:
-    return {words_en.stem(w) for w in re.findall(r"[a-z][a-z'-]*[a-z]", _marks(text).lower()) if w not in words_en.STOP and len(w) > 2 and w not in SMALL} - _COMMON
+    return {words_en.stem(_FORMS.get(w, w)) for w in re.findall(r"[a-z][a-z'-]*[a-z]", _marks(text).lower()) if w not in words_en.STOP and len(w) > 2 and w not in SMALL} - _COMMON
 
 
 def _shared(a: str, b: str) -> int:
@@ -250,7 +254,7 @@ _WAYS = [[re.compile(p, re.I) for p in line] for line in (
     (r"\bby (?:tele)?phone\b|\b(?:phone|ring|call) (?!of|for)", r"\bby e-?mail\b|\bemail (?:to|your|the)\b", r"\bin writing\b|\bby (?:post|letter)\b", r"\bin person\b", r"\bby text\b|\btext (?:to|your)\b", r"\bin the (?:\w+ ){0,3}(?:system|app|portal)\b|\bonline\b"),
     (r"\bon paper\b|\bpaper (?:copy|form|file)|\bprint(?:ed|out)?\b", r"\belectronic|\bscan(?:ned|s)?\b|\bdigital"),
     (r"\bcompany (?:pays|covers|bears|will pay)|\bpaid (?:for )?by the company|at the company's (?:cost|expense)|reimbursed", r"\b(?:driver|employee|you|staff|they)(?: must| have to| has to)? pays?\b|own (?:cost|expense|pocket)|paid (?:for )?by the (?:driver|employee)"),
-    (r"\bat (?:the )?(?:start|beginning)\b", r"\bat the end\b"), (r"\bin advance\b|\bbeforehand\b|\bprior\b", r"\bafterwards\b|\bin arrears\b"), (r"\bred\b", r"\byellow\b", r"\bblue\b", r"\bgreen\b", r"\bblack\b", r"\bwhite\b"))]
+    (r"\bin cash\b|\bcash only\b", r"\bbank transfer\b", r"\bby card\b", r"\bby cheque\b"), (r"\bat (?:the )?(?:start|beginning)\b", r"\bat the end\b"), (r"\bin advance\b|\bbeforehand\b|\bprior\b", r"\bafterwards\b|\bin arrears\b"), (r"\bred\b", r"\byellow\b", r"\bblue\b", r"\bgreen\b", r"\bblack\b", r"\bwhite\b"))]
 
 
 def other_way(a: str, b: str) -> bool:
