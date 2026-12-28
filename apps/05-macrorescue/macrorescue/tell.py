@@ -651,7 +651,7 @@ class Teller:
             if v.kind == "Bin" and v.op in ("+", "-") and source(v.a).lower() == low:
                 self._step(n, depth, t("x.s.add" if v.op == "+" else "x.s.sub", a=tg.name, b=self.x(v.b)))
             elif self.now.what != "sub" and low == self.now.name.lower():
-                self._step(n, depth, t("x.s.result", b=self.x(v)))
+                self._step(n, depth, t("x.s.result", a=tg.name, b=self.x(v)))
             else:
                 self._step(n, depth, t("x.s.keep", a=tg.name, b=self.secret(tg.name, v)))
             return
