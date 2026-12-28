@@ -161,7 +161,7 @@ def test_the_model_is_told_which_question_a_follow_up_goes_on_from(core, monkeyp
     monkeypatch.setattr(core.gateway, "run", lambda messages, *a, **k: asked.append(messages[-1]["content"]) or iter([]))
     for question in ("And online?", "What is the forecast for December?"):
         events(core, Documents(), question, history=history)
-    assert 'QUESTION\nAnd online? (The question before was: "How much did Wexcliffe take in November?")' in asked[0] and "The question before" not in asked[1]
+    assert '(The question before was: "How much did Wexcliffe take in November?") The new question is: And online?' in asked[0] and "The question before" not in asked[1]
 
 
 def test_without_documents_the_model_is_asked_in_the_language_of_the_page(core, monkeypatch):
@@ -265,7 +265,7 @@ def test_night_report(core, model):
     night.wait(60)
     r = night.report(rid)
     assert r["state"] == "done" and r["ai"] and len(r["summaries"]) == 6
-    assert "£95" in r["conflicts"][0]["a"]["quote"] + r["conflicts"][0]["b"]["quote"]
+    assert len(r["conflicts"]) == 1 and "£95" in r["conflicts"][0]["a"]["quote"] + r["conflicts"][0]["b"]["quote"]
     assert r["counts"]["totals"] == 1 and all(row["destination"] == "local" for row in core.store.audit_rows())
     assert r["lang"] == "en" and [(d["due"], d["state"] == "done") for d in r["due"]] == [("2026-12-18", False), ("2027-01-04", False), ("2026-12-21", True)]
 
@@ -277,7 +277,7 @@ def test_the_night_model_is_asked_in_the_language_of_the_report(core, monkeypatc
     for lang in ("en", "zh", "ja"):
         night._summary(night.docs.list()[1], lang, {}), night._pair(a, b, lang, {})
     english = "".join(asked[:2])
-    assert not re.search(r"[\u3040-\u9fff]", english) and english.count("in English") == 2 and "DOCUMENT B: " in english
+    assert not re.search(r"[\u3040-\u9fff]", english) and english.count("in English") == 3 and "PASSAGE B: " in english
     assert all("简体中文" in x for x in asked[2:4]) and all("日本語" in x for x in asked[4:]) and "【文書B】" in asked[5]
 
 

@@ -61,6 +61,6 @@ def ask(core: Core, docs: Documents, question: str, lang: str = "en", history: l
     if not hits and model:         # the question is in another language than the documents, or uses quite different words
         hits = _find(docs, answer.same_language(core.gateway, query, [p["text"] for p in docs.passages()], always=True), max_level, model)
     if earlier:         # without this, "And online?" after a question about a branch got the answer about the branch once more
-        question += " " + answer.said({"en": f'(The question before was: "{earlier}")', "ja": f"（前の質問：「{earlier}」）"}, lang)
+        question = answer.said({"en": f'(The question before was: "{earlier}") The new question is: {question}', "ja": f"（前の質問：「{earlier}」）今の質問：{question}"}, lang)
     yield from answer.stream(core.gateway, hits, question, feature, lang=lang, history=history, confirmed=confirmed,
                              local_only=local_only)

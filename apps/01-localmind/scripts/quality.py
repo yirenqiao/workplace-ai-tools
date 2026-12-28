@@ -76,7 +76,7 @@ def questions(core: Core, name: str, part: str) -> None:
         passed_wrong += bool(not ok and green)
         k = kinds.setdefault(case["kind"], [0, 0])
         k[0], k[1] = k[0] + ok, k[1] + 1
-        print(f"{n:2} {'OK ' if ok else 'NO '} {took:5.1f}s {case['kind']:9} {case['q']}  ->  {'NOT FOUND' if seen['last'] == 'not_found' else ' '.join(text.split())[:200]}{'' if ok else '   needs ' + str(case['needs'])}{'' if green is None else ' (checked: ok)' if green else ' (marked: ' + str(seen['checked']['unsupported'] + seen['checked']['unknown_numbers']) + ')'}", flush=True)
+        print(f"{n:2} {'OK ' if ok else 'NO '} {took:5.1f}s {case['kind']:9} {case['q']}  ->  {'NOT FOUND after reading ' + str(len(seen.get('sources', {}).get('sources', []))) if seen['last'] == 'not_found' else ' '.join(text.split())[:200]}{'' if ok else '   needs ' + str(case['needs'])}{'' if green is None else ' (checked: ok)' if green else ' (marked: ' + str(seen['checked']['unsupported'] + seen['checked']['unknown_numbers']) + ')'}", flush=True)
     print(f"{good} of {last - first + 1} right, {kinds}, {seconds / (last - first + 1):.1f} s each, wrong answers that the check let through: {passed_wrong}, {core.gateway._model_name('local')}")
 
 
@@ -138,6 +138,12 @@ def company(core: Core, name: str, with_model: bool) -> None:
         tight = lambda x: re.sub(r"[\s*_]+|^[-\d.]+ ", "", x)  # noqa: E731
         return side["doc"], next((p["heading"] for p in passages if p["doc"] == side["doc"] and tight(side["quote"])[:60] in tight(p["text"])), "?")
     wanted = {frozenset((place(c["a"]), place(c["b"]))): c["topic"] for c in gold["conflicts"]}
+    tight = lambda x: re.sub(r"[\s*_\"']+", "", x).lower()  # noqa: E731
+
+    def is_it(c: dict, want: dict) -> bool:
+        """Both quotes are the sentences meant, or contain them, or are a good part of them."""
+        sides = {x["doc"]: tight(x["quote"]) for x in (c["a"], c["b"])}
+        return all(x["doc"] in sides and len(sides[x["doc"]]) > 20 and (tight(x["quote"])[:60] in sides[x["doc"]] or sides[x["doc"]] in tight(x["quote"])) for x in (want["a"], want["b"]))
     pairs = [frozenset((passages[i]["doc"], passages[i]["heading"]) for i in pair) for pair in candidate_pairs(passages)]
     print(f"contradictions among the {len(pairs)} pairs that are compared: {sum(w in pairs for w in wanted)} of {len(wanted)}; not compared: {[t for w, t in wanted.items() if w not in pairs]}")
     if not with_model:
@@ -148,10 +154,10 @@ def company(core: Core, name: str, with_model: bool) -> None:
     report = night.start()
     night.wait()
     r = night.report(report)
-    found = [(frozenset(((c["a"]["doc"], c["a"]["heading"]), (c["b"]["doc"], c["b"]["heading"]))), c) for c in r["conflicts"]]
-    for key, c in found:
-        print("RIGHT " if key in wanted else "NO    ", c["topic"], "|", c["a"]["quote"], "|", c["b"]["quote"], "|", c["why"])
-    print(f"model: {len({k for k, _ in found if k in wanted})} of {len(wanted)} contradictions found, {sum(k not in wanted for k, _ in found)} reported that are none, {len(r['rejected'])} left out by the check, state {r['state']}, {time.perf_counter() - started:.0f} s, {r['model']}")
+    hits = {c["topic"]: [x for x in r["conflicts"] if is_it(x, c)] for c in gold["conflicts"]}
+    for x in r["conflicts"]:
+        print("RIGHT " if any(x in h for h in hits.values()) else "NO    ", x["topic"], "|", x["a"]["quote"], "|", x["b"]["quote"], "|", x["why"])
+    print(f"model: {sum(map(bool, hits.values()))} of {len(hits)} contradictions found, {sum(not any(x in h for h in hits.values()) for x in r['conflicts'])} reported that are none, {len(r['rejected'])} left out by the check, state {r['state']}, {time.perf_counter() - started:.0f} s, {r['model']}")
 
 
 def main() -> None:

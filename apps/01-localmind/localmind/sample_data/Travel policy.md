@@ -1,6 +1,6 @@
 # Travel policy
 
-This document is made up. Brackenmoor Trading Ltd does not exist.
+Sample document with made-up data.
 
 Last revised: 1 April 2026. Owner: HR
 

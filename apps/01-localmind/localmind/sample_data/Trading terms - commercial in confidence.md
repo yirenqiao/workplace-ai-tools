@@ -1,6 +1,6 @@
 # Trading terms (commercial in confidence)
 
-This document is made up. The companies in it do not exist.
+Sample document with made-up data.
 
 Written on 20 November 2026 by Sales
 
