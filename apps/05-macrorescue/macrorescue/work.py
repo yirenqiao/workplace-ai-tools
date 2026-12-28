@@ -40,10 +40,10 @@ def _read(path: str, _stamp: float) -> tuple[Macros, dict]:
 
 
 @functools.lru_cache(maxsize=32)
-def _converted(path: str, stamp: float, entry: str, title: str) -> Result:
+def _converted(path: str, stamp: float, entry: str, title: str, region: str) -> Result:
     macros, _ = _read(path, stamp)
     with _LOCK:
-        return convert(macros.modules, macros.sheets, entry, title)
+        return convert(macros.modules, macros.sheets, entry, title, region)
 
 
 _LOCK = threading.Lock()
@@ -65,15 +65,19 @@ class Work:
 
     def converted(self, macro_id: int, entry: str = "") -> Result:
         p = self.shelf.source(macro_id)
-        return _converted(str(p), p.stat().st_mtime, entry, self.shelf.get(macro_id)["title"])
+        return _converted(str(p), p.stat().st_mtime, entry, self.shelf.get(macro_id)["title"], self.region(macro_id))
+
+    def region(self, macro_id: int) -> str:
+        """The regional settings that count for this macro: what a person chose, or what the code suggests"""
+        return self.shelf.get(macro_id)["region"] or self.macros(macro_id)[0].region
 
     # -- what is shown --------------------------------------------------------------------------------------------
-    def report(self, macro_id: int, lang: str = "ja") -> dict:
+    def report(self, macro_id: int, lang: str = "en") -> dict:
         m = self.shelf.get(macro_id)
         macros, _ = self.macros(macro_id)
         if not m["allowed"]:
             return {**self._short(m, macros), "locked": True}
-        key = (macro_id, self.shelf.source(macro_id).stat().st_mtime, lang)
+        key = (macro_id, self.shelf.source(macro_id).stat().st_mtime, lang, self.region(macro_id))
         if key not in self._cache:
             if len(self._cache) > 24:
                 self._cache.clear()
@@ -82,7 +86,7 @@ class Work:
             except RecursionError as exc:           # thousands of nested brackets: nobody writes that
                 raise AIError("macro_too_large") from exc
         found = self._cache[key]
-        return {**self._short(m, macros), "locked": False, **found, "notes": m["notes"], "level": m["level"],
+        return {**self._short(m, macros), "locked": False, **found, "notes": m["notes"], "level": m["level"], "region": self.region(macro_id),
                 "rules": [{**r, **m["rules"].get(r["key"], {"state": "", "memo": ""})} for r in found["rules"]]}
 
     def _short(self, m: dict, macros: Macros) -> dict:
@@ -156,7 +160,7 @@ class Work:
 
     @staticmethod
     def why(what: str, t: Texts) -> str:
-        """「@goto_back|label」 -> a sentence; anything else is a name from the macro"""
+        """@goto_back|label -> a sentence; anything else is a name from the macro"""
         if what.startswith("@"):
             key, _, a = what[1:].partition("|")
             return t(f"why_not.{key}", a=a)
@@ -263,7 +267,7 @@ class Work:
             (folder / "old.xlsx").write_bytes(files["old"] if old == "file" else (SAMPLES / RECORDED["after"]).read_bytes())
             _check(folder / "old.xlsx")
         if out["status"] == "ok" and old != "none":
-            out["compare"] = compare.compare(folder / "old.xlsx", folder / "new.xlsx", folder / "before.xlsx", writes)
+            out["compare"] = compare.compare(folder / "old.xlsx", folder / "new.xlsx", folder / "before.xlsx", writes, self.region(m["id"]))
             out["behind"] = self._behind(m["id"], out["compare"]["diffs"], folder / "old.xlsx")
         for extra in ("new_job.json", "old_job.json", "new_result.json", "old_result.json", book.name):
             (folder / extra).unlink(missing_ok=True)
@@ -275,7 +279,7 @@ class Work:
     def _behind(self, macro_id: int, diffs: list[dict], old: Path) -> dict[str, list[str]]:
         """For the lines that wrote cells that differ: which rules in the code have a say in these values?
 
-        A rule comes first when its words stand in the same row as the cell that differs: 「T015」 next to a wrong discount."""
+        A rule comes first when its words stand in the same row as the cell that differs: "C015" next to a wrong discount."""
         macros, _ = self.macros(macro_id)
         lines: dict[str, dict[int, set[str]]] = {}
         book = openpyxl.load_workbook(old, read_only=False)
@@ -304,7 +308,7 @@ class Work:
         return {"missed": gaps, "covered": {"passed": len(was - set(missed)), "all": len(was | set(missed))}}
 
     # -- downloads --------------------------------------------------------------------------------------------------------
-    def package(self, macro_id: int, entry: str, lang: str = "ja") -> bytes:
+    def package(self, macro_id: int, entry: str, lang: str = "en") -> bytes:
         """The new program as files that run without MacroRescue"""
         report = self.report(macro_id, lang)
         if report["locked"]:

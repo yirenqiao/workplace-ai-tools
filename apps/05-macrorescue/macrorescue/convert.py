@@ -7,13 +7,14 @@ new program there and is listed for the person who takes over.
 from __future__ import annotations
 
 import builtins
+import datetime as dt
 import inspect
 import keyword
 import re
 from dataclasses import dataclass, field
 
 from . import vba_runtime as rt
-from .vba import Module, Node, children, source, walk
+from .vba import Module, Node, children, source, us_date, walk
 
 NUMBERS = ("int", "float")
 SCALARS = {"integer": "int", "long": "int", "longlong": "int", "longptr": "int", "byte": "int", "double": "float", "single": "float", "currency": "float", "decimal": "float", "string": "str", "boolean": "bool", "date": "date"}
@@ -86,7 +87,7 @@ def _q(s: str) -> str:
 
 def _label(s: str) -> str:
     """A name from the file inside a comment or a docstring. Quotes and line breaks could end it and start a program."""
-    return re.sub(r"[^\w .・（）()\-]", "_", s)[:80]
+    return re.sub(r"[^\w .()\-]", "_", s)[:80]
 
 
 def _wrap(x: X) -> str:
@@ -117,8 +118,9 @@ class _Scope:
 
 
 class Converter:
-    def __init__(self, modules: list[Module], sheets: dict[str, str] | None = None):
-        """sheets: code name -> name of the sheet"""
+    def __init__(self, modules: list[Module], sheets: dict[str, str] | None = None, region: str = "en-GB"):
+        """sheets: code name -> name of the sheet. region: see vba_runtime.REGIONS"""
+        self.region = region if region in rt.REGIONS else "en-GB"
         self.modules, self.sheets = modules, {k.lower(): k for k in sheets or {}}
         self.result = Result()
         self.out: list[tuple[str, tuple[str, int] | None]] = []
@@ -151,7 +153,8 @@ class Converter:
             for m in self.modules:
                 for p in m.procs:
                     self.back[p.name.lower()] = self._changed_params(p)
-        head = ['"""' + (_label(title) or "Excel マクロから作ったプログラム"), "", "MacroRescue が、決まった規則で VBA から直しました。AI は使っていません。", "行の終わりの # の数字は、もとの VBA の行番号です。", '"""', "from vba_runtime import *  # noqa: F403", ""]
+        head = ['"""' + (_label(title) or "A program made from an Excel macro"), "", "MacroRescue converted it from VBA by fixed rules, without AI.", "The number after # at the end of a line is the line of the old VBA.", '"""', "from vba_runtime import *  # noqa: F403", "",
+                f'app.region = "{self.region}"          # the regional settings of the old PC: {"year first, ¥" if self.region == "ja-JP" else "day first, £" if self.region == "en-GB" else "month first, $"}. Possible: {", ".join(rt.REGIONS)}']
         self.out = [(h, None) for h in head]
         body: list[tuple[str, tuple[str, int] | None]] = []
         self.out, saved = body, self.out
@@ -218,6 +221,14 @@ class Converter:
         used.add(n)
         return n
 
+    def _helper(self, base: str) -> str:
+        """A name for something in between that the macro does not use itself"""
+        while True:
+            self.temp += 1
+            name = f"{base}{self.temp}"
+            if name not in {*self.s.names.values(), *self.g_names.values(), *self.pynames.values()}:
+                return name
+
     @staticmethod
     def _safe(name: str) -> str:
         n = re.sub(r"[^\w]", "_", name)
@@ -254,7 +265,7 @@ class Converter:
             self._line("")
             self._line("")
             self._line(f"class {self._safe(t.name)}:", t.line)
-            self._line('    """Type：いくつかの値を、ひとまとめにしたもの"""')
+            self._line('    """Type: several values kept together"""')
             self._line("    def __init__(self):")
             for f in t.fields:
                 low = f["type"].lower()
@@ -334,7 +345,7 @@ class Converter:
         self._line("")
         self._statics(p)
         self._line(f"def {self.pynames[low]}({', '.join(params)}):", p.line)
-        self._line(f'"""もとのマクロ：{_label(self.module.name)} の {_label(p.name)}（{p.line}～{p.end}行目）"""', 0, 1)
+        self._line(f'"""Old macro: {_label(p.name)} in {_label(self.module.name)}, lines {p.line}-{p.end}"""', 0, 1)
         if s.globals:
             self._line("global " + ", ".join(sorted(s.names[g] if g in s.statics else self.g_names.get(g, g) for g in s.globals)), 0, 1)
         for q in p.params:
@@ -831,8 +842,7 @@ class Converter:
         v = X(self._value(v), "var" if v.type == "Range" else v.type, v.atom)
         plain_true = n.value.kind == "Bool" and n.value.value
         if not plain_true and not re.fullmatch(r"\w+", v.code):
-            self.temp += 1
-            name = f"値{self.temp}"
+            name = self._helper("value")
             self._simple(f"{name} = {v.code}", n.line, indent)
             v = X(name, v.type)
         first = True
@@ -864,7 +874,7 @@ class Converter:
 
     def s_For(self, n: Node, indent: int) -> None:
         if n.var.kind != "Name":
-            raise Unsupported("For の変数")
+            raise Unsupported("the variable of For")
         var, low = self.x(n.var).code, n.var.name.lower()
         a, b = self.x(n.start), self.x(n.stop)
         step = self.x(n.step) if n.step is not None else X("1", "int")
@@ -879,8 +889,7 @@ class Converter:
         if changed:         # the loop changes its own counter
             if not re.fullmatch(r"-?\d+(\.\d+)?", step.code):
                 raise Unsupported("@for_step|")
-            self.temp += 1
-            end = f"終わり{self.temp}"
+            end = self._helper("last")
             self._line(f"{var} = {a.code}", n.line, indent)
             self._line(f"{end} = {b.code}", n.line, indent)
             self._line(f"while {var} {'>=' if step.code.startswith('-') else '<='} {end}:", n.line, indent)
@@ -946,7 +955,7 @@ class Converter:
 
     def s_ForEach(self, n: Node, indent: int) -> None:
         if n.var.kind != "Name":
-            raise Unsupported("For Each の変数")
+            raise Unsupported("the variable of For Each")
         src = self.x(n.source)
         outer = self._exits_through(n)
         if outer:
@@ -982,8 +991,7 @@ class Converter:
     def s_With(self, n: Node, indent: int) -> None:
         t = self.x(n.target)
         if not re.fullmatch(r"\w+", t.code) or n.target.kind == "Name" and n.target.name.lower() in {x.lower() for x in self._targets(n.body)}:
-            self.temp += 1
-            name = f"対象{self.temp}"
+            name = self._helper("object")
             self._simple(f"{name} = {t.code}", n.line, indent)
             t = X(name, t.type)
         self.withs.append(t)
@@ -1113,10 +1121,10 @@ class Converter:
         if k == "Bool":
             return X(str(n.value), "bool")
         if k == "Date":
-            d = rt._parse_date(self._us_date(n.value))
+            d = rt._parse_date(us_date(n.value))
             if d is None:
                 raise Unsupported(f"@date|{n.value}")
-            return X(f"CDate({_q(rt.text(d))})", "date")
+            return X(f'CDate("{d:%H:%M:%S}")' if d.year < 1900 else f'CDate("{d:%Y-%m-%d}{"" if d.time() == dt.time() else f" {d:%H:%M:%S}"}")', "date")
         if k in ("Nothing", "Null"):
             return X(k, "obj")
         if k == "Empty":
@@ -1156,11 +1164,6 @@ class Converter:
         if k == "Call":
             return self._call(n, write, statement)
         raise Unsupported(k)
-
-    @staticmethod
-    def _us_date(s: str) -> str:
-        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})(.*)$", s)
-        return f"{m[3]}/{m[1]}/{m[2]}{m[4].replace(' AM', '').replace(' PM', '')}" if m else s
 
     def _binary(self, n: Node) -> X:
         if n.op == "&":
@@ -1212,7 +1215,7 @@ class Converter:
         if a.type == b.type == "str" and op == "+":
             return X(f"{_wrap(a)} + {_wrap(b)}", "str", False)
         name = "plus" if op == "+" else "minus"
-        kind = "date" if (a.type == "date") != (b.type == "date") and "var" not in (a.type, b.type) and (op == "+" or a.type == "date") else "float" if a.type == b.type == "date" and op == "-" else "var"
+        kind = "date" if op == "+" and "date" in (a.type, b.type) or op == "-" and a.type == "date" and b.type not in ("date", "var") else "float" if a.type == b.type == "date" and op == "-" else "var"
         return X(f"{name}({a.code}, {b.code})", kind)
 
     def _name(self, n: Node, write: bool = False) -> X:
@@ -1470,10 +1473,10 @@ class Converter:
         return self._index(x, args, n)
 
 
-def convert(modules: list[Module], sheets: dict[str, str] | None = None, entry: str = "", title: str = "") -> Result:
+def convert(modules: list[Module], sheets: dict[str, str] | None = None, entry: str = "", title: str = "", region: str = "en-GB") -> Result:
     for m in modules:
         m.__dict__.pop("_written", None)
-    return Converter(modules, sheets).convert(entry, title)
+    return Converter(modules, sheets, region).convert(entry, title)
 
 
 __all__ = ["convert", "Result", "Problem", "Unsupported", "children"]

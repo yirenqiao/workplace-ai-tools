@@ -44,11 +44,11 @@ def sheets(path: Path) -> list[dict]:
         book.close()
 
 
-def rows(path: Path, sheet: str, first: int = 1, count: int = ROWS) -> list[list[str]]:
+def rows(path: Path, sheet: str, first: int = 1, count: int = ROWS, region: str = "en-GB") -> list[list[str]]:
     book = _open(path)
     try:
         if sheet not in book.sheetnames:
             return []
-        return [[show(v) for v in row] for row in book[sheet].iter_rows(min_row=first, max_row=first + count - 1, max_col=40, values_only=True)]
+        return [[show(c.value, region, c.number_format) if c.value is not None else "" for c in row] for row in book[sheet].iter_rows(min_row=first, max_row=first + count - 1, max_col=40)]
     finally:
         book.close()

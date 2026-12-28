@@ -8,7 +8,10 @@ from pathlib import Path
 
 import openpyxl
 from openpyxl.formula import Tokenizer
+from openpyxl.styles.numbers import is_date_format
 from openpyxl.utils import get_column_letter
+
+from .vba_runtime import _format_number
 
 _EPOCH = dt.datetime(1899, 12, 30)
 MOST = 500          # differences that are listed; all of them are counted
@@ -68,29 +71,34 @@ def _color(c) -> str:
     return c.rgb[-6:] if c.type == "rgb" and isinstance(c.rgb, str) else ""
 
 
-def _look(cell) -> dict:
+def _look(cell, region: str) -> dict:
     f = cell.fill
     return {"fill": _color(f.start_color) if f is not None and f.fill_type == "solid" else "", "bold": bool(cell.font.b), "color": (lambda c: "" if c == "000000" else c)(_color(cell.font.color)),
-            "format": _format(cell.number_format), "border": "".join(k[0] for k in ("left", "right", "top", "bottom") if getattr(cell.border, k) is not None and getattr(cell.border, k).style)}
+            "format": _format(cell.number_format, region), "border": "".join(k[0] for k in ("left", "right", "top", "bottom") if getattr(cell.border, k) is not None and getattr(cell.border, k).style)}
 
 
-def _format(f: str) -> str:
+_DAY = {"ja-JP": ("yyyy/m/d", "%Y/%m/%d"), "en-US": ("m/d/yyyy", "%m/%d/%Y"), "en-GB": ("dd/mm/yyyy", "%d/%m/%Y")}          # the short date of Windows: in a format, for strftime
+
+
+def _format(f: str, region: str) -> str:
     f = re.sub(r'\[\$[^\]]*\]|"|\\|_\)|_ |;@$', "", f or "General").lower()
-    return {"g/標準": "general", "mm-dd-yy": "yyyy/m/d", "yyyy/mm/dd": "yyyy/mm/dd", "yyyy\\-mm\\-dd": "yyyy-mm-dd"}.get(f, f)
+    return {"g/標準": "general", "mm-dd-yy": _DAY[region][0], "m/d/yy h:mm": _DAY[region][0] + " hh:mm"}.get(f, f)          # the built-in formats 14 and 22 follow Windows
 
 
-def show(v) -> str:
-    """A value as a person reads it"""
+def show(v, region: str = "en-GB", f: str = "") -> str:
+    """A value as a person reads it. f: the number format of the cell"""
     if v is None:
         return ""
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and re.search(r"[0#]", f) and not is_date_format(f):
+        return _format_number(float(v), f)
     if isinstance(v, dt.datetime):
-        return f"{v:%Y/%m/%d}" + (f" {v:%H:%M:%S}" if (v.hour, v.minute, v.second) != (0, 0, 0) else "")
+        return f"{v:{_DAY[region][1]}}" + (f" {v:%H:%M:%S}" if (v.hour, v.minute, v.second) != (0, 0, 0) else "")
     if isinstance(v, float) and v == int(v) and abs(v) < 1e15:
         return str(int(v))
     return _breaks(str(v.text) if hasattr(v, "text") and not isinstance(v, str) else str(v))
 
 
-def compare(old: Path, new: Path, before: Path | None = None, writes: list = ()) -> dict:
+def compare(old: Path, new: Path, before: Path | None = None, writes: list = (), region: str = "en-GB") -> dict:
     """{same, cells, differ, diffs, changed, changed_same, sheets, looks}
 
     changed: cells that the old macro changed. Cells that nobody touched prove nothing, so they are counted apart."""
@@ -108,7 +116,8 @@ def compare(old: Path, new: Path, before: Path | None = None, writes: list = ())
             keys |= {k for k, c in w._cells.items() if c.value is not None}
         here = {"name": name, "cells": 0, "differ": 0, "changed": 0}
         for r, c in sorted(keys):
-            v, n = x.cell(r, c).value, y.cell(r, c).value
+            p, q = x.cell(r, c), y.cell(r, c)
+            v, n = p.value, q.value
             here["cells"] += 1
             ok = equal(v, n)
             moved = w is None and z is not None or w is not None and not equal(w.cell(r, c).value, v)
@@ -117,9 +126,12 @@ def compare(old: Path, new: Path, before: Path | None = None, writes: list = ())
             if not ok:
                 here["differ"] += 1
                 if len(out["diffs"]) < MOST:
-                    out["diffs"].append({"sheet": name, "cell": f"{get_column_letter(c)}{r}", "old": show(v), "new": show(n), "at": lines.get((name, r, c)), "before": show(w.cell(r, c).value) if w is not None else ""})
+                    was, now = show(v, region, p.number_format), show(n, region, q.number_format)
+                    if was == now:          # the difference is behind the decimals that the format shows
+                        was, now = show(v, region), show(n, region)
+                    out["diffs"].append({"sheet": name, "cell": f"{get_column_letter(c)}{r}", "old": was, "new": now, "at": lines.get((name, r, c)), "before": show(w.cell(r, c).value, region) if w is not None else ""})
         for r, c in sorted(looks):
-            p, q = _look(x.cell(r, c)), _look(y.cell(r, c))
+            p, q = _look(x.cell(r, c), region), _look(y.cell(r, c), region)
             if p != q:
                 out["looks"] += 1
                 if len(out["look_diffs"]) < 60:
