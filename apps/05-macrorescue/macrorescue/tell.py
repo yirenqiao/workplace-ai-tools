@@ -640,6 +640,9 @@ class Teller:
                 self._step(n, depth, t("x.s.formula", a=where, b=v.value if v.kind == "Str" else self.x(v)))
             elif v.kind == "Str" and v.value == "" or v.kind == "Empty":
                 self._step(n, depth, t("x.s.blank", a=where))
+            elif v.kind == "Bin" and v.op in ("+", "-") and re.sub(r"\.value2?$", "", source(v.a).lower()) == re.sub(r"\.value2?$", "", source(tg).lower()):
+                self._note(v.a, False)
+                self._step(n, depth, t("x.s.add" if v.op == "+" else "x.s.sub", a=where, b=self.x(v.b)))
             else:
                 self._step(n, depth, t("x.s.put", a=where, b=self.x(v)))
             return

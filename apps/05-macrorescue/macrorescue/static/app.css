@@ -40,7 +40,7 @@
 .facts { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 6px 16px; margin-top: 16px; } .facts dt { color: var(--ink-3); }
 fieldset { border: 1px solid var(--line-strong); border-radius: 6px; padding: 12px 16px 14px; margin: 0; min-width: 0; } legend { font-weight: 700; padding: 0 6px; }
 input[type="file"] { font: inherit; font-size: .9rem; max-width: 100%; } input[type="file"]::file-selector-button { font: inherit; border: 1px solid var(--line-strong); background: var(--panel); border-radius: 6px; padding: 5px 12px; margin-right: 10px; cursor: pointer; }
-.choice { display: grid; gap: 10px; align-content: start; } .choice label.check { align-items: flex-start; } .choice .help { color: var(--ink-3); font-size: .9rem; } .choice input[type="file"] { margin: 6px 0 0 24px; }
+.choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; } .choice label.check { align-items: flex-start; } .choice .help { color: var(--ink-3); font-size: .9rem; } .choice input[type="file"] { margin: 6px 0 0 24px; max-width: calc(100% - 24px); }
 .both > .panel + .panel { margin-top: 0; }
 .both { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 .verdict { border-radius: var(--radius); padding: 18px 22px; border: 1px solid; display: grid; gap: 2px; } .verdict b { font-size: 1.4rem; line-height: 1.5; }
