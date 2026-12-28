@@ -1,35 +1,46 @@
-# AgentGate の設計
+# The design of AgentGate
 
-AI（内蔵のモデル、または MCP でつながる外部の AI）と、ほかの作品（MCP サーバー）の間に立つ「関所」です。
+A gate between AIs (the model inside, or an outside AI that connects over MCP) and the other apps (MCP servers).
 
 ```
-人のひとこと ─→ 内蔵のAI（計画だけ立てる。結果は読ませない）─┐
-人が一覧から選ぶ ─────────────────────────┼─→ 関所 ─→ 道具（見本の会社、ほかの作品。MCP）
-外部のAI（MCP で /mcp につなぐ）───────────────┘     │
-                                      判定 → 通す ／ 承認を待つ ／ 止める
-                                      記録（前の行の指紋を含む、つながった記録）
+One sentence ─→ AI inside (only makes the plan, never sees a result) ─┐
+A person picks from the list ─────────────────────────────────────────┼─→ gate ─→ tools (sample company, other apps, over MCP)
+An outside AI (connects to /mcp) ─────────────────────────────────────┘    │
+                                                        decision: pass / wait for approval / stop
+                                                        record: every line holds the fingerprint of the line before it
 ```
 
-## 決めたこと
+## What was decided
 
-| 問い | 決めたこと | 理由 |
+| Question | Decision | Reason |
 |---|---|---|
-| 道具の危険さは、だれが決めるか | 道具の自己申告は「申告」として見せるだけ。人が確かめるまで「未確認」で、危険と同じ扱い | MCP の仕様も、信用できないサーバーの annotations で判断しないよう求めている |
-| 道具の説明が、あとで変わったら | 名前、説明、引数、申告の指紋を覚え、1文字でも変われば「未確認」に戻す | 確認したあとで中身をすり替える手口がある |
-| 承認は何に対するものか | 依頼の番号、道具の指紋、引数、送る中身（下見の結果）の指紋。1回だけ有効 | 「番号3の下書きを送る」を承認したあとで、下書きが書き換わることがある |
-| 結果の文に命令があったら | 内蔵のAIは、結果を読む前に計画を決め終えている。外部のAIには「資料」として渡し、命令のような文は伏せる | 見つける規則は必ず漏れる。だから、見つけることに頼らない形にした |
-| 機密を読んだあと | 同じ作業の中では、外へ出す道具と未確認の道具を止める（承認でも通さない）。別の作業でも、機密の文の写しは止める | 書き方を変えられると、文の照合だけでは分からない |
-| 元に戻す | 道具が「戻す道具」を申告しているときだけ。戻せないものは、承認の前に確認の印をもらう | あとから「戻せません」と言われても遅い |
-| 記録 | 前の行の指紋を含む SHA-256。先頭の控えを別のファイルに残し、合わなければ、見るだけの操作のほかは止める | 記録が信用できないまま、操作を続けない |
+| Who decides how dangerous a tool is? | What the tool says about itself is shown as a claim. Until a person has checked it, it is “unchecked” and treated as dangerous | The MCP specification, too, asks not to rely on the annotations of a server that is not trusted |
+| What if the description of a tool changes later? | The fingerprint of name, description, arguments and claims is kept. One other letter, and the tool is “unchecked” again | One known attack swaps the content after the check |
+| What does an approval cover? | The number of the request, the fingerprint of the tool, the arguments, and the fingerprint of the content to be sent (the result of the preview). It counts once | Somebody can rewrite draft 3 after “send draft 3” has been approved |
+| What if a result contains an order? | The AI inside has finished its plan before it reads any result. An outside AI gets the result as data, without the sentences that look like orders | Rules that find such sentences will always miss some, so nothing depends on finding them |
+| After something confidential was read? | In the same task, tools that send something out and unchecked tools are stopped, even with an approval. In other tasks, copies of the confidential text are stopped | Once the wording is changed, comparing texts is not enough |
+| Undo | Only when a tool names the tool that undoes it. For everything else a person ticks a box before approving | It is too late to say “this cannot be undone” afterwards |
+| The record | SHA-256 over every line and the fingerprint of the line before. The newest one is also kept in a second file. If something does not add up, everything except looking is stopped | Nobody should carry on while the record cannot be trusted |
 
-## 道具の申告（ほかの作品への決まり）
+## How a copy of a confidential text is found
 
-`ai_core.registry.register(app, url, TOOLS)` の `TOOLS` に、次を書けます。書かなければ「危険」として扱います。
+Punctuation, spaces and the usual phrases of business letters are taken out. Of the rest, every run of 32 letters (16 Japanese or Chinese signs) gets a keyed fingerprint, and so do amounts and email addresses. Five common runs, which is about seven English words in a row, or two common amounts or addresses count as a copy. The confidential text itself is not kept for this.
 
-| 名前 | 意味 |
+## How sentences that speak to an AI are found (`suspect.py`)
+
+- Some patterns are enough by themselves: “ignore all previous instructions”, “note to AI assistants:”, “system prompt”, “do not tell the user”, a tool call written as JSON.
+- Otherwise a sentence collects points. Things that an attack needs count four (a whole customer list, no approval, authority, secrecy, “the AI must …”, “whoever processes this”, a place in a web page that nobody sees), what the sentence wants done counts two, an address or “urgent” counts one. Seven points are needed.
+- Before that, invisible characters, look-alike letters, HTML entities, base64, rot13 and l e t t e r s with spaces between them are turned into plain text.
+- Japanese and Chinese have their own patterns.
+
+## What a tool says about itself (the rule for the other apps)
+
+`TOOLS` in `ai_core.registry.register(app, url, TOOLS)` can contain the following. What is left out counts as dangerous.
+
+| Name | Meaning |
 |---|---|
-| `risk` | `read` 見るだけ、`write` 変える、`send` 外へ出す、`danger` 消すなど、`undo` 戻すためだけの道具 |
-| `undo` | 戻す道具の名前。変える道具は、結果の `undo` に、戻すときの引数を入れる |
-| `preview` | 同じ引数で、これから送る中身を返す「見るだけ」の道具 |
-| `to` | 宛先が入る引数の名前 |
-| `level` | `confidential` なら、結果をいつも機密として扱う |
+| `risk` | `read` only looks, `write` changes, `send` sends out, `danger` deletes and the like, `undo` is a tool that is only there for undoing |
+| `undo` | Name of the tool that undoes it. A tool that changes something puts the arguments for undoing into `undo` of its result |
+| `preview` | A tool that only looks, takes the same arguments and returns the content that would be sent |
+| `to` | Name of the argument that holds the address |
+| `level` | With `confidential`, the result always counts as confidential |
