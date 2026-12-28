@@ -37,7 +37,7 @@ class Page:
 # ---------------------------------------------------------------- PDF
 def _pdf_lines(page, height: float, scale: float) -> list[Line]:
     text = page.get_textpage()
-    chars = []
+    chars, bare = [], []
     for i in range(text.count_chars()):
         c = text.get_text_range(i, 1)
         if not c or not c.strip() or ord(c[0]) in (0xFFFE, 0xFFFF):
@@ -45,7 +45,10 @@ def _pdf_lines(page, height: float, scale: float) -> list[Line]:
         left, bottom, right, top = text.get_charbox(i, loose=True)
         if right > left and top > bottom:
             chars.append((c, left * scale, (height - top) * scale, right * scale, (height - bottom) * scale))
+            ink = text.get_charbox(i)
+            bare.append(bottom == ink[1] or top == ink[3])
     text.close()
+    chars = _level(chars, bare)
     rows: list[list] = []
     for c in sorted(_apart(chars), key=lambda c: (c[2] + c[4]) / 2):
         mid = (c[2] + c[4]) / 2
@@ -66,6 +69,23 @@ def _pdf_lines(page, height: float, scale: float) -> list[Line]:
             elif c[0] != part[-1][0] or c[1] - part[-1][1] > .15 * size:          # bold letters are sometimes printed twice
                 part.append(c)
         out.append(_from_chars(part))
+    return out
+
+
+def _level(chars: list, bare: list) -> list:
+    """Every letter comes with the height of its line. Some fonts have none for a hyphen or a few letters: only the ink itself. "BO-897" would fall into three lines then, so these take the height of the letter beside them."""
+    out = list(chars)
+    for i, (c, x0, y0, x1, y1) in enumerate(chars):
+        if not bare[i]:
+            continue
+        for j in (i - 1, i + 1, i - 2, i + 2):
+            if not 0 <= j < len(chars) or bare[j]:
+                continue
+            _, a0, b0, a1, b1 = chars[j]
+            h = b1 - b0
+            if y1 - y0 < h and b0 - .1 * h <= y0 and y1 <= b1 + .1 * h and x0 - a1 < 1.6 * h and a0 - x1 < 1.6 * h:
+                out[i] = (c, x0, b0, x1, b1)
+                break
     return out
 
 

@@ -436,7 +436,7 @@ def judge(paper: Paper, again=None, today: date | None = None, seals: dict | Non
             sure = [c.sure for c in name.part.chars if re.match(r"\w", c.text)]
             if sure and (min(sure) < .3 or sum(sure) / len(sure) < .88):
                 why.append("name")
-        out["items"].append({"cells": {k: cell(f) for k, f in item.cells.items()}, "page": item.page, "box": [round(x, 1) for x in item.box], "ok": not why, "why": sorted(set(why))})
+        out["items"].append({"cells": {k: cell(f) for k, f in item.cells.items()}, "page": item.page, "box": [round(x, 1) for x in item.box], "ok": not why, "why": sorted(set(why)), **({"below": item.below} if item.below else {})})
     for k, f in paper.bank.items():
         test = {"iban": countries.good_iban, "routing": countries.good_routing}.get(k)
         if "fixed" in f.proof:

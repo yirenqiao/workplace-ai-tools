@@ -366,8 +366,15 @@ def test_every_changed_account_of_the_test_pairs_is_stopped(tmp_path, monkeypatc
 
 
 def test_the_groups_stay_as_good_as_they_were(tmp_path, monkeypatch):
+    """The 15 groups were opened once (README, first column), then the comparison was repaired with them."""
     out = quality.orders(*kept("orders", tmp_path, monkeypatch)).values()
-    assert sum(x["found"] for x in out) >= 11 and sum(x["wrong"] for x in out) <= 4
+    assert sum(x["found"] for x in out) == 18 and sum(x["wrong"] for x in out) == 0 and [x["fits"] for x in out] == [not x["want"] for x in out]
+
+
+def test_the_new_groups_stay_as_good_as_they_were(tmp_path, monkeypatch):
+    """README, second column: 20 groups that were opened once after the repairs. The page never says "they fit" when something does not."""
+    out = quality.orders(*kept("orders2", tmp_path, monkeypatch)).values()
+    assert sum(x["found"] for x in out) >= 18 and sum(x["wrong"] for x in out) <= 5 and not any(x["fits"] for x in out if x["want"])
 
 
 def test_the_third_set_stays_as_good_as_it_was():
@@ -438,7 +445,125 @@ def test_order_and_invoice_without_a_common_number_are_put_together_by_the_goods
     rec = tray.record(tray.row(bill_))
     assert (rec["match"]["order"], rec["match"]["notes"], rec["match"]["by_goods"]) == (order, [note], True) and [f["code"] for f in rec["findings"] if f["code"].startswith("match")] == ["match_delivered"]
     other, = keep(tray, goods("INVOICE", "Invoice no. A-0043", them, us, [("Gloves, large", 10, 500)], (900, 380, "PO number: BM-999")))
-    assert tray.record(tray.row(other))["match"] == {"rows": [], "order": None, "notes": [], "po": "BM-999"}          # the screen says that nothing was found
+    m = tray.record(tray.row(other))["match"]
+    assert (m["rows"], m["order"], m["notes"], m["po"], m["state"]) == ([], None, [], "BM-999", None)          # the screen says that nothing was found, and which papers of this supplier are there
+    assert m["near"] == [{"id": order, "name": "BM-118"}] and m["left"] == [{"id": note, "name": "88120"}]
+
+
+def full(*items, text=(), **more):
+    """A paper for the comparison: (name, qty, price) or (name, qty, price, unit), and what else is printed on it."""
+    out = {"items": [{"cells": {k: {"value": v} for k, v in (("name", n), ("qty", q), ("price", p), ("amount", None if q is None or p is None else round(q * p)), ("unit", u[0] if u else None)) if v is not None}} for n, q, p, *u in items]}
+    return out | {"pieces": [{"page": 0, "box": [0, 2000 + 40 * n, 900, 2020 + 40 * n], "text": t} for n, t in enumerate(text)], **more}
+
+
+def side(invoice, order, *notes):
+    out = match.compare(invoice, order, list(notes))
+    return [(f["code"][6:], f["params"]["name"]) for f in out["findings"] if "name" in f["params"]], out["state"], out["rows"]
+
+
+def test_a_delivery_in_several_parts_is_added_up():
+    lamp, cable = "LED downlight 6 W IP65", "T&E 6242Y 2.5 mm² grey, 100 m drum"
+    bill_, order = full((lamp, 60, 780), (cable, 6, 5890)), full((lamp, 60, 780), (cable, 6, 5890))
+    parts = full((f"{lamp} - carton 1 to 3", 36, None), (f"{lamp} - carton 4 and 5", 24, None), (f"{cable} - batch 2608", 4, None), (f"{cable} (batch 2611)", 2, None))
+    said, state, rows = side(bill_, order, parts)
+    assert said == [] and state["open"] == 0 and [(r["delivered"], r["parts"]) for r in rows] == [(60, 2), (6, 2)]
+    assert side(bill_, order, full((lamp, 36, None), (cable, 6, None)), full((lamp, 20, None)))[0] == [("delivered", lamp)]          # 56 of 60
+    sizes = full(("Polo shirt navy, M", 5, 900), ("Polo shirt navy, L", 5, 900))
+    assert len(side(sizes, sizes, sizes)[2]) == 2          # two sizes are two articles
+
+
+@pytest.mark.parametrize("a, b", [("Exam glove nitrile, medium (200)", "Nitrile gloves powder free M, box of 200"), ("TRV angled 15 mm, white", "Thermostatic radiator valves 15mm angled"), ("Sack refuse HD blk (200)", "Black refuse sacks heavy duty, 200"), ("Twin & earth cable 2.5mm grey 100m", "T&E 6242Y 2.5 mm² grey, 100 m drum"), ("Paint masonry wht 10L", "Masonry paint, white, 10 litres")])
+def test_the_words_of_the_supplier_and_of_the_customer(a, b):
+    other = ("Safety boots size 9", 4, 4650)
+    said, state, rows = side(full((a, 12, 790), other), full(other, (b, 20, 790)), full((a, 12, None), other))
+    assert said == [] and state["open"] == 0 and rows[0]["ordered"] == 20
+
+
+def test_probably_the_same_is_said_and_other_goods_are_not_taken_for_it():
+    said, state, rows = side(full(("Rigger glove, cowhide", 60, 235)), full(("Rigger gloves, pairs, leather", 48, 235)))
+    assert said == [("ordered", "Rigger glove, cowhide")] and rows[0]["order_name"] == "Rigger gloves, pairs, leather" and state["maybe"] == 1
+    for a, b in (("Polo shirt navy, L", "Polo shirt navy, M"), ("Refuse sacks black", "Refuse sacks clear"), ("Hex bolt M10 x 50", "Hex bolt M10 x 80"), ("Fuel surcharge", "Refuse sacks clear")):
+        assert side(full((a, 5, 900)), full((b, 7, 400)))[0] == [("extra", a)]
+    unclear = side(full(("1G 2W plate switch wht", 5, 210)), full(("Light switches white, single", 4, 200)))
+    assert unclear[0] == [] and unclear[1]["open"] == 1 and unclear[2][0]["open"] == ["order_unclear"]          # neither "the same" nor "not ordered"
+
+
+@pytest.mark.parametrize("sentence, billed, want, open_", [("Carriage £9.95 as quoted by telephone, please add it to the invoice.", 995, [], []), ("Delivery charge of £9.95 agreed.", 1250, [("price", "Carriage")], []), ("Plus carriage at cost.", 995, [], ["agreed_amount"]),
+                                                             ("Prices include delivery.", 995, [("extra", "Carriage")], []), ("Free delivery as agreed.", 995, [("extra", "Carriage")], []), ("Please deliver before 10 am.", 995, [("extra", "Carriage")], []), ("Deliver to: 4 Foundry Lane", 995, [("extra", "Carriage")], [])])
+def test_carriage_that_stands_in_a_sentence_on_the_order(sentence, billed, want, open_):
+    goods_ = ("Paper cups 12 oz", 120, 235)
+    said, _, rows = side(full(goods_, ("Carriage", 1, billed)), full(goods_, text=[sentence]), full(goods_))
+    assert said == want and rows[1]["open"] == open_
+    below = full(goods_, adjust={"carriage": {"value": billed}})          # below the table, among the sums
+    assert side(below, full(goods_, text=[sentence]), full(goods_))[0] == want
+
+
+def test_other_units_are_converted_only_when_they_are_printed():
+    assert side(full(("Hex bolt M10 zinc", 500, 7.9, "pcs")), full(("Hex bolts M10 zinc, box of 100", 5, 790, "box")))[0] == []
+    assert side(full(("Hex bolt M10 zinc", 600, 7.9, "pcs")), full(("Hex bolts M10 zinc, box of 100", 5, 790, "box")))[0] == [("ordered", "Hex bolt M10 zinc")]
+    towels = ("Towel C-fold blue 2 ply", 2, 4850)
+    assert side(full(towels), full(towels), full(("Towel C-fold blue 2 ply", 1, None)))[0] == [("delivered", towels[0])]          # 2 ply is no pack of two
+    assert side(full(("Tape 10 m", 1, 1000)), full(("Tape 10 m", 1, 100)))[0] == [("price", "Tape 10 m")]
+
+
+@pytest.mark.parametrize("bill_, order, note, why", [(("A box", None, 500), ("A box", 5, 500), ("A box", 5, None), ["billed_qty"]), (("A box", 5, 500), ("A box", None, 500), ("A box", 5, None), ["order_qty"]), (("A box", 5, 500), ("A box", 5, 500), ("A box", None, None), ["note_qty"]),
+                                                     ((None, 5, 500), ("A box", 5, 500), ("A box", 5, None), ["name"]), (("A box", 5, 500), (None, 5, 500), ("A box", 5, None), ["order_lines"]), (("A box", 5, 500), ("A box", 5, 500), (None, 5, None), ["note_lines"])])
+def test_what_was_not_read_is_never_called_fine(bill_, order, note, why):
+    other = ("Safety boots size 9", 4, 4650)
+    out = match.compare(full(bill_, other), full(order, other), [full(note, other)])
+    assert out["rows"][0]["open"] == why and out["state"]["open"] == 1 and out["state"]["lines"] == 2 and [f["code"] for f in out["findings"]] == ["match_open"] and out["findings"][0]["params"] == {"n": 1, "of": 2}
+
+
+def test_a_line_that_was_not_read_as_one_is_not_called_missing():
+    a, b = ("Safety boots size 9", 4, 4650), ("Hi-vis vest, yellow, L", 20, 420)
+    assert side(full(a, b), full(a, b), full(a))[0] == [("delivered", b[0])]
+    said, state, rows = side(full(a, b), full(a, b), full(a, text=["Hi-vis vest, yellow, L 20 ea"]))
+    assert said == [] and rows[1]["open"] == ["note_lines"] and state["open"] == 1
+    lost = match.compare(full(a, items_ok=False), full(a, b), [full(a, b)])          # the sum of the invoice says that a line is missing
+    assert lost["state"]["sum"] is False and [f["code"] for f in lost["findings"]] == ["match_sum"]
+
+
+def test_numbers_that_contradict_each_other_prove_nothing():
+    odd = full(("A box", 5, 500))
+    odd["items"][0]["cells"]["amount"]["value"] = 3100          # 5 x 5.00 is not 31.00: one of the three was misread
+    said, state, rows = side(odd, full(("A box", 5, 500)))
+    assert said == [] and rows[0]["open"] == ["billed_price"] and state["open"] == 1
+    odd["items"][0]["cells"]["amount"]["value"] = 2125          # 15% discount
+    assert side(odd, full(("A box", 5, 425)))[0] == [] and side(odd, full(("A box", 5, 400)))[0] == [("price", "A box")]
+
+
+@pytest.mark.parametrize("on_note", [(900, 380, "Your order no. BM-118"), (100, 480, "Goods supplied to your purchase order BM-118 of 3 November 2026"), (900, 380, "Your ref. 118"), (900, 380, "PO Number: BM-II8"), ()])
+def test_the_number_of_the_order_in_other_places_and_writings(tray, on_note):
+    us, them, rows = "Brackenmoor Trading Ltd", "Testfield Supplies Ltd", [("Paper cups 12 oz", 120, 235), ("Lids for 12 oz cups", 60, 310)]
+    order, note, bill_ = keep(tray, goods("PURCHASE ORDER", "Order no. BM-118", us, them, rows), goods("DELIVERY NOTE", "Delivery note no. 88120", them, us, [(n, q - 1, 0) for n, q, _ in rows], *([on_note] if on_note else []), prices=False), goods("INVOICE", "Invoice no. A-0042", them, us, rows, (900, 380, "PO number: BM-118")))
+    m = tray.record(tray.row(bill_))["match"]
+    assert (m["order"], m["notes"], m["state"]["wrong"]) == (order, [note], 2)
+
+
+def test_the_same_number_at_another_supplier_and_a_note_that_was_scanned_twice(tray):
+    us, them, rows = "Brackenmoor Trading Ltd", "Testfield Supplies Ltd", [("Paper cups 12 oz", 120, 235), ("Lids for 12 oz cups", 60, 310)]
+    note = goods("DELIVERY NOTE", "Delivery note no. 88120", them, us, [("Paper cups 12 oz", 60, 0), ("Lids for 12 oz cups", 60, 0)], (900, 380, "Your order no. BM-118"), prices=False)
+    first, second, other, bill_ = keep(tray, note, note, goods("PURCHASE ORDER", "Order no. BM-118", us, "Farley Paper Limited", [("Desk lamp", 2, 1999)]), goods("INVOICE", "Invoice no. A-0042", them, us, rows, (900, 380, "PO number: BM-118")))
+    rec = tray.record(tray.row(bill_))
+    assert rec["match"]["notes"] == [first] and [f["params"].get("delivered") for f in rec["findings"] if f["code"] == "match_delivered"] == [60]          # not 120
+    assert rec["match"]["order"] is None and rec["match"]["other"] == [{"id": other, "name": "BM-118"}]
+
+
+@pytest.mark.parametrize("heads", [("Goods", "Number", "Our price", "Value"), ("Plants", "How many", "£", "Total £"), ("Article", "Pieces", "Net price per 100", "Amount"), ("Equipment", "Count", "At", "Net")])
+def test_headings_that_nobody_has_listed(heads):
+    per = 100 if "100" in heads[2] else 1
+    p = fields.extract([sheet((700, 60, "PURCHASE ORDER"), *table(*[(n, f"{q}", f"{a * per / 100:.2f}", f"{q * a / 100:,.2f}") for n, q, a in (("Copier paper", 200, 40), ("Oak board 27 mm", 500, 95), ("Fine sea salt", 300, 12))], heads=heads))])
+    assert [(i.get("name"), i.get("qty"), i.get("price")) for i in p.items] == [("Copier paper", 200, 40), ("Oak board 27 mm", 500, 95), ("Fine sea salt", 300, 12)]
+
+
+def test_what_came_counts_and_not_what_was_ordered():
+    p = fields.extract([sheet((700, 60, "PACKING SLIP"), (100, 400, "Customer P.O."), (500, 400, "Ship via"), (900, 400, "Cartons"), (100, 430, "SCC-2207"), (500, 430, "Road"), (900, 430, "44"), *table(("25", "25", "0", "Crown cap 26 mm"), ("12", "8", "4", "Shrink film 18 in"), heads=("Ordered", "Shipped", "Back order", "Item")))])
+    assert [(i.get("name"), i.get("qty")) for i in p.items] == [("Crown cap 26 mm", 25), ("Shrink film 18 in", 8)] and p.fields["po"].value == "SCC-2207"
+
+
+def test_an_order_in_a_letter():
+    p = fields.extract([sheet((700, 60, "PURCHASE ORDER"), (100, 500, "Please supply:"), (100, 540, "12 x Exam gloves nitrile, medium at £7.90"), (100, 580, "4 boxes face masks @ £2.95 each"), (100, 700, "Delivery by 12 November please."))])
+    assert [(i.get("qty"), i.get("name"), i.get("price")) for i in p.items] == [(12, "Exam gloves nitrile, medium", 790), (4, "face masks", 295)]
 
 
 @pytest.mark.parametrize("a, b, want", [("PO-4471", "4471", True), ("PO 4471", "po4471", True), ("4471", "14471", False), ("BM-2026-118", "BM-2026-119", False), ("", "", False), ("7", "7", False)])

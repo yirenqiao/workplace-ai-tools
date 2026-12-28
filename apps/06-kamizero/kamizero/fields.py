@@ -16,7 +16,7 @@ from itertools import permutations
 from . import countries
 from . import labels as L
 from .countries import COUNTRIES, DOLLARS
-from .labels import AMOUNT_COL, CODE_COL, DISC_COL, NAME_COL, OTHER_COL, PRICE_COL, QTY_COL, RATE_COL, UNIT_COL, UNITS, kind_of, tax_name, words
+from .labels import DATE_COL, AMOUNT_COL, CODE_COL, DISC_COL, NAME_COL, OTHER_COL, PRICE_COL, QTY_COL, RATE_COL, UNIT_COL, UNITS, kind_of, tax_name, words
 from .ocr import Char
 from .page import Page
 from .words import DIGIT, Day, Part, Piece, amounts, date_order, dates, number, pieces, tidy
@@ -42,6 +42,7 @@ class Item:
     cells: dict[str, Found]
     page: int
     box: tuple
+    below: str = ""          # smaller print under the line
 
     def get(self, name, default=None):
         f = self.cells.get(name)
@@ -221,7 +222,20 @@ def by_line(lines: list[int], rate, inclusive: bool) -> set[int]:
 def _split_heads(ps: list[Piece]) -> list[Piece]:
     """Headings that stand close together were read as one line: "Qty Unit price Amount"."""
     out = []
+
+    def parts(p: Piece, start: int) -> list[tuple[int, int]] | None:          # every part has to be a heading that is known: "Qty sent | Unit"
+        ends = [m.end() for m in re.finditer(r"\S+", p.plain) if m.end() > start]
+        for e in reversed(ends):
+            if _head_kind(p.plain[start:e]) and (rest := parts(p, e + 1) if e < len(p.plain) else []) is not None:
+                return [(start, e), *rest]
+        return None
     for p in ps:
+        if " " in p.plain and len(p.plain) < 50 and not re.search(r"\d", p.plain) and _head_kind(p.plain) is None:
+            cuts = parts(p, 0)
+            kinds = [_head_kind(p.plain[a:b]) for a, b in cuts or []]
+            if len(set(kinds) & {QTY_COL, PRICE_COL, AMOUNT_COL, UNIT_COL, NAME_COL, RATE_COL}) > 1 and len(set(kinds)) == len(kinds):
+                out += [p.cut(a, b) for a, b in cuts]
+                continue
         found = list(L.HEAD.finditer(p.plain)) if " " in p.plain and len(p.plain) < 70 else []
         if len(found) > 1 and sum(len(m[0].replace(" ", "")) for m in found) == len(p.plain.replace(" ", "")) and sum(_head_kind(m[0]) == NAME_COL for m in found) < 2:          # "Item description" is one heading
             out += [p.cut(*m.span()) for m in found]
@@ -230,7 +244,12 @@ def _split_heads(ps: list[Piece]) -> list[Piece]:
     return out
 
 
+_PER = re.compile(r" ?(?:/|\bper\b) ?(10|100|1,?000|10,?000)\b", re.I)          # "Net price per 100"
+
+
 def _head_kind(text: str) -> str | None:
+    if _PER.search(text) and re.fullmatch(r"(?:(?:net|list|unit|our|trade|goods|sell(?:ing)?) ?)?(?:price|rate|cost|net|list|each|£|€|\$)?", L.BESIDE.sub("", _PER.sub("", text)).strip(" ()-/.") or "£", re.I):
+        return PRICE_COL
     t = re.sub(r"\s+", " ", re.sub(r"[.:*'\"_|]", "", text)).strip()
     t = re.sub(r"^\d{1,2} (?=[A-Z][a-z])", "", re.sub(r"^[EL] (?=(?:each|price|unit|per)\b)", "£ ", t))          # a printed form numbers its fields: "13 Qty"; a £ that was read as E
     if L.IS_TAX.match(t):          # "VAT" and "VAT %" are rates, "VAT £" is an amount
@@ -242,11 +261,99 @@ def _head_kind(text: str) -> str | None:
     return next((kind for kind, pattern in L.COLUMNS if len(bare_) <= 26 and pattern.search(bare_)), None)
 
 
+_NOT_QTY = re.compile(r"\bord(?:er|er'?d|ered|\.)?\b|follow|\bback|b/?o\b|outstanding|balance|short|return|line|pos\b|item(?!s)|price|weight|kg|ean|code|£|€|\$", re.I)
+_ORDERED = re.compile(r"(?:(?:qty|quantity|no\.?|number|units|pcs)\.? )?ord(?:er|er'?d|ered|\.)?\.?(?: (?:qty|quantity))?\.?", re.I)
+
+
+def _is_head(row: list[Piece]) -> bool:
+    kinds = [_head_kind(q.plain) for q in row] if not any(re.search(r"\d", _PER.sub("", q.plain)) for q in row) else []
+    return sum(k is not None for k in kinds) > 1 and bool({NAME_COL, QTY_COL, PRICE_COL, AMOUNT_COL} & set(kinds))
+
+
+def _by_content(rows: list[list[Piece]], n: int, heads: list[tuple[str, Piece]]) -> tuple[list[tuple[str, Piece]], int]:
+    """What stands below a heading says more than its word: "Goods" is a name or an amount, "Number" a quantity or a code. Returns the headings and how many rows look like goods."""
+    body = []
+    for r in rows[n + 1:n + 12]:
+        if r[0].page != rows[n][0].page or L.STOP.match(r[0].plain) or any(L.SUM.match(q.plain) for q in r) or _is_head(r):
+            break
+        body.append(r)
+    heads = sorted(heads, key=lambda h: h[1].box[0])
+    if not body:
+        return heads, 0
+    edges = _edges([(OTHER_COL, q) for _, q in heads], [])
+    for i, e in enumerate(edges[:-1]):          # what is wider than its heading, a name above all, does not end half way to the next one
+        nxt = heads[i + 1][1]
+        reach = [q.box[2] for r in body for q in r if heads[i][1].box[0] - 2 * q.height < q.box[0] < heads[i][1].box[2] and q.box[2] < nxt.box[2]]
+        right_ = max([x for x in reach if x < nxt.box[0]], default=None)
+        starts = [q.box[0] for r in body for q in r if heads[i][1].box[2] < q.box[0] < nxt.box[2] and q.mid[0] > e[2] - 2 * q.height]
+        if right_ and right_ > e[2] or starts and min(starts) < e[2]:
+            e[2] = edges[i + 1][1] = min([x for x in [*starts, nxt.box[0]] if not right_ or x > right_], default=e[2]) - 1
+    cols: list[dict[int, str]] = [{} for _ in heads]
+    for k, r in enumerate(body):
+        for q in _by_column(r, edges):
+            i = next((i for i, e in enumerate(edges) if e[1] <= q.mid[0] < e[2]), None)
+            if i is not None:
+                cols[i][k] = f"{cols[i][k]} {q.plain}" if k in cols[i] else q.plain
+
+    def num(i, k):
+        m = re.fullmatch(rf"[£€$]? ?(\d[\d,.]*)(?: ?(?:{L.UNITS})\.?)?", cols[i].get(k, ""), re.I)
+        got = number(m[1], rows[n][0].mark) if m else None
+        return Decimal(str(got[0])) if got else None
+    kinds = [k for k, _ in heads]
+    said = [q.plain for _, q in heads]
+    full = range(len(heads))
+    wordy = [sum(bool(re.search(r"[A-Za-z]{3}", t)) and not re.fullmatch(rf"(?:{L.UNITS})\.?", t, re.I) for t in c.values()) for c in cols]
+    count = [sum(num(i, k) is not None for k in cols[i]) for i in full]
+    names = kinds.index(NAME_COL) if NAME_COL in kinds else -1
+    if names < 0 or cols[names] and wordy[names] * 2 < len(cols[names]):          # the names stand where the words are
+        i = max((i for i in full if kinds[i] != DATE_COL and re.search(r"[A-Za-z]{3}", said[i])), key=lambda i: (wordy[i], sum(map(len, cols[i].values()))), default=-1)
+        if i >= 0 and wordy[i] > .6 * len(cols[i]) and wordy[i] * 2 > len(body) and (names < 0 or wordy[i] > wordy[names]):
+            if names >= 0:
+                kinds[names] = CODE_COL if CODE_COL not in kinds and not count[names] * 2 > len(cols[names]) else OTHER_COL
+            kinds[i], names = NAME_COL, i
+
+    def product(a, b, c) -> int:          # in how many rows is the third the product of the other two? 1 x 5.00 = 5.00 alone proves nothing
+        fit = [(x, y, z) for k in range(len(body)) if None not in (x := num(a, k), y := num(b, k), z := num(c, k)) and z > 0 and abs(x * y - z) <= Decimal("0.011")]
+        return len(fit) if any(x != 1 and y != 1 for x, y, z in fit) else 0
+    numeric = [i for i in full if count[i] * 2 > len(cols[i]) > 0 and not L.IS_TAX.match(said[i])]
+    known = [i for i in numeric if kinds[i] in (QTY_COL, PRICE_COL, AMOUNT_COL)]
+    if len(numeric) > 2 and not {QTY_COL, PRICE_COL, AMOUNT_COL} <= {kinds[i] for i in known}:
+        proof = max(((product(a, b, c), a, b, c) for c in numeric for b in numeric for a in numeric if len({a, b, c}) == 3 and kinds[c] in (AMOUNT_COL, OTHER_COL) and kinds[b] in (PRICE_COL, AMOUNT_COL, OTHER_COL) and kinds[a] in (QTY_COL, OTHER_COL, CODE_COL, UNIT_COL, AMOUNT_COL) and b < c
+                     and not re.search(r"[.,]\d{2}$", next(iter(cols[a].values())))), default=(0,))
+        if proof[0] > 1 and proof[0] * 2 > len(body):
+            for i, kind in zip(proof[1:], (QTY_COL, PRICE_COL, AMOUNT_COL)):
+                kinds = [OTHER_COL if k == kind and j != i and kind != AMOUNT_COL else k for j, k in enumerate(kinds)]
+                kinds[i] = kind
+    if not {PRICE_COL, AMOUNT_COL} & set(kinds):          # "At | £7.90/box"
+        i = next((i for i in full if kinds[i] == OTHER_COL and cols[i] and sum(bool(re.match(r"[£€$] ?\d|\d+[.,]\d{2}(?: ?(?:/|per |each|ea\b))", t)) for t in cols[i].values()) * 2 > len(cols[i])), None)
+        if i is not None:
+            kinds[i] = PRICE_COL
+    paid = [i for i in full if kinds[i] == AMOUNT_COL and count[i] and not re.search(r"\bTAX|\bVAT|\bGST|gross|inc", said[i], re.I)]
+    if QTY_COL in kinds and PRICE_COL not in kinds and len(paid) > 1:          # "£ | Total £", and too little was read for the proof: the smaller one is the price of one piece
+        both = [(x, y) for k in range(len(body)) if (x := num(paid[0], k)) is not None and (y := num(paid[1], k)) is not None]
+        if both and all(x <= y for x, y in both) and any(x < y for x, y in both):
+            kinds[paid[0]] = PRICE_COL
+    if names >= 0 and AMOUNT_COL not in kinds:          # what came counts, not what was ordered: that is taken only if there is nothing else
+        kinds = [OTHER_COL if k == QTY_COL and _ORDERED.fullmatch(t) else k for k, t in zip(kinds, said)]
+    if QTY_COL not in kinds and names >= 0:
+        plain = [i for i in numeric if kinds[i] in (OTHER_COL, CODE_COL, UNIT_COL) and re.search(r"[A-Za-z#]", said[i]) and not re.search(r"\d", said[i]) and not _NOT_QTY.search(said[i]) and (kinds[i] == OTHER_COL or i > names)
+                 and sum(num(i, k) % 1 == 0 and not re.search(r"\d[.,]\d{2}$", cols[i][k]) for k in cols[i] if num(i, k) is not None) * 2 > len(cols[i])]
+        plain = plain if len(plain) == 1 else [i for i in full if kinds[i] == OTHER_COL and _ORDERED.fullmatch(said[i]) and count[i]]
+        if len(plain) == 1 and len(cols[plain[0]]) * 2 > len(body):
+            kinds[plain[0]] = QTY_COL
+    if len(heads) > 3 and names != 0 and _head_kind(said[0]) is None and heads[0][1].box[2] + 2.5 * heads[0][1].height < heads[1][1].box[0] and names >= 0:          # a word in a bar beside the table, at the height of the headings, is none of them
+        lines_ = [k for k in cols[names] if any(num(i, k) is not None for i in full[1:])]
+        if sum(k in cols[0] for k in lines_) * 2 < len(lines_):
+            return [(k, q) for k, (_, q) in zip(kinds[1:], heads[1:])], len(lines_)
+    good = sum(names >= 0 and bool(re.search(r"[A-Za-z]{3}", cols[names].get(k, ""))) and any(num(i, k) is not None for i in full if kinds[i] in (QTY_COL, AMOUNT_COL)) for k in range(len(body)))
+    return [(k, q) for k, (_, q) in zip(kinds, heads)], good
+
+
 def _columns(rows: list[list[Piece]]) -> tuple[list[tuple[str, Piece]], list[Piece]] | None:
     """The heading row of the table: which kind of value stands in which column."""
     best = None
     for n, row in enumerate(rows):
-        if len(row) < 2 or any(_is_money(q) for q in row):
+        if len(row) < 2 or any(_is_money(q) and not (_PER.search(q.plain) and _head_kind(q.plain)) for q in row):
             continue
         beside = [q for k in (n - 1, n + 1) if 0 <= k < len(rows) and rows[k][0].page == row[0].page and abs(rows[k][0].mid[1] - row[0].mid[1]) < 2.1 * row[0].height for q in rows[k] if not re.search(r"\d", q.plain) and len(q.plain) < 16]
         heads, seen, odd = [], set(), []
@@ -258,14 +365,16 @@ def _columns(rows: list[list[Piece]]) -> tuple[list[tuple[str, Piece]], list[Pie
                     if both and (kind is None or kind in (UNIT_COL, NAME_COL, RATE_COL)) and both != NAME_COL:
                         kind = both
             if kind is None:
-                if len(q.plain) <= 26 and not re.search(r"\d{3}", q.plain):
+                if len(q.plain) <= 26 and not re.search(r"\d{3}", _PER.sub("", q.plain)):
                     heads.append((OTHER_COL, q))
                     odd.append(q)
                 continue
             if kind == NAME_COL and kind in seen and re.search(r"desc|desig|detail|particul", q.plain, re.I):          # "Article" and "Description": the first one is the code
                 heads = [(CODE_COL if k == NAME_COL else k, h) for k, h in heads]
-            elif kind == QTY_COL and kind in seen and re.search(r"deliver|despatch|dispatch|shipped|supplied|sent", q.plain, re.I) and any(k == QTY_COL and re.search(r"order", h.plain, re.I) for k, h in heads):          # what came counts, not what was ordered
+            elif kind == QTY_COL and kind in seen and not re.search(r"\bord", q.plain, re.I) and any(k == QTY_COL and re.search(r"\bord", h.plain, re.I) for k, h in heads):          # what came counts, not what was ordered
                 heads = [(OTHER_COL if k == QTY_COL else k, h) for k, h in heads]
+            elif kind == PRICE_COL and kind in seen and re.search(r"\bnet\b|after|disc", q.plain, re.I) and not re.search(r"\blist\b", q.plain, re.I):          # "List price | Disc. | Net price": what is paid counts
+                heads = [(OTHER_COL if k == PRICE_COL else k, h) for k, h in heads]
             elif kind in seen and kind not in (AMOUNT_COL, OTHER_COL):
                 kind = OTHER_COL
             heads.append((kind, q))
@@ -289,11 +398,6 @@ def _columns(rows: list[list[Piece]]) -> tuple[list[tuple[str, Piece]], list[Pie
             if i is not None:
                 heads[i] = (QTY_COL, heads[i][1])
                 seen.add(QTY_COL)
-        if QTY_COL not in seen:
-            i = next((i for i, (k, q) in enumerate(heads) if k == OTHER_COL and re.fullmatch(r"(?:qty |quantity )?order(?:ed)?(?: qty| quantity)?", q.plain, re.I)), None)
-            if i is not None:
-                heads[i] = (QTY_COL, heads[i][1])
-                seen.add(QTY_COL)
         if PRICE_COL in seen and AMOUNT_COL not in seen:          # amounts to the right of the prices, without a heading
             price = next(q for k, q in heads if k == PRICE_COL)
             far = [r[-1] for r in rows[n + 1:n + 7] if r[0].page == price.page and _bare_money(r[-1]) and r[-1].box[0] > price.box[2] + .3 * price.height and len([q for q in r if _bare_money(q)]) > 1]
@@ -308,8 +412,12 @@ def _columns(rows: list[list[Piece]]) -> tuple[list[tuple[str, Piece]], list[Pie
             first = next(i for i, (k, _) in enumerate(heads) if k == AMOUNT_COL)
             if re.search(r"price|cost|charge", heads[first][1].plain, re.I):
                 heads[first] = (PRICE_COL, heads[first][1])
+        if not heads:
+            continue
+        heads, goods = _by_content(rows, n, heads)
+        seen = {k for k, _ in heads}
         if (NAME_COL in seen or QTY_COL in seen and PRICE_COL in seen) and (AMOUNT_COL in seen or QTY_COL in seen):
-            score = len(seen - {OTHER_COL}) + (AMOUNT_COL in seen) - .2 * sum(k == OTHER_COL for k, _ in heads)
+            score = .5 * min(goods, 4) + len(seen - {OTHER_COL}) + (AMOUNT_COL in seen) - .2 * sum(k == OTHER_COL for k, _ in heads)
             if best is None or score > best[0]:
                 best = (score, heads, row)
     return best[1:] if best else None
@@ -350,6 +458,10 @@ def _items(ps: list[Piece], legend: dict, peek=None) -> tuple[list[Item], tuple 
         last, waiting = None, None
         body = _without_margin(body, edges[0][3])
         for n, r in enumerate(body):
+            if items and last is not None and box_(r)[1] - last < 2.4 * r[0].height:          # what stands below a line belongs to it: the rest of a long name, a second article number
+                extra = _cells(r, edges, legend)
+                if NAME_COL in extra and not set(extra) & {AMOUNT_COL, QTY_COL, PRICE_COL} and not L.STOP.match(r[0].plain):
+                    items[-1].below = f"{items[-1].below} {extra[NAME_COL].value}".strip()[:200]
             if L.STOP.match(r[0].plain) and not re.match(r"\d", r[0].plain) or any(L.SUM.match(q.plain) for q in r[1:]):
                 if items and not any(_whole(_cells(q, edges, legend)) for q in body[n + 1:n + 5]):
                     break
@@ -364,7 +476,7 @@ def _items(ps: list[Piece], legend: dict, peek=None) -> tuple[list[Item], tuple 
                 got = peek(pg, (left, a[1] - .1 * (a[3] - a[1]), right, a[3] + .1 * (a[3] - a[1])))
                 if got:
                     cells = _cells([*r, got], edges, legend)
-            box = (min(q.box[0] for q in r), min(q.box[1] for q in r), max(q.box[2] for q in r), max(q.box[3] for q in r))
+            box = box_(r)
             if AMOUNT_COL in cells or QTY_COL in cells and (PRICE_COL in cells or NAME_COL in cells and not any(e[0] == AMOUNT_COL for e in edges)):
                 if NAME_COL not in cells and waiting and box[1] - waiting[1] < 1.4 * r[0].height:
                     cells[NAME_COL] = waiting[0]
@@ -375,7 +487,23 @@ def _items(ps: list[Piece], legend: dict, peek=None) -> tuple[list[Item], tuple 
                     items[-1].cells[NAME_COL] = cells[NAME_COL]
                 waiting = (cells[NAME_COL], box[3])
                 last = box[3] if last is not None else None
-    return _without_sum(items), (page, top)
+    return _counts_in_names(_without_sum(items)), (page, top)
+
+
+def box_(row: list[Piece]) -> tuple:
+    return min(q.box[0] for q in row), min(q.box[1] for q in row), max(q.box[2] for q in row), max(q.box[3] for q in row)
+
+
+def _counts_in_names(items: list[Item]) -> list[Item]:
+    """"2 Roller banners", "600 Programmes": without a column for the quantity it stands in front of the name, but then in every line."""
+    names = [i.cells.get(NAME_COL) for i in items]
+    found = [re.match(rf"(\d{{1,3}}(?:,\d{{3}})+|\d{{1,5}}) ?(?:x |({L.UNITS})\b\.? )?(?=[^\d\W]|\d)", str(f.value)) if f else None for f in names]
+    if len(items) < 2 or any(QTY_COL in i.cells for i in items) or not all(found) or any(re.match(r"\d+ ?(?:mm|cm|m|kg|g|ml|l|oz|in|way|amp|ply|pin|gang|drawer|x)\b", str(f.value), re.I) for f in names):
+        return items
+    for i, f, m in zip(items, names, found):
+        i.cells[QTY_COL] = Found(float(m[1].replace(",", "")), f.part.piece.part(f.part.start, f.part.start + m.end(1)) if f.part else None, .9)
+        i.cells[NAME_COL] = Found(str(f.value)[m.end():].strip(), f.part, f.score)
+    return items
 
 
 def _without_sum(items: list[Item]) -> list[Item]:
@@ -491,8 +619,9 @@ def _cells(row: list[Piece], edges: list, legend: dict) -> dict[str, Found]:
             if got:
                 a = got[-1] if kind == AMOUNT_COL else got[0]
                 if kind == PRICE_COL or a.money or len(a.part.plain) >= len(q.plain) - 1 and a.value:
+                    per = _PER.search(head.plain) if kind == PRICE_COL else None
                     small = kind == PRICE_COL and not a.small and not a.currency and re.search(r"\(?(?:p|pence|cents|¢)\)?$|^p\b|pence", head.plain, re.I)
-                    cells.setdefault(kind, Found(tidy(Decimal(str(a.value)) / 100) if small else a.value, a.part, 1.))
+                    cells.setdefault(kind, Found(tidy(Decimal(str(a.value)) / (100 if small else 1) / int(per[1].replace(",", "") if per else 1)), a.part, 1.))
                 rest = q.plain[a.part.end:].strip()
                 if RATE_COL not in cells and rest and kind == AMOUNT_COL and _rate_of(rest, legend) is not None:          # "4.50 A" on a till receipt
                     cells[RATE_COL] = Found(_rate_of(rest, legend), a.part, .8)
@@ -585,6 +714,35 @@ def _loose_items(rows: list[list[Piece]], targets: set[int]) -> list[Item]:
         if {(total := sum(i.get(AMOUNT_COL) for i in items)), total + tax} & targets:
             best = list(items)
     return best
+
+
+_LISTED = re.compile(rf"^(?:[-•*·–] ?|\d{{1,2}}[.)] )?(?P<q>\d{{1,3}}(?:,\d{{3}})+|\d{{1,5}}(?:\.\d+)?) ?(?:(?:x|×|no\.?|off) )?(?:(?P<u>{L.UNITS})\.? )?(?:of )?(?P<n>[^\W\d_].{{2,}}?)(?:,? ?(?:at|@|-|–|:|,|for)? ?[£€$] ?(?P<p>\d[\d,]*(?:\.\d+)?)(?: ?(?:each|ea|per \w+|/ ?\w+|a \w+|p/\w+))?)?[.;,]?$", re.I)
+
+
+def _listed_items(rows: list[list[Piece]]) -> list[Item]:
+    """An order in a letter, or a delivery note without headings: "12 x exam gloves, medium, at £7.90", or a name with a quantity at the end of the line."""
+    out: list[Item] = []
+    for r in rows:
+        p = r[0]
+        m = _LISTED.match(p.plain) if len(r) == 1 and not dates(p) and not L.ADDRESS.search(p.plain) and not L.PHONE.search(p.plain) and not re.match(r"\d+ ?(?:days?|weeks?|months?|hours?)\b", p.plain, re.I) else None
+        if m and not L.STOP.match(m["n"]):
+            cells = {QTY_COL: Found(float(m["q"].replace(",", "")), p.part(*m.span("q")), .9), NAME_COL: Found(p.part(*m.span("n")).text.strip(" ,"), p.part(*m.span("n")), .9)}
+            if m["u"]:
+                cells[UNIT_COL] = Found(m["u"], p.part(*m.span("u")), .9)
+            if m["p"] and (got := number(m["p"], p.mark)):
+                cells[PRICE_COL] = Found(tidy(got[0] * 100), p.part(*m.span("p")), .9)
+            out.append(Item(cells, p.page, box_(r)))
+            continue
+        q = _quantity(r[-1]) if len(r) in (2, 3) else None
+        name = r[-2] if q else None
+        if name is not None and (q[2] or q[0] == int(q[0])) and re.search(r"[A-Za-z]{3}", name.plain) and len(name.plain) > 5 and r[-1].box[0] > name.box[2] and not (L.STOP.match(name.plain) or name.plain.endswith(":") or L.PHONE.search(name.plain) or L.ADDRESS.search(name.plain) or L.NO_FIRM.search(name.plain) or dates(name)) and (len(r) == 2 or re.fullmatch(r"[A-Z\d][\w./-]{1,14}", r[0].plain)) and (q[2] or len(r) == 3):
+            cells = {QTY_COL: Found(q[0], r[-1].part(*q[1]), .8), NAME_COL: Found(name.text, name.part(0, len(name.plain)), .8)}
+            if q[2]:
+                cells[UNIT_COL] = Found(q[2], r[-1].part(*q[3]), .8)
+            if len(r) == 3:
+                cells[CODE_COL] = Found(r[0].text, r[0].part(0, len(r[0].plain)), .8)
+            out.append(Item(cells, p.page, box_(r)))
+    return out if len(out) > 1 or out and PRICE_COL in out[0].cells else []
 
 
 def _receipt_items(rows: list[list[Piece]], legend: dict) -> list[Item]:
@@ -858,9 +1016,22 @@ def _firm(p: Piece) -> Piece:
     return p.cut(0, m.end(1)) if m and not re.search(L.CORP, p.plain) and (L.ADDRESS.search(p.plain[m.end(1):]) or re.match(r" ?, ?(?:[a-z]|(?:Accounts|Finance|Purchas\w+)\b)", p.plain[m.end(1):])) else p
 
 
+def _two_lines(block: list[Piece]) -> list[Piece]:
+    """"Rillbrook Plumbing Merchants / Ltd": a narrow box breaks the name before its last word."""
+    out: list[Piece] = []
+    for p in block:
+        q = out[-1] if out else None
+        if q is not None and re.fullmatch(rf"(?:& |and )?(?:Co\.? |Company |\(\w+\) )*(?:{L.CORP})", p.plain) and not re.search(rf"(?:{L.CORP})$", q.plain) and re.search(r"[A-Za-z]{3}", q.plain) and not re.search(r"\d|:", q.plain):
+            chars = [*q.chars, Char(" ", 1., [], .5), *p.chars]
+            out[-1] = Piece(q.page, (min(p.box[0], q.box[0]), q.box[1], max(p.box[2], q.box[2]), p.box[3]), [Char(c.text, c.sure, c.other, (n + .5) / len(chars)) for n, c in enumerate(chars)], q.source)
+        else:
+            out.append(p)
+    return out
+
+
 def _first_name(block: list[Piece]) -> Piece | None:
     """The line of an address that names the firm: with Ltd or Inc in it, otherwise the first one that is no department and no street."""
-    block = [_firm(p) for p in block]
+    block = [_firm(p) for p in _two_lines(block)]
     lines = [p for p in block if not L.NO_NAME.search(p.plain) and not L.PHONE.search(p.plain) and not (L.ADDRESS.search(p.plain) and not re.search(L.CORP, p.plain)) and re.search(r"[A-Za-z]{2}", p.plain) and not dates(p) and not _is_money(p)][:3]
     return next((p for p in lines if re.search(L.CORP, p.plain)), None) or (lines[0] if lines else None)
 
@@ -1363,18 +1534,18 @@ def _put_numbers(put, free: list[Piece], form: str, pages: list[Page]) -> None:
     for p in free:
         m = L.TITLE_NO.match(p.plain)          # "Invoice INV-0231"
         got = [x for x in _read_number(p) if m and x[1].start >= m.end() - 1]
-        if got and got[0][1].start - m.end() < 2:
+        if got and got[0][1].start - m.end() < 2 and (form in ("invoice", "receipt") and re.search(r"invoice|bill|receipt|statement", m[0], re.I) or form == "invoice" and re.search(r"credit|adjust", m[0], re.I) or any(pattern.search(m[0].strip(" :#")) for name, pattern in L.TYPES if name == form)):          # the number of another paper is not its own: "Purchase order BO-890" on an invoice
             out.append(Found(*got[0], 2.8 - p.page - .5 * p.box[1] / height))
         if any(pattern.search(p.plain) for name, pattern in L.TYPES if name == form) and len(p.plain) < 34:          # "Delivery Note | DN 6400917"
             beside = next(iter(_row_right(p, ps_, 40 * p.height)), None)
-            if beside and re.fullmatch(r"(?:[A-Z]{1,5} ?)?\d[\w/-]+", beside.plain) and not dates(beside):
+            if beside and re.fullmatch(r"(?:[A-Z]{1,5}[ /-]?)?\d[\w/-]+", beside.plain) and not dates(beside) and not _is_money(beside):
                 out.append(Found(beside.text, beside.part(0, len(beside.plain)), 1.5 - p.page))
         if re.fullmatch(r"(?:tax )?invoice", p.plain, re.I) and form == "invoice":          # "Date | Invoice | Pay by" with the values below
             beside = [q for q in (*_row_right(p, ps_)[:1], *_below(p, ps_)[:1]) if re.fullmatch(r"(?:[A-Z]{1,5}[ /-]?)?\d[\w/-]{2,}", q.plain) and not dates(q) and not _is_money(q)]
             if beside:
                 out.append(Found(beside[0].text, beside[0].part(0, len(beside[0].plain)), 2. - p.page - .5 * p.box[1] / height))
         m = re.match(r"(?:no|number|ref|n[°º])(?![a-z])[.:# ]*(?=[A-Z]{0,4} ?\S*\d)|# ?(?=\w*\d)", p.plain, re.I)
-        if m and not (L.NOT_NUMBER.search(p.plain) or any(L.NOT_NUMBER.search(q.plain) for q in _row_left(p, free)[:1])):
+        if m and not (L.NOT_NUMBER.search(p.plain) or any(L.NOT_NUMBER.search(re.sub(r"\btax ?(?=invoice|receipt|credit)", "", q.plain, flags=re.I)) for q in _row_left(p, free)[:1])):
             got = [x for x in _read_number(p) if x[1].start >= m.end() - 1]
             if got:
                 out.append(Found(*got[0], 1.6 - p.page - .5 * p.box[1] / height))
@@ -1396,7 +1567,8 @@ def _title(ps: list[Piece], pages: list[Page]) -> Found:
             if m and re.fullmatch(r"(?:your |our |customer )?(?:no\.?|number|ref\.?|reference|date|#|address|to)? ?[:#]?", rest, re.I) and rest and any(q is not p and re.search(r"\d", q.plain) for q in [*_row_right(p, first)[:1], *_below(p, first)[:1]]):          # "Purchase order no." is a label
                 continue
             if m and (len(p.plain) <= 34 or p.height > .75 * big and (len(p.plain) < 60 or L.TITLE_NO.match(p.plain) is None and p.height > 1.2 * sorted(x.height for x in first)[len(first) // 2]) or len(p.plain) < 60 and L.TITLE_NO.match(p.plain)) and not (L.NO_TITLE.search(rest) and not (p.height > .75 * big or L.TITLE_NO.match(p.plain))) and not re.search(r"\bnot (?:a|an)\b", p.plain, re.I):
-                f = Found(name, p.part(*m.span()), 3 * p.height / big - p.box[1] / max(1, pages[0].image.height) - .8 * (len(rest) > 14) + (.3 if name in ("credit", "proforma") and not re.match(r"(?:no\b|number|ref|#)", rest, re.I) else 0))
+                known = name == "order" and re.search(r"\d", rest) and p.height < .75 * big          # "Purchase order BO-890" in small print names the order that is meant
+                f = Found(name, p.part(*m.span()), -2 * bool(known) + 3 * p.height / big - p.box[1] / max(1, pages[0].image.height) - .8 * (len(rest) > 14) + (.3 if name in ("credit", "proforma") and not re.match(r"(?:no\b|number|ref|#)", rest, re.I) else 0))
                 if best is None or f.score > best.score:
                     best = f
                 break
@@ -1420,6 +1592,8 @@ def extract(pages: list[Page], peek=None) -> Paper:
     rows, blocks = _rows(ps), _blocks(ps)
     legend = _legend(rows)
     items, table = _items(ps, legend, peek)
+    if not items and form in ("order", "delivery"):
+        items = _listed_items(rows)
     if not items and form == "receipt":
         items = _receipt_items(rows, legend)
     money = _all_money(ps, items)
@@ -1471,7 +1645,7 @@ def extract(pages: list[Page], peek=None) -> Paper:
     put("issuer", issuers)
     put("country", [country] if country else [])
     put("reg_no", [Found(r.value, r.part, r.score) for r in regs])
-    inside = {id(p) for p in ps if table and items and any(it.page == p.page and it.box[1] <= p.mid[1] <= it.box[3] for it in items)}
+    inside = {id(p) for p in ps if table and items and any(it.page == p.page and it.box[1] <= p.mid[1] <= it.box[3] and it.box[0] - p.height < p.mid[0] < it.box[2] + p.height for it in items)}          # what stands in a bar beside the table does not belong to it
     free = [p for p in ps if id(p) not in inside]
     _put_numbers(put, free, form, pages)
     _put_dates(put, free, ps, form, pages, code)

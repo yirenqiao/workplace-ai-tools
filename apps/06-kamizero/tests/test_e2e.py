@@ -182,7 +182,8 @@ def test_whole_tour(samples, page, server, tmp_path):
     page.get_by_text("80 are billed, but only 64 were delivered.").wait_for()
     page.get_by_text("billed at £7.95, ordered at £7.45. That is £40.00 too much for this line.").wait_for()
     page.get_by_text("(£45.00) is billed, but does not stand on the order.").wait_for()
-    assert page.locator(".match tbody tr").count() == 5 and page.locator(".match td.wrong").count() == 3
+    assert page.locator(".match tbody tr:not(.about)").count() == 5 and page.locator(".match td.wrong").count() == 3
+    assert "All lines compared (5). Lines that do not fit: 2." in page.locator("[data-part=match] [data-state=bad]").inner_text()
     page.locator("details.letter summary").click()
     button(page, "Let the AI polish it").click()
     page.get_by_text("Figures, dates and numbers are the same as in the draft.").wait_for(timeout=60000)

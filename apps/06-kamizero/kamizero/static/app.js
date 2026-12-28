@@ -237,12 +237,31 @@ async function paperPage(arg) {
       el(".row", said, el("button", { type: "button", onclick: act(() => { if (!said.value.trim()) { toast(t("bank.need")); return; } return change({ values: { bank_ok: { value: said.value } } }); }) }, t("bank.confirm"))));
   }
   /** Order, delivery notes and invoice side by side. */
+  /** Order, delivery note and invoice side by side. At the top stands how many lines were compared: silence is no "fine". */
   function compared() {
-    const m = p.record.match, cur = p.record.fields.currency?.value, cell = (r, k, v) => el(`td.num${r.wrong.includes(k) ? ".wrong" : ""}`, v), n = (v) => v === null || v === undefined ? "–" : num(v, 4);
-    if (!m.rows.length) return el("section.panel", el("h2", t("match.title")), el("p.small.muted", t("match.nothing", { po: m.po })));
-    return el("section.panel", el("h2", t("match.title")), m.by_goods && el("p.small", t("match.by_goods")), el("p.small.muted", m.order && el("a", { href: `#paper/${m.order}` }, t("type.order")), m.order && m.notes.length > 0 && " · ", m.notes.map((id, i) => [i > 0 && " · ", el("a", { href: `#paper/${id}` }, t("type.delivery"))]), !m.order && ` · ${t("match.no_order")}`, !m.notes.length && ` · ${t("match.no_note")}`),
-      el(".scroll", el("table.mid.match", el("thead", el("tr", el("th", t("field.name")), ["ordered", "delivered", "billed", "price_ordered", "price_billed"].map((k) => el("th.num", t(`match.${k}`))))),
-        el("tbody", m.rows.map((r) => el("tr", el(`td${r.wrong.includes("extra") ? ".wrong" : ""}`, r.name || "–"), cell(r, "", n(r.ordered)), cell(r, "", n(r.delivered)), cell(r, r.wrong.includes("delivered") ? "delivered" : "ordered", n(r.billed)), cell(r, "", money(r.price_ordered, cur) || "–"), cell(r, "price", money(r.price_billed, cur) || "–")))))));
+    const m = p.record.match, st = m.state, cur = p.record.fields.currency?.value, n = (v) => v === null || v === undefined ? "–" : num(v, 4), cash = (v) => money(v, cur) || "–";
+    const cell = (r, k, v) => el(`td.num${r.wrong.includes(k) ? ".wrong" : ""}`, v), link = (id, text) => el("a", { href: `#paper/${id}` }, text), note = m.notes[0];
+    const list = (key, docs) => docs.length > 0 && el("p.small", t(key), " ", docs.map((d, i) => [i > 0 && ", ", link(d.id, d.name)]));
+    const top = [];
+    if (st) {
+      const all = !st.open && st.sum;
+      top.push(el("p.lead", t(all ? st.wrong ? "match.differ" : m.order && note ? "match.fit" : m.order ? "match.fit_order" : "match.fit_note" : "match.part", { n: st.lines, done: st.lines - st.open, open: st.open, wrong: st.wrong })));
+      if (!all && st.wrong) top.push(el("p", t("match.wrong", { wrong: st.wrong })));
+      if (!st.sum) top.push(el("p", t("match.no_sum")));
+      if (!m.order) top.push(el("p", t("match.without_order")));
+      if (!note) top.push(el("p", t("match.without_note")));
+      if (!st.prices) top.push(el("p", t("match.no_prices")));
+      if (st.maybe) top.push(el("p.small", t("match.maybe", { n: st.maybe })));
+    } else top.push(el("p", m.po ? t("match.nothing", { po: m.po }) : t("match.nothing_no_number")));
+    const level = !st ? "warn" : st.wrong ? "bad" : st.open || !st.sum || !m.order || !note || !st.prices ? "warn" : "ok";
+    const about = (r) => [r.order_name && !r.open.includes("order_unclear") && el("span.small.muted", link(m.order, t("match.same_order", { name: r.order_name }))), r.note_name && el("span.small.muted", link(note, t("match.same_note", { name: r.note_name }))),
+      r.parts && el("span.small.muted", t("match.parts", { n: r.parts })), r.ordered_unit && el("span.small.muted", t("match.unit", { ordered: r.ordered_unit })), r.agreed && el("span.small.muted", link(m.order, t("match.agreed", { text: r.agreed }))),
+      ...r.open.map((k) => el("span.small.open", k.startsWith("order") || ["agreed_amount", "currency"].includes(k) ? link(m.order, t(`match.open_${k}`, { name: r.order_name ?? "" })) : k.startsWith("note") ? link(note, t(`match.open_${k}`)) : t(`match.open_${k}`)))].filter(Boolean);
+    return el("section.panel", el("h2", t("match.title")), el(`.note.${level}`, { "data-state": level }, top),
+      (m.order || note) && el("p.small.muted", m.order && link(m.order, t("type.order")), m.order && note && " · ", m.notes.map((id, i) => [i > 0 && " · ", link(id, t("type.delivery"))])), m.by_goods && el("p.small", t("match.by_goods")),
+      list("match.other", m.other), list("match.near", m.near), list("match.left", m.left), m.unread > 0 && (!m.order || !note) && el("p.small", t("match.unread", { n: m.unread })),
+      m.rows.length > 0 && el(".scroll", el("table.mid.match", el("thead", el("tr", el("th", t("field.name")), ["ordered", "delivered", "billed", "price_ordered", "price_billed"].map((k) => el("th.num", t(`match.${k}`))))),
+        el("tbody", m.rows.flatMap((r) => [el(`tr${about(r).length ? ".with" : ""}`, el(`td${r.wrong.includes("extra") ? ".wrong" : ""}`, r.name || "–"), cell(r, "", n(r.ordered)), cell(r, "", n(r.delivered)), cell(r, r.wrong.includes("delivered") ? "delivered" : "ordered", n(r.billed)), cell(r, "", cash(r.price_ordered)), cell(r, "price", cash(r.price_billed))), about(r).length > 0 && el("tr.about", el("td", { colSpan: 6 }, about(r)))].filter(Boolean))))));
   }
   const answer = el("div"), more = {};
   async function askAI() {

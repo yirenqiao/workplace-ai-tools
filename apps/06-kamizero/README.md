@@ -16,7 +16,7 @@ Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github
 2. **Does not guess.** 03/04/2026 can be 3 April or March 4. Another date on the document or the country of the sender can decide it. If nothing does, a person is asked. The same goes for a "$" from an unknown country.
 3. **Checks by calculation.** Quantity × price, the lines, the subtotal, each tax and the total. The check digits of an IBAN and of an American routing number. The check digits of a tax number, but only for countries that have published the rule. For the others the screen says "not checked". If one misread character makes the sums wrong, it also tries the second most likely character and proposes the value that makes them right.
 4. **Watches the bank account.** If a known supplier suddenly has another account, the document cannot be finished until somebody has written down who confirmed it. The screen says how: call the supplier on a number that you already know, not on the one on the document. If an account is new, the same, or could not be read, the page says that as well: silence is never a yes.
-5. **Compares order, delivery note and invoice**: more billed than delivered or ordered, a higher price than ordered, a line that nobody ordered.
+5. **Compares order, delivery note and invoice**: more billed than delivered or ordered, a higher price than ordered, a line that nobody ordered. Deliveries in several parts are added up. The page says how many lines were compared and which ones could not be.
 6. **Finds the same invoice that came twice**, for example as a PDF and later on paper. Also a due date before the invoice date, a pro forma invoice that looks like an invoice, and a document that is addressed to someone else.
 7. **Shows only what needs a look.** It cuts out the places it is not sure about and shows them one by one. If the value is right, press Enter to go to the next one.
 8. **Writes the letter** that asks the supplier to check. All figures in it come from the program. A changed bank account is never mentioned in it, because whoever sent the wrong account would answer.
@@ -44,11 +44,12 @@ Measured on December 28, 2026, on GitHub's standard Linux machine (4 threads, 15
 Generative AI that had not seen the program made all test documents, of invented firms:
 
 - Three sets of 30 documents each: PDF files, scans, phone photos and poor copies. Half of each set comes from the United Kingdom, the rest from other countries, with seven errors made on purpose per set. Set A was used for tuning. Sets B and C stayed closed until the rules were final and were then opened **once** each: B first, C after the repairs that B had led to.
-- 20 pairs of invoices of the same supplier, and 15 groups of order, delivery note and invoice. They were also opened once, together with set C. Nothing was repaired afterwards.
+- 20 pairs of invoices of the same supplier, opened once together with set C.
+- 15 groups of order, delivery note and invoice, also opened once together with set C. The comparison was then repaired with them, and 20 new groups were opened **once** after that. Nothing was repaired after the last run.
 
 ### Reading: 30 documents that the program had never seen
 
-Both columns are the one run of each set, without AI. Set C is the newer one and shows the current version.
+Both columns are the one run of each set, without AI. Set C is the newer one.
 
 | | Set B, first run | Set C, after the repairs, 30 new documents, run once |
 |---|---|---|
@@ -68,7 +69,7 @@ Both columns are the one run of each set, without AI. Set C is the newer one and
 - Of the 24 wrong lines in set C, 21 lacked a quantity, a price or an amount (or had it inside the name), and 3 were no lines at all. No amount that was shown was wrong.
 - In 4 of the 12 documents with a needless warning in set C, the only warning was that the tax number does not pass the check of its country. The numbers are invented and do not pass it.
 - Correct in set C by type of document: 99 of 117 for PDF files, 120 of 134 for scans, 36 of 45 for photos and 32 of 34 for poor copies.
-- After the run of set B its weak points were repaired, and the same documents then gave 304 of 313 (97%); set A gives 318 of 318. **These two numbers do not show how well the app reads documents it has never seen**, because the answers were known. Set C shows it.
+- After each run the weak points were repaired. The same documents then gave more: set B 304 of 313 (97%), set C 298 of 330 (90%) and 128 of 132 lines (97%); set A gives 318 of 318. **These numbers do not show how well the app reads documents it has never seen**, because the answers were known. The table shows it. How the current version reads 30 documents that are new to it was not measured again.
 - One page of a scan or photo took 1.5 to 2.9 seconds (set B). A PDF that contains text takes well under a second.
 
 ### Changed bank account: 20 pairs of invoices
@@ -84,18 +85,25 @@ The earlier invoice was read and finished, then the later one was read.
 
 Among the ten were two digits that had changed places and an invoice on which only the IBAN was another one. 20 pairs are few: this is no promise that every changed account is found.
 
-### Order, delivery note and invoice: 15 groups
+### Order, delivery note and invoice: 15 groups, then 20 new ones
 
-| | Result, run once |
-|---|---|
-| Planted differences that were found (more than delivered, more than ordered, higher price, not ordered) | 11 of 18 |
-| Differences reported that are none | 4, in 3 groups |
-| Groups with differences: all found and nothing wrong reported | 6 of 10 |
-| Groups that fit: compared with both documents and left alone | 1 of 5 |
+Each column is one run on groups that the program had never seen.
 
-- **The 7 that were missed**: the order was not found or the lines of the delivery note were not read (4), the names of the items were not read (2, the page asks for them), the column with the quantity was not read (1).
-- **The 4 wrong ones**: goods delivered in two parts were not added up (2), carriage that the order only mentions in a sentence (1), and an item with a very different name on the order (1). In the fifth group that fits, the order was not found.
-- What was not compared stands on the page only as "–", "no order found" or "no delivery note found". **So no warning does not mean that everything fits.**
+| | First run, 15 groups | After the repairs, 20 new groups, run once |
+|---|---|---|
+| Planted differences that were found (more than delivered, more than ordered, higher price, not ordered) | 11 of 18 (61%) | 18 of 22 (82%) |
+| Differences reported that are none | 4, in 3 groups | 5, in 3 groups |
+| Groups with differences: all found and nothing wrong reported | 6 of 10 | 8 of 12 |
+| Groups that fit: compared with both documents and nothing wrong reported | 1 of 5 | 4 of 8 |
+| The page says "All lines compared: they fit" although something does not fit | the page did not say this yet | 0 of 12 |
+| Lines of the invoices that the page says it could not compare | the page did not say this yet | 32 of 122 |
+
+- **The last two rows are the important ones**: the page now says how much it has compared. In all 4 cases where a difference was missed, it said that a document or some lines were not compared.
+- **It is still wrong in one point**: in 4 of the 20 groups it said that no order or no delivery note was found, although the document was there. Two orders were taken for invoices and one packing slip for an order, and once the supplier's name was misread.
+- **The 4 that were missed**: in 3 groups because of this, and in one because the lines of the delivery note were not read.
+- **The 5 wrong ones**: carriage that stands on the order in other words (2), articles of different sizes that were mixed up on a delivery note with batch numbers (2), and cartons on the order that are single bags on the invoice (1).
+- Only 2 of the 8 groups that fit got the full "All lines compared: they fit". In the others something was not read, or a wrong difference was reported.
+- 39 lines were shown as "probably the same" under another name.
 
 ### With help from the AI
 
@@ -108,7 +116,7 @@ Qwen3.5 4B, one try for every field that the rules had not found on the 60 docum
 
 **Not measured:** the wording of the letters, and help from the AI on set C.
 
-You can repeat the measurement without the pictures: `python apps/06-kamizero/scripts/quality.py apps/06-kamizero/tests/papers/b.json.gz`. The recognised characters and the right answers are included for everything above: `a`, `b`, `c`, `accounts` and `orders`. For set C, the pairs and the groups, the characters were recognised first, without showing a result, and then compared with the answers on the machine named above.
+You can repeat the measurement without the pictures: `python apps/06-kamizero/scripts/quality.py apps/06-kamizero/tests/papers/b.json.gz`. The recognised characters and the right answers are included for everything above: `a`, `b`, `c`, `accounts`, `orders` (the 15 groups) and `orders2` (the 20 new ones). The current version gives more than the first runs above, except for `orders2`, which shows the last run. For set C, the pairs and the groups, the characters were recognised first, without showing a result, and then compared with the answers on the machine named above.
 
 ## How it works
 
@@ -180,7 +188,7 @@ You can make the sample documents again with `scripts/make_samples.py`.
 
 - It misreads and misses things, see the measurement above. Company names and item names cannot be checked by calculation, so take special care with them.
 - The documents used for the measurement are fictional and were made by generative AI. **It has not yet been tried on documents of a real company.**
-- **The comparison with order and delivery note misses differences**: 7 of 18 in the measurement, and it reported 4 that were none. Goods that arrive in several parts are not added up. Use it as a help, not as the only check.
+- **The comparison with order and delivery note misses differences**: 4 of 22 in the last measurement, and it reported 5 that were none. If it says that no order or no delivery note was found, look for yourself: it may have misread the kind of document or the supplier. Use it as a help, not as the only check.
 - The warning about a changed account stopped 10 of 10 in the measurement, but that is a small number of invented invoices.
 - It cannot warn about the **first** invoice of a supplier: there is no account to compare it with. If a fraudster's account was once confirmed by mistake, it is known from then on. And it can only compare an account that it has read: have a look at "Bank account" on the page before you pay.
 - It reads documents in English only. Handwritten documents have not been tried.
