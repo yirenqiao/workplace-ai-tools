@@ -1,4 +1,4 @@
-"""Rule-based PII masking for Japanese text.
+"""Rule-based PII masking for Japanese and English text (the English rules are in pii_en.py).
 
 Copied from the author's own medical demo and extended: names, addresses and old dates are now also
 found without a label such as 「氏名：」.
@@ -14,17 +14,19 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from . import pii_en, words_en
+
 # --------------------------------------------------------------------------- #
 # Types
 # --------------------------------------------------------------------------- #
-NAME = "氏名"
-PHONE = "電話番号"
-EMAIL = "メール"
-POSTAL = "郵便番号"
-ADDRESS = "住所"
-BIRTH = "生年月日"
-ID_NUMBER = "保険証等の番号"
-MY_NUMBER = "マイナンバー"
+NAME = "name"
+PHONE = "phone"
+EMAIL = "email"
+POSTAL = "postal"
+ADDRESS = "address"
+BIRTH = "birth"
+ID_NUMBER = "id"
+MY_NUMBER = "national"
 
 PLACEHOLDERS: dict[str, str] = {
     NAME: "［氏名］",
@@ -36,6 +38,8 @@ PLACEHOLDERS: dict[str, str] = {
     ID_NUMBER: "［番号］",
     MY_NUMBER: "［個人番号］",
 }
+PLACEHOLDERS_EN: dict[str, str] = {NAME: "[name]", PHONE: "[phone]", EMAIL: "[email]", POSTAL: "[postcode]", ADDRESS: "[address]",
+                                   BIRTH: "[date of birth]", ID_NUMBER: "[number]", MY_NUMBER: "[national number]"}
 
 # Lower number = wins when two detections overlap.
 _PRIORITY: dict[str, int] = {
@@ -371,7 +375,7 @@ def _candidates(norm: str) -> list[tuple[int, int, str]]:
             out.append((m.start(), m.end(), BIRTH))
     out += [(m.start(), m.end(), ADDRESS) for m in _RE_ADDRESS.finditer(norm)]
     out += [(s, e, NAME) for s, e in _find_names(norm)]
-    return out
+    return out + pii_en.candidates(norm)
 
 
 def find_spans(text: str) -> list[Span]:
@@ -387,11 +391,12 @@ def find_spans(text: str) -> list[Span]:
         if all(end <= s or start >= e for s, e, _ in taken):
             taken.append((start, end, kind))
     taken.sort()
-    return [Span(s, e, kind, PLACEHOLDERS[kind]) for s, e, kind in taken]
+    words = PLACEHOLDERS_EN if words_en.is_english(text) else PLACEHOLDERS
+    return [Span(s, e, kind, words[kind]) for s, e, kind in taken]
 
 
 def mask(text: str) -> MaskResult:
-    """Replace personal data with typed placeholders such as 「［氏名］」.
+    """Replace personal data with typed placeholders such as 「［氏名］」 or "[name]", in the language of the text.
 
     Idempotent: masking an already masked text changes nothing.
     """

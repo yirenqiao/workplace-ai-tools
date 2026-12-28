@@ -12,7 +12,7 @@ from ai_core import sensitivity, verify
 
 _ADDRESS = re.compile(r"[A-Za-z0-9._%+-]{1,64}@((?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,24})")
 _FIND = re.compile(r"[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,24}")
-_LIGHT = {"氏名", "メール"}          # a name or an address in a mail is ordinary; a list of them is not
+_LIGHT = {"name", "email"}          # a name or an address in a mail is ordinary; a list of them is not
 MANY = 5
 _POLITE = re.compile(r"(?:平素|日頃|日ごろ|いつも)[^。\n]{0,30}(?:ありがとうございます|申し上げます|おります)|何卒[^。\n]{0,20}お願い(?:いた|致)します|今後とも[^。\n]{0,30}(?:ます|ません)|どうぞよろしくお願い(?:いた|致)します")
 SHINGLE = 16

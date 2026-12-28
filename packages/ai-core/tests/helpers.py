@@ -153,7 +153,7 @@ def start_without_ai(page, server, delay=500):
     import re
     page.add_init_script(SLOW_SAVES)
     page.goto(server)
-    page.get_by_role("button", name=re.compile("AIなし")).first.click(timeout=60000)
+    page.get_by_role("button", name=re.compile("Start without AI|AIなし")).first.click(timeout=60000)
     page.locator(".nav").wait_for()
     page.evaluate(f"puts.length = 0, delay = {delay}")
 

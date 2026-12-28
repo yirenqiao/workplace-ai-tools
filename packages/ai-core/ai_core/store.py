@@ -78,7 +78,7 @@ class Store:
             db.commit()
 
     def savings(self, month: str, hourly_wage: float) -> dict:
-        """Total of one month (YYYY-MM). yen = count x minutes / 60 x hourly wage."""
+        """Total of one month (YYYY-MM). money = count x minutes / 60 x hourly wage."""
         with self._open() as db:
             rows = [dict(r) for r in db.execute(
                 "SELECT app, feature, SUM(count) AS count, SUM(count*minutes) AS total_minutes FROM savings "
@@ -87,7 +87,7 @@ class Store:
                 "SELECT substr(ts,1,10) AS day, SUM(count*minutes) AS minutes FROM savings "
                 "WHERE substr(ts,1,7)=? GROUP BY day ORDER BY day", (month,))]
         for row in rows:
-            row["yen"] = round(row["total_minutes"] / 60 * hourly_wage)
+            row["money"] = round(row["total_minutes"] / 60 * hourly_wage, 2)
         minutes = sum(r["total_minutes"] for r in rows)
-        return {"month": month, "minutes": minutes, "yen": round(minutes / 60 * hourly_wage),
+        return {"month": month, "minutes": minutes, "money": round(minutes / 60 * hourly_wage, 2),
                 "hourly_wage": hourly_wage, "rows": rows, "days": days}
