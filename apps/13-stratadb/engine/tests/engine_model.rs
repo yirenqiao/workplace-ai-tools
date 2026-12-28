@@ -1,8 +1,8 @@
-//! 基于模型的随机测试：对引擎和一个内存里的 BTreeMap 模型执行同样的随机操作，
-//! 期间穿插重启、刷盘、合并、快照、清空、“崩溃拷贝”恢复，要求两边的结果始终完全一致。
+//! Random tests against a model: the engine and a BTreeMap in memory go through the same random operations,
+//! with restarts, flushes, compactions, snapshots, clearings and recoveries from a "crash copy" in between. Both must always give exactly the same results.
 //!
-//! 伪随机数是确定性的（固定种子），失败时打印种子与步数即可复现。
-//! 用环境变量 `STRATADB_MODEL_OPS` 调整每个种子的操作数（默认 150000）。
+//! The random numbers are deterministic (fixed seeds); a failure prints the seed and the step, which is enough to repeat it.
+//! The environment variable `STRATADB_MODEL_OPS` sets the number of operations per seed (150000 by default).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -48,7 +48,7 @@ fn copy_dir(from: &Path, to: &Path) {
         if name == "LOCK" {
             continue;
         }
-        // 后台线程可能刚好删掉了某个文件：拷贝失败的文件一定是已经不被引用的
+        // a background thread may just have deleted a file: a file that cannot be copied is certainly no longer referenced
         let _ = std::fs::copy(e.path(), to.join(name));
     }
 }
@@ -84,7 +84,7 @@ impl Harness {
     }
 
     fn key(&mut self) -> Vec<u8> {
-        // 键空间小而密，保证大量覆盖、删除后重写；偶尔用二进制键和共享前缀
+        // few keys, close together, so that many are overwritten, deleted and written again; now and then a binary key or a shared prefix
         match self.rng.below(20) {
             0 => {
                 let n = self.rng.below(4) as usize;
@@ -102,7 +102,7 @@ impl Harness {
             _ => self.rng.below(120) as usize,
         };
         let mut v = self.rng.bytes(n);
-        // 低熵内容让块里出现重复模式
+        // content of low entropy, so that blocks contain repeated patterns
         if self.rng.chance(1, 2) {
             for b in &mut v {
                 *b = b'a' + (*b % 4);
@@ -133,7 +133,7 @@ impl Harness {
                 assert_eq!(&e.value, v, "{} get {:?}", self.ctx(), k);
                 assert_eq!(e.expire, *x, "{} expire {:?}", self.ctx(), k);
             }
-            (g, w) => panic!("{} get {:?}: 引擎={:?} 模型={:?}", self.ctx(), k, g.map(|e| e.value.len()), w.map(|(v, _)| v.len())),
+            (g, w) => panic!("{} get {:?}: engine={:?} model={:?}", self.ctx(), k, g.map(|e| e.value.len()), w.map(|(v, _)| v.len())),
         }
     }
 
@@ -158,15 +158,15 @@ impl Harness {
             let wm: BTreeMap<_, _> = want.iter().map(|(k, v, x)| (k.clone(), (v.clone(), *x))).collect();
             for (k, v) in &wm {
                 if gm.get(k) != Some(v) {
-                    panic!("{}: 键 {:?} 模型有、引擎{}", self.ctx(), String::from_utf8_lossy(k), if gm.contains_key(k) { "值不同" } else { "没有" });
+                    panic!("{}: key {:?} is in the model, but in the engine it {}", self.ctx(), String::from_utf8_lossy(k), if gm.contains_key(k) { "has another value" } else { "is missing" });
                 }
             }
             for k in gm.keys() {
                 if !wm.contains_key(k) {
-                    panic!("{}: 键 {:?} 引擎有、模型没有", self.ctx(), String::from_utf8_lossy(k));
+                    panic!("{}: key {:?} is in the engine, but not in the model", self.ctx(), String::from_utf8_lossy(k));
                 }
             }
-            panic!("{}: 顺序不同", self.ctx());
+            panic!("{}: another order", self.ctx());
         }
     }
 
@@ -178,8 +178,8 @@ impl Harness {
             while let Some(x) = it.next().unwrap() {
                 got.push(x);
             }
-            assert_eq!(got.len(), want.len(), "{} 快照(seq={}) 的键数变了", self.ctx(), snap.seq());
-            assert_eq!(got, want, "{} 快照内容变了", self.ctx());
+            assert_eq!(got.len(), want.len(), "{} the number of keys of the snapshot (seq={}) has changed", self.ctx(), snap.seq());
+            assert_eq!(got, want, "{} the content of the snapshot has changed", self.ctx());
             for (k, v, _) in want.iter().take(20) {
                 assert_eq!(&snap.get(k).unwrap().unwrap().value, v);
             }
@@ -198,20 +198,20 @@ impl Harness {
         self.check_all();
     }
 
-    /// 模拟崩溃：把数据目录原样拷走（相当于进程被杀时磁盘上的状态），打开拷贝并与模型比较。
+    /// Imitates a crash: copies the data directory as it is (the state on the disk when a process is killed), opens the copy and compares it with the model.
     fn crash_copy(&mut self) {
-        // 等冻结的内存表刷完，避免拷贝到一半的 SSTable 被当成孤儿（那也是合法的，只是让断言更简单）
+        // wait until the frozen memtable is flushed, so that a half-copied SSTable is not taken for an orphan (that would be allowed too; it only keeps the check simple)
         for _ in 0..2000 {
             if self.db().stats().imm_bytes == 0 {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
-        // 崩溃后重启时的系统时钟不早于崩溃前（时钟回拨的情形由专门的测试覆盖）
+        // at the restart after a crash the system clock is not earlier than before it (a clock that goes back has its own test)
         self.clock.store(self.now, Ordering::SeqCst);
         let copy = TempDir::new(&format!("model-crash-{}", self.seed));
         let target = copy.path().join("db");
-        // 合并线程可能在拷贝途中换版本；重试直到拿到一份清单与文件一致的拷贝
+        // the compaction thread may change the version during the copy; repeat until manifest and files of the copy match
         for attempt in 0..50 {
             let _ = std::fs::remove_dir_all(&target);
             copy_dir(self.dir.path(), &target);
@@ -219,15 +219,15 @@ impl Harness {
                 Ok(db) => {
                     let got = scan_db(&db, b"", None);
                     let want = live(&self.model, self.now);
-                    assert_eq!(got.len(), want.len(), "{} 崩溃恢复后的键数", self.ctx());
-                    assert_eq!(got, want, "{} 崩溃恢复后的内容", self.ctx());
+                    assert_eq!(got.len(), want.len(), "{} number of keys after the crash recovery", self.ctx());
+                    assert_eq!(got, want, "{} content after the crash recovery", self.ctx());
                     return;
                 }
                 Err(e) if e.is_corruption() && attempt < 49 => {
-                    // 拷贝与后台合并竞争：清单引用的文件在拷贝时已被替换。真实崩溃不会出现这种“撕裂的目录”。
+                    // the copy raced with the compaction: files named by the manifest were replaced meanwhile. A real crash never leaves such a torn directory.
                     std::thread::sleep(std::time::Duration::from_millis(5));
                 }
-                Err(e) => panic!("{} 崩溃拷贝无法打开：{e}", self.ctx()),
+                Err(e) => panic!("{} the crash copy cannot be opened: {e}", self.ctx()),
             }
         }
     }
@@ -252,7 +252,7 @@ impl Harness {
                     self.model.remove(&k);
                 }
                 600..=659 => {
-                    // 原子批次
+                    // an atomic batch
                     let mut b = WriteBatch::new();
                     for _ in 0..self.rng.range(1, 12) {
                         let k = self.key();
@@ -268,7 +268,7 @@ impl Harness {
                     self.db().write(b).unwrap();
                 }
                 660..=699 => {
-                    // 读-改-写事务：把值翻倍或删除，事务里的扫描要看到未提交的修改
+                    // a read-modify-write transaction: doubles or deletes values; a scan inside it must see the uncommitted changes
                     let k = self.key();
                     let now = self.now;
                     let cur = self.model.get(&k).filter(|(_, x)| *x == 0 || *x > now).cloned();
@@ -312,18 +312,18 @@ impl Harness {
                             Ok(n)
                         })
                         .unwrap();
-                    assert_eq!(seen, expect_count, "{} 事务内扫描", self.ctx());
+                    assert_eq!(seen, expect_count, "{} scan inside the transaction", self.ctx());
                 }
                 700..=849 => self.check_get(),
                 850..=889 => self.check_range(),
                 890..=909 => {
-                    // 时间前进；偶尔尝试回拨（引擎应当无视）
+                    // time goes on; now and then it tries to go back (the engine must ignore that)
                     if self.rng.chance(1, 5) {
                         self.clock.store(self.now - self.rng.below(5000).min(self.now), Ordering::SeqCst);
                     } else {
                         self.now += self.rng.range(1, 2500);
                         self.clock.store(self.now, Ordering::SeqCst);
-                        // 让引擎“看到”这个时刻：高水位只在引擎读时钟时才更新
+                        // let the engine see this moment: its highest clock value moves only when it reads the clock
                         assert_eq!(self.db().now(), self.now);
                     }
                 }
@@ -334,7 +334,7 @@ impl Harness {
                 935..=938 => self.db().compact_all().unwrap(),
                 939..=948 => {
                     if self.snapshots.len() < 3 {
-                        // 快照的“当前时间”固定在创建时刻
+                        // the "current time" of a snapshot is fixed when it is made
                         self.clock.store(self.now, Ordering::SeqCst);
                         let s = self.db().snapshot();
                         self.snapshots.push((s, self.model.clone(), self.now));
@@ -355,7 +355,7 @@ impl Harness {
                 }
                 963..=966 => self.check_all(),
                 _ => {
-                    // 最常见的读：存在的键
+                    // the most common read: a key that exists
                     if let Some(k) = self.model.keys().nth(self.rng.below(self.model.len().max(1) as u64) as usize).cloned() {
                         let got = self.db().get_entry(&k).unwrap();
                         let want = self.model.get(&k).filter(|(_, x)| *x == 0 || *x > self.now).cloned();
@@ -372,7 +372,7 @@ impl Harness {
         self.reopen();
         self.db = None;
         let rep = verify_dir(self.dir.path()).unwrap();
-        assert!(rep.ok(), "{} 最终校验：{:?}", self.ctx(), rep.errors);
+        assert!(rep.ok(), "{} final verification: {:?}", self.ctx(), rep.errors);
     }
 }
 

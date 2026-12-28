@@ -1,19 +1,19 @@
-//! 内部键与值的编码。
+//! Encoding of internal keys and values.
 //!
-//! 内部键 = 用户键 ++ 8 字节尾部。尾部是 `!((seq << 8) | kind)` 的大端表示，
-//! 所以同一个用户键的多个版本按序列号**从新到旧**排列。
-//! 值 = varint(过期时间，Unix 毫秒，0 表示永不过期) ++ 原始字节；删除标记的值为空。
+//! Internal key = user key ++ 8 bytes. These 8 bytes are `!((seq << 8) | kind)` in big-endian order,
+//! so the versions of one user key are sorted by sequence number **from new to old**.
+//! Value = varint(expiry, Unix ms, 0 = never) ++ raw bytes; the value of a tombstone is empty.
 
 use crate::util::codec::{get_varint, put_varint};
 use std::cmp::Ordering;
 
 pub const KIND_DEL: u8 = 0;
 pub const KIND_PUT: u8 = 1;
-/// 序列号占 56 位。
+/// A sequence number has 56 bits.
 pub const MAX_SEQ: u64 = (1 << 56) - 1;
 pub const TRAILER: usize = 8;
 
-/// 键长度上限（字节）。
+/// The longest key allowed (bytes).
 pub const MAX_KEY_LEN: usize = 64 * 1024;
 
 #[inline]
@@ -28,7 +28,7 @@ pub fn make_ikey(user: &[u8], seq: u64, kind: u8) -> Vec<u8> {
     v
 }
 
-/// 查找用的内部键：排在该用户键所有 seq <= 给定值的版本之前。
+/// The internal key for a lookup: it sorts before every version of this user key with a seq <= the given one.
 pub fn seek_ikey(user: &[u8], seq: u64) -> Vec<u8> {
     make_ikey(user, seq, 0xff)
 }
@@ -38,7 +38,7 @@ pub fn user_key(ikey: &[u8]) -> &[u8] {
     &ikey[..ikey.len() - TRAILER]
 }
 
-/// 拆出 (用户键, 序列号, 类型)。调用方保证长度 >= 8。
+/// Splits into (user key, sequence number, kind). The caller guarantees a length >= 8.
 #[inline]
 pub fn split_ikey(ikey: &[u8]) -> (&[u8], u64, u8) {
     let n = ikey.len() - TRAILER;
@@ -48,7 +48,7 @@ pub fn split_ikey(ikey: &[u8]) -> (&[u8], u64, u8) {
     (&ikey[..n], packed >> 8, packed as u8)
 }
 
-/// 内部键比较：先比用户键，再比尾部（新版本在前）。
+/// Compares internal keys: first the user key, then the last 8 bytes (a newer version comes first).
 #[inline]
 pub fn cmp_ikey(a: &[u8], b: &[u8]) -> Ordering {
     let (ua, ta) = a.split_at(a.len() - TRAILER);
@@ -63,13 +63,13 @@ pub fn encode_value(expire: u64, value: &[u8]) -> Vec<u8> {
     v
 }
 
-/// 解出 (过期时间, 原始值)。
+/// Decodes into (expiry, raw value).
 pub fn decode_value(enc: &[u8]) -> Option<(u64, &[u8])> {
     let (exp, n) = get_varint(enc)?;
     Some((exp, &enc[n..]))
 }
 
-/// 大于等于所有以 `prefix` 开头的键的最小上界；全是 0xff 时没有上界。
+/// The smallest key that is greater than every key beginning with `prefix`; none when all bytes are 0xff.
 pub fn prefix_end(prefix: &[u8]) -> Option<Vec<u8>> {
     let mut v = prefix.to_vec();
     while let Some(last) = v.pop() {
@@ -91,18 +91,18 @@ mod tests {
         let a9 = make_ikey(b"a", 9, KIND_PUT);
         let ab = make_ikey(b"ab", 1, KIND_PUT);
         let b1 = make_ikey(b"b", 1, KIND_DEL);
-        assert_eq!(cmp_ikey(&a9, &a5), Ordering::Less); // 新版本在前
-        assert_eq!(cmp_ikey(&a5, &ab), Ordering::Less); // "a" < "ab"，与尾部字节无关
+        assert_eq!(cmp_ikey(&a9, &a5), Ordering::Less); // the newer version comes first
+        assert_eq!(cmp_ikey(&a5, &ab), Ordering::Less); // "a" < "ab", whatever the last 8 bytes are
         assert_eq!(cmp_ikey(&ab, &b1), Ordering::Less);
         assert_eq!(split_ikey(&a9), (&b"a"[..], 9, KIND_PUT));
         assert_eq!(split_ikey(&b1), (&b"b"[..], 1, KIND_DEL));
-        // 查找键排在同序列号的记录之前、更高序列号之后
+        // the lookup key sorts before the record with the same sequence number and after any higher one
         let s = seek_ikey(b"a", 7);
         assert_eq!(cmp_ikey(&a9, &s), Ordering::Less);
         assert_eq!(cmp_ikey(&s, &a5), Ordering::Less);
         let s5 = seek_ikey(b"a", 5);
         assert_ne!(cmp_ikey(&s5, &a5), Ordering::Greater);
-        // 用户键包含 0xff 时也不能乱序
+        // the order must also hold when a user key contains 0xff
         let x = make_ikey(b"a\xff", 1, KIND_PUT);
         assert_eq!(cmp_ikey(&a5, &x), Ordering::Less);
         assert_eq!(split_ikey(&make_ikey(b"", MAX_SEQ, KIND_PUT)), (&b""[..], MAX_SEQ, KIND_PUT));
