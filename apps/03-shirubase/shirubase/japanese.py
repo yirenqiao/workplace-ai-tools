@@ -9,6 +9,7 @@ from ai_core import regulation
 LEAST = .78             # similarity below which two clauses are about different things
 CLOSE = 2               # only pairs in which code sees a difference
 SURE = .843             # below this, what the model calls a contradiction is often about two different matters: shown as a suspicion
+FOCUS = 0               # pairs are read in the order of their similarity alone
 ALIKE = .3              # without a model: how alike two sentences have to be before their different numbers are worth showing
 GENERAL = re.compile(r"^(?:目的|適用範囲|附則)$")      # clauses that every regulation has
 

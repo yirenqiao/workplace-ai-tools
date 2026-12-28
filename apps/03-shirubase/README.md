@@ -33,7 +33,9 @@ python -m shirubase
 
 Your browser opens `http://127.0.0.1:8767/`. 25 documents of Brackenmoor Trading Ltd, a made-up British wholesaler, are included, so you can try it at once.
 
-@@RESULTS@@
+## Measured results
+
+The program was changed from Japanese to English documents. The measurement with English material is under way.
 
 ## How it works
 
@@ -80,11 +82,11 @@ The tests check that:
 
 ## What it cannot do
 
-- The check of whole sentences compares words, so it works only when the answer and the regulations are both in Japanese. With an answer in English or Chinese, the program checks the source numbers and the figures, but not the sentences.
-- It does not find every contradiction. It misses a difference that is not a number, a person in charge, a permission or an order of steps. Contradictions that involve three or more regulations are also hard for it.
+- The check of whole sentences compares words, so it works only when the answer and the policies are in the same language (English or Japanese). When an English policy is answered in Japanese or Chinese, the program checks the source numbers and the figures, but not the sentences.
+- It does not find every contradiction. It is good at figures and much weaker when only the words differ. Contradictions that involve three or more documents are also hard for it.
 - An answer points to a clause. It is not legal advice, and it is not the final decision of the company.
 - It does not calculate amounts or combine conditions.
 - It cannot read PDFs that are only scans. It may read fine conditions in tables wrongly.
 - There is no login. "Viewing as" only lets you try how departments are separated. For use in a company, it has to be connected to the employee sign-in.
-- It does not rewrite regulations. It only shows what to change.
-- The automated tests, except the UI tests, also pass on real Windows (GitHub Actions). The double-click version was only checked with Wine on Linux. It still has to be checked on real Windows and on a PC with a GPU.
+- It does not rewrite policies. It only shows what to change.
+- The automated tests, except the UI tests, run on real Windows in GitHub Actions. The double-click version was only checked with Wine on Linux. It still has to be checked on real Windows and on a PC with a GPU.

@@ -11,6 +11,7 @@ from ai_core.words_en import MONTH, SMALL, TENS
 LEAST = .74             # similarity below which two clauses are about different things
 CLOSE = .84             # so alike that the model reads the pair even when code sees no difference. What it finds there is only a suspicion
 SURE = .70              # below this, what the model calls a contradiction is often about two different matters: shown as a suspicion
+FOCUS = .2              # what the two most alike sentences that differ add to the similarity of their clauses, for the order in which pairs are read
 ALIKE = .5              # without a model: how alike two sentences have to be before their different numbers are worth showing
 GENERAL = re.compile(r"^(?:Purpose|Scope|Introduction|Welcome|Definitions|About .*|Who (?:it|this) .*applies to|General)$", re.I)       # clauses that every policy has
 

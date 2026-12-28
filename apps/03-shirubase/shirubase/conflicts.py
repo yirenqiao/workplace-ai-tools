@@ -34,7 +34,7 @@ def tension(a: str, b: str, loose: bool = False) -> list[str]:
 
 
 def candidates(rows: list[dict], similar, limit: int = 0, least: float | None = None) -> list[dict]:
-    """[{a, b, score, tension}], the most likely first. rows: valid clauses; similar(i, j) -> 0..1. least: None = as measured for the language."""
+    """[{a, b, score, tension}], the most promising first. rows: valid clauses; similar(i, j) -> 0..1. least: None = as measured for the language."""
     out, rules = [], [rules_for(r["text"]) for r in rows]
     for i, a in enumerate(rows):
         if rules[i].GENERAL.match(a["topic"]):
@@ -49,8 +49,14 @@ def candidates(rows: list[dict], similar, limit: int = 0, least: float | None = 
             differs = tension(a["text"], b["text"], loose=True)
             if differs or score >= rules[i].CLOSE:
                 out.append({"a": a, "b": b, "score": score, "tension": differs})
-    out.sort(key=lambda c: -c["score"])
+    out.sort(key=lambda c: -c["score"] - _focus(c["a"], c["b"]))
     return out[:limit] if limit else out
+
+
+def _focus(a: dict, b: dict) -> float:
+    """A long clause with one sentence that says almost the same as a sentence of the other one, but with another number, comes before two clauses on the same subject."""
+    r = rules_for(a["text"], b["text"])
+    return r.FOCUS and r.FOCUS * max((r.alike(x, y) for x in r.sentences(a["text"]) for y in r.sentences(b["text"]) if tension(x, y)), default=0)
 
 
 def sure(a: dict, b: dict, score: float) -> bool:
