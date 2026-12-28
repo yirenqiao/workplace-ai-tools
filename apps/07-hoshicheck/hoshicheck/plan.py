@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from . import topics
+from .judge import unsure
 
 # a list or a rule must exist before others can build on it
 AFTER = {"mfa": ("cloud",), "settings": ("devices", "passwords"), "support": ("devices",), "updates": ("devices",), "malware": ("devices",), "rules": ("firewall",), "admin": ("accounts",), "apps": ("devices",), "tidy": ("accounts",), "recovery": ("backup",), "training": ("incident",)}
@@ -21,7 +22,7 @@ def is_open(state: str, found: dict) -> bool:
     """What a person has decided counts. Without a decision, what is missing in the papers counts."""
     if state in ("yes", "out"):
         return False
-    return state in ("partly", "no") or found["status"] != "met"
+    return state in ("partly", "no") or found["status"] != "met" and not unsure(found)
 
 
 def hours_left(topic: str, found: dict) -> float:

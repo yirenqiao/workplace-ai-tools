@@ -12,7 +12,7 @@ from ai_core.textindex import tokenize
 
 from . import lifecycle
 from .asked import _SPOKEN, limits
-from .judge import MET, NO, NONE, PARTLY, YEAR, Material
+from .judge import MET, NO, NONE, PARTLY, YEAR, Material, unsure
 from .reading import days, norm
 
 VIEWS = ("complete", "exact", "timely", "consistent")
@@ -51,7 +51,7 @@ def look(form: dict, items: list[dict], findings: list[dict], answers: dict[str,
             say("exact", "empty_words", n, "high", text=t[:30])
         elif t and s == "yes" and f["wants"] in _SPOKEN and not re.search(_SPOKEN[f["wants"]], t):
             say("exact", "not_said", n, what=f["wants"])
-        if s == "yes" and f["status"] in (PARTLY, NO):
+        if s == "yes" and f["status"] in (PARTLY, NO) and not unsure(f):
             code = f["why"][0][0] if f["why"] else "missing"
             say("exact", "evidence_short", n, "high" if code in _BAD or f["status"] == NO else "mid", why=f["why"][:2])
         elif s == "yes" and f["status"] == NONE and f["topic"] and m.papers:
