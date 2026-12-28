@@ -23,7 +23,7 @@
 | 13 | [**StrataDB**](apps/13-stratadb/) | The more we use AI, the higher the API bill | Remembers AI answers in a storage engine written in Rust, and gives them again only when it is safe |
 | 14 | [**ChartLantern**](apps/14-chartlantern/) | Nobody reads plain numbers | Turns an Excel table into a web article; press any number to see its cells and formula |
 
-Each folder has its own README with screenshots, measured results, the design, the tests and what the application cannot do.
+Each folder has its own README with screenshots, measured results, the design, the tests and what the application cannot do. How all of them are tested, and which defects the tests found: [TESTING.md](TESTING.md).
 
 ## What they have in common
 
