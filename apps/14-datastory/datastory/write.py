@@ -317,6 +317,12 @@ def _valley(q, w, p, f):
     return _peak(q, w, p, f, True)
 
 
+def _months(w: Words, key: str) -> dict:
+    """The first and the last month of a quarter, for tables that call it by them"""
+    months, k = w("time.months").split(","), (int(key[-1]) - 1) * 3 + (3 if key.startswith("FY") else 0)
+    return {"first": months[k % 12], "last": months[(k + 2) % 12]}
+
+
 def _season(q, w, p, f):
     m, c = f["m"], q.cycle
     d = {str(f["dim"]): [f["g"]]} if "g" in f else {}
@@ -324,7 +330,7 @@ def _season(q, w, p, f):
     hi, lo = ({**per(m, [0, 0], d), "ts": ts(h)} for h in (f["high"], f["low"]))
     for x in (hi, lo):
         x.pop("t")
-    name = lambda h: w.period(f"M{int(q.times[h][5:7]):02d}") if q.grain == "month" else w(f"time.{q.grain}.name", n=q.times[h][-1])          # noqa: E731
+    name = lambda h: w.period(f"M{int(q.times[h][5:7]):02d}") if q.grain == "month" else w(f"time.{q.grain}.name", n=q.times[h][-1], **_months(w, q.times[h]))          # noqa: E731
     params = {"what": _about(q, w, p, f)["whose"] if d else p.what(m), "hi": name(f["high"]), "lo": name(f["low"]), "most": p.adj("most", m), "least": p.adj("least", m)}
     rows, line = [], q.line(m, d)
     for i in range(0, q.n, c):

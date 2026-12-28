@@ -226,6 +226,10 @@ class Checker:
         found.sort()
         if self.w.lang == "en":
             found = self._years_ahead(text, found)
+        if self.q.grain == "step":          # "Spring term 2026" before "2026"
+            named = [(m.start(), m.end(), self.q.times[i]) for label, i in self.labels for m in re.finditer(rf"(?<![a-z\d]){re.escape(label)}(?![a-z\d])", low)]
+            named = [x for x in named if not any(y != x and y[0] <= x[0] and x[1] <= y[1] for y in named)]
+            found = sorted(named + [f for f in found if not any(f[0] < b and a < f[1] for a, b, _k in named)])
         context = before
         for a, b, key in found:
             raw = key
@@ -269,7 +273,7 @@ class Checker:
         if self.w.lang == "en" and self.q.n:
             for j in spans:          # a stretch written with a dash is one period
                 j["key"], j["base"] = next(x["key"] for x in out if x["b"] == j["b"]), bool(_THAN.search(text[:j["a"]]))
-            joined += self._stretches(text, out)
+            joined += self._stretches(text, out + [j for j in joined if "of" not in j])
         for x in out:          # 「2025年8月までの6か月」, 「2025年9月からの6か月」, "the 6 months up to August 2025"
             m = re.match(r"\s*(?:の週|那一周)?(まで|から|起)[の的]?\s*(\d+)\s*(?:か月|個月|个月|日間|天|年|四半期|个季度|半期|週間|周)", text[x["b"]:])
             back = re.search(r"(截至)$", text[:x["a"]])
@@ -340,7 +344,7 @@ class Checker:
         """3 August, w/c 14 December: of the year spoken of, or the latest one"""
         ends, part = key[:2] == "We", key[-5:]
         years = [when.start(context).year] if context and when.start(context) else []
-        years += sorted({t.removeprefix("FY").removeprefix("W")[:4] for t in self.q.times if t[0] not in "MN"}, reverse=True)
+        years += sorted({t.removeprefix("FY").removeprefix("W")[:4] for t in self.q.times if t[0] not in "MNT"}, reverse=True)
         for y in years:
             day = when.period(f"{y}-{part}")
             if day and (self._range(day) or key[0] == "W" and self._range(when.week_of(day, ends))):

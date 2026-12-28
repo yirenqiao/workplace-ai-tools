@@ -135,7 +135,7 @@ def clean(sheet: dict, year: int | None = None) -> dict:
         fixed("merged", (r1 - r0 + 1) * (c1 - c0 + 1) - 1, values.norm(rows[r0][c0]))
 
     top, head = _header(rows)
-    above = [" ".join(values.norm(c) for c in r if not values.is_empty(c)) for r in rows[:max(top, 0)]]
+    above = [re.sub(r"(?<=[A-Za-z]) \0(?=[A-Za-z])", ", ", " ".join(("\0" if c and not values.is_empty(r[c - 1]) else "") + values.norm(x) for c, x in enumerate(r) if not values.is_empty(x))).replace("\0", "") for r in rows[:max(top, 0)]]          # an English title with a comma falls into two cells of a CSV
     above = [a for a in above if a]
     title = next((a for a in above if not _UNIT_LINE.match(a)), "")
     unit = ""
@@ -151,7 +151,7 @@ def clean(sheet: dict, year: int | None = None) -> dict:
     title = _UNIT_LINE.sub("", title).strip(" 　")
     title = title[1:-1] if re.fullmatch(r"[(（][^()（）]*[)）]", title) else title
     if m := re.search(r"[(\[]([^()\[\]]{1,20})[)\]]", title):          # Sales by branch (£000)
-        unit, title = unit or values.unit_of(m[1]) or "", title if values.unit_of(m[1]) is None else (title[:m.start()] + title[m.end():]).strip()
+        unit, title = unit or values.unit_of(m[1]) or "", title if values.unit_of(m[1]) is None else re.sub(r"\s+", " ", title[:m.start()] + title[m.end():]).strip()
     unit = values.unit_of(unit) or unit
     named = next((when.period(m.group().replace(" ", "")) for text in (*above, sheet["name"], sheet.get("file", "")) if (m := _YEAR_OF.search(text))), None)          # the year of "14 Dec"
 

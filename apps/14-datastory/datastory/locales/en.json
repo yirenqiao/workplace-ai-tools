@@ -541,5 +541,8 @@
  "why.top": " is not right: in the table it is {whose}.",
  "read.fix.date_year": "The dates have no year ({example}). It was taken from the title, or else the latest possible year was assumed. Please check.",
  "drop.stranger": "It brought in \"{name}\", which this passage is not about.",
- "drop.time": "It speaks of another time than the sentence of the program."
+ "drop.time": "It speaks of another time than the sentence of the program.",
+ "time.unit.step": "periods",
+ "time.each.step": "a period",
+ "base.prev.step": "in the period before"
 }

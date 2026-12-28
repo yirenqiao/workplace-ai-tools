@@ -3,6 +3,7 @@ that sorts by itself.
 
 2024 | FY2024 (April 2024 to March 2025) | 2024-H1 | 2024-Q1 | FY2024-Q1 | 2024-04 | 2024-04-01 | W2024-04-01 (the week that begins on that day)
 M04 (a month whose year nobody wrote) | D04-01 (a day without a year) | N1 (a quarter without a year)
+T003Spring term 2026 (periods that have a name and an order but no dates: terms, week numbers, accounting periods)
 """
 from __future__ import annotations
 
@@ -61,7 +62,8 @@ PATTERNS = [
 ]
 _ALL = [(g, re.compile(p, re.I)) for g, p in PATTERNS]
 _CELL = [("fiscal", re.compile(r"(?P<y2>\d{2})/(?P<z>\d{2})")), ("dayname", re.compile(r"(?P<d>\d{1,2})/(?P<m>\d{1,2})")), ("quartername", re.compile(r"(?:Q|Quarter ?|Qtr ?)(?P<q>[1-4])", re.I))]          # only as a whole cell
-GRAINS = {"day": 0, "dayname": 0, "week": .5, "month": 1, "name": 1, "quarter": 2, "quartername": 2, "half": 3, "year": 4, "fiscal": 4}
+GRAINS = {"day": 0, "dayname": 0, "week": .5, "month": 1, "name": 1, "quarter": 2, "quartername": 2, "step": 2, "half": 3, "year": 4, "fiscal": 4}
+_STEP = re.compile(r"(?:(?:autumn|spring|summer|winter|michaelmas|hilary|trinity)(?: term| half[- ]term)?|(?:week|wk|period|p|term|wave|season|sprint) ?\d{1,2})(?:,? ?(?:of )?(?:FY ?)?(?:20)?\d{2}(?:[/-]\d{2,4})?)?|(?:FY ?)?20\d{2}(?:[/-]\d{2,4})?,? (?:autumn|spring|summer|winter|(?:week|wk|period|p|term) ?\d{1,2})(?: term)?", re.I)
 _MONTHS3 = re.compile(rf"(?:(?P<y>\d{{4}}(?:[/-]\d{{2}})?) )?(?P<a>{_M})\.? ?(?:-|–|to) ?(?P<b>{_M})\.?(?: (?P<y2>\d{{4}}(?:[/-]\d{{2}})?))?", re.I)
 _WEEK = re.compile(r"(?:w ?/ ?(?P<a>[cbe])\.?|(?:week|wk) ?(?P<b>commencing|comm\.?|beginning|starting|from|of|ending|ended|to))\s*:?\s*(?:the )?", re.I)
 
@@ -109,8 +111,8 @@ def _key(grain: str, m: re.Match) -> str | None:
 
 
 def grain_of(key: str) -> str:
-    if key[0] in "MDNW":
-        return {"M": "name", "D": "dayname", "N": "quartername", "W": "week"}[key[0]]
+    if key[0] in "MDNWT":
+        return {"M": "name", "D": "dayname", "N": "quartername", "W": "week", "T": "step"}[key[0]]
     if "-Q" in key:
         return "quarter"
     if "-H" in key:
@@ -204,6 +206,11 @@ def column(cells: list, heading: str = "", year: str | None = None, today: date 
     if any(k and k[0] == "D" for k in known):
         said["date_year"] = next(values for values, k in zip(map(str, cells), known) if k and k[0] == "D")
         known = _years(known, year, today or date.today())
+    if not any(known):          # Autumn 2024, Week 12, P3 2025/26: no dates, but an order
+        texts = [re.sub(r"\s+", " ", norm(c)) if c is not None else None for c in cells]
+        order = list(dict.fromkeys(t for t in texts if t and _STEP.fullmatch(t)))
+        if len(order) >= 3:
+            return [f"T{order.index(t):03d}{t}" if t in order else None for t in texts], said
     done = [k for k in known if k]
     days = sorted({k for k in done if len(k) == 10 and k[0] != "W"})
     if len(days) != len(set(done)) or not days:
@@ -213,7 +220,13 @@ def column(cells: list, heading: str = "", year: str | None = None, today: date 
         return [k and week_of(k, ends or bool(w := week[i]) and _week(w, k) != f"W{k}") for i, k in enumerate(known)], said
     if len(days) >= 3 and {(d.month, d.day) for d in dates} == {(3, 31)}:          # year ended 31/03/2026
         return [k and f"FY{int(k[:4]) - 1}" for k in known], said
+    if len(days) >= 2 and len({(d.month, d.day) for d in dates}) == 1:          # year ended 30/09/2026
+        return [k and k[:4] for k in known], said
     if len(days) >= 2 and len({k[:7] for k in days}) == len(days) and (all(d.day == 1 for d in dates) or all((d + timedelta(days=1)).day == 1 for d in dates)):
+        at = [d.year * 12 + d.month - 1 for d in dates]
+        if len(at) >= 3 and {b - a for a, b in zip(at, at[1:])} == {3}:          # quarter ending 30/06/2026, or beginning 01/04/2026
+            late = dates[0].day > 1
+            return [k and f"{k[:4]}-Q{(int(k[5:7]) + 2) // 3}" for k in known] if (at[0] % 3 == (2 if late else 0)) else [k and k[:7] for k in known], said
         return [k and k[:7] for k in known], said
     return known, said
 
@@ -279,7 +292,7 @@ def mentions(text: str) -> list[tuple[int, int, str]]:
 
 def start(key: str) -> date | None:
     """The first day of a period; None for a month without a year."""
-    if key[0] in "MDN" or key[:2] in ("WD", "We"):
+    if key[0] in "MDNT" or key[:2] in ("WD", "We"):
         return None
     if key[0] == "W":
         return date.fromisoformat(key[1:])
@@ -311,6 +324,8 @@ def label(key: str, words, short: bool = False) -> str:
     grain, fy, k = grain_of(key), key.startswith("FY"), key.removeprefix("FY").removeprefix("W")
     if grain == "name":
         return words("time.name", m=int(key[1:]), mon=words("time.months").split(",")[int(key[1:]) - 1])
+    if grain == "step":
+        return key[4:]
     if grain == "quartername":
         return words("time.quarter.name", n=key[1:])
     y = int(k[:4])

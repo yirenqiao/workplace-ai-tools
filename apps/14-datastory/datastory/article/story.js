@@ -158,7 +158,7 @@
     const x = d3.scalePoint().domain(d3.range(n)).range([left, w - wide]).padding(n < 8 ? .25 : 0);
     const g = svg.append("g").attr("class", "grid");
     for (const v of ticks) { g.append("line").attr("x1", left).attr("x2", w - wide).attr("y1", y(v)).attr("y2", y(v)).attr("class", v === 0 || c.index && v === 100 ? "zero" : ""); svg.append("text").attr("x", left - 8).attr("y", y(v) + 4).attr("text-anchor", "end").text(axis(v, c.unit)); }
-    const every = Math.max(1, Math.ceil(n * (small ? 54 : 62) / (w - left - wide)));
+    const every = Math.max(1, Math.ceil(n * Math.max(small ? 54 : 62, d3.max(c.times, (t) => t.length) * 8 + (many ? 14 : 34)) / (w - left - wide)));
     c.times.forEach((t, i) => { if ((n - 1 - i) % every === 0) svg.append("text").attr("x", x(i)).attr("y", h - 8).attr("text-anchor", n > 8 && i === n - 1 && !many ? "end" : "middle").text(t); });
     const bands = [GREY, "var(--one)"].map((fill, i) => svg.append("rect").attr("y", top).attr("height", h - bottom - top).attr("fill", fill).attr("opacity", 0).attr("data-o", i ? .1 : .2));
     const id = `clip${ids++}`, room = svg.append("clipPath").attr("id", id).append("rect").attr("x", 0).attr("y", 0).attr("height", h).attr("width", left);
@@ -267,11 +267,11 @@
 
   /** Years below each other: what repeats stands in one column. */
   function heat(box, c, cap) {
-    const { w, h, svg: page, show, hide } = frame(box), left = Math.min(w * .24, 12 + d3.max(c.rows, (r) => [...r.name].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 13 : 7), 0))), n = c.cols.length;
+    const { w, h, svg: page, show, hide } = frame(box), left = Math.min(w * .24, 14 + d3.max(c.rows, (r) => [...r.name].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 13 : 7.6), 0))), n = c.cols.length;
     const cw = (w - left) / n, ch = Math.min(narrow() ? 64 : 92, (h - 40) / c.rows.length), svg = middle(page, h, ch * c.rows.length + 40), all = c.rows.flatMap((r) => r.values).filter((v) => v !== null);
     const color = d3.scaleLinear().domain([d3.min(all), d3.max(all)]).range(["#e3edf8", "#123f78"]).interpolate(d3.interpolateLab);
     const cols = c.cols.map((t, i) => svg.append("text").attr("x", left + cw * (i + .5)).attr("y", 18).attr("text-anchor", "middle").text(cw < 30 ? t.replace(/月$/, "").slice(0, 1 + /\d\d/.test(t)) : cw < 62 ? t.slice(0, 3) : t));
-    c.rows.forEach((r, k) => svg.append("text").attr("x", left - 10).attr("y", 30 + ch * (k + .5) + 5).attr("text-anchor", "end").text(clip(r.name, Math.floor(left / 11))));
+    c.rows.forEach((r, k) => svg.append("text").attr("x", left - 10).attr("y", 30 + ch * (k + .5) + 5).attr("text-anchor", "end").text(clip(r.name, Math.floor((left - 10) / (/[^\x00-\xff]/.test(r.name) ? 11 : 7.2)))));
     const cells = svg.append("g").selectAll("rect").data(c.rows.flatMap((r, k) => r.values.map((v, i) => ({ v, i, k })).filter((d) => d.v !== null))).join("rect").attr("x", (d) => left + d.i * cw + 1).attr("y", (d) => 30 + d.k * ch + 1).attr("width", cw - 2).attr("height", ch - 2).attr("rx", 2).attr("fill", (d) => color(d.v))
       .on("pointermove", (_e, d) => show(left + (d.i + .5) * cw, 30 + d.k * ch + lift(svg), `${c.rows[d.k].name} ${c.cols[d.i]}`, [fmt(d.v, c.unit)])).on("pointerleave", hide);
     const rings = svg.append("g");
