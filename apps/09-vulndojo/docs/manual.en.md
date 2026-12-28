@@ -2,7 +2,7 @@
 
 ## What it is
 
-A program where, on a single screen, you can practise **attacking a weak point, repairing it, and trying the attack again**: it reads the report of the scanner OWASP ZAP, **takes out the false alarms**, puts the rest in order of urgency, and writes a **report in Japanese**.
+A program where, on a single screen, you can practise **attacking a weak point, fixing it, and trying the attack again**: it reads the report of the scanner OWASP ZAP, **takes out the false alarms**, puts the rest in order of urgency, and writes a **vulnerability report** in the language of the screen.
 
 Attacks reach only the **practice shop that this program started itself**. There is no place anywhere to enter another address. The target is fixed in the code to `127.0.0.1` and the process it started; every other address is refused.
 
@@ -24,41 +24,41 @@ To stop, close the black window.
 
 1. It checks the performance of the PC. The result is not sent anywhere.
 2. It suggests an AI model that fits the PC. Nothing is downloaded until you press "Download".
-3. **AI is optional.** Even if you choose "Start without AI", the practice ground, the sorting of alerts and the report all work. AI only gives an opinion on an alert the rules could not decide, and smooths the summary.
+3. **AI is optional.** Even if you choose "Start without AI", the practice ground, the sorting of alerts and the report all work. AI only gives an opinion on an alert the rules could not decide, and improves the wording of the summary.
 
 ## Try it in five minutes
 
 No AI and no Docker needed.
 
-### Practice ground: attack → notice → repair → again
+### Practice ground: attack → notice → fix → again
 
-1. Open the **Practice ground**. It holds a made-up "Minato general store" with ten weak points left in on purpose.
+1. Open the **Practice ground**. It contains a made-up shop, "Wexcliffe Harbour Stores", with ten weak points left in on purpose.
 2. Open the first one, **"The database can be read from outside"**.
-3. Press **Attack**. A crafted text in the search field reads out the customer list. Once it reaches the marker planted in the made-up data, the attack stops there.
-4. Look at stage 2, "Does the watch notice?". If LogSentinel AI (app 08) is running, you can see whether it noticed; if not, the small check of this app answers instead.
-5. Press **"Repair and restart the shop"**. What changed in the program (before and after) is shown in colour.
+3. Press **Attack**. Crafted text in the search box reads out the customer list. Once it reaches the marker planted in the made-up data, the attack stops there.
+4. Look at stage 2, "Does the monitoring notice?". If LogSentinel AI (app 08) is running, you can see whether it noticed; if not, the small check of this app answers instead.
+5. Press **"Fix it and restart the shop"**. What changed in the program (before and after) is shown in colour.
 6. At stage 4 press **"Attack again"**. The same attack no longer gets through, and the ordinary search still works.
 
 ![One weak point](img/en/lesson.png)
 
 - **"Play it through"** runs these four steps one after another.
-- Some weak points, such as "Data of other people can be opened", **leave no trace in the log**. The watch cannot see them, so they are moved up the list.
-- **"Try all holes that are still open"** runs all ten at once.
+- Some weak points, such as "Other people's data can be opened", **leave no trace in the log**. The monitoring cannot see them, so they are moved up the list.
+- **"Try every weak point that is still open"** runs all ten at once.
 
 ### Results: take out the false alarms, put them in order
 
 1. Open **Results**. Sample reports are there: what the real ZAP found in the practice shop and in OWASP Juice Shop.
-2. Open "Minato general store". It reads each alert again, **takes out the false alarms**, and lists the weak points to repair, the most urgent first.
-3. The order is the **CVSS v3.1** score of the kind (the code computes it), plus how sure it is and whether the watch can notice it. You can open the breakdown of the score on the spot.
-4. Open **"Taken out as false alarms"** for "Error pages tell what is inside". The tool mistook an English sentence on a news page for an error. Why it is a false alarm is shown with the words of the answer.
-5. For an alert you are unsure about, press **"Ask the AI"**. The AI reads the answer and gives an opinion, but it is not used when no proof can be found in the answer. **A person decides.**
+2. Open "Wexcliffe Harbour Stores". It reads each alert again, **takes out the false alarms**, and lists the weak points to fix, the most urgent first.
+3. The order is the **CVSS v3.1** score of the kind (the code computes it), combined with how certain it is and whether the monitoring can notice it. You can open the breakdown of the score on the spot.
+4. Open "Error pages give away internal details" under **"Removed as false alarms"**. The shop has a news page that quotes an old error message, and the scanner took it for a real error. The page shows why it is a false alarm, with the words of the response.
+5. For an alert you are unsure about, press **"Ask the AI"**. The AI reads the response and gives an opinion, but it is not used if its evidence cannot be found in the response. **A person decides.**
 
 ![Sorting the alerts](img/en/report.png)
 
 ### The report
 
-1. Press "Make the report". The summary, the list of weak points, the proof and repair of each, and the false alarms with their reasons go in, in Japanese.
-2. Numbers and lists are counted and written by the program. **Only the summary** can be changed. "Smooth it with AI" makes the text easier to read. The program checks that no number or name is lost and that no unproven "it is safe" is added.
+1. Press "Make the report". The summary, the list of weak points, the evidence and fix for each one, and the false alarms with the reasons go in, in the language of the screen.
+2. Numbers and lists are counted and written by the program. **Only the summary** can be changed. "Improve the wording with AI" makes the text easier to read. The program checks that no number or name is lost and that no unproven "it is safe" is added.
 3. On the cover, write the customer's company name, the tester and the period.
 4. Press **"Download as Word"** to get a .docx.
 
@@ -66,9 +66,9 @@ No AI and no Docker needed.
 
 If you have a ZAP report of your own site, you can read it again.
 
-1. In ZAP, scan and export the report in the **"traditional-json-plus"** format (it holds the answers; without them the false alarms cannot be sorted).
+1. In ZAP, scan and export the report in the **"traditional-json-plus"** format (it contains the server's responses; without them the false alarms cannot be sorted).
 2. In Results, choose that JSON. It only reads; the site named in the report is never contacted.
-3. **A report of your own site is treated as confidential.** Neither the smoothing of the summary nor the AI opinion is sent to a commercial API; only the in-house model is used.
+3. **A report of your own site is treated as confidential.** Neither the summary nor the text for the AI opinion is sent to a commercial API; only the in-house model is used.
 
 > This program reads a tool's report. The ZAP that scans your site is a separate thing you provide.
 
@@ -84,21 +84,21 @@ The practice ground and the sample reports work fully without Docker.
 
 ## The features
 
-- **Practice ground**: ten weak points, in three stages — attack, watch, repair.
-- **One weak point**: attack, watch, repair and re-test, on one screen.
-- **Results**: per report, the counts of real / for a person / false, and the order of repair.
+- **Practice ground**: ten weak points, in three stages: attack, monitoring, fix.
+- **One weak point**: attack, monitoring, fix and retest, on one screen.
+- **Results**: per report, the counts of real / for a person / false, and the order in which to fix them.
 - **Sorting the alerts**: for each alert, whether it is real or false, and why.
-- **The report**: a Japanese .docx.
+- **The report**: a Word file (.docx) in the language of the screen.
 - **Savings**: an estimate of the time saved by sorting and writing (the assumptions can be changed).
 
 ## When something is wrong
 
 | Symptom | Where to look |
 |---|---|
-| "The practice shop does not answer" | Press again to restart the shop. |
-| The watch stays on "Small check" | Start LogSentinel AI (app 08); it is found by itself and knows more kinds. |
+| "The practice shop is not responding" | Press again to restart the shop. |
+| The monitoring stays on "Small check" | Start LogSentinel AI (app 08); it is found by itself and knows more kinds. |
 | "Start the check" (Docker) cannot be pressed | Start Docker Desktop. |
-| The AI opinion is always "cannot tell" | A small model cannot decide when the answer is long. Choose a larger model, or decide yourself. |
+| The AI opinion is always "cannot tell" | A small model cannot decide when the response is long. Choose a larger model, or decide yourself. |
 
 ## Where the data lives
 
@@ -112,8 +112,8 @@ To back up, close the program first, then copy this folder.
 
 - **Finding weak points is the work of the scanner (ZAP).** This program reads its report again and builds a place to practise. The only automatic check of a site is "Start the check" with Docker, and its target is fixed to the practice Juice Shop.
 - **The only thing it can attack is the practice shop it started.** There is no field for another address. This is a safety limit and cannot be removed.
-- The sorting of false alarms reads **only the recorded answer**. For a report without the answers (such as ZAP's "traditional-json"), most are left to a person.
-- It does not force a decision on an unclear case; it leaves it under "for a person to look at".
+- The sorting of false alarms reads **only the recorded response**. For a report without the responses (such as ZAP's "traditional-json"), most are left to a person.
+- It does not force a decision on an unclear case; it leaves it under "For a person to look at".
 - A CVSS score is the value for the **usual case** of a kind. The real weight depends on how the system is built.
 - The report is a draft. Checking the facts and deciding whether to give it to the customer are done by a person.
 - The Windows build was only checked with Wine on Linux, not yet on real Windows.

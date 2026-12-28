@@ -218,7 +218,7 @@ class Desk:
     def load_samples(self) -> None:
         for r in self._all("SELECT id FROM reports WHERE source LIKE 'sample%'"):
             self.remove(r["id"])
-        for source, name in (("sample_shop", "みなと雑貨店"), ("sample_juice", "OWASP Juice Shop")):
+        for source, name in (("sample_shop", shop.NAME), ("sample_juice", "OWASP Juice Shop")):
             path = SAMPLES / f"{source}.json.gz"
             if path.exists():
                 self.add(name, gzip.decompress(path.read_bytes()), source)
