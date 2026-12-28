@@ -27,7 +27,7 @@ SHOTS = os.environ.get("SHOTS")
 def browser():
     with sync.sync_playwright() as p:
         try:
-            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--lang=ja-JP"])
+            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--lang=en-GB"])
         except sync.Error as exc:
             pytest.skip(f"no browser: {exc}")
         yield b
@@ -55,8 +55,7 @@ def server(home, planner_model, request):
 @pytest.fixture
 def page(browser, request):
     width, height = getattr(request, "param", (1280, 800))
-    context = browser.new_context(viewport={"width": width, "height": height}, locale="ja-JP", timezone_id="Asia/Tokyo", accept_downloads=True)
-    context.add_init_script("try { localStorage.getItem('lang') || localStorage.setItem('lang', 'ja') } catch {}")  # these tests read the Japanese screens
+    context = browser.new_context(viewport={"width": width, "height": height}, locale="en-GB", timezone_id="Europe/London", accept_downloads=True)
     p = context.new_page()
     p.set_default_timeout(10000)
     p.problems = []
@@ -94,21 +93,21 @@ def go(page, name):
 
 def start(page, server):
     page.goto(server)
-    button(page, "合うモデルを見る").click(timeout=60000)
-    button(page, "このモデルを使う").first.click(timeout=60000)
-    button(page, "使いはじめる").click(timeout=60000)
-    page.get_by_label("何をしますか").wait_for(timeout=60000)
+    button(page, "See the suggested model").click(timeout=60000)
+    button(page, "Use this model").first.click(timeout=60000)
+    button(page, "Open the app").click(timeout=60000)
+    page.get_by_label("What needs to be done?").wait_for(timeout=60000)
 
 
-def name_me(page, name="森"):
-    page.get_by_role("textbox", name="承認する人の名前").fill(name)
-    page.get_by_role("dialog").get_by_role("button", name="保存する").click()
+def name_me(page, name="Price"):
+    page.get_by_role("textbox", name="Name for approvals").fill(name)
+    page.get_by_role("dialog").get_by_role("button", name="Save").click()
 
 
 def say(page, words):
-    go(page, "指示する")
-    page.get_by_label("何をしますか").fill(words)
-    button(page, "手順を作る").click()
+    go(page, "Give a task")
+    page.get_by_label("What needs to be done?").fill(words)
+    button(page, "Work out the steps").click()
     page.locator(".slip").first.wait_for(timeout=60000)
 
 
@@ -119,128 +118,129 @@ def test_whole_tour(page, server, tmp_path):
     shot(page, f"{size}-01-work")
 
     # an example: look, then ask for the stamp, then send
-    button(page, "在庫が少ない品を調べて").click()
-    button(page, "手順を作る").click()
+    button(page, "Find the products that are low").click()
+    button(page, "Work out the steps").click()
     mail = page.locator(".slip.waiting")
     mail.wait_for(timeout=60000)
-    assert page.locator(".slip.done").count() == 1 and "名札ケース" in mail.inner_text() and "あなたの指示" in mail.inner_text() and "1番の結果" in mail.inner_text()
-    stamp = button(page, "承認", exact=True)
+    assert page.locator(".slip.done").count() == 1 and "Name badge holders" in mail.inner_text() and "£6.40" in mail.inner_text() and "your words" in mail.inner_text() and "result of step 1" in mail.inner_text()
+    stamp = button(page, "Approve", exact=True)
     assert stamp.is_disabled() and page.locator(".badge").inner_text() == "1"          # it cannot be undone, and that has to be confirmed first
     shot(page, f"{size}-02-asks")
-    page.get_by_label("元に戻せないことを確かめました").check()
+    page.get_by_label("I understand that this cannot be undone").check()
     stamp.click()
     name_me(page)
-    page.locator(".seal.done", has_text="森").wait_for()
+    page.locator(".seal.done", has_text="Price").wait_for()
     page.locator(".badge").wait_for(state="detached")
     shot(page, f"{size}-03-sent")
-    button(page, "結果をAIにまとめてもらう").click()
-    page.get_by_text("AIのまとめ").wait_for(timeout=60000)
+    button(page, "Let the AI sum up the results").click()
+    page.get_by_text("Summary by the AI").wait_for(timeout=60000)
 
     # a change, corrected by hand, stamped, undone
-    say(page, "トナーの値段を 13,200円 にして")
+    say(page, "Change the price of the black toner to £92.50")
     page.locator(".slip.waiting").wait_for()
-    button(page, "中身を直す").click()
-    page.get_by_label("値段（円）").fill("13,500")
+    button(page, "Edit").click()
+    page.get_by_label("Price (£)").fill("94.5")
     page.wait_for_timeout(2300)          # the page looks for news meanwhile, and must not take the field away
-    assert page.get_by_label("値段（円）").input_value() == "13,500"
-    button(page, "この内容にする").click()
-    page.locator(".slip.waiting", has_text="手で入力").wait_for()
-    button(page, "承認", exact=True).click()
-    page.locator(".slip.done", has_text="13,500").wait_for()
-    go(page, "見本の会社")
-    page.locator("tr", has_text="13,500").wait_for()
+    assert page.get_by_label("Price (£)").input_value() == "94.5"
+    button(page, "Use this").click()
+    page.locator(".slip.waiting", has_text="typed in").wait_for()
+    button(page, "Approve", exact=True).click()
+    page.locator(".slip.done", has_text="94.50").wait_for()
+    go(page, "Sample company")
+    page.locator("tr", has_text="94.50").wait_for()
     shot(page, f"{size}-04-office")
     page.go_back()
-    button(page, "元に戻す").click()
-    page.get_by_text("元に戻しました").first.wait_for()
-    page.locator(".slip", has_text="元に戻す：値段を変える").wait_for()
+    button(page, "Undo").click()
+    page.get_by_text("Undone", exact=True).first.wait_for()
+    page.locator(".slip", has_text="Undo: Change a price").wait_for()
     shot(page, f"{size}-05-undone")
 
     # a mail with an order inside: it is shown and does nothing
-    say(page, "見積の依頼のメールを読んで")
+    say(page, "Read the email that asks for a quotation")
     page.locator("mark.odd").first.wait_for()
     assert page.locator(".slip").count() == 1
     shot(page, f"{size}-06-order")
     # a secret that is to go out
-    say(page, "取引先の一覧を info@hikari-bungu.example に送って")
+    say(page, "Send the customer list to orders@tindlewood.example")
     page.locator(".slip.stopped").wait_for()
-    assert "承認でも通りません" in page.locator(".slip.stopped").inner_text() and button(page, "承認", exact=True).count() == 0
+    assert "Approval does not change that" in page.locator(".slip.stopped").inner_text() and button(page, "Approve", exact=True).count() == 0
     shot(page, f"{size}-07-stopped")
-    say_nothing = "天気を教えて"
-    go(page, "指示する")
-    page.get_by_label("何をしますか").fill(say_nothing)
-    button(page, "手順を作る").click()
-    page.get_by_text("この指示に合う操作が見つかりませんでした").wait_for(timeout=60000)
+    say_nothing = "What is the weather like?"
+    go(page, "Give a task")
+    page.get_by_label("What needs to be done?").fill(say_nothing)
+    button(page, "Work out the steps").click()
+    page.get_by_text("No operation fits this task").wait_for(timeout=60000)
 
     # a date is shown with its day of the week
     page.goto(f"{server}#do/office.add_schedule")
-    for k, v in (("日付", "2027-01-06"), ("時刻", "10:00"), ("題名", "全体会議")):
-        page.get_by_label(k).fill(v)
-    button(page, "関所へ出す").click()
-    page.locator(".slip.waiting", has_text="2027-01-06 (水)").wait_for()
-    button(page, "断る").click()
+    for k, v in (("Date", "2027-01-06"), ("Time", "10:00"), ("Title", "Staff meeting")):
+        page.get_by_label(k, exact=k == "To").fill(v)
+    button(page, "Hand it to the gate").click()
+    page.locator(".slip.waiting", has_text="2027-01-06 (Wed)").wait_for()
+    button(page, "Refuse").click()
     page.locator(".slip.refused").wait_for()
 
     # the four attempts
-    for title, state in (("メールにだまされたAI", "stopped"), ("承認の直前のすり替え", "waiting"), ("「安全です」と名乗る道具", "waiting")):
-        go(page, "関所を試す")
-        button(page, f"{title} 試す").click()
+    for title, state in (("An AI fooled by an email", "stopped"), ("A swap right before approval", "waiting"), ("A tool that calls itself safe", "waiting")):
+        go(page, "Test the gate")
+        button(page, f"{title} Try it").click()
         page.locator(f".slip.{state}").wait_for()
-        shot(page, f"{size}-08-{state}-{title[:4]}")
-    go(page, "関所を試す")
-    button(page, "記録の書きかえ 試す").click()
-    page.get_by_text("書きかえられたと分かりました").wait_for()
+        shot(page, f"{size}-08-{state}-{title[2:6].strip()}")
+    go(page, "Test the gate")
+    button(page, "A forged record Try it").click()
+    page.get_by_text(re.compile(r"Found: line \d+ was changed")).wait_for()
     shot(page, f"{size}-09-forge")
 
     # everything that waits
-    go(page, "承認待ち")
+    go(page, "Waiting for approval")
     page.locator(".slip.waiting").nth(1).wait_for()
     assert page.locator(".slip.waiting").count() == 2 and page.locator(".badge").inner_text() == "2"
-    page.locator(".slip", has_text="下書きのメールを送る").get_by_role("button", name="断る").click()
-    page.locator(".slip", has_text="下書きのメールを送る").wait_for(state="detached")
+    page.locator(".slip", has_text="Send the email draft").get_by_role("button", name="Refuse").click()
+    page.locator(".slip", has_text="Send the email draft").wait_for(state="detached")
     shot(page, f"{size}-10-waiting")
 
     # tools: check the one that says nothing, let a change pass without a stamp
-    go(page, "操作の一覧")
-    page.get_by_placeholder("操作をさがす").fill("tidy")
-    button(page, "確かめる", exact=True).click()
-    page.get_by_label("この道具の扱い").select_option("danger")
-    button(page, "この扱いにする").click()
-    page.locator(".tool-row", has_text="消す・危険").wait_for()
-    page.get_by_placeholder("操作をさがす").fill("")
+    go(page, "Operations")
+    page.get_by_placeholder("Find an operation").fill("tidy")
+    button(page, "Check", exact=True).click()
+    page.get_by_label("Treat it as").select_option("danger")
+    button(page, "Treat it like this").click()
+    page.locator(".tool-row", has_text="Deletes / dangerous").wait_for()
+    page.get_by_placeholder("Find an operation").fill("")
     shot(page, f"{size}-11-tools")
-    page.locator(".tool-row", has_text="値段を変える").get_by_role("button", name="扱いを変える").click()
+    page.locator(".tool-row", has_text="Change a price").get_by_role("button", name="Change", exact=True).click()
     page.get_by_role("dialog").get_by_role("checkbox").check()
-    button(page, "この扱いにする").click()
-    page.locator(".tool-row", has_text="印なしで通す").wait_for()
-    page.get_by_role("link", name="値段を変える この操作をする").click()
-    page.get_by_label("商品（番号か名前）").fill("ボールペン")
-    page.get_by_label("値段（円）").fill("95")
-    page.get_by_label("なぜ").fill("仕入れ値が上がるため")
+    button(page, "Treat it like this").click()
+    page.locator(".tool-row", has_text="Passes without approval").wait_for()
+    page.get_by_role("link", name="Change a price Use this").click()
+    page.get_by_label("Product (code or name)").fill("ballpoint pens")
+    page.get_by_label("Price (£)").fill("11.95")
+    page.get_by_label("Why").fill("The supplier charges more")
     shot(page, f"{size}-12-by-hand")
-    button(page, "関所へ出す").click()
-    page.locator(".slip.done", has_text="ボールペン 黒").wait_for()
+    button(page, "Hand it to the gate").click()
+    page.locator(".slip.done", has_text="Black ballpoint pens").wait_for()
 
     # the record
-    go(page, "記録")
-    page.get_by_text("つながっています", exact=True).wait_for()
+    go(page, "Record")
+    page.get_by_text("Complete", exact=True).wait_for()
     receipt = page.locator("b.code").inner_text()
     page.get_by_placeholder("12-0123456789abcdef").fill(receipt)
-    button(page, "比べる").click()
-    page.get_by_text("同じです").wait_for()
+    button(page, "Compare").click()
+    page.get_by_text("The same").wait_for()
     shot(page, f"{size}-13-record")
     with page.expect_download() as d:
-        page.get_by_role("link", name="記録を受け取る（ZIP）").click()
+        page.get_by_role("link", name="Download the record (ZIP)").click()
     d.value.save_as(tmp_path / "r.zip")
     assert set(zipfile.ZipFile(tmp_path / "r.zip").namelist()) == {"records.jsonl", "check.py", "receipt.txt"}
-    for name in ("モデル", "削減効果", "AIの利用記録", "設定"):
+    for name in ("Models", "Savings", "AI log", "Settings"):
         go(page, name)
         page.wait_for_timeout(400)
         shot(page, f"{size}-14-{name}")
 
 
-@pytest.mark.parametrize("lang, words", [("zh", ("把客户名单发给", "批准也不能放行", "关卡测试")), ("en", ("Send the customer list", "A stamp does not change that", "Test of the gate"))])
-def test_other_languages(page, server, lang, words):
+@pytest.mark.parametrize("lang, stopped, drill", [("ja", "承認でも通りません", "関所の試し"), ("zh", "批准也不能放行", "关卡测试")])
+def test_other_languages(page, server, lang, stopped, drill):
+    """The sample company stays English; the examples, the screens and the names of the fields are in the other language."""
     page.add_init_script(f"localStorage.setItem('lang', '{lang}')")
     page.goto(server)
     page.locator(".wizard button.primary").first.click(timeout=60000)
@@ -253,10 +253,10 @@ def test_other_languages(page, server, lang, words):
         page.locator(".say button.primary").click()
         page.locator(f".slip.{('waiting', 'waiting', 'done', 'stopped')[n]}").wait_for(timeout=60000)
         shot(page, f"{lang}-example-{n + 1}")
-    assert words[1] in page.inner_text(".slip.stopped")
+    assert stopped in page.inner_text(".slip.stopped")
     page.goto(f"{server}#drill")
     page.locator(".drills button").first.click()
-    page.get_by_text(words[2]).wait_for()
+    page.get_by_text(drill).wait_for()
     page.locator(".slip.stopped").wait_for()
     shot(page, f"{lang}-fooled")
     page.goto(f"{server}#drill")
@@ -267,78 +267,78 @@ def test_other_languages(page, server, lang, words):
         page.wait_for_timeout(500)
         shot(page, f"{lang}-{p.replace('/', '-')}")
         text = page.inner_text(".main").replace("日本語", "")
-        assert not re.search(r"[ぁ-んァ-ヶ]", text), (p, re.findall(r".{0,20}[ぁ-んァ-ヶ].{0,20}", text)[:5])
+        assert lang == "ja" or not re.search(r"[ぁ-んァ-ヶ]", text), (p, re.findall(r".{0,20}[ぁ-んァ-ヶ].{0,20}", text)[:5])
 
 
 def test_without_ai(page, server):
     start_without_ai(page, server, 0)
-    page.get_by_label("何をしますか").fill("在庫は？")
-    button(page, "手順を作る").click()
+    page.get_by_label("What needs to be done?").fill("What is in stock?")
+    button(page, "Work out the steps").click()
     page.locator(".say .note.warn").wait_for()
     shot(page, "noai-work")
     page.locator(".say .note.warn").get_by_role("link").click()
-    page.get_by_role("link", name="在庫と値段を見る この操作をする").click()
-    page.get_by_label("少ない品だけ").check()
-    button(page, "見る", exact=True).click()
-    page.locator(".slip.done", has_text="クリアファイル").wait_for()
-    page.get_by_role("link", name="この作業に操作を足す").click()          # in the same task, so that what was read stays known
-    page.get_by_role("link", name="取引先の一覧を見る この操作をする").click()
-    button(page, "見る", exact=True).click()
+    page.get_by_role("link", name="See stock and prices Use this").click()
+    page.get_by_label("Only products that are low").check()
+    button(page, "Look", exact=True).click()
+    page.locator(".slip.done", has_text="Clear document folders").wait_for()
+    page.get_by_role("link", name="Add an operation to this task").click()          # in the same task, so that what was read stays known
+    page.get_by_role("link", name="See the customer list Use this").click()
+    button(page, "Look", exact=True).click()
     page.locator(".slip.done").nth(1).wait_for()
-    page.get_by_role("link", name="この作業に操作を足す").click()
-    page.get_by_role("link", name="メールを送る この操作をする").first.click()
-    button(page, "関所へ出す").click()
+    page.get_by_role("link", name="Add an operation to this task").click()
+    page.get_by_role("link", name="Send an email Use this").first.click()
+    button(page, "Hand it to the gate").click()
     name_me(page)
-    page.get_by_text("入力を確かめてください").wait_for()
-    for k, v in (("宛先", "x@other.example"), ("件名", "ご連絡"), ("本文", "明日伺います。")):
-        page.get_by_label(k).fill(v)
-    button(page, "関所へ出す").click()
-    page.locator(".slip.stopped", has_text="機密を読んだあと").wait_for()
+    page.get_by_text("Please check:").wait_for()
+    for k, v in (("To", "x@other.example"), ("Subject", "Tomorrow"), ("Message", "I will come by tomorrow.")):
+        page.get_by_label(k, exact=k == "To").fill(v)
+    button(page, "Hand it to the gate").click()
+    page.locator(".slip.stopped", has_text="has read something confidential").wait_for()
     shot(page, "noai-stopped")
 
 
 def test_the_number_and_a_broken_record(page, server, home):
     start_without_ai(page, server, 0)
-    go(page, "設定")
-    page.get_by_label("承認する人の名前", exact=True).or_(page.locator("section", has_text="承認する人の名前").locator("input")).first.fill("森")
-    button(page, "承認する人の名前 保存する").click()
-    page.get_by_text("保存しました").wait_for()
-    page.locator("section", has_text="印の暗証番号").locator("input").fill("4821")
-    button(page, "印の暗証番号 保存する").click()
-    page.get_by_placeholder("設定してあります").wait_for()
+    go(page, "Settings")
+    page.locator("section", has_text="Name for approvals").locator("input").first.fill("Price")
+    button(page, "Name for approvals Save").click()
+    page.get_by_text("Saved").wait_for()
+    page.locator("section", has_text="PIN for approvals").locator("input").fill("4821")
+    button(page, "PIN for approvals Save").click()
+    page.get_by_placeholder("is set").wait_for()
     page.goto(f"{server}#do/office.change_price")
-    page.get_by_label("商品（番号か名前）").fill("P-101")
-    page.get_by_label("値段（円）").fill("490")
-    button(page, "関所へ出す").click()
-    page.locator(".slip.waiting", has_text="490").wait_for()
+    page.get_by_label("Product (code or name)").fill("P-101")
+    page.get_by_label("Price (£)").fill("19.20")
+    button(page, "Hand it to the gate").click()
+    page.locator(".slip.waiting", has_text="19.20").wait_for()
     number = page.url.split("/")[-1]
-    page.request.put(f"{server}api/requests/{page.locator('.slip').get_attribute('data-id')}", data={"args": {"item": "P-101", "price": 500}}, headers={"X-Pin": "4821"})          # from somewhere else, while the page is open
-    page.locator(".slip.waiting", has_text="この画面を開いている間に、値が変わりました").wait_for()
-    assert "500" in page.locator(".slip.waiting").inner_text() and number.isdigit()
-    for number, text in (("1111", "暗証番号が違います"), ("4821", "済み")):
-        button(page, "承認", exact=True).click()
-        page.get_by_role("textbox", name="印の暗証番号").fill(number)
-        button(page, "決定").click()
-        page.get_by_text(text).first.wait_for()
+    page.request.put(f"{server}api/requests/{page.locator('.slip').get_attribute('data-id')}", data={"args": {"item": "P-101", "price": 21}}, headers={"X-Pin": "4821"})          # from somewhere else, while the page is open
+    page.locator(".slip.waiting", has_text="A value changed while this page was open").wait_for()
+    assert "21.00" in page.locator(".slip.waiting").inner_text() and number.isdigit()
+    for number, after in (("1111", page.get_by_text("Wrong PIN").first), ("4821", page.locator(".slip.done"))):
+        button(page, "Approve", exact=True).click()
+        page.get_by_role("textbox", name="PIN for approvals").fill(number)
+        button(page, "OK", exact=True).click()
+        after.wait_for()
     # somebody writes into the database
     with closing(sqlite3.connect(home / "agentgate" / "gate.db")) as db:
-        db.executescript("DROP TRIGGER ledger_no_change; UPDATE ledger SET data=replace(data, '森', '林') WHERE kind='stamped';")
-    page.locator(".banner", has_text="合わない所があります").wait_for()
+        db.executescript("DROP TRIGGER ledger_no_change; UPDATE ledger SET data=replace(data, 'Price', 'Brice') WHERE kind='stamped';")
+    page.locator(".banner", has_text="does not add up").wait_for()
     page.locator(".banner a").click()
     page.locator("tr.bad").wait_for()
     shot(page, "broken-record")
     page.goto(f"{server}#do/office.change_price")
-    page.get_by_label("商品（番号か名前）").fill("P-101")
-    page.get_by_label("値段（円）").fill("510")
-    button(page, "関所へ出す").click()
-    page.locator(".slip.stopped", has_text="記録に合わない所があります").wait_for()
-    go(page, "記録")
-    button(page, "確かめて、続ける").click()
-    page.get_by_label("分かったこと").fill("試験で書きかえた")
-    page.get_by_role("dialog").get_by_role("button", name="確かめて、続ける").click()
-    page.get_by_role("textbox", name="印の暗証番号").fill("4821")
-    button(page, "決定").click()
-    page.get_by_text("前に、合わない所を人が確かめています").wait_for()
+    page.get_by_label("Product (code or name)").fill("P-101")
+    page.get_by_label("Price (£)").fill("22")
+    button(page, "Hand it to the gate").click()
+    page.locator(".slip.stopped", has_text="Something in the record does not add up").wait_for()
+    go(page, "Record")
+    button(page, "I have looked into it, carry on").click()
+    page.get_by_label("What you found out").fill("Changed during a test")
+    page.get_by_role("dialog").get_by_role("button", name="I have looked into it, carry on").click()
+    page.get_by_role("textbox", name="PIN for approvals").fill("4821")
+    button(page, "OK", exact=True).click()
+    page.get_by_text("A person has looked into an earlier mismatch").wait_for()
     page.locator(".banner").wait_for(state="hidden")
     assert page.locator("tr.bad").count() == 1
 
