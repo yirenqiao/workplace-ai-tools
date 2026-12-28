@@ -4,11 +4,9 @@
 
 The interface is in English, Japanese and Chinese. The sample is a made-up British firm, Brackenmoor Trading Ltd: its manuals and questions are in English, and the emergency advice fits the United Kingdom.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![The page "Fewer questions" with the share of questions solved without the help desk (made-up sample data)](docs/img/en/insight.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF: [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does
 

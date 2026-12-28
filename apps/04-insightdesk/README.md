@@ -4,11 +4,9 @@
 
 The interface is in English, Japanese and Chinese. The sample is the order book of a made-up British wholesaler. Questions are understood best in English and Japanese.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![Sales by branch compared with last year, as a chart and a table](docs/img/en/result.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF: [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does
 

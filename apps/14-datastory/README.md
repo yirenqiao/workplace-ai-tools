@@ -4,13 +4,11 @@
 
 It reads tables as people in Britain keep them: 14/12/2026, Nov-26, w/c 14 Dec, 2025/26, £1.2m, (£1,234) for a minus, titles, totals and headings in two rows. The screen and the article can be in English, Japanese or Chinese; the three sample tables are English and made up.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![One scene of a finished article: the line of Wexcliffe Aquarium drops in June 2025](docs/img/en/chapter.png)
 
 **Press any number in the article to see the original cells and the formula.** A program does the calculation, not an AI. When you edit the text, the program checks at once whether the numbers still agree with the table.
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does
 
