@@ -55,6 +55,18 @@ def _kanji(n: int) -> str:
 _WIDE = str.maketrans("0123456789", "０１２３４５６７８９")
 
 
+def _letters(n: int) -> str:
+    """1 -> a, 26 -> z, 27 -> aa, as Word counts"""
+    return chr(97 + (n - 1) % 26) * ((n - 1) // 26 + 1)
+
+
+def _roman(n: int) -> str:
+    out = ""
+    for value, sign in ((1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")):
+        out, n = out + sign * (n // value), n % value
+    return out
+
+
 class _Numbers:
     """「第3条」 is often not in the text of a Word file: Word counts it when it shows the page. This counts the same way."""
 
@@ -101,7 +113,9 @@ class _Numbers:
             return _kanji(n) if form in ("japaneseCounting", "ideographDigital", "chineseCounting", "japaneseDigitalTenThousand") else \
                 "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"[n - 1] if form == "decimalEnclosedCircle" and n <= 20 else \
                 "アイウエオカキクケコサシスセソタチツテト"[n - 1] if form in ("aiueo", "aiueoFullWidth") and n <= 20 else \
-                str(n).translate(_WIDE) if form == "decimalFullWidth" else str(n)
+                str(n).translate(_WIDE) if form == "decimalFullWidth" else \
+                _letters(n).upper() if form == "upperLetter" else _letters(n) if form == "lowerLetter" else \
+                _roman(n).upper() if form == "upperRoman" else _roman(n) if form == "lowerRoman" else str(n)
         if levels[level]["numFmt"] in ("bullet", "none"):
             return ""
         return re.sub(r"%(\d)", shown, levels[level]["lvlText"]) + ("" if levels[level]["suff"] == "nothing" else " ")

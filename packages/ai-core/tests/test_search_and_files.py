@@ -120,3 +120,10 @@ def test_periods_are_found_in_questions():
     p = periods.find("去年の12月に出張したとき", date(2026, 12, 22), 4)
     assert (p["start"], p["end"]) == ("2025-12-01", "2026-01-01") and "12月" in p["words"]
     assert periods.find("ホテル代はいくら？", date(2026, 12, 22), 4) is None
+
+
+@pytest.mark.parametrize("form,sign", [("lowerLetter", "(a) x|(b) x"), ("upperLetter", "(A) x|(B) x"), ("lowerRoman", "(i) x|(ii) x")])
+def test_letters_and_roman_numbers_that_word_counts(form, sign):
+    """British policies number their points (a), (b) or (i), (ii); "(1)" would be another place."""
+    assert "|".join(line for line in files.read_file("a.docx", word([("x", 0), ("x", 0)], [("(%1)", form, 1)])).split("\n") if line) == sign
+    assert (files._letters(27), files._roman(14), files._roman(49)) == ("aa", "xiv", "xlix")
