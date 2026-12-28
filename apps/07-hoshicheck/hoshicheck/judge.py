@@ -100,6 +100,11 @@ _EXCEPT = re.compile(r"\b(?:except(?: for)?|apart from|with the exception of|sho
 _SAID = {"old": ("done",), "count": ("all", "on", "mfa", "lock", "length", "set"), "low": ("length", "lock"), "expired": ("supported", "gone"), "late": ("fast",), "blanks": ("approved", "reason", "system", "checked"), "things": ("phone", "pc"), "late_removal": ("closed",)}
 _BAD = {"concern", "late_removal", "things", "missing", "old", "rule_only", "weak", "low", "blanks", "says_no", "late", "count", "expired", "draft", "no_day", "unlisted", "no_version", "no_list", "expiry", "complexity", "shared", "few_controls", "no_statement", "not_controlled", "late_rule", "no_number", "not_all", "failed", "not_everybody", "ran_out", "only_named", "only_similar", "not_said", "asks_more", "second_part", "slower", "review_due"}
 Judge = Callable[[Material], dict]
+SOFT = {"one_sign", "only_similar"}          # something was found and only has to be read: neither a gap nor a fault
+
+
+def unsure(found: dict) -> bool:
+    return found["status"] == PARTLY and all(code in SOFT for code, _ in found["why"])
 
 
 # ---------------------------------------------------------------- looking for sentences

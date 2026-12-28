@@ -14,7 +14,7 @@ from ai_core.textindex import TextIndex, tokenize
 from ai_core.words_en import RELATED
 
 from . import specs, topics
-from .judge import MET, NO, NONE, PARTLY, Material, Result, _digits, lines, quote
+from .judge import MET, NO, NONE, PARTLY, SOFT, Material, Result, _digits, lines, quote, unsure
 from .reading import ASK, RULE, WEAK, norm
 from .search import Passages
 
@@ -330,20 +330,17 @@ def second_sign(text: str, about: dict, found: dict, finder: Finder) -> dict:
     return {**found, "near": near}
 
 
-SOFT = {"one_sign", "only_similar"}
-
-
 def with_model(found: dict, hint: dict, m: Material) -> dict:
     """The rules and the model read the same papers in two ways that do not depend on each other. "Evidence found" only when both say so;
     where they disagree, a person looks. What the model quotes stands word for word in a paper, that has been checked before."""
-    verdict, codes = hint["answer"], {c for c, _ in found["why"]}
+    verdict = hint["answer"]
     quotes = []
     for q in hint["quotes"]:
         u = next((u for u in m.by_id[q["doc_id"]].units if u.label == q["label"]), None) if q["doc_id"] in m.by_id else None
         if u is not None and not any(q["text"][:60] in e["quote"] or e["quote"][:60] in q["text"] for e in found["evidence"]):
             quotes.append({"doc": u.doc, "name": u.name, "label": u.label, "source": u.source, "quote": q["text"], "need": "said", "kind": u.kind, "day": u.day.isoformat() if u.day else "", "ai": True})
     same = {e["doc"] for e in found["evidence"]} & {q["doc_id"] for q in hint["quotes"]}
-    soft = found["status"] == PARTLY and codes <= SOFT
+    soft = unsure(found)
     why = [w for w in found["why"] if w[0] not in SOFT]
     if verdict == "yes" and (found["status"] == MET or soft and same):
         status, why = MET, []
