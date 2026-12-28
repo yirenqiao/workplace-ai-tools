@@ -206,3 +206,7 @@ OPEN = re.compile(r"（(?:会社名|担当部署|電話番号|メールアドレ
 
 def unproven(text: str) -> list[str]:
     return [m[0] for m in _SAFE.finditer(text)]
+
+
+def hard_words(text: str) -> list[tuple[str, str]]:
+    return [(m[0], better) for word, better in JARGON.items() for m in re.finditer(rf"(?i)(?<![A-Za-z])(?:{word})(?![A-Za-z])", text)]

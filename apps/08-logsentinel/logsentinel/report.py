@@ -105,11 +105,11 @@ def deeds(i: dict, lang: str = "en") -> list[str]:
     return out
 
 
-_PERSON = re.compile(r"(?i)customer|client|member|employee|staff|personnel|applica(?:nt|tion)|candidate|recruit|patient|pupil|student|tenant|resident|donor|volunteer|guest|visitor|subscriber|newsletter|mailing|contacts?\b|next of kin|pay(?:roll|slip)|salar(?:y|ies)|\bwages|pension|sick|absence|holiday rota|timesheet|apprais|disciplin|grievance|warning"
-                     r"|(?<![a-z])(?:CV|P45|P60|P11D|DBS|NINO|GDPR|HR)s?(?![a-z])|passport|driving.?licen[cs]e|right.to.work|national.insurance|bank.details|address|phone.?(?:number|list|book)|birthday|medical|accident.?book|recording|cctv|personal|user_?list|logins?\b|passwords?"
+_PERSON = re.compile(r"(?i)customers?\b|clients?\b|member|employee|staff|personnel|applica(?:nt|tion)s?\b|candidate|recruit|patient|clinic|recalls?\b|appointment|pupil|student|tenant|resident|donor|volunteer|guest|visitor|attend|delegate|subscriber|\bsubs\b|newsletter|mailing|card.list|invitation|sign-?ups?\b|contacts\b|contact.(?:list|detail|sheet)s?|next of kin"
+                     r"|pay(?:roll|slip)|salar(?:y|ies)|\bwages|pension|sick|absence|\brotas?\b|timesheet|apprais|disciplin|grievance|warning|settlement.agreement|starters|leavers|first.aiders|allerg|dietary|(?<![a-z])(?:CV|P45|P60|P11D|DBS|NINO|GDPR|HR)s?(?![a-z])|\b(?:Mr|Mrs|Ms|Miss)\b|passport|licen[cs]e.checks?|driving.?licen[cs]e|right.to.work|national.insurance|bank.details|reg(?:istration)?.numbers?|permits"
+                     r"|expense.?claims?|bonus|emergency|key.?holders?|responses|enquir|consent|signature|carers?\b|delivery drivers|drivers.?hours|apprentice|trainee|interview.?notes|references?\b|famil(?:y|ies)|\bbirths?|loyalty|raffle|sponsor|address|phone.?(?:number|list|book)|birthday|medical|accident.?book|recording|cctv|personal|user_?list|logins?\b|passwords?|complaint"
                      r"|名簿|顧客|得意先|会員|社員|従業員|個人|マイナンバー|番号台帳|給与|給料|履歴書|住所|連絡先|年賀|患者|カルテ|生徒|児童|契約者")
-_NO_PERSON = re.compile(r"(?i)polic(?:y|ies)|template|blank|budget|\bcosts?\b|chart|summary|slides|risk.assessment|procedure|guide(?:lines)?\b|handbook|\.(?:msi|exe|dll|dwg|ai|css|js)$")
-
+_NO_PERSON = re.compile(r"(?i)polic(?:y|ies)|template|blank|budget|\bcosts?\b|chart|summary|slides|risk.assessment|procedure|guide(?:lines)?\b|handbook|\bmenu|\bterms\b|conditions|\brules\b|constitution|questions|leaflet|flyer|poster|holidays\b.*\d{4}|brochure|catalogue|\blogo|\.(?:msi|exe|dll|dwg|ai|css|js)$")
 
 def hints(i: dict) -> list[str]:
     """Names of files and tables in the intruder's steps that sound like data about people. A hint for the person who has to find out, no finding."""
@@ -163,7 +163,7 @@ def write(kind: str, i: dict, case: dict, company: dict, logs: list[dict], lang:
 
 
 # ---------------------------------------------------------------- what must not stand in a paper
-_VERSION = re.compile(r"(?i)\b(?:apache|nginx|php|wordpress|joomla|drupal|magento|openssh|openvpn|forti(?:os|gate|net)|cisco asa|sonicwall|citrix|vmware|esxi|iis|windows(?: server)?|exchange(?: server)?|sql server|sharepoint|tomcat|mysql|log4j)\s*/?\s*(?:version )?v?\d[\d.]*|\bversion \d+(?:\.\d+)+|\bCVE-\d{4}-\d+")
+_VERSION = re.compile(r"(?i)\b(?:apache|nginx|php|wordpress|joomla|drupal|magento|openssh|openvpn|forti(?:os|gate|net)|cisco asa|sonicwall|citrix|vmware|esxi|iis|windows(?: server)?|exchange(?: server)?|sql server|sharepoint|tomcat|mysql|log4j)\s*/?\s*(?:version )?v?\d[\d.]*|\bversion \d+(?:\.\d+)+|\bport \d{2,5}\b|\bCVE-\d{4}-\d+")
 
 
 def check(kind: str, text: str, i: dict, case: dict, company: dict, lang: str = "en") -> list[dict]:
@@ -182,7 +182,7 @@ def check(kind: str, text: str, i: dict, case: dict, company: dict, lang: str = 
         for a in i["accounts"]:
             if len(a) >= 3 and re.search(rf"(?i)(?<![\w.@-]){re.escape(a)}(?![\w@-])", text):
                 tell("account", a)
-        for m in re.finditer(r"(?<![\w:/.])/(?:[\w.-]+/)+[\w.-]*|[A-Za-z]:\\[\w\\.-]+|\b[\w-]+\.(?:php|aspx?|jsp|log|conf|sql|exe|ps1|bak)\b", text):
+        for m in re.finditer(r"(?<![\w:/.])/(?:[\w.-]+/)+[\w.-]*|[A-Za-z]:\\[\w\\.-]+|\\\\[\w.-]+\\[\w\\$.-]*|\b[\w-]+\.(?:php|aspx?|jsp|log|conf|sql|exe|ps1|bak|xlsx?|docx?|pptx?|csv|pdf|zip|7z|rar|mdb|accdb|pst|msg)\b", text):
             tell("path", m[0])
         for m in _VERSION.finditer(text):
             tell("version", m[0])
@@ -192,9 +192,8 @@ def check(kind: str, text: str, i: dict, case: dict, company: dict, lang: str = 
         for m in own.unproven(text):
             tell("unproven", m)
     if kind in ("customer", "boss"):
-        for word, better in own.JARGON.items():
-            for m in re.finditer(rf"(?i)(?<![A-Za-z])(?:{word})(?![A-Za-z])", text):
-                tell("jargon", m[0], better=better)
+        for found, better in own.hard_words(text.replace(company.get("name") or "\0", " ")):
+            tell("jargon", found, better=better)
         fresh = {**case, "reports": {}}
         known = [own.boss(i, fresh, company), own.customer(i, fresh, company), json.dumps(f, ensure_ascii=False), json.dumps(company, ensure_ascii=False), *own.acts(case), f"{i['lines']} {i['addresses']}"]
         for n in verify.check_numbers(re.sub(r"\d{1,3}(?:\.\d{1,3}){3}", " ", text), known):          # addresses have an alarm of their own

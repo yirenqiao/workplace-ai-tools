@@ -458,8 +458,6 @@ def _windows_event(n, no, when, eid, host, d, s) -> Event | datetime:
     else:
         user = actor
         data |= {"session": g("SubjectLogonId"), "name": g("TargetUserName", "MemberName", "ServiceName", "TaskName", "ShareName", "Threat Name", "param1") if what != "group_added" else (g("MemberName") or g("MemberSid"))}
-        if what == "user_added":
-            data["sid"] = g("TargetSid")
         if what == "group_added":
             data["group"] = g("TargetUserName")
             m = re.match(r"(?i)CN=([^,]+)", data["name"])
@@ -474,6 +472,8 @@ def _windows_event(n, no, when, eid, host, d, s) -> Event | datetime:
             m = re.search(r"<Command>(.*?)</Command>(?:\s*<Arguments>(.*?)</Arguments>)?", data.get("cmd", ""), re.S)
             if m:
                 data["cmd"] = f"{m[1]} {m[2] or ''}".strip()
+    if what != "group_added" and (sid := g("TargetSid", "TargetUserSid")).startswith("S-1-5-21-"):          # the number of the account that is named here
+        data["sid"] = sid
     user = user.split("\\")[-1]
     if what in ("login_ok", "logout", "admin_rights") and (_SYS_USERS.search(user) or data.get("type") in ("0", "4", "5")):
         s.skipped += 1
@@ -712,7 +712,7 @@ _OVPN = re.compile(r"(?P<t>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}|[A-Z][a-z]{2} [A-
 
 
 def _openvpn(n: int, lines, s: Source, zone, _year) -> Iterator[Event]:
-    known: set[tuple] = set()          # connections whose password was already found to be right
+    known: dict[tuple, Event] = {}          # connections whose password was already found to be right
     for no, line in lines:
         m = _OVPN.match(line)
         try:
@@ -728,9 +728,10 @@ def _openvpn(n: int, lines, s: Source, zone, _year) -> Iterator[Event]:
         peer = (m["ip"], m["port"])
         if g := re.search(r"Username/Password authentication succeeded for username '([^']*)'", msg):
             what, user = "login_ok", g[1]
-            known.add(peer)
         elif g := re.match(r"\[(\S*)\] Peer Connection Initiated with \[AF_INET6?\]([\d.a-fA-F:]+):\d+", msg):
-            if peer not in known:          # else it is the same login once more
+            if peer in known:          # the same login once more
+                known.pop(peer).data["also"] = no
+            else:
                 what, user, ip = "login_ok", g[1] or user, address(g[2])
         elif "MULTI: Learn:" in msg or "MULTI_sva: pool returned IPv4=" in msg:
             g = re.search(r"Learn: (\d+\.\d+\.\d+\.\d+) ->|IPv4=(\d+\.\d+\.\d+\.\d+)", msg)
@@ -746,7 +747,10 @@ def _openvpn(n: int, lines, s: Source, zone, _year) -> Iterator[Event]:
             s.skipped += 1
             yield when
             continue
-        yield Event(n, no, when, "vpn", what, "", ip, user, data)
+        e = Event(n, no, when, "vpn", what, "", ip, user, data)
+        if what == "login_ok" and "succeeded" in msg:
+            known[peer] = e
+        yield e
 
 
 # ---------------------------------------------------------------- which format is it?

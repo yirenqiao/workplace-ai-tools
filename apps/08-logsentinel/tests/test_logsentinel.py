@@ -20,6 +20,8 @@ from ai_core.errors import AIError
 from logsentinel import ai, deeds, export, judge, read, report, web
 from logsentinel.desk import SAMPLES, Desk
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
 JST = timezone(timedelta(hours=9))
 UA = "Mozilla/5.0 (Windows NT 10.0) Chrome/142"
 T0 = datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc)
@@ -384,7 +386,6 @@ def test_ordinary_requests_are_no_attack():
 @pytest.mark.parametrize("name, steps", [("a", 55), ("b", 45)])
 def test_the_logs_of_24_japanese_companies(name, steps):
     """Written by an AI that did not know this program. Six break-ins and no false alarm in each half."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
     from quality import score
     r = score(Path(__file__).parent / "logs" / f"{name}.tar.xz", talk=False)
     assert (r["intruders"], r["found"], r["right_entry"], r["false_alarms"]) == (6, 6, 6, 0) and r["steps_found"] >= steps and r["failed_seen"] == r["failed_attacks"]
@@ -401,11 +402,11 @@ def test_the_newest_line_first_is_put_right():
 
 def test_a_new_password_from_a_colleague_ends_the_guessing():
     ok = ENGLISH[0][1].replace("\t\t10\n", "\t\t3\n")
-    wrong = [event(4625, FAILED.replace("\tadmin\n", "\tj.ward\n"), f"09/12/2026 08:{n:02d}:00", "Audit Failure") for n in range(10)]
-    reset = event(4724, next(e for e in ENGLISH if e[0] == 4724)[1].replace("p.hale", "x").replace("j.ward", "helpdesk").replace("\tx", "\tj.ward"), "09/12/2026 08:15:00")
+    wrong = [event(4625, FAILED.replace("\tadmin\n", "\tj.ward\n"), f"09/12/2026 08:{n:02d}:00", "Audit Failure") for n in range(20)]
+    reset = event(4724, next(e for e in ENGLISH if e[0] == 4724)[1].replace("p.hale", "x").replace("j.ward", "helpdesk").replace("\tx", "\tj.ward"), "09/12/2026 08:30:00")
     usual = [event(4624, ok.replace("203.0.113.9", "192.0.2.7"), f"0{d}/12/2026 09:00:00") for d in range(1, 6)]
-    assert [i.got for i in found(judged(("sec.csv", HEAD + "".join([*usual, *wrong, event(4624, ok, "09/12/2026 08:20:00")]))))] == ["yes"]
-    assert not [i for i in found(judged(("sec.csv", HEAD + "".join([*usual, *wrong, reset, event(4624, ok, "09/12/2026 08:20:00")])))) if i.kind == "password"]
+    assert [i.got for i in found(judged(("sec.csv", HEAD + "".join([*usual, *wrong, event(4624, ok, "09/12/2026 08:40:00")]))))] == ["yes"]
+    assert not found(judged(("sec.csv", HEAD + "".join([*usual, *wrong, reset, event(4624, ok, "09/12/2026 08:40:00")]))))
 
 
 def test_a_customer_who_asks_for_a_new_password_guesses_nothing():
@@ -428,6 +429,69 @@ def test_openvpn_with_passwords_says_a_login_twice():
 def test_scripts_sent_to_a_form_for_pictures():
     tries = [hit(T0 + timedelta(seconds=9 * n), "203.0.113.9", f"/book/photos?name=house{n}.php", 415, 122, "POST") for n in range(5)]
     assert [(i.got, i.kind) for i in judged(("access.log", "\n".join([*visitors(), *tries]))).incidents] == [("no", "probe")]
+
+
+# ---------------------------------------------------------------- crying wolf: what the second set of British firms showed
+def vpn(t, what, user, ip, more=""):
+    act, text = ("tunnel-up", "SSL tunnel established") if what == "ok" else ("tunnel-down", "SSL tunnel shutdown") if what == "off" else ("ssl-login-fail", "SSL user failed to logged in")
+    return f'date={t:%Y-%m-%d} time={t:%H:%M:%S} devname="GATE" tz="+0000" type="event" subtype="vpn" action="{act}" remip={ip} user="{user}" {more} msg="{text}"'
+
+
+HOME = [vpn(datetime(2026, 11, d, 8, 30), "ok", "p.hale", "192.0.2.7") for d in (23, 24, 25, 26, 27, 30)]
+
+
+def hotel(hour, tries=1, pace=25, after=(), user="p.hale", ip="203.0.113.77"):
+    t = datetime(2026, 12, 1, hour, 40)
+    rows = [*HOME, *(vpn(t - timedelta(seconds=pace * (tries - n)), "fail", user, ip) for n in range(tries)), vpn(t, "ok", user, ip, 'tunnelip=10.9.0.5'), *(vpn(t + timedelta(minutes=30), *a) for a in after)]
+    return [(i.got, i.kind) for i in judged(("vpn.log", "\n".join(rows))).incidents if user in i.accounts]
+
+
+def test_a_colleague_in_a_hotel_is_no_alarm():
+    assert hotel(22) == [] and hotel(23, tries=9) == []          # in the evening, with some wrong passwords at the pace of a person
+    assert hotel(2) == [("watch", "stolen_account")]          # deep in the night somebody should ask
+    assert hotel(22, tries=9, pace=1) != [] and hotel(22, tries=40)[0][0] == "yes"          # a machine tries faster, or longer
+    big = [("off", "p.hale", "203.0.113.77", "tunnelip=10.9.0.5 sentbyte=3400000000 rcvdbyte=9000")]
+    assert hotel(22, after=big)[0][0] == "maybe"          # and 3.4 GB in half an hour are no evening mail
+
+
+def test_a_copier_with_the_old_password():
+    t, ok = datetime(2026, 12, 1, 8), ENGLISH[0][1].replace("\t\t10\n", "\t\t3\n").replace("203.0.113.9", "192.168.7.60").replace("j.ward", "mfd-scan")
+    bad = FAILED.replace("\tadmin\n", "\tmfd-scan\n").replace("203.0.113.9", "192.168.7.60")
+    rows = lambda step: "".join(event(4625, bad, f"{t + n * step:%d/%m/%Y %H:%M:%S}", "Audit Failure") for n in range(40)) + event(4624, ok, f"{t + 40 * step:%d/%m/%Y %H:%M:%S}")          # noqa: E731
+    assert not found(judged(("sec.csv", HEAD + rows(timedelta(minutes=30))))) and found(judged(("sec.csv", HEAD + rows(timedelta(seconds=2)))))
+
+
+def test_admin_work_is_watched_and_hidden_traces_are_an_alarm():
+    added, member = next(e for e in ENGLISH if e[0] == 4720)[1], next(e for e in ENGLISH if e[0] == 4728)[1]
+    cleared = next(e for e in ENGLISH if e[0] == 1102)[1]
+    got = lambda *rows: [(i.got, i.kind) for i in judged(("sec.csv", HEAD + "".join(event(*r) for r in rows))).incidents]          # noqa: E731
+    assert got((4720, added, "09/12/2026 23:20:00"), (4728, member, "09/12/2026 23:21:00")) == [("watch", "inside")]
+    assert got((1102, cleared, "09/12/2026 23:20:00")) == [("maybe", "inside")] and got((1102, cleared, "09/12/2026 15:20:00")) == [("watch", "inside")]          # a Wednesday
+
+
+def test_an_old_account_that_an_intruder_switched_on_again():
+    t, ip = "01/12/2026 02:{}:00", "10.9.0.5"
+    logon = lambda user, session, a: ENGLISH[0][1].replace("203.0.113.9", a).replace("j.ward", user).replace("0x8E1F2C3", session)          # noqa: E731
+    enabled = "A user account was enabled.\n\n" + SUBJECT.replace("0x5B1C9D2", "0xAA1").replace("j.ward", "p.hale") + "Target Account:\n\tSecurity ID:\t\tMARLPIT\\old.boy\n\tAccount Name:\t\told.boy\n\tAccount Domain:\t\tMARLPIT"
+    rows = event(4624, logon("p.hale", "0xAA1", ip), t.format(45)) + event(4722, enabled, t.format(50)) + event(4624, logon("old.boy", "0xBB2", "10.9.0.66"), t.format(58))
+    night = [*HOME, vpn(datetime(2026, 12, 1, 2, 40), "ok", "p.hale", "203.0.113.77", f"tunnelip={ip}")]
+    i, = found(judged(("vpn.log", "\n".join(night)), ("sec.csv", HEAD + rows)))
+    assert "old.boy" in i.accounts and [s.params["user"] for s in i.steps if s.code == "login_ok"] == ["p.hale", "p.hale", "old.boy"]
+
+
+def test_a_few_tries_from_each_of_many_neighbours():
+    tries = [hit(T0 + timedelta(hours=h, minutes=7 * n), f"198.51.100.{30 + n}", "/login.php", 200, 4820, "POST") for h in range(4) for n in range(10)]
+    assert [(i.got, i.kind, i.addresses) for i in judged(("access.log", "\n".join([*visitors(), *tries]))).incidents] == [("no", "web_guess", 10)]
+
+
+@pytest.mark.parametrize("name, intruders, steps", [("en_a", 3, 30), ("en_b", 4, 38)])
+def test_the_logs_of_11_british_firms(name, intruders, steps):
+    from quality import people, reading, score, sentences
+    archive = Path(__file__).parent / "logs" / f"{name}.tar.xz"
+    r, w = score(archive, talk=False), reading(archive, talk=False)
+    assert (r["found"], r["right_entry"], r["false_alarms"], r["failed_seen"]) == (intruders, intruders, 0, r["failed_attacks"]) and r["steps_found"] >= steps
+    assert w["wrong"] <= 2 and w["unreadable_lines"] == 0 and "missing" not in w
+    assert not sentences(archive, talk=False).get("missed") and people(archive, talk=False).get("overlooked", 0) <= 1
 
 
 # ---------------------------------------------------------------- the desk
@@ -542,13 +606,13 @@ def test_nothing_is_claimed_that_nobody_knows(desk, night):
 
 
 @pytest.mark.parametrize("text, code", [("The attack came from 203.0.113.58.", "address"), ("Somebody got into FILES01.", "host"), ("The password of training was used.", "account"), ("They took /old/site_backup.zip.", "path"), ("There is a weak spot in WordPress 6.1.", "version"), ("No customer data was stolen.", "unproven"),
-                                        ("There is no evidence that anybody read your details.", "unproven"), ("Your data is safe.", "unproven"), ("This was a mistake by a former employee.", "blame"), ("The attacker used privilege escalation.", "jargon"), ("3,400 people are concerned.", "number"), ("Phone: [phone number]", "open")])
+                                        ("There is no evidence that anybody read your details.", "unproven"), ("Your data is safe.", "unproven"), ("This was a mistake by a former employee.", "blame"), ("The attacker used privilege escalation.", "jargon"), ("The WAF did not see it.", "jargon"), ("Only a few files were opened, so there is nothing to worry about.", "unproven"), ("We could stop him before anything was copied.", "unproven"), ("Our outside computer firm left a door open.", "blame"), ("They opened customer_list.xlsx.", "path"), ("3,400 people are concerned.", "number"), ("Phone: [phone number]", "open")])
 def test_what_must_not_go_to_customers(desk, night, text, code):
     case = desk.case(night["key"])
     assert code in {c["code"] for c in report.check("customer", text, night, case, desk.company())}
 
 
-@pytest.mark.parametrize("text", ["We do not know yet whether your data is safe.", "We are checking if any customer details were taken.", "We have asked specialists to find out what was seen.", "Please change your password."])
+@pytest.mark.parametrize("text", ["We do not know yet whether your data is safe.", "We are checking if any customer details were taken.", "We have asked specialists to find out what was seen.", "Please change your password.", "We have told the police and the ICO.", "Our IT team has been working on this since Wednesday.", "The person who got in used the account of a member of staff.", "We do not know who is behind this."])
 def test_what_may_go_to_customers(desk, night, text):
     assert report.check("customer", text, night, desk.case(night["key"]), desk.company()) == []
 
