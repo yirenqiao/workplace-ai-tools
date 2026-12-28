@@ -25,7 +25,8 @@ SHAPE = {"ja": "2文以内で答える。最初の文で、聞かれたこと（
                "10. 条文にないことを「できません」「必要ありません」と決めつけない。似た条文があっても、聞かれたことそのものが書かれていなければ、5のとおりに書く。",
          "en": "answer in at most 2 sentences. The first sentence answers what was asked: the figure, whether it is allowed, or whom to tell. No introduction.\n"
                "9. People ask in everyday words and policies use formal ones. When both mean the same thing, answer with that clause (\"my boss\" is the line manager, \"a cab\" is a taxi, \"time off\" is leave).\n"
-               "10. Do not say \"you cannot\" or \"you do not need to\" when no clause says so. If the clauses only deal with something similar and not with what was asked, follow rule 5."}
+               "10. Do not say \"you cannot\" or \"you do not need to\" when no clause says so. If the clauses only deal with something similar and not with what was asked, follow rule 5: write those words and nothing about the similar matter.\n"
+               "11. If a guide and a policy give different figures for the same thing, give the figure of the policy first, then say what the guide says."}
 
 # a month without a year: the tense says whether the last or the next one is meant
 _PAST = re.compile(r"\b(?:was|were|did|had|got|went|stayed|travell?ed|drove|flew|came|took|used|paid|bought|spent|booked|claimed|could we|back (?:in|then))\b", re.I)
