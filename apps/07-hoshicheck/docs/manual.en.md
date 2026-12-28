@@ -201,7 +201,7 @@ Papers, questionnaires and answers are in this folder. It is also shown at the b
 - Papers and questionnaires are read in English.
 - It does not fill in online portals, PDF forms or old files (`.doc`, `.xls`), and it does not see pictures.
 - It knows the end of support only for Windows, Windows Server and Office, as of 24 December 2026.
-- The PC check and the double-click version have not yet been tried on a Windows PC of the author.
+- The PC check has only run on Windows in automatic tests, and the double-click version only with Wine on Linux.
 
 ## Sources
 

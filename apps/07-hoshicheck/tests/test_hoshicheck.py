@@ -254,7 +254,7 @@ def test_the_answer_is_held_against_what_the_customer_asks_for():
 
 
 def test_without_evidence_there_is_never_a_yes(home):
-    """An empty company: not one of 158 real-looking questions may be answered with yes."""
+    """An empty company: not one of 467 questions of customers may be answered with yes."""
     m, finder = judge.Material([], DAY), asked.Finder(judge.Material([], DAY))
     for path in (HERE / "companies").glob("*/gold.json"):
         for sheet in json.loads(path.read_text("utf-8")).values():
@@ -272,9 +272,9 @@ def test_the_choices_of_the_customer(choices, state, choice):
 
 
 # ---------------------------------------------------------------- companies written by somebody who did not know the rules
-@pytest.mark.parametrize("name, exact, wrongly", [("a1", 42, 0), ("a2", 59, 1), ("b1", 26, 0), ("b2", 35, 1)])
+@pytest.mark.parametrize("name, exact, wrongly", [("a1", 42, 0), ("a2", 59, 1), ("b1", 26, 0), ("b2", 35, 1), ("c1", 42, 6), ("c2", 32, 2)])
 def test_companies_written_by_others(name, exact, wrongly):
-    """Keeps what has been reached. The rules were tuned with these companies: the README gives the figures of the sealed ones. "Wrongly yes" is the number that must not grow."""
+    """Keeps what has been reached. The rules were tuned with a and b; c was opened once, afterwards. "Wrongly yes" is the number that must not grow."""
     rows = quality.answers(HERE / "companies" / name)
     f = quality.figures(rows)
     assert f["found"] == f["questions"] and f["exact"] >= exact and f["wrongly_yes"] <= wrongly
