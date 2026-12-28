@@ -235,7 +235,7 @@
  "settings.engine_auto": "Split by sensitivity",
  "settings.engine_auto_text": "Confidential text stays on this PC; other text may use a commercial API. Every answer shows which was used.",
  "settings.engine_none": "Do not use AI",
- "settings.engine_none_text": "Search, checking totals and due dates all work without AI.",
+ "settings.engine_none_text": "The app works without AI. Only what the AI writes, reads or suggests is missing.",
  "settings.guard": "Keeping text in-house",
  "settings.lock": "Never send anything outside",
  "settings.lock_text": "For administrators. When on, commercial APIs are never used.",

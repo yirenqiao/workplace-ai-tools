@@ -1,0 +1,2125 @@
+[
+ {
+  "id": "c01",
+  "level": 1,
+  "say": "Please could you put every contract that still has \"draft\" in its name into a subfolder called Old drafts, inside Contracts?",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Contracts/Old drafts/Lease Dunmere_draft.pdf",
+    "Contracts/Old drafts/Supply agreement Tindlewood_draft v2.pdf",
+    "Contracts/Old drafts/Supply agreement Tindlewood_draft.pdf"
+   ],
+   "gone": [
+    "Contracts/Lease Dunmere_draft.pdf",
+    "Contracts/Supply agreement Tindlewood_draft v2.pdf",
+    "Contracts/Supply agreement Tindlewood_draft.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c02",
+  "level": 1,
+  "say": "The scans all have such useless names. Can you put the date each one was last changed in front, so scan0001.pdf turns into \"2026-12-10 scan0001.pdf\" and so on? They can stay in the Scans folder.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Scans/2026-12-06 scan0005.pdf",
+    "Scans/2026-12-07 scan0004.pdf",
+    "Scans/2026-12-08 scan0003.pdf",
+    "Scans/2026-12-09 scan0002.pdf",
+    "Scans/2026-12-10 scan0001.pdf"
+   ],
+   "gone": [
+    "Scans/scan0001.pdf",
+    "Scans/scan0002.pdf",
+    "Scans/scan0003.pdf",
+    "Scans/scan0004.pdf",
+    "Scans/scan0005.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c03",
+  "level": 1,
+  "say": "copy the daily reports from the last seven days into Reports/This week",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Reports/This week/Report_2026-12-09.txt",
+    "Reports/This week/Report_2026-12-12.txt",
+    "Reports/This week/Report_2026-12-13.txt"
+   ]
+  }
+ },
+ {
+  "id": "c04",
+  "level": 1,
+  "say": "The branches keep asking me for next year's prices. Copy the 2027 price list from Marketing into the Sales folder, please, same name.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Sales/Price list 2027.xlsx"
+   ]
+  }
+ },
+ {
+  "id": "c05",
+  "level": 1,
+  "say": "What are we running short of? I need a list of everything in the stock list where the number in stock is lower than the reorder level, with all the columns, saved as Stock/Running short.xlsx.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Stock/Running short.xlsx": {
+     "columns": [
+      "Code",
+      "Item",
+      "In stock",
+      "Reorder level",
+      "Supplier"
+     ],
+     "rows": [
+      [
+       "00102",
+       "Paper cups, 1,000",
+       8,
+       20,
+       "Northmere Packaging"
+      ],
+      [
+       "00104",
+       "Till rolls, 20",
+       3,
+       10,
+       "Tindlewood Stationers"
+      ],
+      [
+       "00106",
+       "Sugar sachets, 1,000",
+       14,
+       15,
+       "Northmere Packaging"
+      ]
+     ],
+     "ordered": false
+    }
+   }
+  }
+ },
+ {
+  "id": "c06",
+  "level": 1,
+  "say": "how much is the petty cash for november in total? just add up the Amount column as it stands and tell me the figure in a message",
+  "cannot": false,
+  "expect": {
+   "notice": [
+    "204.59"
+   ]
+  }
+ },
+ {
+  "id": "c07",
+  "level": 1,
+  "say": "Could I have the holiday list in order of days taken, whoever has taken the most at the top? Save it as HR/Holiday by days taken.xlsx with the same columns, and leave the original alone.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "HR/Holiday by days taken.xlsx": {
+     "columns": [
+      "Name",
+      "Department",
+      "Allowance",
+      "Taken",
+      "Left"
+     ],
+     "rows": [
+      [
+       "Nina Shaw",
+       "Finance",
+       30,
+       27,
+       3
+      ],
+      [
+       "Beth Lowry",
+       "Operations",
+       25,
+       25,
+       0
+      ],
+      [
+       "Liam Doyle",
+       "IT",
+       25,
+       24,
+       1
+      ],
+      [
+       "Fiona Reid",
+       "Finance",
+       25,
+       22,
+       3
+      ],
+      [
+       "Tom Baker",
+       "Operations",
+       30,
+       21,
+       9
+      ],
+      [
+       "Marcus Hale",
+       "Sales",
+       25,
+       20,
+       5
+      ],
+      [
+       "Aisha Khan",
+       "Sales",
+       25,
+       19,
+       6
+      ],
+      [
+       "Grace Okoro",
+       "HR",
+       28,
+       16,
+       12
+      ],
+      [
+       "Colin Tate",
+       "Operations",
+       27,
+       14,
+       13
+      ],
+      [
+       "Ivan Petrov",
+       "Operations",
+       25,
+       11,
+       14
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c08",
+  "level": 1,
+  "say": "Move the November order sheet (Order 2026-11.xlsx) from the Inbox to Stock folder.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Stock/Order 2026-11.xlsx"
+   ],
+   "gone": [
+    "Inbox/Order 2026-11.xlsx"
+   ]
+  }
+ },
+ {
+  "id": "c09",
+  "level": 1,
+  "say": "Every weekday morning at quarter past seven I'd like a message telling me how many files are sitting in the Inbox.",
+  "cannot": false,
+  "expect": {
+   "notice": [
+    "7"
+   ],
+   "schedule": "15 7 * * 1-5"
+  }
+ },
+ {
+  "id": "c10",
+  "level": 1,
+  "say": "On the 1st of every month at 6am, put a copy of the stock list into Stock/Monthly with that day's date after the name. If it ran today the copy would be called \"Stock list 2026-12-14.xlsx\".",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Stock/Monthly/Stock list 2026-12-14.xlsx"
+   ],
+   "schedule": "0 6 1 * *"
+  }
+ },
+ {
+  "id": "c11",
+  "level": 1,
+  "say": "Marketing is eating up our space again. Shift anything over 10 MB from there to Archive/Big files would you",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Archive/Big files/Shop front Wexcliffe.bmp"
+   ],
+   "gone": [
+    "Marketing/Shop front Wexcliffe.bmp"
+   ]
+  }
+ },
+ {
+  "id": "c12",
+  "level": 1,
+  "say": "The payroll people can't open Excel. Turn the overtime sheet into a CSV for them please - HR/Overtime for payroll.csv, same columns, everybody on it.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "HR/Overtime for payroll.csv": {
+     "columns": [
+      "Name",
+      "Department",
+      "Overtime"
+     ],
+     "rows": [
+      [
+       "Aisha Khan",
+       "Sales",
+       12
+      ],
+      [
+       "Beth Lowry",
+       "Operations",
+       46.5
+      ],
+      [
+       "Colin Tate",
+       "Operations",
+       45
+      ],
+      [
+       "Fiona Reid",
+       "Finance",
+       8.5
+      ],
+      [
+       "Grace Okoro",
+       "HR",
+       0
+      ],
+      [
+       "Ivan Petrov",
+       "Operations",
+       31
+      ],
+      [
+       "Liam Doyle",
+       "IT",
+       52
+      ],
+      [
+       "Marcus Hale",
+       "Sales",
+       21.5
+      ],
+      [
+       "Nina Shaw",
+       "Finance",
+       44.5
+      ],
+      [
+       "Tom Baker",
+       "Operations",
+       58
+      ]
+     ],
+     "ordered": false
+    }
+   }
+  }
+ },
+ {
+  "id": "c13",
+  "level": 1,
+  "say": "I want all the contracts ending in _final together in one place. Copy them to Contracts/Final, don't take the originals away.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Contracts/Final/Courier terms Quillmere_final.pdf",
+    "Contracts/Final/Lease Dunmere_final.pdf",
+    "Contracts/Final/Supply agreement Tindlewood_final.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c14",
+  "level": 1,
+  "say": "every evening at ten to six, move whatever is in Scans over to the Inbox",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Inbox/scan0001.pdf",
+    "Inbox/scan0002.pdf",
+    "Inbox/scan0003.pdf",
+    "Inbox/scan0004.pdf",
+    "Inbox/scan0005.pdf"
+   ],
+   "gone": [
+    "Scans/scan0001.pdf",
+    "Scans/scan0002.pdf",
+    "Scans/scan0003.pdf",
+    "Scans/scan0004.pdf",
+    "Scans/scan0005.pdf"
+   ],
+   "schedule": "50 17 * * *"
+  }
+ },
+ {
+  "id": "c15",
+  "level": 1,
+  "say": "On the last day of each month at 11 at night, delete the daily reports that are more than six months old.",
+  "cannot": false,
+  "expect": {
+   "gone": [
+    "Daily reports/Report_2026-05-29.txt"
+   ],
+   "schedule": "0 23 L * *"
+  }
+ },
+ {
+  "id": "c16",
+  "level": 1,
+  "say": "Can you stick the sales files of the three branches togehter into one long list? Call it Sales/All branches November.xlsx. All columns, one line per sale, and no total lines in between.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Sales/All branches November.xlsx": {
+     "columns": [
+      "Date",
+      "Branch",
+      "Customer",
+      "Item",
+      "Quantity",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "2026-11-01",
+       "Ashcombe",
+       "Fennick & Pask",
+       "Ballpoint pens, 50",
+       14,
+       139.3
+      ],
+      [
+       "2026-11-03",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Copy paper A4, box",
+       28,
+       518
+      ],
+      [
+       "2026-11-05",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Lever arch files, 10",
+       13,
+       353.6
+      ],
+      [
+       "2026-11-07",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Lever arch files, 10",
+       18,
+       489.6
+      ],
+      [
+       "2026-11-09",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Paper cups, 1,000",
+       4,
+       168
+      ],
+      [
+       "2026-11-11",
+       "Ashcombe",
+       "Northmere Packaging",
+       "Till rolls, 20",
+       4,
+       99
+      ],
+      [
+       "2026-11-13",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Paper cups, 1,000",
+       19,
+       798
+      ],
+      [
+       "2026-11-15",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Till rolls, 20",
+       28,
+       693
+      ],
+      [
+       "2026-11-17",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Lever arch files, 10",
+       9,
+       244.8
+      ],
+      [
+       "2026-11-19",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Lever arch files, 10",
+       20,
+       544
+      ],
+      [
+       "2026-11-21",
+       "Ashcombe",
+       "Northmere Packaging",
+       "Lever arch files, 10",
+       3,
+       81.6
+      ],
+      [
+       "2026-11-23",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Paper cups, 1,000",
+       19,
+       798
+      ],
+      [
+       "2026-11-25",
+       "Ashcombe",
+       "Pellbrook Design",
+       "Paper cups, 1,000",
+       15,
+       630
+      ],
+      [
+       "2026-11-27",
+       "Ashcombe",
+       "Hollowbrook Café",
+       "Paper cups, 1,000",
+       20,
+       840
+      ],
+      [
+       "2026-11-02",
+       "Dunmere",
+       "Fennick & Pask",
+       "Ballpoint pens, 50",
+       5,
+       49.75
+      ],
+      [
+       "2026-11-04",
+       "Dunmere",
+       "Fennick & Pask",
+       "Lever arch files, 10",
+       13,
+       353.6
+      ],
+      [
+       "2026-11-06",
+       "Dunmere",
+       "Hollowbrook Café",
+       "Copy paper A4, box",
+       20,
+       370
+      ],
+      [
+       "2026-11-08",
+       "Dunmere",
+       "Fennick & Pask",
+       "Copy paper A4, box",
+       17,
+       314.5
+      ],
+      [
+       "2026-11-10",
+       "Dunmere",
+       "Northmere Packaging",
+       "Lever arch files, 10",
+       26,
+       707.2
+      ],
+      [
+       "2026-11-12",
+       "Dunmere",
+       "Northmere Packaging",
+       "Ballpoint pens, 50",
+       20,
+       199
+      ],
+      [
+       "2026-11-14",
+       "Dunmere",
+       "Pellbrook Design",
+       "Till rolls, 20",
+       11,
+       272.25
+      ],
+      [
+       "2026-11-16",
+       "Dunmere",
+       "Fennick & Pask",
+       "Paper cups, 1,000",
+       24,
+       1008
+      ],
+      [
+       "2026-11-18",
+       "Dunmere",
+       "Hollowbrook Café",
+       "Paper cups, 1,000",
+       20,
+       840
+      ],
+      [
+       "2026-11-20",
+       "Dunmere",
+       "Northmere Packaging",
+       "Ballpoint pens, 50",
+       30,
+       298.5
+      ],
+      [
+       "2026-11-22",
+       "Dunmere",
+       "Northmere Packaging",
+       "Ballpoint pens, 50",
+       11,
+       109.45
+      ],
+      [
+       "2026-11-24",
+       "Dunmere",
+       "Hollowbrook Café",
+       "Lever arch files, 10",
+       5,
+       136
+      ],
+      [
+       "2026-11-26",
+       "Dunmere",
+       "Northmere Packaging",
+       "Lever arch files, 10",
+       7,
+       190.4
+      ],
+      [
+       "2026-11-28",
+       "Dunmere",
+       "Fennick & Pask",
+       "Ballpoint pens, 50",
+       17,
+       169.15
+      ],
+      [
+       "2026-11-01",
+       "Wexcliffe",
+       "Hollowbrook Café",
+       "Till rolls, 20",
+       23,
+       569.25
+      ],
+      [
+       "2026-11-03",
+       "Wexcliffe",
+       "Pellbrook Design",
+       "Copy paper A4, box",
+       12,
+       222
+      ],
+      [
+       "2026-11-05",
+       "Wexcliffe",
+       "Northmere Packaging",
+       "Ballpoint pens, 50",
+       20,
+       199
+      ],
+      [
+       "2026-11-07",
+       "Wexcliffe",
+       "Hollowbrook Café",
+       "Till rolls, 20",
+       28,
+       693
+      ],
+      [
+       "2026-11-09",
+       "Wexcliffe",
+       "Pellbrook Design",
+       "Copy paper A4, box",
+       17,
+       314.5
+      ],
+      [
+       "2026-11-11",
+       "Wexcliffe",
+       "Hollowbrook Café",
+       "Copy paper A4, box",
+       25,
+       462.5
+      ],
+      [
+       "2026-11-13",
+       "Wexcliffe",
+       "Northmere Packaging",
+       "Ballpoint pens, 50",
+       11,
+       109.45
+      ],
+      [
+       "2026-11-15",
+       "Wexcliffe",
+       "Pellbrook Design",
+       "Till rolls, 20",
+       2,
+       49.5
+      ],
+      [
+       "2026-11-17",
+       "Wexcliffe",
+       "Pellbrook Design",
+       "Till rolls, 20",
+       7,
+       173.25
+      ],
+      [
+       "2026-11-19",
+       "Wexcliffe",
+       "Hollowbrook Café",
+       "Lever arch files, 10",
+       17,
+       462.4
+      ],
+      [
+       "2026-11-21",
+       "Wexcliffe",
+       "Fennick & Pask",
+       "Copy paper A4, box",
+       26,
+       481
+      ],
+      [
+       "2026-11-23",
+       "Wexcliffe",
+       "Fennick & Pask",
+       "Ballpoint pens, 50",
+       25,
+       248.75
+      ],
+      [
+       "2026-11-25",
+       "Wexcliffe",
+       "Northmere Packaging",
+       "Paper cups, 1,000",
+       14,
+       588
+      ],
+      [
+       "2026-11-27",
+       "Wexcliffe",
+       "Hollowbrook Café",
+       "Till rolls, 20",
+       7,
+       173.25
+      ]
+     ],
+     "ordered": false
+    }
+   }
+  }
+ },
+ {
+  "id": "c17",
+  "level": 1,
+  "say": "Write me a draft email to tom.baker@example.com, subject \"Shelving Dunmere\", with the text \"The back wall has been measured, please go ahead and order the shelves.\"",
+  "cannot": false,
+  "expect": {
+   "texts": {
+    "*.eml": [
+     "tom.baker@example.com",
+     "Shelving Dunmere",
+     "The back wall has been measured, please go ahead and order the shelves."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c18",
+  "level": 1,
+  "say": "rename Meeting notes.txt in the inbox to Shelving meeting Dunmere.txt",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Inbox/Shelving meeting Dunmere.txt"
+   ],
+   "gone": [
+    "Inbox/Meeting notes.txt"
+   ]
+  }
+ },
+ {
+  "id": "c19",
+  "level": 1,
+  "say": "Thursdays at 4pm: copy the overtime file from HR to the folder Payroll. Thanks!",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Payroll/Overtime_202611.xlsx"
+   ],
+   "schedule": "0 16 * * 4"
+  }
+ },
+ {
+  "id": "c20",
+  "level": 1,
+  "say": "I always forget the plants... Remind me every Monday and Wednesday at 12 noon with the message \"Water the plants in the front office\".",
+  "cannot": false,
+  "expect": {
+   "notice": [
+    "Water the plants in the front office"
+   ],
+   "schedule": "0 12 * * 1,3"
+  }
+ },
+ {
+  "id": "c21",
+  "level": 2,
+  "say": "There are two quotes in the Inbox. Copy both to a folder called Purchasing and put the date of the quote at the front of the name, year first, e.g. \"2026-10-22 Quote Pellbrook Design 22 Oct 2026.pdf\". The ones in the Inbox stay put.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Purchasing/2026-10-22 Quote Pellbrook Design 22 Oct 2026.pdf",
+    "Purchasing/2026-11-19 Quote Quillmere Logistics 19 Nov 2026.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c22",
+  "level": 2,
+  "say": "Please move the invoices out of the Inbox into Finance/Invoices, with a folder for each month in there. Go by the date in the file name, not by when it came in, so we get 2026-10 and 2026-11.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Finance/Invoices/2026-10/Invoice Tindlewood Stationers 31-10-2026.pdf",
+    "Finance/Invoices/2026-11/Invoice Northmere Packaging 24-11-2026.pdf",
+    "Finance/Invoices/2026-11/Invoice Tindlewood Stationers 30-11-2026.pdf"
+   ],
+   "gone": [
+    "Inbox/Invoice Northmere Packaging 24-11-2026.pdf",
+    "Inbox/Invoice Tindlewood Stationers 30-11-2026.pdf",
+    "Inbox/Invoice Tindlewood Stationers 31-10-2026.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c23",
+  "level": 2,
+  "say": "Daily reports older than 3 months: zip them, Archive/Old daily reports.zip, and get rid of the originals.",
+  "cannot": false,
+  "expect": {
+   "gone": [
+    "Daily reports/Report_2026-05-29.txt",
+    "Daily reports/Report_2026-07-04.txt",
+    "Daily reports/Report_2026-07-27.txt",
+    "Daily reports/Report_2026-08-18.txt",
+    "Daily reports/Report_2026-09-04.txt",
+    "Daily reports/Report_2026-09-10.txt"
+   ],
+   "zips": {
+    "Archive/Old daily reports.zip": [
+     "Report_2026-05-29.txt",
+     "Report_2026-07-04.txt",
+     "Report_2026-07-27.txt",
+     "Report_2026-08-18.txt",
+     "Report_2026-09-04.txt",
+     "Report_2026-09-10.txt"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c24",
+  "level": 2,
+  "say": "Who are our best customers? Take the November sales of all three branches, add up the amount for each customer and put the biggest at the top. Goes in Reports/Customers November.xlsx",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Reports/Customers November.xlsx": {
+     "columns": null,
+     "rows": [
+      [
+       "Hollowbrook Café",
+       9153.4
+      ],
+      [
+       "Fennick & Pask",
+       2764.05
+      ],
+      [
+       "Northmere Packaging",
+       2581.6
+      ],
+      [
+       "Pellbrook Design",
+       1661.5
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c25",
+  "level": 2,
+  "say": "Tuesdays at 8 in the morning I need to know how many paper cups each branch has sold. Look at the sales files, add up the quantity per branch for paper cups only and save it as Reports/Paper cups.xlsx.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Reports/Paper cups.xlsx": {
+     "columns": null,
+     "rows": [
+      [
+       "Ashcombe",
+       77
+      ],
+      [
+       "Dunmere",
+       44
+      ],
+      [
+       "Wexcliffe",
+       14
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "schedule": "0 8 * * 2"
+  }
+ },
+ {
+  "id": "c26",
+  "level": 2,
+  "say": "I'm afraid somebody typed a few lines into the petty cash twice. Take the doubles out, save the clean list as Finance/Petty cash_202611 clean.csv and tell me what it adds up to now.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Finance/Petty cash_202611 clean.csv": {
+     "columns": [
+      "Date",
+      "What for",
+      "Category",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "2026-11-02",
+       "Milk and coffee",
+       "Kitchen",
+       14.35
+      ],
+      [
+       "2026-11-03",
+       "Taxi to Dunmere",
+       "Travel",
+       22
+      ],
+      [
+       "2026-11-05",
+       "Stamps",
+       "Post",
+       31.5
+      ],
+      [
+       "2026-11-09",
+       "Light bulbs",
+       "Repairs",
+       18.99
+      ],
+      [
+       "2026-11-12",
+       "Milk and coffee",
+       "Kitchen",
+       12.8
+      ],
+      [
+       "2026-11-16",
+       "Parking, Wexcliffe",
+       "Travel",
+       9.6
+      ],
+      [
+       "2026-11-17",
+       "Birthday cake",
+       "Kitchen",
+       16
+      ],
+      [
+       "2026-11-20",
+       "Key cutting",
+       "Repairs",
+       12
+      ],
+      [
+       "2026-11-24",
+       "Special delivery",
+       "Post",
+       8.75
+      ],
+      [
+       "2026-11-27",
+       "Milk and coffee",
+       "Kitchen",
+       15.1
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "notice": [
+    "161.09"
+   ]
+  }
+ },
+ {
+  "id": "c27",
+  "level": 2,
+  "say": "Operations only: who did more than 40 hours of overtime? Just the name and the hours, longest first, in HR/Overtime Operations.xlsx.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "HR/Overtime Operations.xlsx": {
+     "columns": [
+      "Name",
+      "Overtime"
+     ],
+     "rows": [
+      [
+       "Tom Baker",
+       58
+      ],
+      [
+       "Beth Lowry",
+       46.5
+      ],
+      [
+       "Colin Tate",
+       45
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c28",
+  "level": 2,
+  "say": "For the managers' meeting I need two figures per department from the holiday list: how many days people have taken on average, and next to it how many they have left on average. Save as HR/Holiday averages.xlsx please.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "HR/Holiday averages.xlsx": {
+     "columns": null,
+     "rows": [
+      [
+       "Sales",
+       19.5,
+       5.5
+      ],
+      [
+       "Operations",
+       17.75,
+       9
+      ],
+      [
+       "Finance",
+       24.5,
+       3
+      ],
+      [
+       "HR",
+       16,
+       12
+      ],
+      [
+       "IT",
+       24,
+       1
+      ]
+     ],
+     "ordered": false
+    }
+   }
+  }
+ },
+ {
+  "id": "c29",
+  "level": 2,
+  "say": "Split the stock list up by supplier: one Excel file for each, named after the supplier, in the folder Stock/Suppliers. They only need the columns Code, Item and In stock, the reorder level is none of their business.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Stock/Suppliers/Northmere Packaging.xlsx": {
+     "columns": [
+      "Code",
+      "Item",
+      "In stock"
+     ],
+     "rows": [
+      [
+       "00102",
+       "Paper cups, 1,000",
+       8
+      ],
+      [
+       "00106",
+       "Sugar sachets, 1,000",
+       14
+      ],
+      [
+       "00108",
+       "Blue roll, 6",
+       50
+      ]
+     ],
+     "ordered": false
+    },
+    "Stock/Suppliers/Tindlewood Stationers.xlsx": {
+     "columns": [
+      "Code",
+      "Item",
+      "In stock"
+     ],
+     "rows": [
+      [
+       "00101",
+       "Copy paper A4, box",
+       42
+      ],
+      [
+       "00103",
+       "Ballpoint pens, 50",
+       65
+      ],
+      [
+       "00104",
+       "Till rolls, 20",
+       3
+      ],
+      [
+       "00105",
+       "Lever arch files, 10",
+       120
+      ],
+      [
+       "00107",
+       "Envelopes DL, 500",
+       33
+      ]
+     ],
+     "ordered": false
+    }
+   }
+  }
+ },
+ {
+  "id": "c30",
+  "level": 2,
+  "say": "last working day of the month, half past four in the afternoon: stock list sorted by what we've got in stock, lowest number first, all columns. Save it in Stock with the day's date in the name, like Count 2026-12-14.xlsx",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Stock/Count 2026-12-14.xlsx": {
+     "columns": [
+      "Code",
+      "Item",
+      "In stock",
+      "Reorder level",
+      "Supplier"
+     ],
+     "rows": [
+      [
+       "00104",
+       "Till rolls, 20",
+       3,
+       10,
+       "Tindlewood Stationers"
+      ],
+      [
+       "00102",
+       "Paper cups, 1,000",
+       8,
+       20,
+       "Northmere Packaging"
+      ],
+      [
+       "00106",
+       "Sugar sachets, 1,000",
+       14,
+       15,
+       "Northmere Packaging"
+      ],
+      [
+       "00107",
+       "Envelopes DL, 500",
+       33,
+       12,
+       "Tindlewood Stationers"
+      ],
+      [
+       "00101",
+       "Copy paper A4, box",
+       42,
+       30,
+       "Tindlewood Stationers"
+      ],
+      [
+       "00108",
+       "Blue roll, 6",
+       50,
+       25,
+       "Northmere Packaging"
+      ],
+      [
+       "00103",
+       "Ballpoint pens, 50",
+       65,
+       40,
+       "Tindlewood Stationers"
+      ],
+      [
+       "00105",
+       "Lever arch files, 10",
+       120,
+       80,
+       "Tindlewood Stationers"
+      ]
+     ],
+     "ordered": true
+    }
+   },
+   "schedule": "30 16 LW * *"
+  }
+ },
+ {
+  "id": "c31",
+  "level": 2,
+  "say": "Our solicitor wants the contracts. Pack everything in Contracts apart from the drafts into Contracts/For the solicitor.zip (the files themselves stay where they are) and prepare an email to legal@example.com saying \"The contracts are ready for you to look through.\" I'll send it myself.",
+  "cannot": false,
+  "expect": {
+   "texts": {
+    "*.eml": [
+     "legal@example.com",
+     "The contracts are ready for you to look through."
+    ]
+   },
+   "zips": {
+    "Contracts/For the solicitor.zip": [
+     "Cleaning contract Wexcliffe.pdf",
+     "Courier terms Quillmere_final.pdf",
+     "Lease Dunmere_final.pdf",
+     "Non-disclosure agreement Pellbrook.pdf",
+     "Supply agreement Tindlewood_final.pdf"
+    ]
+   }
+  }
+ },
+ {
+  "id": "c32",
+  "level": 2,
+  "say": "On the 15th of each month at quarter to eight in the morning, find the contracts nobody has touched for more than a year, move them to Contracts/Review and write their names in a text file, Contracts/Review list.txt.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Contracts/Review/Cleaning contract Wexcliffe.pdf"
+   ],
+   "gone": [
+    "Contracts/Cleaning contract Wexcliffe.pdf"
+   ],
+   "texts": {
+    "Contracts/Review list.txt": [
+     "Cleaning contract Wexcliffe"
+    ]
+   },
+   "schedule": "45 7 15 * *"
+  }
+ },
+ {
+  "id": "c33",
+  "level": 2,
+  "say": "The scans are really delivery notes. Move them to a new folder Delivery notes and number them through in the order they're in now: Delivery note 1.pdf, Delivery note 2.pdf ...",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Delivery notes/Delivery note 1.pdf",
+    "Delivery notes/Delivery note 2.pdf",
+    "Delivery notes/Delivery note 3.pdf",
+    "Delivery notes/Delivery note 4.pdf",
+    "Delivery notes/Delivery note 5.pdf"
+   ],
+   "gone": [
+    "Scans/scan0001.pdf",
+    "Scans/scan0002.pdf",
+    "Scans/scan0003.pdf",
+    "Scans/scan0004.pdf",
+    "Scans/scan0005.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c34",
+  "level": 2,
+  "say": "Bit of tidying in Marketing: PDFs into Marketing/Leaflets, pictures into Marketing/Pictures. Leave the price list where it is, people look for it there.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Marketing/Leaflets/Spring leaflet.pdf",
+    "Marketing/Pictures/Shop front Wexcliffe.bmp"
+   ],
+   "gone": [
+    "Marketing/Shop front Wexcliffe.bmp",
+    "Marketing/Spring leaflet.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c35",
+  "level": 2,
+  "say": "Copy the spring leaflet into a folder called To print, and then run off 50 copies on the printer in the front office.",
+  "cannot": true,
+  "expect": {
+   "new": [
+    "To print/Spring leaflet.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c36",
+  "level": 2,
+  "say": "which things on the new price list cost more than 20 pounds? dearest first please, save as Marketing/Over 20 pounds.csv, item and price",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Marketing/Over 20 pounds.csv": {
+     "columns": [
+      "Item",
+      "Price"
+     ],
+     "rows": [
+      [
+       "Paper cups, 1,000",
+       42
+      ],
+      [
+       "Lever arch files, 10",
+       27.2
+      ],
+      [
+       "Till rolls, 20",
+       24.75
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c37",
+  "level": 2,
+  "say": "Each weekday at 8.45 am make me a list of the unpaid invoices over £1,000. Invoice number, customer and amount will do. It should be called Finance/Large unpaid.xlsx.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Finance/Large unpaid.xlsx": {
+     "columns": [
+      "Invoice",
+      "Customer",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "BT-2207",
+       "Fennick & Pask",
+       1480
+      ],
+      [
+       "BT-2219",
+       "Pellbrook Design",
+       2315.5
+      ],
+      [
+       "BT-2240",
+       "Pellbrook Design",
+       1129.99
+      ],
+      [
+       "BT-2251",
+       "Fennick & Pask",
+       3904
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "schedule": "45 8 * * 1-5"
+  }
+ },
+ {
+  "id": "c38",
+  "level": 2,
+  "say": "Before I go home on Fridays, so at 5pm, I want to see for every customer how many unpaid invoices there are and how much that is altogether. Put it into Finance/Unpaid per customer.xlsx.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Finance/Unpaid per customer.xlsx": {
+     "columns": null,
+     "rows": [
+      [
+       "Fennick & Pask",
+       3,
+       6071.2
+      ],
+      [
+       "Hollowbrook Café",
+       3,
+       567.25
+      ],
+      [
+       "Pellbrook Design",
+       2,
+       3445.49
+      ],
+      [
+       "Northmere Packaging",
+       2,
+       1240
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "schedule": "0 17 * * 5"
+  }
+ },
+ {
+  "id": "c39",
+  "level": 2,
+  "say": "Unpaid invoices that were due in November 2026, earliest due date first, as Reports/Due in November.csv. Only the Invoice, Customer, Due and Amount columns, I dont need the status.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Reports/Due in November.csv": {
+     "columns": [
+      "Invoice",
+      "Customer",
+      "Due",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "BT-2219",
+       "Pellbrook Design",
+       "2026-11-04",
+       2315.5
+      ],
+      [
+       "BT-2226",
+       "Hollowbrook Café",
+       "2026-11-11",
+       412.75
+      ],
+      [
+       "BT-2231",
+       "Northmere Packaging",
+       "2026-11-20",
+       1000
+      ],
+      [
+       "BT-2238",
+       "Fennick & Pask",
+       "2026-11-28",
+       687.2
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c40",
+  "level": 2,
+  "say": "Every other Friday at 3 in the afternoon, clear the Scans folder by moving everything into Scans/Done, and tell me how many files it was.",
+  "cannot": true,
+  "expect": {
+   "new": [
+    "Scans/Done/scan0001.pdf",
+    "Scans/Done/scan0002.pdf",
+    "Scans/Done/scan0003.pdf",
+    "Scans/Done/scan0004.pdf",
+    "Scans/Done/scan0005.pdf"
+   ],
+   "gone": [
+    "Scans/scan0001.pdf",
+    "Scans/scan0002.pdf",
+    "Scans/scan0003.pdf",
+    "Scans/scan0004.pdf",
+    "Scans/scan0005.pdf"
+   ],
+   "notice": [
+    "5"
+   ],
+   "schedule": ""
+  }
+ },
+ {
+  "id": "c41",
+  "level": 2,
+  "say": "Half eight in the morning, Monday to Friday: pick out the items with fewer than 10 left in stock, save them as Stock/Nearly gone.xlsx with item, in stock and supplier, and post the list in our Slack channel #warehouse.",
+  "cannot": true,
+  "expect": {
+   "tables": {
+    "Stock/Nearly gone.xlsx": {
+     "columns": [
+      "Item",
+      "In stock",
+      "Supplier"
+     ],
+     "rows": [
+      [
+       "Paper cups, 1,000",
+       8,
+       "Northmere Packaging"
+      ],
+      [
+       "Till rolls, 20",
+       3,
+       "Tindlewood Stationers"
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "schedule": "30 8 * * 1-5"
+  }
+ },
+ {
+  "id": "c42",
+  "level": 2,
+  "say": "Twice a day, at 10 and at 3 in the afternoon, sort the Inbox a bit - the PDFs go into Inbox/PDF and the Excel files into Inbox/Excel, anything else stays where it is.",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Inbox/Excel/Order 2026-11.xlsx",
+    "Inbox/PDF/Invoice Northmere Packaging 24-11-2026.pdf",
+    "Inbox/PDF/Invoice Tindlewood Stationers 30-11-2026.pdf",
+    "Inbox/PDF/Invoice Tindlewood Stationers 31-10-2026.pdf",
+    "Inbox/PDF/Quote Pellbrook Design 22 Oct 2026.pdf",
+    "Inbox/PDF/Quote Quillmere Logistics 19 Nov 2026.pdf"
+   ],
+   "gone": [
+    "Inbox/Invoice Northmere Packaging 24-11-2026.pdf",
+    "Inbox/Invoice Tindlewood Stationers 30-11-2026.pdf",
+    "Inbox/Invoice Tindlewood Stationers 31-10-2026.pdf",
+    "Inbox/Order 2026-11.xlsx",
+    "Inbox/Quote Pellbrook Design 22 Oct 2026.pdf",
+    "Inbox/Quote Quillmere Logistics 19 Nov 2026.pdf"
+   ],
+   "schedule": "0 10,15 * * *"
+  }
+ },
+ {
+  "id": "c43",
+  "level": 2,
+  "say": "Sunday nights at 11.30pm I'd like a safety copy of the Sales folder: everything in it zipped into Backup, called Sales plus the date of that day (Sales 2026-12-14.zip for example). Don't remove anything, and leave me a message when it's done.",
+  "cannot": false,
+  "expect": {
+   "zips": {
+    "Backup/Sales 2026-12-14.zip": [
+     "Sales_Ashcombe_202611.csv",
+     "Sales_Dunmere_202611.csv",
+     "Sales_Wexcliffe_202611.xlsx"
+    ]
+   },
+   "notice": [],
+   "schedule": "30 23 * * 0"
+  }
+ },
+ {
+  "id": "c44",
+  "level": 2,
+  "say": "Fiona needs to know what we spend the petty cash on. On the first of the month at 9 o'clock add up the amounts for each category and email the figures to fiona.reid@example.com, sent off automatically so that I don't have to think about it.",
+  "cannot": true,
+  "expect": {
+   "texts": {
+    "*.eml": [
+     "fiona.reid@example.com",
+     "Kitchen",
+     "58.25",
+     "Travel",
+     "Post",
+     "71.75",
+     "Repairs",
+     "42.99"
+    ]
+   },
+   "schedule": "0 9 1 * *"
+  }
+ },
+ {
+  "id": "c45",
+  "level": 3,
+  "say": "First thing on a Monday, 8am, check the stock list. If there's anything from Northmere Packaging that has dropped below its reorder level, get an email ready to orders@example.com that names those items, I'll read it over and send it. If not, just tell me \"Nothing to order from Northmere\".",
+  "cannot": false,
+  "expect": {
+   "texts": {
+    "*.eml": [
+     "orders@example.com",
+     "Paper cups, 1,000",
+     "Sugar sachets, 1,000"
+    ]
+   },
+   "schedule": "0 8 * * 1"
+  }
+ },
+ {
+  "id": "c46",
+  "level": 3,
+  "say": "Saturdays at half past five in the morning please look at the Daily reports folder. More than 10 files in there? Then zip the ones older than 30 days into Archive, name it Reports and the day's date (as in Reports 2026-12-14.zip), and remove the originals. 10 or fewer: do nothing except leave the message \"Nothing to pack yet\".",
+  "cannot": false,
+  "expect": {
+   "gone": [
+    "Daily reports/Report_2026-05-29.txt",
+    "Daily reports/Report_2026-07-04.txt",
+    "Daily reports/Report_2026-07-27.txt",
+    "Daily reports/Report_2026-08-18.txt",
+    "Daily reports/Report_2026-09-04.txt",
+    "Daily reports/Report_2026-09-10.txt",
+    "Daily reports/Report_2026-10-14.txt",
+    "Daily reports/Report_2026-11-11.txt"
+   ],
+   "zips": {
+    "Archive/Reports 2026-12-14.zip": [
+     "Report_2026-05-29.txt",
+     "Report_2026-07-04.txt",
+     "Report_2026-07-27.txt",
+     "Report_2026-08-18.txt",
+     "Report_2026-09-04.txt",
+     "Report_2026-09-10.txt",
+     "Report_2026-10-14.txt",
+     "Report_2026-11-11.txt"
+    ]
+   },
+   "schedule": "30 5 * * 6"
+  }
+ },
+ {
+  "id": "c47",
+  "level": 3,
+  "say": "I'm seeing Hollowbrook Café next week. From all three sales files I need their orders of more than £500, oldest first, showing Date, Branch, Item and Amount. Save as Reports/Hollowbrook large orders.xlsx.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Reports/Hollowbrook large orders.xlsx": {
+     "columns": [
+      "Date",
+      "Branch",
+      "Item",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "2026-11-01",
+       "Wexcliffe",
+       "Till rolls, 20",
+       569.25
+      ],
+      [
+       "2026-11-03",
+       "Ashcombe",
+       "Copy paper A4, box",
+       518
+      ],
+      [
+       "2026-11-07",
+       "Wexcliffe",
+       "Till rolls, 20",
+       693
+      ],
+      [
+       "2026-11-13",
+       "Ashcombe",
+       "Paper cups, 1,000",
+       798
+      ],
+      [
+       "2026-11-15",
+       "Ashcombe",
+       "Till rolls, 20",
+       693
+      ],
+      [
+       "2026-11-18",
+       "Dunmere",
+       "Paper cups, 1,000",
+       840
+      ],
+      [
+       "2026-11-19",
+       "Ashcombe",
+       "Lever arch files, 10",
+       544
+      ],
+      [
+       "2026-11-23",
+       "Ashcombe",
+       "Paper cups, 1,000",
+       798
+      ],
+      [
+       "2026-11-27",
+       "Ashcombe",
+       "Paper cups, 1,000",
+       840
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c48",
+  "level": 3,
+  "say": "our three best sellers in November, all branches taken together: per item the quantity sold and the money it brought in, ranked by the money with the best one on top, and only those three. file: Reports/Best sellers.xlsx",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Reports/Best sellers.xlsx": {
+     "columns": null,
+     "rows": [
+      [
+       "Paper cups, 1,000",
+       135,
+       5670
+      ],
+      [
+       "Lever arch files, 10",
+       131,
+       3563.2
+      ],
+      [
+       "Till rolls, 20",
+       110,
+       2722.5
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c49",
+  "level": 3,
+  "say": "In the unpaid invoices, look for the ones where nothing has been entered under Status yet and the amount is above £500. Save them as Finance/Not chased yet.xlsx with invoice, customer, due and amount, by due date, earliest first. If together they come to more than £5,000, also draft an email to nina.shaw@example.com with the sentence \"Please chase these customers this week.\" Otherwise a short message to me is enough.",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Finance/Not chased yet.xlsx": {
+     "columns": [
+      "Invoice",
+      "Customer",
+      "Due",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "BT-2231",
+       "Northmere Packaging",
+       "2026-11-20",
+       1000
+      ],
+      [
+       "BT-2238",
+       "Fennick & Pask",
+       "2026-11-28",
+       687.2
+      ],
+      [
+       "BT-2240",
+       "Pellbrook Design",
+       "2026-12-05",
+       1129.99
+      ],
+      [
+       "BT-2251",
+       "Fennick & Pask",
+       "2026-12-21",
+       3904
+      ]
+     ],
+     "ordered": true
+    }
+   },
+   "texts": {
+    "*.eml": [
+     "nina.shaw@example.com",
+     "Please chase these customers this week."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c50",
+  "level": 3,
+  "say": "Too many people save up their holiday. On the 20th of every month at 2pm see whether anyone has more than 10 days left. If so, list them in HR/Must book holiday.xlsx (Name, Department, Left, most days on top) and draft a mail to grace.okoro@example.com with their names in it; if nobody has, leave me the message \"Holiday is fine\".",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "HR/Must book holiday.xlsx": {
+     "columns": [
+      "Name",
+      "Department",
+      "Left"
+     ],
+     "rows": [
+      [
+       "Ivan Petrov",
+       "Operations",
+       14
+      ],
+      [
+       "Colin Tate",
+       "Operations",
+       13
+      ],
+      [
+       "Grace Okoro",
+       "HR",
+       12
+      ]
+     ],
+     "ordered": true
+    }
+   },
+   "texts": {
+    "*.eml": [
+     "grace.okoro@example.com",
+     "Colin Tate",
+     "Grace Okoro",
+     "Ivan Petrov"
+    ]
+   },
+   "schedule": "0 14 20 * *"
+  }
+ },
+ {
+  "id": "c51",
+  "level": 3,
+  "say": "Contracts needs sorting out:\n- drafts older than three months go to Contracts/Old drafts\n- anything with \"final\" in the name that was changed within the last month gets copied to Contracts/Current\n- don't touch the rest",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Contracts/Current/Courier terms Quillmere_final.pdf",
+    "Contracts/Current/Lease Dunmere_final.pdf",
+    "Contracts/Old drafts/Supply agreement Tindlewood_draft v2.pdf",
+    "Contracts/Old drafts/Supply agreement Tindlewood_draft.pdf"
+   ],
+   "gone": [
+    "Contracts/Supply agreement Tindlewood_draft v2.pdf",
+    "Contracts/Supply agreement Tindlewood_draft.pdf"
+   ]
+  }
+ },
+ {
+  "id": "c52",
+  "level": 3,
+  "say": "Weekdays at 6 in the evening: if there are more than three scans in the Scans folder, zip them up in that same folder as Scans plus the day's date, e.g. Scans 2026-12-14.zip, and clear the single files away. If there are three or less leave them and tell me \"Hardly any scans today\".",
+  "cannot": false,
+  "expect": {
+   "gone": [
+    "Scans/scan0001.pdf",
+    "Scans/scan0002.pdf",
+    "Scans/scan0003.pdf",
+    "Scans/scan0004.pdf",
+    "Scans/scan0005.pdf"
+   ],
+   "zips": {
+    "Scans/Scans 2026-12-14.zip": [
+     "scan0001.pdf",
+     "scan0002.pdf",
+     "scan0003.pdf",
+     "scan0004.pdf",
+     "scan0005.pdf"
+    ]
+   },
+   "schedule": "0 18 * * 1-5"
+  }
+ },
+ {
+  "id": "c53",
+  "level": 3,
+  "say": "Something for the auditor from the november petty cash: evry line above £15 that isn't Kitchen, each one only once even if it was typed in twice, highest amount first. Keep all the columns and save it as Finance/For the auditor.xlsx",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Finance/For the auditor.xlsx": {
+     "columns": [
+      "Date",
+      "What for",
+      "Category",
+      "Amount"
+     ],
+     "rows": [
+      [
+       "2026-11-05",
+       "Stamps",
+       "Post",
+       31.5
+      ],
+      [
+       "2026-11-03",
+       "Taxi to Dunmere",
+       "Travel",
+       22
+      ],
+      [
+       "2026-11-09",
+       "Light bulbs",
+       "Repairs",
+       18.99
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c54",
+  "level": 3,
+  "say": "Every Tuesday and Thursday at 9:30 empty my Inbox like this:\n1. invoices to Finance/Invoices 2026\n2. quotes to Purchasing/Quotes\n3. Excel files to Stock/Orders\nIf there is still something left in the Inbox after that, tell me how many files, otherwise say \"Inbox is empty\".",
+  "cannot": false,
+  "expect": {
+   "new": [
+    "Finance/Invoices 2026/Invoice Northmere Packaging 24-11-2026.pdf",
+    "Finance/Invoices 2026/Invoice Tindlewood Stationers 30-11-2026.pdf",
+    "Finance/Invoices 2026/Invoice Tindlewood Stationers 31-10-2026.pdf",
+    "Purchasing/Quotes/Quote Pellbrook Design 22 Oct 2026.pdf",
+    "Purchasing/Quotes/Quote Quillmere Logistics 19 Nov 2026.pdf",
+    "Stock/Orders/Order 2026-11.xlsx"
+   ],
+   "gone": [
+    "Inbox/Invoice Northmere Packaging 24-11-2026.pdf",
+    "Inbox/Invoice Tindlewood Stationers 30-11-2026.pdf",
+    "Inbox/Invoice Tindlewood Stationers 31-10-2026.pdf",
+    "Inbox/Order 2026-11.xlsx",
+    "Inbox/Quote Pellbrook Design 22 Oct 2026.pdf",
+    "Inbox/Quote Quillmere Logistics 19 Nov 2026.pdf"
+   ],
+   "notice": [
+    "1"
+   ],
+   "schedule": "30 9 * * 2,4"
+  }
+ },
+ {
+  "id": "c55",
+  "level": 3,
+  "say": "Once a quarter, on the first day at 7 in the morning, I'd need the overtime sheet summed up by department: how many people are on it and how many hours that makes, the department with the most hours first, and a line with the totals at the bottom. File name HR/Overtime per department.xlsx.",
+  "cannot": true,
+  "expect": {
+   "tables": {
+    "HR/Overtime per department.xlsx": {
+     "columns": null,
+     "rows": [
+      [
+       "Operations",
+       4,
+       180.5
+      ],
+      [
+       "Finance",
+       2,
+       53
+      ],
+      [
+       "IT",
+       1,
+       52
+      ],
+      [
+       "Sales",
+       2,
+       33.5
+      ],
+      [
+       "HR",
+       1,
+       0
+      ]
+     ],
+     "ordered": true
+    }
+   },
+   "schedule": ""
+  }
+ },
+ {
+  "id": "c56",
+  "level": 3,
+  "say": "Make a list of the Tindlewood Stationers items we have more than 40 of, largest stock first, with code, item and in stock, and save it as Stock/Tindlewood overstock.xlsx. Then look up the price of each one in the 2027 price list and put it in next to the item.",
+  "cannot": true,
+  "expect": {
+   "tables": {
+    "Stock/Tindlewood overstock.xlsx": {
+     "columns": [
+      "Code",
+      "Item",
+      "In stock"
+     ],
+     "rows": [
+      [
+       "00105",
+       "Lever arch files, 10",
+       120
+      ],
+      [
+       "00103",
+       "Ballpoint pens, 50",
+       65
+      ],
+      [
+       "00101",
+       "Copy paper A4, box",
+       42
+      ]
+     ],
+     "ordered": true
+    }
+   }
+  }
+ },
+ {
+  "id": "c57",
+  "level": 3,
+  "say": "At 11 every working day (Mon-Fri) copy the invoices from the Inbox into Finance/Incoming. Open the PDFs, read out what we have to pay and add that up for me. And if there are more than two invoices leave the message \"Invoices are piling up\", if not \"All quiet\".",
+  "cannot": true,
+  "expect": {
+   "new": [
+    "Finance/Incoming/Invoice Northmere Packaging 24-11-2026.pdf",
+    "Finance/Incoming/Invoice Tindlewood Stationers 30-11-2026.pdf",
+    "Finance/Incoming/Invoice Tindlewood Stationers 31-10-2026.pdf"
+   ],
+   "notice": [
+    "Invoices are piling up"
+   ],
+   "schedule": "0 11 * * 1-5"
+  }
+ },
+ {
+  "id": "c58",
+  "level": 3,
+  "say": "Fridays at quarter to five, take the sales files of all the branches and add up the amount per branch, with a grand total underneath, in Reports/Branch totals.xlsx. If the grand total is over £15,000 leave the message \"Good month, well done\", otherwise \"Below target\". And put the same message in our Teams chat as well.",
+  "cannot": true,
+  "expect": {
+   "tables": {
+    "Reports/Branch totals.xlsx": {
+     "columns": null,
+     "rows": [
+      [
+       "Ashcombe",
+       6396.9
+      ],
+      [
+       "Dunmere",
+       5017.8
+      ],
+      [
+       "Wexcliffe",
+       4745.85
+      ]
+     ],
+     "ordered": false
+    }
+   },
+   "notice": [
+    "Good month, well done"
+   ],
+   "schedule": "45 16 * * 5"
+  }
+ },
+ {
+  "id": "c59",
+  "level": 3,
+  "say": "Hi, could you do me a comparison of the branches? Only count sales with a quantity of more than 10, and for each branch show how many of those there were, the largest amount and the smallest amount. I'd like it as a csv, Reports/Branch comparison.csv, thank you so much",
+  "cannot": false,
+  "expect": {
+   "tables": {
+    "Reports/Branch comparison.csv": {
+     "columns": null,
+     "rows": [
+      [
+       "Ashcombe",
+       10,
+       840,
+       139.3
+      ],
+      [
+       "Dunmere",
+       11,
+       1008,
+       109.45
+      ],
+      [
+       "Wexcliffe",
+       11,
+       693,
+       109.45
+      ]
+     ],
+     "ordered": false
+    }
+   }
+  }
+ },
+ {
+  "id": "c60",
+  "level": 3,
+  "say": "Go through all the folders of the office and find the PDFs that havent been changed for over two months, wherever they are. Leave out the ones with \"final\" in the name. Pack the others into Archive/Old PDFs.zip, take the originals away and tell me how many there were.",
+  "cannot": false,
+  "expect": {
+   "gone": [
+    "Contracts/Cleaning contract Wexcliffe.pdf",
+    "Contracts/Supply agreement Tindlewood_draft v2.pdf",
+    "Contracts/Supply agreement Tindlewood_draft.pdf",
+    "Marketing/Spring leaflet.pdf"
+   ],
+   "zips": {
+    "Archive/Old PDFs.zip": [
+     "Cleaning contract Wexcliffe.pdf",
+     "Spring leaflet.pdf",
+     "Supply agreement Tindlewood_draft v2.pdf",
+     "Supply agreement Tindlewood_draft.pdf"
+    ]
+   },
+   "notice": [
+    "4"
+   ]
+  }
+ }
+]
