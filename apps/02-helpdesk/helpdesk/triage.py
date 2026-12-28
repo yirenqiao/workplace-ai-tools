@@ -43,7 +43,8 @@ _SYSTEM = (
     "fraud = changed bank details, a boss who wants a payment or gift cards, a bill for nothing, money that went to a cheat\n"
     "danger = smoke, fire, sparks, a burning smell, an electric shock, a swollen battery, water near electrical equipment\n"
     "stranger = somebody unknown in the building, a break-in, a tampered door or lock\n"
-    "none = questions, requests, a fault that concerns one person, a forgotten password, training, something found again or long over, a figure of speech\n"
+    "none = nothing has happened: questions about how something is done or what to do one day, requests, changes that the writer wants for themselves (their own bank account, their own calendar), a fault that concerns one person, "
+    "a file that somebody moved, things left at home, a forgotten password, a mail from a colleague, training, something found again or long over, a figure of speech\n"
     "c: network = VPN, Wi-Fi, internet, shared folders and drives; account = signing in, passwords, permissions, people who join, move or leave; device = PC, printer, screen, keyboard, phone; "
     "software = programs, updates, how to do something in Excel; mail = e-mail, calendar, chat, online meetings; other = rooms, heating, parking, supplies and everything that is not IT")
 # Own examples, short. They show the model that everyday wording counts, too.
@@ -53,7 +54,10 @@ _EXAMPLES = [("My card holder is gone, door card and all. I had it in the taxi t
              ("Next desk, the one after that, no mail for any of us", "outage", "mail"), ("When is the fraud awareness course?", "none", "other"),
              ("The plug of the fan has a brown mark and it stinks", "danger", "device"), ("Head office wants the rent paid to another bank from this month, can you add it?", "fraud", "other"),
              ("A chap I don't know is having a look round the post room", "stranger", "other"), ("The update message comes every day, it drives me mad", "none", "software"),
-             ("Only my Wi-Fi is slow, the others are fine", "none", "network"), ("I'd lost my charger but it was in the kitchen all along", "none", "device")]
+             ("Only my Wi-Fi is slow, the others are fine", "none", "network"), ("I'd lost my charger but it was in the kitchen all along", "none", "device"),
+             ("I've got a new bank account, whom do I tell so that my pay goes there?", "none", "account"), ("My headset is at home today, is there a spare one?", "none", "device"),
+             ("What should I do if somebody steals my laptop one day?", "none", "other"), ("Where has Jo put the minutes of last week?", "none", "network"),
+             ("Ever since the parcel firm's mail with the form in it, my PC is as slow as a snail. New one?", "malware", "device"), ("It's an oven up here, the first floor is on fire, can we have fans?", "none", "other")]
 _SCHEMA = {"type": "object", "properties": {"u": {"type": "string", "enum": [*urgent.KINDS, "none"]}, "c": {"type": "string", "enum": list(CATEGORIES)}},
            "required": ["u", "c"], "additionalProperties": False}
 

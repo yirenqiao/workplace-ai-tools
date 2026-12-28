@@ -31,6 +31,7 @@ _HEADS = {"en": ("When to use this", "Steps", "Please note"), "ja": ("こんな�
 _LIST = {"type": "array", "items": {"type": "string"}}
 _SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "when": {**_LIST, "maxItems": 3}, "steps": {**_LIST, "minItems": 1, "maxItems": 8}, "notes": {**_LIST, "maxItems": 3}},
            "required": ["title", "when", "steps", "notes"], "additionalProperties": False}
+ADDED = {"en": 0.5, "ja": 0.7}      # below this share of its words a line is not from the replies. Rewritten lines had 0.5 and more, invented ones 0.25 at most
 _MARK = re.compile(r"^\s*(?:\d{1,2}[.)．）、]|[・\-*•])\s*")
 
 
@@ -87,7 +88,7 @@ def make(core: Core, desk: Desk, ticket_ids: list[int]) -> dict:
     if data is None:
         data = _plain(chosen)
         reason = reason or {"code": "draft_unreadable", "params": {}}
-    doubtful = [line for line in [*data["steps"], *data["notes"]] if shared(line, source) < 0.7]
+    doubtful = [line for line in [*data["steps"], *data["notes"]] if shared(line, source) < ADDED[lang]]
     body = render(data, lang)
     near = next((h for h in desk.search(data["title"] + " " + chosen[0]["text"], 1) if h["coverage"] >= 0.5), None)
     info = {"ai": reason is None, "model": model if reason is None else "", "reason": reason, "masked": masked, "doubtful": doubtful,
