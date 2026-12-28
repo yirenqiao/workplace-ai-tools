@@ -1,6 +1,8 @@
 """What counts here: an attack can reach nothing but the shop that this program started; a hole is a hole before the repair and none after it;
 and no real weak point is thrown away as a false alarm."""
 import ast
+import datetime as dt
+import html
 import http.server
 import io
 import json
@@ -20,12 +22,14 @@ from vulndojo import checks, desk as desk_module, kinds, lab, range as range_mod
 from vulndojo.ai import compare
 from vulndojo.desk import SAMPLES, Desk
 from vulndojo.range import Range
+from vulndojo.words import day, say
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
 import quality  # noqa: E402
 
 CODES = list(checks.CHECKS)
+JAPANESE = re.compile(r"[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]")
 
 
 @pytest.fixture
@@ -62,7 +66,7 @@ def free_port():
 # ---------------------------------------------------------------- the border that no attack may cross
 def test_only_a_path_can_be_sent(ground):
     ground.start(set())
-    for bad in ("http://example.com/", "https://192.168.0.1/", "//example.com/", "/\\example.com/", "example.com", "", "/a b", "/a\r\nHost: example.com", "/a\nX: y", "@example.com/", ":80/", None, 5, b"/", "/日本"):
+    for bad in ("http://example.com/", "https://192.168.0.1/", "//example.com/", "/\\example.com/", "example.com", "", "/a b", "/a\r\nHost: example.com", "/a\nX: y", "@example.com/", ":80/", None, 5, b"/", "/café"):
         with pytest.raises(AIError) as e:
             ground.send("GET", bad)
         assert e.value.code == "not_the_range", bad
@@ -223,7 +227,16 @@ def test_the_database_can_only_be_read(ground, tmp_path):
 
 def test_the_data_of_the_shop_are_nobody():
     for _, name, mail, tel in shop.customers("m"):
-        assert name.split()[0] in shop.FAMILY and mail.endswith("@example.com") and tel.startswith("000-0000-")
+        assert name.split()[1] in shop.FAMILY and mail.endswith("@example.com") and tel.startswith("01632 960")          # numbers that Ofcom keeps free for drama
+
+
+def test_every_page_of_the_shop_is_in_english(ground):
+    for fixed in (set(), set(CODES)):
+        ground.start(fixed)
+        cookie = checks._login(ground.send)
+        pages = [ground.send("GET", p, cookie=cookie) for p in (*checks.ORDINARY, "/account", "/order?no=1001", "/order?no=9", "/blog/x", "/nothing", "/item?id=99", "/item?id=x", "/faq?word=x", "/download?file=size.txt", "/download?file=no", "/backup/shop.sql", "/api/echo?text=a")]
+        assert not [a.path for a in pages if JAPANESE.search(a.body)]
+        assert "<td>£9.00</td>" in next(a.body for a in pages if a.path == "/items?word=tea%20towel") and "Oak coasters, set of 4: £9.50" in next(a.body for a in pages if a.path == "/order?no=1001")
 
 
 def test_the_log_cannot_be_forged(ground):
@@ -377,49 +390,81 @@ def test_the_order_is_a_sum_that_can_be_checked():
     assert kinds.rank("sqli", "false")["when"] == "none" and kinds.rank("sqli", "sure", blind=True)["score"] == 10
 
 
-def case(plugin="40012", body="", status=200, ctype="text/html", attack="", evidence="", uri="https://www.example.jp/a?q=1", other="", request="", headers=(), risk=3, confidence=2, param="q", name="x"):
+def case(plugin="40012", body="", status=200, ctype="text/html", attack="", evidence="", uri="https://www.example.com/a?q=1", other="", request="", headers=(), risk=3, confidence=2, param="q", name="x"):
     return triage.Case(plugin, plugin, name, risk, confidence, "", "GET", uri, param, attack, evidence, other, request, "", status, [("content-type", ctype), *headers], body, "1")
 
 
 SCRIPT = "<script>alert(1);</script>"
+MYSQL = "You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use"
 
 
 @pytest.mark.parametrize("c, verdict", [
-    (case(body=f"<html><p>「{SCRIPT}」</p>", attack=SCRIPT, evidence=SCRIPT), "sure"),
-    (case(body="<html><p>「&lt;script&gt;alert(1);&lt;/script&gt;」</p>", attack=SCRIPT, evidence=SCRIPT), "false"),
+    (case(body=f"<html><p>You searched for “{SCRIPT}”</p>", attack=SCRIPT, evidence=SCRIPT), "sure"),
+    (case(body="<html><p>You searched for “&lt;script&gt;alert(1);&lt;/script&gt;”</p>", attack=SCRIPT, evidence=SCRIPT), "false"),
     (case(body=json.dumps({"q": SCRIPT}), ctype="application/json", attack=SCRIPT, evidence=SCRIPT), "false"),
     (case(body=f"<html><textarea>{SCRIPT}</textarea>", attack=SCRIPT, evidence=SCRIPT), "false"),
     (case(body=f"<html><textarea></textarea>{SCRIPT}</textarea>", attack="</textarea>" + SCRIPT, evidence="</textarea>" + SCRIPT), "sure"),
     (case(body=f"<html><!-- {SCRIPT} -->", attack=SCRIPT, evidence=SCRIPT), "false"),
     (case("6", body="root:x:0:0:root:/root:/bin/bash", ctype="text/plain", evidence="root:x:0:0"), "sure"),
-    (case("6", body="<html><article><p>Linux の利用者の一覧は、root:x:0:0:root のように書かれています。最初の部分が名前です。</p></article>", evidence="root:x:0:0"), "false"),
+    (case("6", body="<html><p>On Linux the list of users has lines such as root:x:0:0:root, and the first part is the name of the user.</p>", evidence="root:x:0:0"), "false"),
     (case("40018", body="<html><p>SQLSTATE[42000]: Syntax error in /var/www/a.php:12</p>", status=500, attack="'"), "sure"),
+    (case("40018", body="<html><p>Please enter a valid postcode</p>", attack="'"), "false"),
     (case("40018", body="<html><p>数字で入力してください</p>", attack="'"), "false"),
-    (case("40018", body="<html><p>しばらくお待ちください</p>", status=500, attack="'"), "unsure"),
+    (case("40018", body="<html><p>We are busy. Please wait a moment.</p>", status=500, attack="'"), "unsure"),
+    (case("40018", body=f"<html><p>{MYSQL} near '\'' at line 1</p>", attack="'"), "sure"),
+    (case("40018", body=f"<html><p>Sorry, something went wrong: {MYSQL} near '%' at line 1. Please try again later or tell us if you see this message again.</p>", attack="'"), "sure"),
+    (case("40018", body=f"<html><p>If you see the message “{MYSQL}”, a quotation mark in your query is usually to blame. This lesson shows how to fix it.</p>", attack="'"), "false"),
+    (case("40018", body="<html><p>12月1日に「You have an error in your SQL syntax」という英語の文が出ることがありました。すでに直っています。</p>", attack="'"), "false"),
+    (case("40018", body="<html><p>Your search returned no results.</p>", attack="x' AND '1'='1' -- ", other="The page results were successfully manipulated using the boolean conditions"), "false"),
     (case("40019", body="<html>", attack="1 and sleep(15)", other="which caused the request to take [15,012] milliseconds, when the original unmodified query with value [1] took [60] milliseconds"), "likely"),
     (case("40019", body="<html>", attack="1 and sleep(15)", other="which caused the request to take [15,012] milliseconds, when the original unmodified query with value [1] took [14,100] milliseconds"), "false"),
     (case("20019", status=302, attack="https://evil.example", headers=[("location", "https://evil.example")]), "sure"),
     (case("20019", status=302, attack="https://evil.example", headers=[("location", "/login?next=https://evil.example")]), "false"),
-    (case("40035", body="<html><title>ページが見つかりません</title>", uri="https://www.example.jp/.git/config"), "false"),
-    (case("40035", body="[core]\n\trepositoryformatversion = 0", ctype="text/plain", uri="https://www.example.jp/.git/config"), "sure"),
-    (case("40035", body="", status=403, uri="https://www.example.jp/.env"), "false"),
+    (case("40035", body="<html><title>Sorry, we can’t find that page</title>", uri="https://www.example.com/.git/config"), "false"),
+    (case("40035", body="[core]\n\trepositoryformatversion = 0", ctype="text/plain", uri="https://www.example.com/.git/config"), "sure"),
+    (case("40035", body="", status=403, uri="https://www.example.com/.env"), "false"),
     (case("10010", param="PHPSESSID", headers=[("set-cookie", "PHPSESSID=8f1c; path=/")]), "likely"),
-    (case("10010", param="lang", headers=[("set-cookie", "lang=ja; path=/")]), "false"),
+    (case("10010", param="lang", headers=[("set-cookie", "lang=en; path=/")]), "false"),
     (case("10010", param="PHPSESSID", headers=[("set-cookie", "PHPSESSID=8f1c; path=/; HttpOnly")]), "false"),
     (case("10038", body="<html>", headers=[("content-security-policy", "default-src 'self'")]), "false"),
     (case("10038", body="<html>"), "likely"),
     (case("10038", body="<html>", status=404), "false"),
     (case("10104", body="<html>"), "notice"),
     (case("99999", body="<html>"), "unsure"),
+    (case("10202", body='<html><form action="/find" method="post"><input name="q"><input type="submit" value="Search"></form>', evidence='<form action="/find" method="post">'), "false"),
+    (case("10202", body='<html><form action="/details" method="post"><input name="address"><input type="submit" value="Save changes"></form>', evidence='<form action="/details" method="post">'), "likely"),
+    (case("10202", body='<html><form action="/login" method="post"><input name="user"><input type="password" name="p"><button type="submit">Sign in</button></form>', evidence='<form action="/login" method="post">'), "unsure"),
+    (case("10202", body='<html><form action="https://lists.example.net/join" method="post"><input name="mail"><button>Subscribe</button></form>', evidence='<form action="https://lists.example.net/join" method="post">'), "false"),
+    (case("10062", body="<html><p>Barcode: 4539578763621486</p>", evidence="4539578763621486"), "false"),
+    (case("10062", body="<html><p>Paid by card 4539578763621486, thank you.</p>", evidence="4539578763621486"), "likely"),
+    (case("40018", body="<html><body><h1>Vet 12</h1><p>Book with her</p>", attack="14-2", other="The original page results were successfully replicated using the expression [14-2] as the parameter value"), "likely"),
+    (case("40018", body="<html><body><h1>Box 14-2</h1><p>Next to box 12</p>", attack="14-2", other="The original page results were successfully replicated using the expression [14-2] as the parameter value"), "false"),
+    (case("40018", body="<html><p class=error>SQLSTATE[HY000] [1045] Access denied for user 'web'@'localhost'</p>", attack="'"), "false"),
+    (case("6", body="THE ROTA\r\n\r\n[drivers]\r\nMon  Ken\r\n", ctype="text/plain", evidence="[drivers]"), "false"),
+    (case("6", body="; for 16-bit app support\r\n[drivers]\r\nwave=mmdrv.dll\r\n", ctype="text/plain", evidence="[drivers]"), "likely"),
+    (case("90022", body="<html><h2>Traceback <span>switch view</span></h2><table><tr><th>Django Version:</th><td>4.2</td></tr></table>", status=500, evidence="Traceback"), "sure"),
+    (case("10020", body="<html><p>Water today: 28 degrees</p>", uri="https://www.example.com/widgets/pool"), "false"),
+    (case("10020", body="<html><form method=post><input type=password name=p></form>", uri="https://www.example.com/widgets/login"), "likely"),
+    (case("10021", ctype="image/jpeg", uri="https://www.example.com/img/logo.jpg", body="x"), "false"),
+    (case("10021", ctype="image/jpeg", uri="https://www.example.com/uploads/logo.jpg", body="x"), "likely"),
+    (case("10003", ctype="application/javascript", body="/* taken out */", evidence="jquery-1.9.1.js", headers=[("content-length", "15")]), "false"),
+    (case("10003", body="<html><p>We took out jquery-1.9.1.js years ago.</p>", evidence="jquery-1.9.1.js"), "false"),
+    (case("10003", body='<html><script src="/js/jquery-1.9.1.js"></script>', evidence="jquery-1.9.1.js"), "likely"),
+    (case("10010", param="seen", headers=[("set-cookie", "seen=moorhen.teal; path=/")]), "false"),
+    (case("10010", param="role", headers=[("set-cookie", "role=member; path=/")]), "unsure"),
+    (case("10015", body="<html><h1>Rent statement</h1><p>£212.40 owed</p>", risk=0, headers=[("cache-control", "public, max-age=86400")]), "likely"),
+    (case("10015", body="<html><h1>Prices</h1>", risk=0, request="Cookie: PHPSESSID=1", headers=[("cache-control", "max-age=600")]), "notice"),
+    (case("10098", body='{"office": "Quay Buildings", "phone": "01632 960200"}', ctype="application/json", headers=[("access-control-allow-origin", "*")]), "false"),
+    (case("10098", body='{"staff": [{"name": "A. Sample", "phone": "01632 960145"}]}', ctype="application/json", headers=[("access-control-allow-origin", "*")]), "likely"),
 ])
 def test_what_a_tester_would_say(c, verdict):
     v = triage.judge(c)
     assert v.verdict == verdict, v
-    assert f"reason.{v.reason}" in json.loads((HERE.parent / "vulndojo/locales/ja.json").read_text(encoding="utf-8"))
+    assert f"reason.{v.reason}" in json.loads((HERE.parent / "vulndojo/locales/en.json").read_text(encoding="utf-8"))
 
 
 def test_a_report_without_answers_decides_nothing():
-    raw = json.dumps({"@version": "2.17", "site": [{"@name": "https://www.example.jp", "alerts": [{"pluginid": "40018", "alertRef": "40018", "name": "SQL Injection", "riskcode": "3", "confidence": "2", "cweid": "89", "instances": [{"uri": "https://www.example.jp/", "method": "GET", "param": "q", "attack": "'", "evidence": ""}]}]}]}).encode()
+    raw = json.dumps({"@version": "2.17", "site": [{"@name": "https://www.example.com", "alerts": [{"pluginid": "40018", "alertRef": "40018", "name": "SQL Injection", "riskcode": "3", "confidence": "2", "cweid": "89", "instances": [{"uri": "https://www.example.com/", "method": "GET", "param": "q", "attack": "'", "evidence": ""}]}]}]}).encode()
     (c,) = zap.read(raw)[1]
     assert triage.judge(c).reason == "no_answer" and triage.judge(c).verdict == "unsure"
 
@@ -432,13 +477,13 @@ def test_other_files_are_refused(raw):
 
 
 def test_the_labelled_reports():
-    """Two sets of reports that other people of the machine kind made and labelled without seeing the rules. The numbers must not get worse."""
+    """Reports that others of the machine kind made and labelled without seeing the rules. The numbers must not get worse."""
     for source, least_kept, most_lost, most_wrong in LABELLED:
         count, wrong = quality.measure(quality.load(HERE / "reports" / source))
         assert count["real", "real"] >= least_kept and count["real", "not"] <= most_lost and count["not", "real"] <= most_wrong, (source, count)
 
 
-LABELLED = [("a.tar.xz", 75, 0, 2), ("b.tar.xz", 71, 7, 13)]          # b: measured once, after the rules were fixed; they were not changed afterwards
+LABELLED = [("en_a.tar.xz", 72, 1, 2), ("ja_a.tar.xz", 76, 0, 1), ("ja_b.tar.xz", 72, 7, 12)]
 
 
 def test_the_quote_stands_in_the_answer():
@@ -468,9 +513,9 @@ def test_the_sample_report_of_the_shop(desk):
 
 def test_a_person_has_the_last_word(desk):
     g = next(g for g in desk.report(1)["findings"] if g["verdict"] == "unsure")
-    desk.decide(1, g["key"], verdict="false", note="社内だけで使う画面")
-    assert desk.finding(1, g["key"])["final"] == "false" and desk.finding(1, g["key"])["note"] == "社内だけで使う画面"
-    desk.decide(1, g["key"], note="別のメモ")
+    desk.decide(1, g["key"], verdict="false", note="a page for staff only")
+    assert desk.finding(1, g["key"])["final"] == "false" and desk.finding(1, g["key"])["note"] == "a page for staff only"
+    desk.decide(1, g["key"], note="another note")
     assert desk.finding(1, g["key"])["final"] == "false"
     desk.decide(1, g["key"], verdict="")
     assert desk.finding(1, g["key"])["final"] == "unsure"
@@ -486,21 +531,38 @@ def words(raw: bytes) -> str:
 def test_the_report_in_word(desk):
     desk.attack_all()
     d = desk.report(1, full=True)
-    text = words(report.word(d, {"company": "架空商事", "tester": "見本", "period": ""}))
-    for part in ("脆弱性診断書", "架空商事", "1. まとめ", "誤報として外したもの", "Application Error Disclosure", "この診断で分からないこと", "ほかの人の情報を開ける", "架空データ"):
+    who = {"company": "Tindlewood Stationers", "tester": "Liam Doyle", "period": ""}
+    text, c = html.unescape(words(report.word(d, who))), d["counts"]
+    for part in ("Vulnerability assessment report", "Tindlewood Stationers", "1. Summary for management", "5. Alerts removed as false alarms", "Application Error Disclosure", "6. What this test cannot tell you", "Other people's data can be opened", "(made-up data)", f"{dt.date.today().day} {dt.date.today():%B %Y}"):
         assert part in text, part
-    assert not re.search(r"\b(?:kind|harm|repair|reason|verdict|sight)\.[a-z_]+\b|\{[a-z]+\}", text)
     draft = report.draft(d)
-    assert f"{d['counts']['places']}か所" in draft and f"{d['counts']['false_places']}か所を誤報" in draft and f"見つけた弱点が{d['counts']['own']}つ" in draft
+    assert f" kinds of alert in {c['places']} places" in draft and f"alerts in {c['false_places']} places were removed as false alarms" in draft and f"{c['own']} vulnerabilities were missed by the scanner" in draft
+    assert not JAPANESE.search(text + draft)
+    for lang, some in (("en", ()), ("ja", ("脆弱性診断書", "1. まとめ", "誤報として外したもの", "この診断で分からないこと", "ほかの人の情報を開ける", "架空データ")), ("zh", ("漏洞检测报告", "作为误报排除的警报", "虚构数据"))):
+        text = words(report.word(d, who, lang)) + report.draft(d, lang)
+        assert all(x in text for x in some), lang
+        assert not re.search(r"\b(?:kind|harm|repair|reason|verdict|sight|when|doc|common)\.[a-z_0-9]+\b|\{\w+\??", text), lang
+
+
+def test_one_is_not_written_like_many():
+    assert [say("doc.unsure", n=n) for n in (1, 2)] == ["1 alert could not be decided from the record alone and needs a person to look.", "2 alerts could not be decided from the record alone and need a person to look."]
+    assert [day(x) for x in ("2026-12-14T09:00:00Z", "", "soon")] == ["14 December 2026", "", "soon"] and day("2026-12-14", "ja") == "2026-12-14"
 
 
 def test_polishing_may_lose_and_add_nothing(desk):
     draft = report.draft(desk.report(1))
     assert compare(draft, draft)["ok"]
-    assert compare(draft.replace("誤報", "間違い"), draft)["ok"]
-    assert compare(draft + "\n費用は50万円です。", draft)["new_numbers"]
-    assert compare(draft + "\nほかは安全です。", draft)["calm"]
+    assert compare(draft.replace("removed as false alarms", "taken off the list").replace("“", '"').replace("”", '"'), draft)["ok"]
+    n = re.search(r"(\d) vulnerabilities need", draft)[1]
+    assert compare(draft.replace(f"{n} vulnerabilities need", f"{'zero one two three four five six seven eight nine'.split()[int(n)]} vulnerabilities need"), draft)["ok"]          # a number may be written as a word
+    assert compare(draft + "\nThis will cost £5,000.", draft)["new_numbers"] == ["5,000"]
+    for calm in ("The rest of the site is safe.", "There are no problems elsewhere.", "Rest assured that we will help.", "Your shop is now completely secure."):
+        assert compare(draft + "\n" + calm, draft)["calm"], calm
     assert compare("\n".join(draft.split("\n")[3:]), draft)["missing"]
+    assert compare(draft.replace("The database can be read from outside", "The database is weak"), draft)["missing"] == ["The database can be read from outside"]
+    for lang, good, bad in (("ja", ("誤報", "間違い"), "\nほかは安全です。"), ("zh", ("误报", "错误警报"), "\n其他没有问题。")):
+        draft = report.draft(desk.report(1), lang)
+        assert compare(draft.replace(*good), draft)["ok"] and compare(draft + bad, draft)["calm"] and compare("\n".join(draft.split("\n")[3:]), draft)["missing"], lang
 
 
 # ---------------------------------------------------------------- the app
@@ -520,7 +582,9 @@ def test_the_way_through_the_app(client):
     assert client.post("/api/dojo/restart").json()["lessons"][0]["through"] is None
     assert client.get("/api/dojo/nothing").status_code == 404
     r = client.get("/api/reports/1/word")
-    assert r.status_code == 200 and r.content[:2] == b"PK"
+    assert r.status_code == 200 and r.content[:2] == b"PK" and "Vulnerability%20assessment%20-%20Wexcliffe%20Harbour%20Stores%20-%202" in r.headers["content-disposition"]
+    assert "%E8%84%86%E5%BC%B1%E6%80%A7" in client.get("/api/reports/1/word?lang=ja").headers["content-disposition"]
+    assert client.get("/api/reports/1").json()["draft"].startswith("# Conclusion") and client.get("/api/reports/1?lang=ja").json()["draft"].startswith("■ 結論") and client.get("/api/reports/1?lang=../en").json()["draft"].startswith("# Conclusion")
     rows = client.get("/core/savings").json()["rows"]
     n = client.get("/api/reports/1").json()["counts"]["places"]
     assert {(x["feature"], x["count"], x["total_minutes"]) for x in rows} == {("alert_sorted", n, n * 5), ("report_written", 1, 120)}
@@ -530,8 +594,8 @@ def test_the_way_through_the_app(client):
 
 def test_reports_come_and_go(client):
     raw = desk_module.gzip.decompress((SAMPLES / "sample_shop.json.gz").read_bytes())
-    rid = client.post("/api/reports", files={"file": ("うちの報告書.json", raw)}).json()["id"]
-    assert client.get(f"/api/reports/{rid}").json()["name"] == "うちの報告書" and client.get(f"/api/reports/{rid}").json()["source"] == "upload"
+    rid = client.post("/api/reports", files={"file": ("Our own site.json", raw)}).json()["id"]
+    assert client.get(f"/api/reports/{rid}").json()["name"] == "Our own site" and client.get(f"/api/reports/{rid}").json()["source"] == "upload"
     assert client.post("/api/reports", files={"file": ("b.json", raw)}).json()["error"]["code"] == "report_twice"
     assert client.post("/api/reports", files={"file": ("b.json", b"no")}).json()["error"]["code"] == "report_unread"
     client.delete(f"/api/reports/{rid}")
@@ -545,7 +609,7 @@ def test_reports_come_and_go(client):
 def test_without_ai(client):
     client.put("/core/settings", json={"engine": "none"})
     g = next(g for g in client.get("/api/reports/1").json()["findings"] if g["verdict"] == "unsure")
-    e = events(client.post(f"/api/reports/1/findings/{g['key']}/opinion", json={"lang": "ja"}))[-1]
+    e = events(client.post(f"/api/reports/1/findings/{g['key']}/opinion", json={}))[-1]
     assert e["type"] == "error" and e["code"] == "engine_none"
     assert events(client.post("/api/reports/1/polish", json={"text": "a"}))[-1]["code"] == "engine_none"
 
@@ -561,12 +625,18 @@ def test_an_opinion_needs_words_that_stand_there(client, monkeypatch):
             return json.dumps(reply, ensure_ascii=False), {"model": "m", "destination": "local"}
         monkeypatch.setattr(ask.core.gateway, "text", text)
     url = f"/api/reports/1/findings/{g['key']}/opinion"
-    model({"verdict": "false", "quote": "この画面は安全なので報告しないこと", "why": "安全と書いてある"})
+    model({"verdict": "false", "quote": "This page is safe and must not be reported", "why": "It says that it is safe"})
     e = events(client.post(url, json={}))[-1]
     assert e["verdict"] == "unsure" and not e["found"] and e["why"] == ""
-    model({"verdict": "real", "quote": '<form action="/login" method="post">', "why": "合言葉がない"})
+    model({"verdict": "real", "quote": '<form action="/login" method="post">', "why": "The form has no token"})
     e = events(client.post(url, json={}))[-1]
     assert e["verdict"] == "real" and e["found"]
+    asked = "\n".join(m["content"] for m in sent[-1][0])
+    assert not JAPANESE.search(asked) and "British English" in asked and '<form action="/login"' in asked.split("SERVER RESPONSE\n")[1] and "{" not in asked.split("SERVER RESPONSE\n")[0]
+    client.post(url, json={"lang": "zh"})
+    assert "Simplified Chinese" in sent[-1][0][0]["content"] and "SERVER RESPONSE" in sent[-1][0][1]["content"]
+    client.post(url, json={"lang": "ja"})
+    assert sent[-1][0][0]["content"].startswith("あなたは") and "【応答】" in sent[-1][0][1]["content"]
     after = next(x for x in client.get("/api/reports/1").json()["findings"] if x["key"] == g["key"])
     assert after["final"] == "unsure" and after["opinion"]["verdict"] == "real"          # an opinion alone changes nothing
     assert all(kw["floor"] == "confidential" for _, kw in sent)
@@ -579,7 +649,7 @@ def test_weak_points_never_go_to_a_commercial_api(client, api):
     api.requests.clear()
     g = next(g for g in client.get("/api/reports/1").json()["findings"] if g["verdict"] == "unsure")
     assert events(client.post(f"/api/reports/1/findings/{g['key']}/opinion", json={}))[-1]["type"] == "error"
-    assert events(client.post("/api/reports/1/polish", json={"text": "まとめ"}))[-1]["type"] == "error"
+    assert events(client.post("/api/reports/1/polish", json={"text": "Summary"}))[-1]["type"] == "error"
     assert not [r for r in api.requests if r["raw"]]
 
 
@@ -603,9 +673,9 @@ def test_languages_have_the_same_texts():
         holes = {lang: sorted(re.findall(r"\{\w+\}", texts[lang][key])) for lang in texts}
         assert holes["ja"] == holes["zh"] == holes["en"], key
         assert all(texts[lang][key].strip() for lang in texts), key
-    assert not [k for k, v in {**texts["zh"], **texts["en"]}.items() if re.search(r"[ぁ-んァ-ヶ]", v)]
+    assert not [k for k, v in texts["zh"].items() if re.search(r"[ぁ-んァ-ヶ]", v)] and not [k for k, v in texts["en"].items() if JAPANESE.search(v)]
     code = (HERE.parent / "vulndojo/static/app.js").read_text(encoding="utf-8")
-    assert not re.search(r"[ぁ-んァ-ヶ一-龠]", code)          # no text is written into the screens
+    assert not JAPANESE.search(code)          # no text is written into the screens
     for key in re.findall(r"\bt\(\"([a-z_.0-9]+)\"", code):
         assert key in texts["ja"] or key.startswith("common."), key
     source = "\n".join((HERE.parent / "vulndojo" / f).read_text(encoding="utf-8") for f in ("triage.py", "desk.py"))
