@@ -17,27 +17,12 @@ from ai_core import i18n, periods, verify
 from ai_core.core import Core
 from ai_core.errors import AIError
 
-from . import calculate
+from . import calculate, roles, values
 from .plan import check as check_plan
-from .plan import date_column, metric_name
-from .tables import Tables, now, q
+from .reading import date_column
+from .tables import Tables, inside, names, now, q
 
 FEATURE = "monthly"
-_ID = re.compile(r"番号|コード|ID$|No\.?$|№|備考|メモ|摘要|住所|電話|メール", re.I)
-
-
-def names(item: dict, lang: str, locales) -> dict[str, str]:
-    """metric id -> what it is called on the screen"""
-    texts = i18n.bundle(lang, locales)
-    return {m["id"]: m.get("name") or texts.get(f"metric.{m['a']['agg']}", "{name}").replace("{name}", m["a"]["column"]) for m in item["metrics"]}
-
-
-def money(value, form: str, yen: str = "{n}円") -> str:
-    if value is None:
-        return "–"
-    if form == "percent":
-        return f"{value * 100:.1f}%"
-    return yen.replace("{n}", f"{value:,.0f}") if form == "yen" else f"{value:,.0f}" if float(value).is_integer() or abs(value) >= 100 else f"{value:,.1f}"
 
 
 def rate(now_value, before) -> float | None:
@@ -48,7 +33,7 @@ def dimensions(item: dict, tables: Tables) -> list[str]:
     """Text columns that are worth a breakdown: more than one value, but not one per row."""
     out = []
     for c in item["columns"]:
-        if c["kind"] == "text" and not _ID.search(c["name"]):
+        if c["kind"] == "text" and roles.role(c["name"], "text") not in ("code", "remark"):
             n = len(tables.values(item, c["name"]))
             if 2 <= n <= max(60, item["rows"] * .05) and n <= 300:
                 out.append((c["name"], n))
@@ -68,7 +53,7 @@ def build(item: dict, month: str, tables: Tables, names_: dict[str, str], today:
     if end > today + timedelta(days=1):       # not over yet: everything is compared with the same days of the other months
         end = min(date.fromisoformat(last), today) + timedelta(days=1)
     period = {"start": start.isoformat(), "end": end.isoformat(), "words": ""}
-    main = item["metrics"][0]
+    main, found, currency = item["metrics"][0], roles.of(item["columns"], item["name"]), item["info"]["currency"]
     checked = {"groups": 0, "ok": True}
 
     def ask(metrics: list[str], by: list[dict], span: dict, compare: str = "", filters: list | None = None) -> dict:
@@ -78,13 +63,13 @@ def build(item: dict, month: str, tables: Tables, names_: dict[str, str], today:
         checked["ok"] = checked["ok"] and result["check"]["ok"] is not False
         return result
 
-    wanted = [main["id"], *(m["id"] for m in item["metrics"] if m["id"] in ("own:粗利", "own:粗利率", "own:利益率", "count", "own:客単価") and m["id"] != main["id"])][:5]
+    wanted = [main["id"], *(i for i in ("own:gross_profit", f"sum:{found.get('profit')}", "own:gross_margin", f"distinct:{found['order']}" if "order" in found else "count", "own:sales_per_customer") if i != main["id"] and any(m["id"] == i for m in item["metrics"]))]
     kpis = []
     for metric in wanted:
         m = next(x for x in item["metrics"] if x["id"] == metric)
         prev, year = ask([metric], [], period, "previous"), ask([metric], [], period, "prev_year")
         before_exists, year_exists = first < period["start"], first <= periods.shifted(period, "prev_year")["start"]
-        kpis.append({"id": metric, "name": names_[metric], "format": m["format"], "value": prev["total"][0], "previous": prev["total_before"][0] if before_exists and prev["total_before"] else None,
+        kpis.append({"id": metric, "name": names_[metric], "format": m["format"], "currency": currency, "value": prev["total"][0], "previous": prev["total_before"][0] if before_exists and prev["total_before"] else None,
                      "prev_year": year["total_before"][0] if year_exists and year["total_before"] else None})
     span = {"start": max(periods.add_months(start, -12).isoformat(), first[:7] + "-01"), "end": period["end"], "words": ""}
     trend = [{"month": r["key"][0], "value": r["values"][0]} for r in ask([main["id"]], [{"column": dates, "grain": "month"}], span)["rows"]]
@@ -99,7 +84,7 @@ def build(item: dict, month: str, tables: Tables, names_: dict[str, str], today:
         breakdowns.append({"column": column, "rows": [{"key": r["key"][0], "value": r["values"][0] or 0, "previous": (r["before"] or [0])[0] or 0, "share": r["share"]} for r in rows]})
     total, before = kpis[0]["value"] or 0, kpis[0]["previous"]
     drivers = _drivers(item, tables, ask, main["id"], period, breakdowns, total - before) if before is not None else []
-    return {"set": item["name"], "month": month, "until": (end - timedelta(days=1)).day if end != full else 0, "period": period, "main": {"id": main["id"], "name": names_[main["id"]], "format": main["format"]}, "kpis": kpis, "trend": trend, "year_to_date": year_to_date,
+    return {"set": item["name"], "month": month, "until": (end - timedelta(days=1)).day if end != full else 0, "period": period, "main": {"id": main["id"], "name": names_[main["id"]], "format": main["format"], "currency": currency}, "kpis": kpis, "trend": trend, "year_to_date": year_to_date,
             "breakdowns": breakdowns, "drivers": drivers, "movers": _movers(item, tables, dates, main, breakdowns, start, end == full), "doubts": _doubts(item, tables, dates, main, period, last, today),
             "check": checked}
 
@@ -178,9 +163,10 @@ def _doubts(item, tables, dates: str, main: dict, period: dict, last: str, today
         effect = sum((r[money_at] or 0) * n for r, n in twice) if money_at is not None else None
         out.append({"code": "twice", "count": sum(n for _, n in twice), "effect": effect, "rows": [_brief(r, columns, item) for r, _ in twice[:3]]})
     # one digit too many: compared with what is usual for the same product (or the same kind of cost)
-    group = next((c["name"] for c in item["columns"] if c["kind"] == "text" and re.search(r"商品$|品目|品名|製品|費目|科目", c["name"])), None)
+    found = roles.of(item["columns"], item["name"])
+    group = found.get("product") or found.get("expense")
     for number in [c["name"] for c in item["columns"] if c["kind"] == "number"]:
-        if number != column and not re.search(r"数量|個数", number):
+        if number not in (column, found.get("units")):
             continue
         i, g = columns.index(number), columns.index(group) if group else None
         _, history = tables.run(f"SELECT {q(group) if group else 0}, {q(number)} FROM {q(item['name'])} WHERE {q(number)} IS NOT NULL", 300_000)
@@ -197,13 +183,13 @@ def _doubts(item, tables, dates: str, main: dict, period: dict, last: str, today
     for c in item["columns"]:
         i = columns.index(c["name"])
         blank = [r for r in rows if r[i] is None]
-        if blank and not re.search(r"備考|メモ|摘要", c["name"]):
+        if blank and roles.role(c["name"], c["kind"]) != "remark":
             out.append({"code": "blank", "column": c["name"], "count": len(blank), "effect": sum(r[money_at] or 0 for r in blank) if money_at is not None else None})
     return out[:8]
 
 
 def _brief(row: tuple, columns: list[str], item: dict) -> str:
-    return "　".join(str(v) for v, c in zip(row, columns) if v is not None)[:160]
+    return " · ".join(f"{v:,.2f}" if isinstance(v, float) else str(v) for v in row if v is not None)[:160]
 
 
 # ---------------------------------------------------------------- facts in words, and the text of the model
@@ -223,10 +209,11 @@ def facts(data: dict, lang: str, locales) -> list[tuple[str, str]]:
     form, out = data["main"]["format"], []
 
     def money(value, form: str) -> str:
-        return globals()["money"](value, form, texts["fact.yen"])
+        return values.said(value, form, data["main"]["currency"], texts["fact.yen"])
     y, m = data["month"].split("-")
+    m = texts[f"month.{int(m)}"]
     for i, k in enumerate(data["kpis"]):
-        text = say("value", month=say("month_until" if data["until"] else "month", y=y, m=int(m), d=data["until"]), name=k["name"], value=money(k["value"], k["format"]))
+        text = say("value", month=say("month_until" if data["until"] else "month", y=y, m=m, d=data["until"]), name=k["name"], value=money(k["value"], k["format"]))
         if k["format"] == "percent":
             parts = [say("before_rate", what=say(w), before=money(k[f], "percent"), diff=f"{abs((k['value'] or 0) - k[f]) * 100:.1f}", way=say("higher" if (k["value"] or 0) >= k[f] else "lower")) for w, f in (("previous", "previous"), ("prev_year", "prev_year")) if k[f] is not None and k["value"] is not None]
         else:
@@ -237,14 +224,14 @@ def facts(data: dict, lang: str, locales) -> list[tuple[str, str]]:
         out.append(("ytd", say("ytd", name=data["main"]["name"], value=money(ytd["value"], form)) + (say("before", what=say("prev_year_span"), before=money(ytd["prev_year"], form), change=change(ytd["value"], ytd["prev_year"])) if ytd["prev_year"] else "")))
     total = data["kpis"][0]
     for d in data["drivers"][:4]:
-        where = say("inside").join(say("named", column=p["column"], name=p["value"] if p["value"] is not None else say("blank")) for p in d["path"])
+        where = say("inside").join(say("named", column=inside(p["column"], lang) if i else p["column"], name=p["value"] if p["value"] is not None else say("blank")) for i, p in enumerate(d["path"]))
         key = ("driver_up" if d["change"] > 0 else "driver_down") + ("_more" if d["share"] > 1 else "")
         out.append(("driver", say(key, where=where, change=money(abs(d["change"]), form), share=f"{d['share'] * 100:.0f}%", all=money(abs((total["value"] or 0) - (total["previous"] or 0)), form))))
     for b in data["breakdowns"][:3]:
         rows = [r for r in b["rows"] if r["value"]]
         if rows:
             best = max(rows, key=lambda r: r["value"])
-            out.append(("best", say("best", column=b["column"], name=best["key"] if best["key"] is not None else say("blank"), value=money(best["value"], form), share=f"{(best['share'] or 0) * 100:.0f}%")))
+            out.append(("best", say("best", column=inside(b["column"], lang), name=best["key"] if best["key"] is not None else say("blank"), value=money(best["value"], form), share=f"{(best['share'] or 0) * 100:.0f}%")))
     for v in data["movers"][:3]:
         out.append((v["kind"], say(v["kind"], column=v["column"], name=v["name"], value=money(v["value"], form))))
     return list(dict.fromkeys(out))
@@ -279,9 +266,9 @@ def write(core: Core, item: dict, lines: list[str], lang: str, figures: int = 0)
     """{"summary": [{text, facts}], "guesses": [{text, check}], "dropped": [{text, why}], "model"}; a sentence with a wrong number is left out.
 
     figures: how many of the first facts are key figures. What moved the first one says nothing about the others."""
-    # 「」 instead of “”: a small model closes “ with the quotation mark that ends a JSON text
-    source = "\n".join(f"[{i}] {line}" for i, line in enumerate(lines, 1)).replace("“", "「").replace("”", "」")
-    raw, info = core.gateway.text([{"role": "system", "content": _SYSTEM.get(lang, _SYSTEM["ja"])}, {"role": "user", "content": f"{_HEADING.get(lang, _HEADING['ja'])}\n{source}"}],
+    # no “”: a small model closes “ with the quotation mark that ends a JSON text
+    source = "\n".join(f"[{i}] {line}" for i, line in enumerate(lines, 1)).translate({0x201C: "'", 0x201D: "'"} if lang == "en" else {0x201C: "「", 0x201D: "」"})
+    raw, info = core.gateway.text([{"role": "system", "content": _SYSTEM.get(lang, _SYSTEM["en"])}, {"role": "user", "content": f"{_HEADING.get(lang, _HEADING['en'])}\n{source}"}],
                                   FEATURE, floor=item["level"], local_only=True, max_tokens=700, temperature=0, schema=_SCHEMA)
     try:
         data = json.loads(raw)
@@ -307,7 +294,7 @@ def write(core: Core, item: dict, lines: list[str], lang: str, figures: int = 0)
         elif text and all(text != k["text"] for k in keep):
             keep.append({"text": text, "facts": used})
     # a guess is about reasons; a figure in it would look like a fact
-    guesses = [{"text": _tidy(g["text"], lang), "check": _tidy(g["check"], lang)} for g in data["guesses"] if g["text"].strip() and (lang == "ja" or not _KANA.search(_NAME.sub("", _bare(g["text"] + g["check"], lines)))) and not re.search(r"\d\s*(?:円|%|％|件|ポイント|日元|个百分点)|[¥￥]\s*\d|\d{1,3}(?:,\d{3})+", g["text"])]
+    guesses = [{"text": _tidy(g["text"], lang), "check": _tidy(g["check"], lang)} for g in data["guesses"] if g["text"].strip() and (lang == "ja" or not _KANA.search(_NAME.sub("", _bare(g["text"] + g["check"], lines)))) and not _FIGURE.search(g["text"])]
     return {"summary": keep, "guesses": guesses, "dropped": dropped, "model": info.get("model", "")}
 
 
@@ -318,8 +305,9 @@ def _tidy(text: str, lang: str) -> str:
     return text.strip() if lang == "en" else re.sub(r"(?<=[\d%]) (?=[\u3040-\u9fff])|(?<=[\u3040-\u9fff」]) (?=[\d「“])", "", text.strip())
 
 
+_FIGURE = re.compile(r"\d\s*(?:%|％|per ?cent|円|件|ポイント|日元|个百分点)|[£$€¥￥]\s*\d|\d{1,3}(?:,\d{3})+", re.I)
 _KANA = re.compile(r"[ぁ-ん]")
-_BECAUSE = re.compile(r"要因|原因|ため|影響|によ[りる]|归因|由于|因为|影响|导致|because|due to|caused|driven by|result of", re.I)
+_BECAUSE = re.compile(r"because|due to|caus(?:ed|ing)|driven by|(?:as a |the )result of|owing to|thanks to|led to|explains?|要因|原因|ため|影響|によ[りる]|归因|由于|因为|影响|导致", re.I)
 
 
 def _bare(text: str, lines: list[str]) -> str:
@@ -333,20 +321,20 @@ _NAME = re.compile(r"[「“]([^」”]{2,40})[」”]")
 
 
 def _missing(text: str, lines: list[str]) -> list[str]:
-    """Numbers of the sentence that no line has. 「0円」 is right when the fact about the same name says ゼロ."""
-    zero = any(re.search("ゼロ|零|zero", line) and any(name in text for name in _NAME.findall(line)) for line in lines)
-    return [n["number"] for n in verify.check_numbers(text, lines) if not (zero and re.fullmatch(r"[¥￥]?0(?:\.0+)?(?:円|日元)?", n["number"]))]
+    """Numbers of the sentence that no line has. "£0" is right when the fact about the same name says that it dropped to zero."""
+    zero = any(re.search("ゼロ|零|zero", line) and any(name in text for name in _NAME.findall(line)) for line in lines) or any(not value for line in lines for _, value in verify.numbers(line))
+    return [n["number"] for n in verify.check_numbers(text, lines) if not re.fullmatch(r"0(?:\.0+)?", n["number"])] + ["0"] * (not zero and any(not value for _, value in verify.numbers(text)))
 
 
 def _basis(text: str, cited: list[int], lines: list[str]) -> tuple[list[int], str, list[str]]:
     """(facts that carry the sentence, why it falls, wrong numbers). Every figure and every name of the sentence has to be
-    in the facts it names, or else in at most two others. 「東京支店の人件費」 needs one fact that is about both."""
-    names = [n for n in dict.fromkeys(m for line in lines for m in _NAME.findall(line)) if n in text]
+    in the facts it names, or else in at most two others. "Staff costs at Dunmere" needs one fact that is about both."""
+    names = [n for n in dict.fromkeys(m for line in lines for m in _NAME.findall(line)) if n.lower() in text.lower()]
     names = [n for n in names if not any(n != o and n in o for o in names)]
 
     def covers(numbers: list[int]) -> bool:
         joined = [lines[n - 1] for n in numbers]
-        return bool(numbers) and not _missing(text, joined) and all(any(n in j for j in joined) for n in names)
+        return bool(numbers) and not _missing(text, joined) and all(any(n.lower() in j.lower() for j in joined) for n in names)
     wrong = _missing(text, lines)
     if wrong:
         return cited, "number", wrong
@@ -354,7 +342,8 @@ def _basis(text: str, cited: list[int], lines: list[str]) -> tuple[list[int], st
         return [], "no_fact", []
     for one in names:
         for other in names:
-            if one != other and re.search(re.escape(one) + r"[」”]?(?:の|的)(?:\w{0,5}[「“])?" + re.escape(other), text) and not any(one in line and other in line for line in lines):
+            a, b = re.escape(one), re.escape(other)
+            if one != other and re.search(rf"{a}[」”]?(?:の|的|'s |’s )(?:\w{{0,20}} ?[「“])?{b}|{b}[」”]? (?:at|in|of|for|from|by|to) (?:the )?(?:\w+ )?[「“]?{a}", text, re.I) and not any(one in line and other in line for line in lines):
                 return cited, "mixed", []
     if covers(cited):
         return cited, "", []
@@ -363,11 +352,12 @@ def _basis(text: str, cited: list[int], lines: list[str]) -> tuple[list[int], st
     return (better, "", []) if better else (cited, "mixed", [])
 
 
-_UP, _DOWN = re.compile(r"増|上回|伸び|上昇|プラス|increase|rose|higher|up |增|高于|上升"), re.compile(r"減|下回|落ち|低下|マイナス|下が|decrease|fell|lower|down |减|低于|下降")
+_UP = re.compile(r"\b(?:increas\w*|r[io]sen?|rising|grew|grown|growth|higher|up|gained|climbed)\b|増|上回|伸び|上昇|プラス|增|高于|上升", re.I)
+_DOWN = re.compile(r"\b(?:decreas\w*|f[ae]ll(?:en|ing)?|lower|down|dropped|declin\w*|shr[au]nk)\b|減|下回|落ち|低下|マイナス|下が|减|低于|下降", re.I)
 
 
 def _wrong_way(text: str, cited: str) -> bool:
-    """「増えました」 although the fact says that it fell. Only judged when both sides are clear."""
+    """"rose" although the fact says that it fell. Only judged when both sides are clear."""
     up, down = bool(_UP.search(text)), bool(_DOWN.search(text))
     return up != down and bool(_UP.search(cited)) != bool(_DOWN.search(cited)) and up != bool(_UP.search(cited))
 
@@ -385,7 +375,7 @@ class Reports:
         if not re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", month):
             raise AIError("bad_input")
         item = self.tables.get(set_id)
-        called = names(item, lang, self.locales)
+        called = names(item, lang)
         data = build(item, month, self.tables, called, today, fiscal)
         said = facts(data, lang, self.locales)
         data["facts"], data["lang"] = [text for _, text in said], lang
