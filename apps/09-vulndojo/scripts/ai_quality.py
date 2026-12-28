@@ -1,41 +1,53 @@
-"""What is the opinion of the model worth? Asks it about every alert of the labelled reports that the rules left open.
+"""What is the opinion of the model worth? Asks it about every alert of the English labelled reports that the rules left open, and lets it improve
+the summaries of the two sample reports. It only reads reports: the practice shop is not started.
 
-    python -m vulndojo --no-browser      (with a model)
-    python scripts/ai_quality.py         (takes a while without a GPU; prints one line per alert)
+    python scripts/ai_quality.py [--out file.json]          (with the model that is chosen in the app; takes a while without a GPU)
 """
 import json
+import sys
+import tempfile
 import time
-import urllib.request
+from pathlib import Path
 
 from quality import HERE, load
 
-BASE = "http://127.0.0.1:8773/"
-opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+from ai_core.core import Core
+from vulndojo import APP, report
+from vulndojo.ai import Ask
+from vulndojo.desk import Desk
 
-
-def ask(path, body=None, method="GET", kind="application/json"):
-    data = body if isinstance(body, bytes) else json.dumps(body).encode() if body is not None else None
-    r = opener.open(urllib.request.Request(BASE + path, data, {"Content-Type": kind, "Origin": BASE.rstrip("/")}, method=method), timeout=900)
-    return [json.loads(x) for x in r.read().decode().splitlines() if x]
-
-
-count = {}
-for source in sorted(HERE.glob("*.tar.xz")):
-    files = load(source)
-    answers = json.loads(files.pop("answers.json"))
-    for name, raw in sorted(files.items()):
-        raw = b'--x\r\nContent-Disposition: form-data; name="file"; filename="' + f"{source.name[0]}-{name}".encode() + b'"\r\n\r\n' + raw + b"\r\n--x--\r\n"
-        rid = ask("api/reports", raw, "POST", "multipart/form-data; boundary=x")[0]["id"]
-        try:
-            for g in ask(f"api/reports/{rid}")[0]["findings"]:
-                if g["verdict"] != "unsure":
-                    continue
-                truth, begun = answers[name][f"{g['plugin']}/{g['places'][0]['id']}"]["label"], time.time()
-                e = ask(f"api/reports/{rid}/findings/{g['key']}/opinion", {"lang": "ja"}, "POST")[-1]
-                said = e.get("verdict", e.get("code")) if e.get("found", True) else "no proof"
-                right = "right" if (said == "real") == (truth == "real") and said in ("real", "false") else "wrong" if said in ("real", "false") else "open"
-                count[right] = count.get(right, 0) + 1
-                print(f"{source.name[0]} {name} {g['name'][:36]:36} truth {truth:5} said {said:9} {right:5} {time.time() - begun:4.0f} s  {e.get('why', '')[:90]}", flush=True)
-        finally:
-            ask(f"api/reports/{rid}", method="DELETE")
-print(count)
+core, count, rows = Core(APP), {}, []
+core.runtime.start(core.settings["fast_model"])
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+    desk = Desk(Path(folder))
+    ask = Ask(core, desk)
+    try:
+        for source in sorted(HERE.glob("en_*.tar.xz")):
+            files = load(source)
+            answers = json.loads(files.pop("answers.json"))
+            for name, raw in sorted(files.items()):
+                rid = desk.add(name, raw)
+                for g in desk.report(rid)["findings"]:
+                    if g["verdict"] != "unsure":
+                        continue
+                    truth, begun = answers[name][f"{g['plugin']}/{g['places'][0]['id']}"]["label"], time.time()
+                    try:
+                        e = ask.opinion(rid, g["key"])
+                    except Exception as exc:          # an alert without an answer to read, for one
+                        e = {"found": False, "code": getattr(exc, "code", type(exc).__name__)}
+                    said = e["verdict"] if e["found"] else e.get("code", "no proof")
+                    right = "right" if (said == "real") == (truth == "real") and said in ("real", "false") else "wrong" if said in ("real", "false") else "open"
+                    count[right] = count.get(right, 0) + 1
+                    rows.append({"set": source.name[:4], "report": name, "alert": g["name"], "truth": truth, "said": said, "result": right, "seconds": round(time.time() - begun), "why": e.get("why", ""), "quote": e.get("quote", "")})
+                    print("{set} {report} {alert:.36} | truth {truth} | said {said} | {result} | {seconds} s | {why:.120}".format(**rows[-1]), flush=True)
+        print(count)
+        for r in desk.reports()[:2]:
+            draft, begun = report.draft(desk.report(r["id"])), time.time()
+            e = ask.polish(r["id"], draft)
+            rows.append({"polished": r["name"], "seconds": round(time.time() - begun), "draft": draft, **e})
+            print(r["name"], {k: e[k] for k in ("ok", "missing", "new_numbers", "calm")}, rows[-1]["seconds"], "s\n" + e["text"], flush=True)
+    finally:
+        core.close()
+        desk.close()
+if "--out" in sys.argv:
+    Path(sys.argv[sys.argv.index("--out") + 1]).write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
