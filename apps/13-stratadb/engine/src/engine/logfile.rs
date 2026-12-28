@@ -1,11 +1,11 @@
-//! 带校验的记录日志，WAL 与 MANIFEST 共用。
+//! A log of checksummed records, used by both the WAL and the MANIFEST.
 //!
-//! 文件头（16 字节）：魔数 8 字节 | 格式版本 u32 | 前 12 字节的 CRC-32C。
-//! 每条记录：长度 u32 | 长度字段的 CRC-32C | 负载的 CRC-32C | 负载。
-//! 长度字段单独校验，所以“长度被翻转一位”不会被误判成“文件尾部写了一半”。
+//! File header (16 bytes): magic number, 8 bytes | format version u32 | CRC-32C of the first 12 bytes.
+//! Each record: length u32 | CRC-32C of the length | CRC-32C of the payload | payload.
+//! The length has a checksum of its own, so a flipped bit in it is never mistaken for a half-written end of the file.
 
 use super::env::{Faults, WFile};
-use crate::i18n::{Error, Result};
+use crate::error::{Error, Result};
 use crate::util::crc32c::crc32c;
 use std::ops::Range;
 use std::path::Path;
@@ -14,7 +14,7 @@ use std::sync::Arc;
 pub const FILE_HEADER: usize = 16;
 pub const REC_HEADER: usize = 12;
 pub const FORMAT_VERSION: u32 = 1;
-/// 单条记录的上限（1 GiB），防止损坏的长度字段导致巨量分配。
+/// The largest record (1 GiB), so that a damaged length cannot cause a huge allocation.
 pub const MAX_RECORD: u32 = 1 << 30;
 
 const LEN_CRC_SALT: u32 = 0x5354_5241; // "STRA"
@@ -44,7 +44,7 @@ pub fn encode_record(payload: &[u8]) -> Vec<u8> {
 
 pub struct LogWriter {
     f: WFile,
-    /// 写入失败且无法把文件截回完好状态时置位：之后的追加一律拒绝。
+    /// Set when a write failed and the file could not be cut back to a sound state: every later append is refused.
     broken: bool,
 }
 
@@ -70,8 +70,8 @@ impl LogWriter {
         self.broken
     }
 
-    /// 追加一条记录，返回记录结束处的文件偏移。
-    /// 失败时把文件截回追加前的长度，保证日志里不会留下半条记录。
+    /// Appends a record and returns the file offset of its end.
+    /// After a failure the file is cut back to its former length, so that no half record stays in the log.
     pub fn append(&mut self, payload: &[u8]) -> Result<u64> {
         if self.broken {
             return Err(Error::new("io", "err.log_broken", vec![("file", self.f.path().display().to_string())]));
@@ -103,21 +103,21 @@ impl LogWriter {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TailMode {
-    /// 任何异常都算损坏。
+    /// Anything unusual counts as damage.
     Strict,
-    /// 允许最后一条记录写了一半（崩溃时正在追加）。
+    /// The last record may be half written (the crash came during the append).
     TornTail,
-    /// 抢救模式：遇到第一处异常就停止，保留之前的记录。
+    /// Salvage mode: stops at the first irregularity and keeps the records before it.
     Salvage,
 }
 
 pub struct LogContents {
     pub data: Vec<u8>,
-    /// 每条完好记录的负载在 `data` 中的范围。
+    /// Where the payload of every sound record lies in `data`.
     pub records: Vec<Range<usize>>,
-    /// 完好内容的结束偏移。
+    /// The offset at which the sound content ends.
     pub valid_len: u64,
-    /// 被丢弃的尾部字节数（写了一半的记录或抢救模式下跳过的内容）。
+    /// Number of bytes dropped at the end (a half-written record, or what salvage mode skipped).
     pub dropped: u64,
 }
 
@@ -127,7 +127,7 @@ impl std::fmt::Debug for LogContents {
     }
 }
 
-/// 读取并校验整个日志文件。
+/// Reads and verifies a whole log file.
 pub fn read_log(path: &Path, magic: &[u8; 8], mode: TailMode) -> Result<LogContents> {
     let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let data = std::fs::read(path).map_err(|e| Error::io(path.display(), e))?;
@@ -135,7 +135,7 @@ pub fn read_log(path: &Path, magic: &[u8; 8], mode: TailMode) -> Result<LogConte
     let bad_record = |off: usize| Error::corruption("err.corrupt.log_record", vec![("file", name.clone()), ("offset", off.to_string())]);
 
     if data.len() < FILE_HEADER {
-        // 文件头都没写完：只有“正在创建时崩溃”才会这样
+        // not even the header is complete: only a crash during creation does that
         let all_prefix = data.iter().zip(file_header(magic).iter()).all(|(a, b)| a == b);
         if mode != TailMode::Strict && (all_prefix || data.iter().all(|b| *b == 0)) {
             let dropped = data.len() as u64;
@@ -158,7 +158,7 @@ pub fn read_log(path: &Path, magic: &[u8; 8], mode: TailMode) -> Result<LogConte
     while off < total {
         let rem = total - off;
         if rem < REC_HEADER {
-            // 记录头不完整：只可能是尾部写了一半
+            // the header of the record is incomplete: this can only be a half-written end
             problem = Some(off);
             if mode == TailMode::Strict {
                 return Err(bad_record(off));
@@ -169,7 +169,7 @@ pub fn read_log(path: &Path, magic: &[u8; 8], mode: TailMode) -> Result<LogConte
         let lcrc = u32::from_le_bytes([data[off + 4], data[off + 5], data[off + 6], data[off + 7]]);
         let pcrc = u32::from_le_bytes([data[off + 8], data[off + 9], data[off + 10], data[off + 11]]);
         if lcrc != len_crc(len) || len > MAX_RECORD {
-            // 长度字段不可信。只有“剩余部分全是 0”（文件被预先延长但数据没落盘）才算写了一半
+            // The length cannot be trusted. It counts as half written only when the rest is all zeros (the file was extended, but the data never reached the disk)
             let zeros = data[off..].iter().all(|b| *b == 0);
             if (mode == TailMode::TornTail && zeros) || mode == TailMode::Salvage {
                 problem = Some(off);
@@ -179,7 +179,7 @@ pub fn read_log(path: &Path, magic: &[u8; 8], mode: TailMode) -> Result<LogConte
         }
         let end = off + REC_HEADER + len as usize;
         if end > total {
-            // 负载没写完
+            // the payload is not complete
             if mode == TailMode::Strict {
                 return Err(bad_record(off));
             }
@@ -187,7 +187,7 @@ pub fn read_log(path: &Path, magic: &[u8; 8], mode: TailMode) -> Result<LogConte
             break;
         }
         if crc32c(&data[off + REC_HEADER..end]) != pcrc {
-            // 负载校验失败：只有它是文件里最后一条记录时才可能是“写了一半”
+            // the checksum of the payload is wrong: "half written" is possible only for the last record of the file
             if (mode == TailMode::TornTail && end == total) || mode == TailMode::Salvage {
                 problem = Some(off);
                 break;
@@ -231,11 +231,11 @@ mod tests {
         assert_eq!(got, payloads());
         assert_eq!(c.dropped, 0);
         assert_eq!(c.valid_len, std::fs::metadata(&p).unwrap().len());
-        // 魔数不同必须拒绝
+        // another magic number must be refused
         assert!(read_log(&p, b"OTHERLOG", TailMode::Salvage).unwrap_err().is_corruption());
     }
 
-    /// 在每一个字节处截断：TornTail 模式下总能恢复出一个完整的前缀，Strict 模式下除了记录边界都报损坏。
+    /// Cuts at every single byte: TornTail always recovers a complete prefix, and Strict reports damage everywhere except between two records.
     #[test]
     fn truncate_at_every_offset() {
         let d = TempDir::new("log-trunc");
@@ -264,8 +264,8 @@ mod tests {
         }
     }
 
-    /// 翻转每一个比特：要么报损坏，要么（仅限最后一条记录的负载）被当作写了一半而丢弃；
-    /// 绝不能返回与原始内容不同的记录。
+    /// Flips every single bit: either damage is reported, or (only for the payload of the last record) it is dropped as half written;
+    /// a record that differs from the original must never come back.
     #[test]
     fn bit_flip_everywhere() {
         let d = TempDir::new("log-flip");
@@ -284,15 +284,15 @@ mod tests {
                     match read_log(&q, MAGIC, mode) {
                         Err(e) => assert!(e.is_corruption()),
                         Ok(c) => {
-                            assert!(mode != TailMode::Strict, "Strict 模式不应接受翻转 byte={byte}");
-                            // 返回的记录必须是原始记录的前缀
+                            assert!(mode != TailMode::Strict, "Strict must not accept a flipped bit, byte={byte}");
+                            // the records that come back must be a prefix of the original ones
                             assert!(c.records.len() < orig.len(), "byte={byte} bit={bit}");
                             for (r, pl) in c.records.iter().zip(&orig) {
                                 assert_eq!(&c.data[r.clone()], &pl[..]);
                             }
                             if mode == TailMode::TornTail {
-                                // 只有最后一条记录的“负载或负载校验”被破坏才允许静默丢弃
-                                assert!(byte >= last_start + 8, "TornTail 接受了中间的损坏 byte={byte}");
+                                // only damage to the payload of the last record, or to its checksum, may be dropped silently
+                                assert!(byte >= last_start + 8, "TornTail accepted damage in the middle, byte={byte}");
                                 assert_eq!(c.records.len(), orig.len() - 1);
                             }
                         }
@@ -314,7 +314,7 @@ mod tests {
         assert_eq!(c.records.len(), 4);
         assert_eq!(c.dropped, 4096);
         assert!(read_log(&p, MAGIC, TailMode::Strict).is_err());
-        // 尾部是非零垃圾：TornTail 必须报损坏，Salvage 保留前面的记录
+        // garbage at the end that is not zero: TornTail must report damage, Salvage keeps the records before it
         let n = full.len();
         full[n - 100] = 0x5a;
         std::fs::write(&p, &full).unwrap();

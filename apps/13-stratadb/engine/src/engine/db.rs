@@ -1,4 +1,4 @@
-//! 数据库主体：打开与恢复、写入路径、读取路径、快照、事务式更新。
+//! The database itself: opening and recovery, the write path, the read path, snapshots, transactional updates.
 
 use super::batch::{Op, WriteBatch};
 use super::cache::BlockCache;
@@ -10,7 +10,7 @@ use super::memtable::{Found, MemTable};
 use super::sstable::TableIter;
 use super::version::{self, FileDesc, FileMeta, Manifest, Version, VersionEdit, NUM_LEVELS};
 use super::wal::{wal_name, Wal, WAL_MAGIC};
-use crate::i18n::{Error, Result};
+use crate::error::{Error, Result};
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::ops::Bound;
@@ -20,52 +20,52 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, RwLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-/// WAL 的落盘策略。
+/// When the WAL reaches the disk.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SyncPolicy {
-    /// 每次写入在返回前 fsync（并发写入合并成一次 fsync）。
+    /// fsync before every write returns (concurrent writes share one fsync).
     Always,
-    /// 后台每隔 N 毫秒 fsync 一次。
+    /// fsync in the background every N milliseconds.
     Interval(u64),
-    /// 不主动 fsync，由操作系统决定何时落盘。
+    /// Never call fsync; the operating system decides.
     Never,
 }
 
-/// 扫描回调：(键, 值, 过期时间) → 是否继续。
+/// Callback of a scan: (key, value, expiry) -> whether to go on.
 pub type ScanFn<'a> = dyn FnMut(&[u8], &[u8], u64) -> bool + 'a;
-/// 迭代器产出的一项：(键, 值, 过期时间)。
+/// One item of an iterator: (key, value, expiry).
 pub type Item = (Vec<u8>, Vec<u8>, u64);
 pub type ClockFn = Arc<dyn Fn() -> u64 + Send + Sync>;
 pub type EventFn = Arc<dyn Fn(&str, &Error) + Send + Sync>;
 
 #[derive(Clone)]
 pub struct Options {
-    /// 内存表写到多大后冻结并刷盘。
+    /// Size at which the memtable is frozen and flushed.
     pub memtable_size: usize,
     pub block_size: usize,
     pub block_cache_bytes: usize,
     pub sync: SyncPolicy,
-    /// 合并输出的单个文件的目标大小。
+    /// Target size of one output file of a compaction.
     pub target_file_size: u64,
-    /// L1 的容量；之后每层乘以 `level_multiplier`。
+    /// Capacity of L1; every further level is `level_multiplier` times as large.
     pub level_base_bytes: u64,
     pub level_multiplier: u64,
-    /// L0 文件数达到多少触发合并。
+    /// Number of L0 files that starts a compaction.
     pub l0_compaction_trigger: usize,
-    /// L0 文件数达到多少时暂停写入，等待合并。
+    /// Number of L0 files at which writes wait for the compaction.
     pub l0_stall_trigger: usize,
     pub bloom_bits_per_key: usize,
-    /// 是否启动后台合并线程（测试里可以关掉后手动合并）。
+    /// Whether to start the background compaction thread (tests switch it off and compact by hand).
     pub background_compaction: bool,
-    /// 抢救模式：WAL 中间出现损坏时不拒绝打开，而是保留损坏点之前的内容。
+    /// Salvage mode: damage in the middle of the WAL does not stop the opening; everything before the damage is kept.
     pub salvage_wal: bool,
-    /// 清单文件超过这个大小就重写成一份快照（否则长期运行会无限增长）。
+    /// A manifest larger than this is rewritten as one snapshot (otherwise it would grow for ever).
     pub manifest_rotate_bytes: u64,
-    /// 时钟（Unix 毫秒）。None 表示系统时钟；测试可以注入。
+    /// The clock (Unix ms). None means the system clock; tests can put in their own.
     pub clock: Option<ClockFn>,
-    /// 故障注入（测试用）。
+    /// Fault injection (for tests).
     pub faults: Option<Arc<Faults>>,
-    /// 后台任务失败时的回调（参数：任务名、错误）。
+    /// Called when a background task fails (arguments: name of the task, error).
     pub on_bg_error: Option<EventFn>,
 }
 
@@ -92,15 +92,15 @@ impl Default for Options {
     }
 }
 
-/// 一个存活的键的内容。
+/// The content of a live key.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
     pub value: Vec<u8>,
-    /// 过期时间（Unix 毫秒），0 表示永不过期。
+    /// Time of expiry (Unix ms); 0 means never.
     pub expire: u64,
 }
 
-/// 读者看到的一致视图：两张内存表 + 一个文件版本。读者持有它期间，相关文件不会被删除。
+/// The consistent view of a reader: two memtables and one version of the files. As long as a reader holds it, its files are not deleted.
 pub struct SuperVersion {
     pub mem: Arc<MemTable>,
     pub imm: Option<Arc<MemTable>>,
@@ -111,15 +111,15 @@ pub(crate) struct State {
     pub version: Arc<Version>,
     pub manifest: Manifest,
     pub imm: Option<Arc<MemTable>>,
-    /// 当前活动内存表对应的 WAL 编号。
+    /// The number of the WAL that belongs to the active memtable.
     pub mem_wal_number: u64,
-    /// FLUSHDB 每执行一次加一：进行中的刷盘 / 合并发现它变了就丢弃自己的结果。
+    /// Goes up by one with every FLUSHDB: a flush or compaction that notices the change throws its result away.
     pub epoch: u64,
     pub flush_error: Option<Error>,
     pub compaction_error: Option<Error>,
-    /// 每层下一次合并从哪个键之后开始挑文件（轮转）。
+    /// Per level, the key after which the next compaction picks its file (round robin).
     pub compact_pointer: Vec<Vec<u8>>,
-    /// 清单里当前记录的 log_number 与 last_seq（重写清单时要原样带上）。
+    /// The log_number and last_seq that the manifest holds now (a rewritten manifest has to carry them over unchanged).
     pub log_number: u64,
     pub flushed_seq: u64,
 }
@@ -148,15 +148,15 @@ pub(crate) struct Counters {
     pub bloom_skips: AtomicU64,
 }
 
-/// 打开时的恢复情况。
+/// What the recovery did when the database was opened.
 #[derive(Clone, Debug, Default)]
 pub struct RecoveryInfo {
     pub wal_files: u64,
     pub wal_records: u64,
     pub wal_ops: u64,
-    /// 尾部被丢弃的字节数（写了一半的记录）。
+    /// Number of bytes dropped at the end (a half-written record).
     pub wal_dropped_bytes: u64,
-    /// 是否在抢救模式下跳过了损坏的内容。
+    /// Whether salvage mode skipped damaged content.
     pub salvaged: bool,
     pub tables: u64,
     pub duration_ms: u64,
@@ -236,16 +236,16 @@ pub struct DbStats {
     pub flush_error: Option<Error>,
     pub compaction_error: Option<Error>,
     pub fatal_error: Option<Error>,
-    /// 键数量的估计值（各文件与内存表的记录数之和，含旧版本与删除标记）。
+    /// Estimated number of keys (the records of all files and memtables, old versions and tombstones included).
     pub approx_keys: u64,
 }
 
-/// 目录里所有普通文件的大小之和。
+/// The size of all ordinary files in the directory.
 pub fn dir_size(dir: &Path) -> u64 {
     std::fs::read_dir(dir).map(|rd| rd.flatten().filter_map(|e| e.metadata().ok()).filter(|m| m.is_file()).map(|m| m.len()).sum()).unwrap_or(0)
 }
 
-/// 解析数据目录里的文件名。
+/// Reads a file name of the data directory.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum FileKind {
     Sst(u64),
@@ -256,7 +256,7 @@ pub(crate) enum FileKind {
 }
 
 pub(crate) fn classify(name: &str) -> FileKind {
-    // 编号至少 6 位（不足补零），超过 999999 后自然变长
+    // a number has at least 6 digits (padded with zeros) and simply gets longer after 999999
     let num = |s: &str| if (6..=19).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit()) { s.parse::<u64>().ok() } else { None };
     if let Some(n) = name.strip_suffix(".sst").and_then(num) {
         FileKind::Sst(n)
@@ -281,7 +281,7 @@ pub(crate) fn list_dir(dir: &Path) -> Result<Vec<String>> {
     Ok(names)
 }
 
-/// 打开数据目录的锁文件并加独占锁；已被其他进程持有时返回 `locked` 错误。
+/// Opens the lock file of the data directory and locks it; the error is `locked` when another process holds it.
 pub(crate) fn acquire_lock(dir: &Path) -> Result<File> {
     let p = dir.join("LOCK");
     let f = env::open_private(&p).map_err(|e| Error::io(p.display(), e))?;
@@ -293,7 +293,7 @@ pub(crate) fn acquire_lock(dir: &Path) -> Result<File> {
 }
 
 impl DbInner {
-    /// 单调不减的当前时间（Unix 毫秒）。系统时钟回拨时停在高水位，直到真实时间追上。
+    /// The current time, which never goes back (Unix ms). When the system clock is set back, it stays at its highest value until the real time catches up.
     pub fn now(&self) -> u64 {
         let t = match &self.opts.clock {
             Some(c) => c(),
@@ -309,7 +309,7 @@ impl DbInner {
     fn set_fatal(&self, e: &Error) {
         let mut f = lock(&self.fatal);
         if f.is_none() {
-            *f = Some(Error::new("readonly", "err.fatal", vec![("detail", e.localized(crate::i18n::Lang::En))]));
+            *f = Some(Error::new("readonly", "err.fatal", vec![("detail", e.to_string())]));
         }
     }
 
@@ -331,7 +331,7 @@ impl DbInner {
         t
     }
 
-    /// 取得一致的 (视图, 序列号)。视图在读序列号前后没有变化，才能保证它包含序列号以内的全部数据。
+    /// Gets a consistent (view, sequence number). Only a view that has not changed while the sequence number was read is sure to contain everything up to it.
     pub fn acquire(&self) -> (Arc<SuperVersion>, u64) {
         loop {
             let sv = self.sv.read().unwrap_or_else(|e| e.into_inner()).clone();
@@ -351,7 +351,7 @@ impl DbInner {
         self.sv.read().unwrap_or_else(|e| e.into_inner()).mem.clone()
     }
 
-    /// 在视图里查找键在 `seq` 以内最新的版本（可能是删除标记）。
+    /// Finds the newest version of a key up to `seq` in a view (it may be a tombstone).
     pub fn find(&self, sv: &SuperVersion, key: &[u8], seq: u64) -> Result<Option<Found>> {
         if let Some(f) = sv.mem.get(key, seq) {
             return Ok(Some(f));
@@ -382,7 +382,7 @@ impl DbInner {
         Ok(None)
     }
 
-    /// 把查找结果解释成“存活的键”：删除标记和已过期的都算不存在。
+    /// Turns the result of a lookup into a live key: a tombstone and an expired value both count as absent.
     pub fn live(found: Option<Found>, now: u64, file_hint: &str) -> Result<Option<Entry>> {
         match found {
             Some(f) if f.kind == KIND_PUT => {
@@ -421,7 +421,7 @@ impl DbInner {
         DbIter { merged, seq, end, now, start: Some(start.to_vec()), _sv: sv, done: false }
     }
 
-    /// 需要时冻结内存表、等待刷盘。调用方持有写锁。
+    /// Freezes the memtable when needed and waits for flushes. The caller holds the write lock.
     fn make_room(&self, ws: &mut WriteState, force: bool) -> Result<()> {
         let mut force = force;
         let mut waited: Option<Instant> = None;
@@ -437,15 +437,15 @@ impl DbInner {
             }
             let mut st = lock(&self.state);
             let l0 = st.version.levels[0].len();
-            // 没有后台合并线程时（测试配置）不能因为 L0 积压而等待：没有人会来消化它
+            // without a background compaction thread (in tests) nobody would ever reduce L0, so do not wait for that
             if st.imm.is_some() || (self.opts.background_compaction && l0 >= self.opts.l0_stall_trigger) {
-                // 上一张内存表还没刷完，或者 L0 积压太多：等后台线程
+                // the previous memtable is not flushed yet, or too many files are in L0: wait for the background threads
                 if st.imm.is_some() {
                     if let Some(e) = &st.flush_error {
-                        return Err(Error::new("io", "err.write_stalled", vec![("detail", e.localized(crate::i18n::Lang::En))]));
+                        return Err(Error::new("io", "err.write_stalled", vec![("detail", e.to_string())]));
                     }
                 } else if let Some(e) = &st.compaction_error {
-                    return Err(Error::new("io", "err.write_stalled", vec![("detail", e.localized(crate::i18n::Lang::En))]));
+                    return Err(Error::new("io", "err.write_stalled", vec![("detail", e.to_string())]));
                 }
                 if self.shutdown.load(Ordering::Acquire) {
                     return Err(Error::new("shutdown", "err.shutting_down", vec![]));
@@ -459,7 +459,7 @@ impl DbInner {
                 drop(st);
                 continue;
             }
-            // 冻结当前内存表，换新的 WAL
+            // freeze the current memtable and start a new WAL
             if let Err(e) = ws.wal.sync_all() {
                 self.set_fatal(&e);
                 return Err(e);
@@ -482,7 +482,7 @@ impl DbInner {
         Ok(())
     }
 
-    /// 写 WAL、写内存表、发布序列号。调用方持有写锁。返回用于等待落盘的 (WAL, 偏移)。
+    /// Writes the WAL, then the memtable, then publishes the sequence number. The caller holds the write lock. Returns the (WAL, offset) to wait for.
     fn commit_locked(&self, ws: &mut WriteState, batch: &WriteBatch) -> Result<(Arc<Wal>, u64)> {
         for op in &batch.ops {
             if op.key().len() > MAX_KEY_LEN {
@@ -531,7 +531,7 @@ impl DbInner {
     }
 }
 
-/// 按键序产出存活的键值，基于创建时的快照。
+/// Yields the live keys and values in key order, from the snapshot at the time of creation.
 pub struct DbIter {
     merged: MergingIter,
     seq: u64,
@@ -543,7 +543,7 @@ pub struct DbIter {
 }
 
 impl DbIter {
-    /// 下一个存活的 (键, 值, 过期时间)。
+    /// The next live (key, value, expiry).
     #[allow(clippy::should_implement_trait)]
     pub fn next(&mut self) -> Result<Option<Item>> {
         if self.done {
@@ -565,10 +565,10 @@ impl DbIter {
                 }
             }
             if seq > self.seq {
-                self.merged.next()?; // 比快照新，跳过
+                self.merged.next()?; // newer than the snapshot: skip
                 continue;
             }
-            // 这是该用户键对快照可见的最新版本
+            // this is the newest version of this user key that the snapshot can see
             let user = user.to_vec();
             let mut out = None;
             if kind == KIND_PUT {
@@ -578,7 +578,7 @@ impl DbIter {
                     out = Some((v.to_vec(), expire));
                 }
             }
-            // 跳过这个用户键剩下的旧版本
+            // skip the older versions of this user key
             loop {
                 self.merged.next()?;
                 if !self.merged.valid() || split_ikey(self.merged.key()).0 != user.as_slice() {
@@ -592,7 +592,7 @@ impl DbIter {
     }
 }
 
-/// 时间点快照。持有期间它引用的内存表和文件不会被回收。
+/// A snapshot of one moment. As long as it is held, its memtables and files are not reclaimed.
 pub struct Snapshot {
     inner: Arc<DbInner>,
     sv: Arc<SuperVersion>,
@@ -605,7 +605,7 @@ impl Snapshot {
         self.seq
     }
 
-    /// 快照创建时的时间（过期判断以它为准）。
+    /// The time when the snapshot was made (expiry is judged by it).
     pub fn now(&self) -> u64 {
         self.now
     }
@@ -614,20 +614,20 @@ impl Snapshot {
         DbInner::live(self.inner.find(&self.sv, key, self.seq)?, self.now, "?")
     }
 
-    /// 遍历 [start, end)；`end` 为 None 表示到末尾。
+    /// Goes through [start, end); `end` = None means up to the last key.
     pub fn iter(&self, start: &[u8], end: Option<&[u8]>) -> DbIter {
         self.inner.make_iter(self.sv.clone(), self.seq, start, end.map(|e| e.to_vec()), self.now)
     }
 }
 
-/// 在写锁保护下执行的“读-改-写”事务：读到的是最新状态，累积的写入作为一个批次原子提交。
+/// A read-modify-write transaction under the write lock: it reads the newest state, and its writes are committed as one atomic batch.
 pub struct Txn<'a> {
     inner: &'a DbInner,
     sv: Arc<SuperVersion>,
     seq: u64,
     now: u64,
     batch: WriteBatch,
-    /// 本事务内尚未提交的写入（None = 删除），后续读取要先看这里。
+    /// The writes of this transaction that are not committed yet (None = deleted); later reads look here first.
     overlay: BTreeMap<Vec<u8>, Option<Entry>>,
 }
 
@@ -643,7 +643,7 @@ impl Txn<'_> {
         DbInner::live(self.inner.find(&self.sv, key, self.seq)?, self.now, "?")
     }
 
-    /// 键最新版本的序列号（含删除标记）；从未写过或已被合并清除时为 None。WATCH 用它检测变化。
+    /// The sequence number of the newest version of a key (tombstones included); None when it was never written or compaction has removed it. WATCH uses it to notice a change.
     pub fn latest_seq(&mut self, key: &[u8]) -> Result<Option<u64>> {
         if self.overlay.contains_key(key) {
             return Ok(Some(u64::MAX));
@@ -651,7 +651,7 @@ impl Txn<'_> {
         Ok(self.inner.find(&self.sv, key, self.seq)?.map(|f| f.seq))
     }
 
-    /// 写入。`expire` 为 0 表示永不过期；已经过去的过期时间等价于删除。
+    /// Writes. `expire` = 0 means never; a time that has already passed is the same as deleting.
     pub fn put(&mut self, key: &[u8], value: &[u8], expire: u64) {
         if expire != 0 && expire <= self.now {
             self.delete(key);
@@ -674,7 +674,7 @@ impl Txn<'_> {
         self.batch.approx_bytes()
     }
 
-    /// 按键序遍历 [start, end) 里存活的键（已合并本事务未提交的写入）。回调返回 false 时停止。
+    /// Goes through the live keys in [start, end) in key order, the uncommitted writes of this transaction included. Stops when the callback returns false.
     pub fn scan(&mut self, start: &[u8], end: Option<&[u8]>, f: &mut ScanFn) -> Result<()> {
         let mut it = self.inner.make_iter(self.sv.clone(), self.seq, start, end.map(|e| e.to_vec()), self.now);
         if self.overlay.is_empty() {
@@ -708,7 +708,7 @@ impl Txn<'_> {
                 let (ok, oe) = ov.next().unwrap_or_else(|| unreachable!());
                 if let Some((dk, _, _)) = &cur {
                     if dk == ok {
-                        cur = it.next()?; // 被本事务覆盖
+                        cur = it.next()?; // overwritten by this transaction
                     }
                 }
                 if let Some(e) = oe {
@@ -728,7 +728,7 @@ impl Txn<'_> {
 }
 
 impl Db {
-    /// 打开（必要时创建）数据目录，回放 WAL 完成崩溃恢复，并启动后台线程。
+    /// Opens (or creates) a data directory, replays the WAL to recover from a crash, and starts the background threads.
     pub fn open(dir: &Path, opts: Options) -> Result<Db> {
         let started = Instant::now();
         env::create_dir_all(dir).map_err(|e| Error::io(dir.display(), e))?;
@@ -741,7 +741,7 @@ impl Db {
         let mut st0 = match manifest_state {
             Some(s) => s,
             None => {
-                // 没有 CURRENT：只有在目录里确实没有数据文件时才当作新库
+                // no CURRENT: this is a new database only when the directory really holds no data files
                 if names.iter().any(|n| matches!(classify(n), FileKind::Sst(_) | FileKind::Wal(_))) {
                     return Err(Error::corruption("err.corrupt.current", vec![("file", "CURRENT".to_string())]));
                 }
@@ -750,7 +750,7 @@ impl Db {
             }
         };
 
-        // 打开清单里的所有表文件
+        // open every table file that the manifest names
         let mut files: Vec<(usize, Arc<FileMeta>)> = Vec::new();
         for d in &st0.files {
             files.push((d.level, version::open_file(dir, d, Some(cache.clone()))?));
@@ -759,7 +759,7 @@ impl Db {
         ver.check_invariants().map_err(|d| Error::corruption("err.corrupt.manifest", vec![("file", "MANIFEST".to_string()), ("detail", d)]))?;
         info.tables = files.len() as u64;
 
-        // 文件编号必须大于目录里已有的任何编号（包括孤儿文件），避免覆盖
+        // new file numbers must be larger than any number in the directory (orphans included), so that nothing is overwritten
         let mut max_number = st0.next_file.saturating_sub(1).max(st0.manifest_number);
         let mut wals: Vec<u64> = Vec::new();
         for n in &names {
@@ -776,19 +776,19 @@ impl Db {
         }
         wals.sort();
         let next_file = AtomicU64::new(max_number + 1);
-        // 清单记录的 log_number 对应的 WAL 在正常运行时一定存在（它在被登记之前就已创建，
-        // 只有在更新的 log_number 落盘之后才会被删除）。找不到说明清单是过期的或日志被删了。
+        // In normal operation the WAL named by log_number always exists: it is created before it is entered, and deleted only
+        // after a newer log_number is on the disk. If it is missing, the manifest is outdated or somebody deleted the log.
         if !info.fresh && !wals.contains(&st0.log_number) {
             return Err(Error::corruption("err.corrupt.missing_file", vec![("file", wal_name(st0.log_number))]));
         }
-        // WAL 里的序列号必须从清单记录的位置开始逐条连续：中间少一条记录或少一个文件都能发现
+        // the sequence numbers in the WAL must go on without a gap from the point in the manifest: this reveals a missing record or a missing file
         let mut expected = st0.last_seq + 1;
         let mut last_seq = st0.last_seq;
         for f in ver.levels.iter().flatten() {
             last_seq = last_seq.max(f.max_seq);
         }
 
-        // 回放 WAL
+        // replay the WAL
         let mut mem = Arc::new(MemTable::new(0));
         let mut new_tables: Vec<(usize, Arc<FileMeta>)> = Vec::new();
         let mut stop = false;
@@ -810,7 +810,7 @@ impl Db {
             info.wal_dropped_bytes += log.dropped;
             if log.dropped > 0 && opts.salvage_wal {
                 info.salvaged = true;
-                // 中间的日志被截短：之后的日志不能再回放，否则历史会出现空洞
+                // a log in the middle was cut short: the later ones must not be replayed, or the history would have a hole
                 stop = !is_last;
             }
             for r in &log.records {
@@ -860,7 +860,7 @@ impl Db {
             ver = ver.apply(&VersionEdit::default(), &new_tables);
         }
 
-        // 新的 WAL 与新的清单（完整快照），然后原子切换 CURRENT
+        // a new WAL and a new manifest (a full snapshot), then CURRENT is switched atomically
         let clock_now = match &opts.clock {
             Some(c) => c(),
             None => crate::util::system_now_ms(),
@@ -886,12 +886,12 @@ impl Db {
             }
         };
         if let Some(e) = &manifest.dir_sync_error {
-            // CURRENT 已经指向新清单（它是完整的快照），磁盘上的状态是一致的；但落盘没有保证，不能继续
+            // CURRENT names the new manifest already (a full snapshot), so the state on the disk is consistent; but it may not have reached the disk, so do not go on
             return Err(e.clone());
         }
         st0.files.clear();
 
-        // 清理：旧 WAL、旧清单、不在清单里的表文件、临时文件
+        // clean up: old WALs, old manifests, table files that the manifest does not name, temporary files
         let live: std::collections::HashSet<u64> = ver.levels.iter().flatten().map(|f| f.id).collect();
         for n in list_dir(dir)? {
             let remove = match classify(&n) {
@@ -971,7 +971,7 @@ impl Db {
         &self.inner.opts
     }
 
-    /// 当前时间（单调不减，Unix 毫秒）。
+    /// The current time (never goes back, Unix ms).
     pub fn now(&self) -> u64 {
         self.inner.now()
     }
@@ -990,13 +990,13 @@ impl Db {
         Ok(self.get_entry(key)?.map(|e| e.value))
     }
 
-    /// 键最新版本的序列号（含删除标记）；从未写过或已被合并清除时为 None。WATCH 用它检测变化。
+    /// The sequence number of the newest version of a key (tombstones included); None when it was never written or compaction has removed it. WATCH uses it to notice a change.
     pub fn latest_seq(&self, key: &[u8]) -> Result<Option<u64>> {
         let (sv, seq) = self.inner.acquire();
         Ok(self.inner.find(&sv, key, seq)?.map(|f| f.seq))
     }
 
-    /// 原子地应用一个批次。按落盘策略，返回时数据可能已经 fsync（always）或只是交给了操作系统。
+    /// Applies a batch atomically. Depending on the sync policy, the data is on the disk when this returns (always) or only with the operating system.
     pub fn write(&self, batch: WriteBatch) -> Result<()> {
         if batch.is_empty() {
             return Ok(());
@@ -1014,7 +1014,7 @@ impl Db {
         self.write(b)
     }
 
-    /// 带过期时间（Unix 毫秒）写入。
+    /// Writes with a time of expiry (Unix ms).
     pub fn put_with_expire(&self, key: &[u8], value: &[u8], expire: u64) -> Result<()> {
         let mut b = WriteBatch::new();
         b.put(key, value, expire);
@@ -1027,8 +1027,8 @@ impl Db {
         self.write(b)
     }
 
-    /// 在写锁下执行“读-改-写”。闭包里通过 `Txn` 读到最新状态并累积写入；
-    /// 闭包返回 Ok 后这些写入作为一个批次原子提交，返回 Err 则什么都不写。
+    /// A read-modify-write under the write lock. The closure reads the newest state through `Txn` and collects its writes;
+    /// when it returns Ok they are committed as one atomic batch, when it returns Err nothing is written.
     pub fn update<R>(&self, f: impl FnOnce(&mut Txn) -> Result<R>) -> Result<R> {
         let mut ws = lock(&self.inner.write);
         let (sv, seq) = self.inner.acquire();
@@ -1045,12 +1045,12 @@ impl Db {
         Ok(r)
     }
 
-    /// 遍历 [start, end) 的当前快照。
+    /// Goes through the current snapshot of [start, end).
     pub fn iter(&self, start: &[u8], end: Option<&[u8]>) -> DbIter {
         self.snapshot().iter(start, end)
     }
 
-    /// 把内存表刷成 SSTable 并等待完成。
+    /// Flushes the memtable to an SSTable and waits until that is done.
     pub fn flush(&self) -> Result<()> {
         {
             let mut ws = lock(&self.inner.write);
@@ -1072,7 +1072,7 @@ impl Db {
         }
     }
 
-    /// 清空整个数据库（FLUSHDB）。原子且崩溃安全：清单里记一条“清空”，旧文件随后删除。
+    /// Empties the whole database (FLUSHDB). Atomic and safe against a crash: the manifest records "everything cleared", the old files are deleted afterwards.
     pub fn clear(&self) -> Result<()> {
         let inner = &self.inner;
         let mut ws = lock(&inner.write);
@@ -1115,13 +1115,13 @@ impl Db {
         Ok(())
     }
 
-    /// 全量合并：把所有数据合并到同一层，彻底清除删除标记、过期的键和旧版本。
+    /// Full compaction: merges all data into one level and removes every tombstone, expired key and old version.
     pub fn compact_all(&self) -> Result<()> {
         self.flush()?;
         super::compaction::compact_everything(&self.inner)
     }
 
-    /// 执行一轮后台合并应做的工作（测试里关闭后台线程时使用）。返回是否做了合并。
+    /// Does what one round of the background compaction would do (for tests that switch the thread off). Returns whether anything was compacted.
     pub fn compact_once(&self) -> Result<bool> {
         super::compaction::run_one(&self.inner)
     }
@@ -1184,7 +1184,7 @@ impl Db {
         }
     }
 
-    /// 停止后台线程并把 WAL 落盘。之后不能再使用这个句柄写入。
+    /// Stops the background threads and syncs the WAL. This handle must not be used for writing afterwards.
     pub fn close(&self) -> Result<()> {
         let inner = &self.inner;
         if inner.shutdown.swap(true, Ordering::AcqRel) {
@@ -1200,7 +1200,7 @@ impl Db {
         let ws = lock(&inner.write);
         let res = ws.wal.sync_all();
         let mut st = lock(&inner.state);
-        // 记录时钟高水位（last_seq 不能动：它标记的是 WAL 第一条记录之前的位置）
+        // record the highest clock value (last_seq must stay: it marks the position before the first record of the WAL)
         let edit = VersionEdit { clock: Some(inner.now()), next_file: Some(inner.next_file.load(Ordering::SeqCst)), ..Default::default() };
         let _ = st.manifest.append(&edit);
         res
@@ -1214,7 +1214,7 @@ impl Drop for Db {
 }
 
 impl DbInner {
-    /// 清单太大时重写成一份快照并切换 CURRENT。调用方持有状态锁。
+    /// When the manifest has grown too large, rewrites it as one snapshot and switches CURRENT. The caller holds the state lock.
     pub(crate) fn maybe_rotate_manifest(&self, st: &mut State) {
         if st.manifest.size() < self.opts.manifest_rotate_bytes {
             return;
@@ -1235,7 +1235,7 @@ impl DbInner {
                 let sync_error = m.dir_sync_error.clone();
                 st.manifest = m;
                 match sync_error {
-                    // CURRENT 的切换可能没有落盘：旧清单留着，数据库转为只读
+                    // the switch of CURRENT may not be on the disk: keep the old manifest and make the database read-only
                     Some(e) => {
                         self.set_fatal(&e);
                         self.report_bg("manifest", &e);
@@ -1245,7 +1245,7 @@ impl DbInner {
                     }
                 }
             }
-            // 没切换成功：继续用旧清单，下次再试
+            // not switched: go on with the old manifest and try again later
             Err(e) => self.report_bg("manifest", &e),
         }
     }
@@ -1263,7 +1263,7 @@ impl DbInner {
     }
 }
 
-/// `Interval` 策略的后台 fsync 线程。
+/// The background fsync thread of the `Interval` policy.
 fn sync_loop(inner: Arc<DbInner>, ms: u64) {
     let step = Duration::from_millis(ms.min(50));
     let mut elapsed = Duration::ZERO;

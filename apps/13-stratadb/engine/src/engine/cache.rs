@@ -1,10 +1,10 @@
-//! 数据块缓存：按字节预算淘汰的分片 LRU。
+//! Cache of data blocks: a sharded LRU with a budget in bytes.
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-/// 解析好的数据块：原始字节 + 每条记录的起始偏移。
+/// A parsed data block: the raw bytes and the offset of every record.
 pub struct Block {
     pub data: Vec<u8>,
     pub offsets: Vec<u32>,
@@ -78,7 +78,7 @@ impl BlockCache {
     pub fn insert(&self, file: u64, offset: u64, block: Arc<Block>) {
         let charge = block.charge();
         if charge > self.capacity_per_shard {
-            return; // 比整个分片还大的块不缓存
+            return; // a block larger than a whole shard is not cached
         }
         let mut s = self.shard(file, offset).lock().unwrap_or_else(|e| e.into_inner());
         s.tick += 1;
@@ -99,7 +99,7 @@ impl BlockCache {
         }
     }
 
-    /// 文件被删除后丢弃它的缓存块。
+    /// Drops the cached blocks of a file that was deleted.
     pub fn evict_file(&self, file: u64) {
         for sh in &self.shards {
             let mut s = sh.lock().unwrap_or_else(|e| e.into_inner());
@@ -139,7 +139,7 @@ mod tests {
         }
         assert!(c.evictions.load(Ordering::Relaxed) > 0);
         assert!(c.used_bytes() > c.capacity() / 2);
-        // 最近插入的还在
+        // what was put in last is still there
         assert!(c.get(1, 9999 * 4096).is_some());
         assert!(c.get(1, 0).is_none());
         c.evict_file(1);
@@ -149,15 +149,15 @@ mod tests {
 
     #[test]
     fn touch_protects_from_eviction() {
-        // 找出落在同一分片的若干键，验证“最近访问的不被淘汰”
+        // find some keys of the same shard and check that the one used last is not evicted
         let c = BlockCache::new(16 * 3500);
         let target = c.shard(7, 0) as *const _;
         let same: Vec<u64> = (0..10_000u64).filter(|o| std::ptr::eq(c.shard(7, *o), target)).take(4).collect();
         c.insert(7, same[0], blk(1000));
         c.insert(7, same[1], blk(1000));
         c.insert(7, same[2], blk(1000));
-        assert!(c.get(7, same[0]).is_some()); // 访问最旧的
-        c.insert(7, same[3], blk(1000)); // 触发淘汰：应淘汰 same[1]
+        assert!(c.get(7, same[0]).is_some()); // use the oldest one
+        c.insert(7, same[3], blk(1000)); // causes an eviction: same[1] has to go
         assert!(c.get(7, same[0]).is_some());
         assert!(c.get(7, same[1]).is_none());
         assert!(c.get(7, same[3]).is_some());

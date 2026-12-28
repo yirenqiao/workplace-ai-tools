@@ -22,13 +22,13 @@ def create(memory: Memory) -> MCPServer:
 
     @server.tool()
     def saved_last_30_days() -> dict:
-        """API costs that were not spent in the last 30 days, in yen (an estimate), with the number of answers given from memory."""
+        """API costs that were not spent in the last 30 days (an estimate, in the currency of the settings), with the number of answers given from memory."""
         s = memory.saved()
-        return {"yen": s["yen"], "answers_from_memory": s["hits"], "questions": s["asked"], "seconds_not_waited": s["waited"], "models_without_price": len(s["unknown"]), "yen_per_dollar": s["rate"], "prices_checked": s["checked"]}
+        return {"saved": s["amount"], "currency": s["currency"], "answers_from_memory": s["hits"], "questions": s["asked"], "seconds_not_waited": s["waited"], "models_without_price": len(s["unknown"]), "exchange_rate_per_dollar": s["rate"], "prices_checked": s["checked"]}
 
     @server.tool()
     def held_back() -> dict:
-        """Why an answer that looked fitting was not given in the last 200 lookups: number, time, negation, words, source_changed, no_access …"""
+        """Why an answer that looked fitting was not given in the last 200 lookups: number, time, negation, words, source_changed, no_access and so on"""
         return dict(Counter(r["how"] for r in memory.log(200) if r["kind"] == "none" and r["how"]))
 
     return server

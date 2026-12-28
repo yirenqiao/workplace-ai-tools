@@ -65,10 +65,10 @@ def base_title(title: str) -> str:
     """「出張旅費規程_第5版（案）」 -> 「出張旅費規程」"""
     t = title.strip()
     t = re.sub(r"\.(?:md|txt|docx|pdf|xlsx|csv)$", "", t, flags=re.I)
-    t = re.sub(r"[_\s\-]*(?:第?\d+(?:\.\d+)?版|v(?:er)?\.?\s*\d+(?:\.\d+)*|\d{6,8}|\d{4}年度?版?|最新版?|改定版|改訂版|旧版|新版|来年度|案|コピー|copy|確定|\(\d+\))+", "", t, flags=re.I)
+    t = re.sub(r"[_\s\-]*(?:第?\d+(?:\.\d+)?版|(?<![A-Za-z])v(?:er)?\.?\s*\d+(?:\.\d+)*|\d{6,8}|\d{4}年度?版?|最新版?|改定版|改訂版|旧版|新版|来年度|案|コピー|copy|確定|\(\d+\))+", "", t, flags=re.I)
     if words_en.is_english(t):          # "Travel policy v5 (draft)", "Travel policy - 5th edition, from April 2027" -> "Travel policy"
         t = re.sub(r"[\s_,–—-]*[(\[][^()\[\]]*\b(?:draft|version|v\d|edition|revised|old|new|from|until|superseded|withdrawn|copy|final|20\d\d)\b[^()\[\]]*[)\]]", "", t, flags=re.I)
-        t = re.sub(r"(?:[\s_,–—-]+(?:version\s*\d+(?:\.\d+)*|v\.?\s*\d+(?:\.\d+)*|\d+(?:st|nd|rd|th) edition|edition \d+|draft|final|old|new|latest|copy|superseded|next year|FY\s?\d{2,4}|20\d\d(?:[-/]\d{2,4}){0,2}|(?:from|valid from|until) \S+ ?20\d\d))+$", "", t, flags=re.I)
+        t = re.sub(r"(?:[\s_,–—-]+(?:version\s*\d+(?:\.\d+)*|v\.?\s*\d+(?:\.\d+)*|\d+(?:st|nd|rd|th) edition|edition \d+|draft|final|old|new|latest|copy|superseded|next year|FY\s?\d{2,4}|(?:\d{1,2} )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* 20\d\d|20\d\d(?:[-/]\d{2,4}){0,2}|(?:from|valid from|until) \S+ ?20\d\d))+$", "", t, flags=re.I)
     return re.sub(r"[（(][^（）()]*(?:版|案|改定|改訂)[^（）()]*[）)]", "", t).strip(" _-　")
 
 
