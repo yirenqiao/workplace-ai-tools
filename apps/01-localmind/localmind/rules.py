@@ -13,7 +13,7 @@ from ai_core.words_en import MONTH, month
 
 # ---------------------------------------------------------------- tables and totals
 # "Total Fitness Ltd" is a customer: after "Total" come small letters, brackets or one of these words
-_TOTAL = re.compile(r"^(?:(?:grand|overall|final|net|gross|running) )?totals?(?: (?:(?-i:[a-z]).*|\(.*\)|(?:costs?|amounts?|spend|sales|value|hours|budget|income|expenses|incl|excl|due|payable|to pay)\b.*))?$|^(?:sum|overall|altogether|in total)$|^(?:総?合計|総計|計|合计|总计)$", re.I)
+_TOTAL = re.compile(r"^(?:(?:grand|overall|final|net|gross|running) )?totals?(?: (?:(?-i:[a-z]).*|\(.*\)|(?:costs?|amounts?|spend|sales|value|hours|budget|income|expenses|incl|excl|due|payable|to pay)\b.*))?$|^(?:sum|overall|all ?together|in total)$|^(?:総?合計|総計|計|合计|总计)$", re.I)
 _SUBTOTAL = re.compile(r"^sub[ -]?totals?\b|小計|小计", re.I)
 _NO_SUM = re.compile(r"\b(?:average|avg|mean|rate)\b|%", re.I)         # figures that nobody adds up
 _NOTHING = re.compile(r"[-–—]?|nil|none", re.I)
@@ -104,10 +104,10 @@ _DONE = re.compile(r"^\s*(?:[-*•]\s*)?\[x\]|~~|[✓✔☑]|(?<!not )\b(?:has|h
                    rf"(?:^|[(\[|–—:;,.*-])\s*{_DID}\b(?=\s*(?:$|[.,;)|]|on\b|\d|today|yesterday|last|this))|\b(?:has|have)(?: now| all| both)* been {_DID}\b|\b(?:did|got) (?:this|that|it|so)\b|\bwent out (?:on|yesterday|last|this)\b|完了|済み?[)）]|対応済|已完成", re.I)
 _NOT_DONE = re.compile(r"\b(?:not|to be|half|partly|nearly|almost|yet to be)(?: yet)?(?: been)? (?:done|complete|finished|closed|sorted)|\bincomplete|\bstill (?:has|have|needs?|to|open|waiting|outstanding|not)\b|\bnot started\b|\bin progress\b", re.I)
 _CARRIES_ON = re.compile(r"(?:this|that|it|these|they|she|he|both|all|now|already|done|sorted|finished|completed?)\b", re.I)          # "Karen to clear the store by 20 December. That has been done."
-_TODO_LINE = re.compile(r"^\s*(?:[-・*•]?\s*\[[ x]\]|[-・*•]|\d+[.)．）](?!\d)|\d+(?:\.\d+)+(?=\s)|\**action(?: point)?s?\b[^:|]{0,20}(?::\**|\s[–-]\s))\s*", re.I)
+_TODO_LINE = re.compile(r"^\s*(?:[-・*•]?\s*\[[ x]\]|[-*•](?=\s)|・|\d+[.)．）](?!\d)|\d+(?:\.\d+)+(?=\s)|\**action(?: point)?s?\b[^:|]{0,20}(?::\**|\s[–-]\s))\s*", re.I)
 _TODO_PART = re.compile(r"^(?:actions?|action (?:points|items|list|log)|to[ -]?do(?:s| list)?|tasks?|next steps|follow[ -]?ups?|who does what)\b", re.I)
 _DUE_COLUMN, _DATE_COLUMN = re.compile(r"\bdue\b|deadline|by when|(?<!written )(?<!approved )(?<!prepared )(?<!checked )(?<!agreed )(?<!paid )\bby$|target|期限|締切", re.I), re.compile(r"^(?:date|when)\b", re.I)
-_TASK_COLUMN = re.compile(r"\b(?:action|task|to[ -]?do|what|job|step)s?\b|宿題|作業", re.I)
+_TASK_COLUMN, _WHO_COLUMN = re.compile(r"\b(?:action|task|to[ -]?do)s?\b|宿題|作業", re.I), re.compile(r"\b(?:who|owner|status|responsible|lead)\b", re.I)
 _DONE_COLUMN = re.compile(r"^(?:done|completed?|finished)\b", re.I)
 _JA_DATE = re.compile(r"(?:(\d{4})\s*[年/\-.]\s*)?(\d{1,2})\s*[月/\-]\s*(\d{1,2})\s*日?")
 _JA_DUE = re.compile(r"(?:期限|締め?切り?|截止)\s*[:：は]?\s*|まで(?:に)?")
@@ -167,9 +167,9 @@ def _written_on(text: str, today: date) -> date:
 
 
 def _column(header: list[str]) -> int | None:
-    """Where the deadline stands in a table of tasks. "Date" alone is only a deadline beside a column for the task."""
+    """Where the deadline stands in a table of tasks. "Date" alone is only a deadline beside a column for the task or for who does it, not in a list of expenses."""
     due = next((i for i, h in enumerate(header) if _DUE_COLUMN.search(h)), None)
-    if due is None and any(_TASK_COLUMN.search(h) for h in header):
+    if due is None and any(_TASK_COLUMN.search(h) or _WHO_COLUMN.search(h) for h in header):
         due = next((i for i, h in enumerate(header) if _DATE_COLUMN.search(h)), None)
     return due
 

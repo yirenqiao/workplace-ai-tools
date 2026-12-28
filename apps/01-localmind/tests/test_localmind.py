@@ -205,6 +205,7 @@ def test_the_wrong_total_of_the_sample_is_found():
     ("| Team | Cost |\n|---|---|\n| A | 10 |\n| B | 5 |\n| Total | 15 |\n| C | 7 |\n| D | 8 |\n| Total | 15 |\n| Grand total | 31 |", [True, True, False]),
     ("| No. | Item | Cost | Growth % |\n|---|---|---|---|\n| 1 | A | 10 | 3 |\n| 2 | B | – | 4 |\n| | **Total** | **10** | 5 |", [True]),       # a dash is nothing, rates are not added up
     ("| Item | Cost |\n|---|---|\n| Hire | 300 |\n| Food | 200 |\n| Less deposit | 100 |\n| Total to pay | 400 |", [True]),
+    ("| Part | Number |\n|---|---|\n| Filters | 14 |\n| Bulbs | 48 |\n| All together | 63 |", [False]),
     ("| Item | Cost |\n|---|---|\n| Hire | 300 |\n| Food | tbc |\n| Total | 300 |", []), ("| Firm | Cost |\n|---|---|\n| A | 1 |\n| B | 2 |\n| Total Fitness Ltd | 5 |", []),
     ("| Income | £ |\n|---|---|\n| A | 10 |\n| B | 20 |\n| Total income | 30 |\n| Costs | |\n| C | 5 |\n| D | 6 |\n| TOTAL COSTS | 12 |", [True, False]),
     ("| 部門 | 額 |\n|---|---|\n| A | 10 |\n| 小計 | 10 |\n| B | 5 |\n| 合計 | 15 |", [True])])
@@ -246,6 +247,7 @@ The parcel should arrive by 5 January.|None
 By 10 December we had sold 300 trees.|None
 - Chase the credit note (Tom, deadline moved from 18 December to 8 January)|2027-01-08 open
 - First aid course: book by 18/12, booked on 15/12|2026-12-18 done
+**Star cloth.** They are finished with it. Please collect it from the vicarage by Thursday 7 January.|2027-01-07 open
 The builders are here from 11 to 29 January 2027, and we are closed until 4 January.|None
 The notice period was changed to four weeks on 1 April 2025.|None
 Tom will be back by 18 December.|None"""
@@ -261,6 +263,7 @@ def test_deadlines_as_people_write_them(n):
 def test_deadlines_in_a_table_and_in_japanese():
     table = "Plan of 14 December 2026\n| Who | What | By when | Status |\n|---|---|---|---|\n| Tom | Labels | 18 Dec | Done |\n| Aisha | List | Fri 8 Jan | Open |\n| Liam | Printer | asap | Open |\n\n| Date | Place |\n|---|---|\n| 12 January 2027 | Dunmere |"
     assert [(d["line"], d["due"], d["state"]) for d in rules.find_due(table, date(2026, 12, 22))] == [("Tom · Labels · Done", "2026-12-18", "done"), ("Aisha · List · Open", "2027-01-08", "open")]
+    assert rules.find_due("14 December 2026\n| Date | What for | Amount |\n|---|---|---|\n| 2 Dec | float | 100.00 |", date(2026, 12, 22)) == []          # money that was spent
     due = rules.find_due("2026年12月14日 会議\n- 青木：様式を確認（期限：12月18日）\n- 森：手順書を12月25日までに作る\n- 済み：連絡（完了）期限 12/21\n- 雑談", date(2026, 12, 22))
     assert [(d["due"], d["state"]) for d in due] == [("2026-12-18", "overdue"), ("2026-12-25", "soon"), ("2026-12-21", "done")]
 

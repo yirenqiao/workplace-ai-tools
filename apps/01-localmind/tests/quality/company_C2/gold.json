@@ -1,0 +1,203 @@
+{
+ "conflicts": [],
+ "tasks": [
+  {
+   "doc": "traffic_meeting_081226.md",
+   "text": "wheelchair lift on PB4 to be repaired",
+   "due": "2026-11-30",
+   "done": true
+  },
+  {
+   "doc": "traffic_meeting_081226.md",
+   "text": "email the DBS list to the council",
+   "due": "2027-01-04",
+   "done": false
+  },
+  {
+   "doc": "traffic_meeting_081226.md",
+   "text": "hand in the park-and-ride tender",
+   "due": "2027-01-29",
+   "done": false
+  },
+  {
+   "doc": "traffic_meeting_081226.md",
+   "text": "put the sheets for all five vehicles in the folder",
+   "due": "2026-12-18",
+   "done": false
+  },
+  {
+   "doc": "traffic_meeting_081226.md",
+   "text": "Breakdown cover: MT to renew it",
+   "due": "2026-12-15",
+   "done": true
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "text": "Sign the lease for Unit 6",
+   "due": "2026-12-11",
+   "done": true
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "text": "Tell the licensing office about the new operating centre",
+   "due": "2027-01-08",
+   "done": false
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "text": "Get three quotes for taking out the old fuel tank",
+   "due": "2027-01-15",
+   "done": false
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "text": "Order the pressure washer",
+   "due": "2026-12-14",
+   "done": true
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "text": "Book an electrician for the outside lights",
+   "due": "2027-01-06",
+   "done": false
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "text": "Paint the bay markings",
+   "due": "2027-02-12",
+   "done": false
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "text": "the letters with the new address have to be out",
+   "due": "2027-02-01",
+   "done": false
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "text": "The landlord wants the keys to Tanner's Yard back",
+   "due": "2027-03-01",
+   "done": false
+  },
+  {
+   "doc": "for_dale_from_colin.md",
+   "text": "Get the tracking checked",
+   "due": "2027-01-11",
+   "done": false
+  },
+  {
+   "doc": "for_dale_from_colin.md",
+   "text": "the tacho wants recalibrating",
+   "due": "2027-02-03",
+   "done": false
+  },
+  {
+   "doc": "for_dale_from_colin.md",
+   "text": "The collection firm needed the new form",
+   "due": "2026-12-10",
+   "done": true
+  },
+  {
+   "doc": "for_dale_from_colin.md",
+   "text": "Two are out of date, PB2 and PB5. Swap them",
+   "due": "2026-12-30",
+   "done": false
+  },
+  {
+   "doc": "notice_to_drivers_december.md",
+   "text": "asked for everybody's licence check code",
+   "due": "2026-12-07",
+   "done": true
+  },
+  {
+   "doc": "notice_to_drivers_december.md",
+   "text": "have to be handed in to Elin",
+   "due": "2026-12-24",
+   "done": false
+  },
+  {
+   "doc": "notice_to_drivers_december.md",
+   "text": "must put their names on the list in the mess room",
+   "due": "2027-01-05",
+   "done": false
+  },
+  {
+   "doc": "expenses_policy.md",
+   "text": "hand them in to me on the old form",
+   "due": "2027-01-14",
+   "done": false
+  }
+ ],
+ "totals": [
+  {
+   "doc": "traffic_meeting_081226.md",
+   "column": "Miles",
+   "written": "12347",
+   "right": "12447",
+   "ok": false
+  },
+  {
+   "doc": "traffic_meeting_081226.md",
+   "column": "Diesel (litres)",
+   "written": "3835",
+   "right": "3835",
+   "ok": true
+  },
+  {
+   "doc": "traffic_meeting_081226.md",
+   "column": "Repairs (£)",
+   "written": "2075.50",
+   "right": "2075.50",
+   "ok": true
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "column": "Quote",
+   "written": "10594.50",
+   "right": "10594.50",
+   "ok": true
+  },
+  {
+   "doc": "plan_move_to_unit_6.md",
+   "column": "Paid",
+   "written": "13151.40",
+   "right": "7801.40",
+   "ok": false
+  },
+  {
+   "doc": "for_dale_from_colin.md",
+   "column": "How many",
+   "written": "88",
+   "right": "88",
+   "ok": true
+  },
+  {
+   "doc": "for_dale_from_colin.md",
+   "column": "Worth (£)",
+   "written": "959.20",
+   "right": "822.00",
+   "ok": false
+  },
+  {
+   "doc": "expenses_policy.md",
+   "column": "Net",
+   "written": "33.20",
+   "right": "33.20",
+   "ok": true
+  },
+  {
+   "doc": "expenses_policy.md",
+   "column": "VAT",
+   "written": "3.50",
+   "right": "3.50",
+   "ok": true
+  },
+  {
+   "doc": "expenses_policy.md",
+   "column": "Gross",
+   "written": "36.70",
+   "right": "36.70",
+   "ok": true
+  }
+ ]
+}
