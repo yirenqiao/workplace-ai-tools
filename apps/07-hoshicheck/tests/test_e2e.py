@@ -236,7 +236,7 @@ def test_whole_tour(page, server, tmp_path):
     go(page, "Questionnaires")
     page.locator(".formcard", has_text="Fennick & Pask").wait_for()
 
-    for name, wait in (("Savings", "Answer"), ("Usage log", "Reading"), ("Models", "Qwen"), ("Settings", "NIST")):
+    for name, wait in (("Savings", "Answering a question"), ("Usage log", "Wording an answer"), ("Models", "Qwen"), ("Settings", "Republished courtesy")):
         go(page, name)
         page.get_by_text(wait).first.wait_for()
         shot(page, f"{size}-11-{name}")
