@@ -53,7 +53,7 @@
  "notice.changed_since": "Changed since then, on {date}",
  "notice.ended": "“{doc}” is no longer valid.",
  "notice.conflict": "Another document says something different: {topic}",
- "notice.first_rank": "“{doc}” normally takes precedence: a policy comes before the guide that explains it.",
+ "notice.first_rank": "“{doc}” normally takes precedence: policies come first, then procedures, then guides.",
  "notice.first_newer": "“{doc}” is newer and normally takes precedence.",
  "notice.first_same": "The documents do not say which one takes precedence. Please ask the department in charge.",
  "notice.over": "“{doc}” also deals with this, but it ended on {date}.",

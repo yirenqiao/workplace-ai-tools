@@ -381,7 +381,7 @@ def test_the_same_amount_for_something_else_is_no_impact(app):
     ("Enter it by 5 pm on the day before.", "Enter it by 9 am on the same day.", ["number"]), ("Deliveries are accepted until noon.", "Deliveries are accepted until 12 pm.", []), ("The office opens at 9 am.", "The office opens at 9.30 am.", ["number"]),
     ("Meetings are held four times a year.", "Meetings are held twice a year.", ["number"]), ("Change it every three months.", "Change it quarterly.", []), ("The stock is counted monthly.", "The stock is counted once a year.", ["number"]), ("You get half of the fee back.", "You get 50% back.", []),
     ("The bonus is paid in June and December.", "The bonus is paid in July and December.", ["number"]), ("Valid from 1 April 2025.", "Valid from 1 April 2026.", []), ("The daily allowance is £30 a day.", "Send in the claim within 10 days.", []),
-    ("Hotels cost up to £95 a night.", "Hotels cost up to £95 a night, in London £140.", []), ("Invoices are kept for five years.", "The check takes five working days.", []), ("Animals above 20 kg are lifted by two people.", "Two people lift any animal above 15 kg.", ["number"]),
+    ("Hotels cost up to £95 a night.", "Hotels cost up to £95 a night, in London £140.", []), ("You may work from home on up to three days a week.", "Enter the day by 9 am on the same day.", []), ("You may work from home on up to three days a week.", "Working from home is possible on two days per week.", ["number"]), ("Invoices are kept for five years.", "The check takes five working days.", []), ("Animals above 20 kg are lifted by two people.", "Two people lift any animal above 15 kg.", ["number"]),
     ("The Finance Manager approves it.", "The Sales Manager approves it.", ["who"]), ("Tell your manager.", "Tell your line manager.", []), ("Lost keys are reported to IT.", "Lost keys are reported to reception.", ["who"]),
     ("You must not use your own phone for work.", "You may use your own phone for work.", ["allowed"]), ("You are not required to change your password.", "Change your password every three months.", ["allowed"]), ("If you cannot find a room, ask your line manager.", "Ask your line manager for a room.", []),
     ("Claims cost no more than £50.", "Claims cost up to £50.", []), ("Everyone wears a helmet at all times.", "You can decide for yourself about the helmet.", ["allowed"]),
@@ -393,8 +393,8 @@ def test_what_differs_between_two_clauses(a, b, differs):
 
 def test_the_same_kind_of_amount_for_two_things_is_no_contradiction():
     row = lambda title, heading, text: {"title": title, "heading": heading, "topic": heading, "text": text}        # noqa: E731
-    a, b = row("Filing Procedure", "Quotations", "Keep quotations for three years."), row("Sales Guide", "How long it is valid", "It is valid for 30 days.")
-    assert conflicts.confirmed(a, b, a["text"], b["text"]) == [] or conflicts.confirmed(a, b, a["text"], b["text"]) is None
+    a, b = row("Filing Procedure", "Quotations", "Keep quotations for three years from the date of issue."), row("Sales Guide", "How long a quotation is valid", "A quotation is valid for 30 days from the date of issue.")
+    assert conflicts.confirmed(a, b, a["text"], b["text"]) is None and conflicts.suspicion(a, b) is None
     hotel, meal = row(TRAVEL, "Accommodation", "The limit is £110 a night."), row("Entertaining Policy", "Meals", "The limit is £60 a head.")
     assert conflicts.confirmed(hotel, meal, hotel["text"], meal["text"]) is None
     knows = row("Parental Guide", "Working from home", "You may work from home on four days a week, see section 3 of the Working from Home Policy.")

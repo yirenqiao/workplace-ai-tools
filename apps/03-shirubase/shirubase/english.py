@@ -80,6 +80,8 @@ def _read(kind: str, m: re.Match) -> tuple[float, str] | None:
         n = _number(g["n"]) if g.get("n") else .5 if g.get("half2") else 1.0
         if unit == "quarter":
             return 3 * n, "month"
+        if g.get("n") and unit == "day" and re.search(r"\b(?:a|per|each|every|in (?:a|any|each|every)) (?:week|month)$", m.group(), re.I):
+            return n, "day a week"          # a rhythm; it says nothing against "by 9 am on the same day"
         return (n / 60, "hour") if unit == "minute" else (n, "working day" if unit == "day" and re.search(r"\b(?:working|business)\b", m.group(), re.I) else unit)
     if kind == "th":
         return (31 if g.get("last") else _ORDINAL[g["w"].lower()] if g.get("w") else int(g["n"])), "th"
@@ -142,7 +144,7 @@ def other_numbers(a: str, b: str) -> bool:
 _ITEMS = [re.compile(p, re.I) for p in (
     r"\b(?:daily|subsistence|meal) allowance|per diem|subsistence", r"hotel|accommodation|\brooms?\b|overnight stay", r"\b(?:rail|train|taxi|fares?|mileage|flights?|fly)\b", r"\b(?:meals?|lunch|dinner|breakfast|food)\b",
     r"bereave|funeral|\bdies\b", r"\bsick|\bill(?:ness)?\b|fit note", r"\bgifts?\b", r"\bvalid|expir", r"\b(?:keep|kept|retain|retention|stored?|destroy|destroyed|deleted?)\b", r"\bbonus", r"entertain", r"\bdeposits?\b|refund", r"\bpasswords?\b",
-    r"\bdiscounts?\b", r"\bprobation", r"\bovertime\b", r"\bquot(?:es?|ations?)\b")]
+    r"\bdiscounts?\b", r"\bprobation", r"\bovertime\b")]
 
 
 def items(heading: str, text: str) -> set[int]:
