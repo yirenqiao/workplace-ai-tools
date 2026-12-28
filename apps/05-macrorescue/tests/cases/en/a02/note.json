@@ -1,0 +1,10 @@
+{
+  "entry": "AgedDebtors",
+  "topic": "Aged debtors report by customer from the sales ledger",
+  "lines": 138,
+  "today": "2026-12-02",
+  "external": false,
+  "dialogs": [{"kind": "MsgBox", "text": "Aged debtors at 30 Nov 2026 is ready. 1 invoice(s) left out because there is no date."}],
+  "features": ["Option Explicit", "module-level variables", "constants", "Currency", "DateAdd", "DateDiff", "Find", "Select Case", "Sort", "On Error Resume Next", "Array to range", "FormulaR1C1", "Formula", "Borders", "RGB", "Format"],
+  "libreoffice": "differs: a relative A1 formula given to several cells at once is not moved per cell in LibreOffice (13 formulas), everything else is the same"
+}

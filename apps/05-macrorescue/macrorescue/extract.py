@@ -22,6 +22,7 @@ LIMIT = 40 * 1024 * 1024          # of one unpacked part
 WORKBOOKS = (".xlsm", ".xltm", ".xlam", ".xlsb")
 TEXTS = (".bas", ".cls", ".txt", ".vb")
 KINDS = {".xls", ".xla", *WORKBOOKS, *TEXTS}
+_EAST_ASIA = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
 _CODEPAGES = {65001: "utf-8", 10001: "cp932", 932: "cp932", 936: "gbk", 949: "cp949", 950: "cp950"}
 
 
@@ -43,6 +44,7 @@ class Macros:
     forms: list[str] = field(default_factory=list)
     locked: bool = False            # a password protects the code
     workbook: bool = False          # the cells can be read too (xlsm)
+    region: str = "en-GB"           # the regional settings that the old PC probably had, see vba_runtime.REGIONS
 
     @property
     def lines(self) -> int:
@@ -61,7 +63,11 @@ def _unzip(z: zipfile.ZipFile, name: str) -> bytes:
 
 def read(path: Path) -> Macros:
     try:
-        return _read(path)
+        out = _read(path)
+        # how dates are read and written depends on Windows, and the file does not say it. Japanese in the code or in the names of the sheets is a safe sign
+        if _EAST_ASIA.search("".join([*out.texts.values(), *out.sheets.values()])):
+            out.region = "ja-JP"
+        return out
     except (struct.error, IndexError, KeyError, ValueError, OSError, RecursionError, UnicodeError) as exc:
         raise MacroFileError("broken", f"{type(exc).__name__}: {exc}") from exc
 
@@ -95,12 +101,15 @@ def _read(path: Path) -> Macros:
 
 # -- text files -----------------------------------------------------------------------------------------------
 def decode(data: bytes) -> str:
+    """The file does not say its code page. Two East Asian characters next to each other do not happen by chance; everything else is Western"""
     for enc in ("utf-8-sig", "cp932", "gbk"):
         try:
-            return data.decode(enc)
+            text = data.decode(enc)
         except UnicodeDecodeError:
             continue
-    return data.decode("cp932", "replace")
+        if enc == "utf-8-sig" or re.search(_EAST_ASIA.pattern + "{2}", text):
+            return text
+    return data.decode("cp1252", "replace")
 
 
 def _from_text(path: Path) -> Macros:

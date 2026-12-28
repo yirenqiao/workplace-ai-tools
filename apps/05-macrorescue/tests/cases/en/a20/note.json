@@ -1,0 +1,10 @@
+{
+  "entry": "NewRotaWeek",
+  "topic": "New weekly kitchen rota from a blank sheet",
+  "lines": 23,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [{"kind": "InputBox", "text": "Week commencing (dd/mm/yyyy)?", "answer": "04/01/2027"}],
+  "features": ["InputBox with DateValue", "Weekday(vbMonday)", "Sheet.Copy Before", "ActiveSheet with With", "Format d mmmm yyyy", "NumberFormat ddd", "SpecialCells blanks", "WorksheetFunction.WeekNum"],
+  "libreoffice": "could not run: colouring SpecialCells(xlCellTypeBlanks) stops with an error; with a loop instead all cells are the same"
+}

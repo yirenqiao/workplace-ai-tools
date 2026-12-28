@@ -1,0 +1,27 @@
+{
+ "entry": "CuttingList",
+ "topic": "steel cutting list, pieces into bars",
+ "lines": 116,
+ "today": "2026-09-21",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "73 pieces out of 15 bars"
+  }
+ ],
+ "features": [
+  "module-level arrays",
+  "ReDim Preserve",
+  "several procedures",
+  "Do While",
+  "insertion sort",
+  "Exit For",
+  "Val",
+  "IIf",
+  "WrapText",
+  "Borders",
+  "formula A1"
+ ],
+ "libreoffice": "same"
+}

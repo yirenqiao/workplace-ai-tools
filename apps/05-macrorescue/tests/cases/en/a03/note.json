@@ -1,0 +1,10 @@
+{
+  "entry": "tidy_postcodes",
+  "topic": "Tidying postcodes and names in a members' address list",
+  "lines": 19,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [{"kind": "MsgBox", "text": "2 postcodes to check"}],
+  "features": ["For Each", "Offset", "UCase", "Replace", "Left/Right", "StrConv", "ColorIndex", "MsgBox"],
+  "libreoffice": "same"
+}

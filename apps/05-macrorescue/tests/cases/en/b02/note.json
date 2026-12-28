@@ -1,0 +1,18 @@
+{
+ "entry": "Split_Locations",
+ "topic": "splitting warehouse bin locations",
+ "lines": 32,
+ "today": "2009-05-14",
+ "external": false,
+ "dialogs": [],
+ "features": [
+  "macro recorder",
+  "Select/Selection/ActiveCell",
+  "insert columns",
+  "TextToColumns",
+  "End(xlDown)",
+  "ColorIndex",
+  "AutoFit"
+ ],
+ "libreoffice": "could not run: LibreOffice has no Range.TextToColumns. A scratch copy that splits with Split() gives the same cells."
+}

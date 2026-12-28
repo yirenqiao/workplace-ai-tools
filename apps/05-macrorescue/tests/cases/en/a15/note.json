@@ -1,0 +1,10 @@
+{
+  "entry": "PettyCash",
+  "topic": "Petty cash: voucher numbers, running balance, top-up",
+  "lines": 20,
+  "today": "2003-11-28",
+  "external": false,
+  "dialogs": [{"kind": "MsgBox", "text": "Only 16.96 left in the tin!"}],
+  "features": ["labels and GoTo as a loop", "Currency", "default property", "Format with leading zeros", "Cells", "MsgBox"],
+  "libreoffice": "same"
+}

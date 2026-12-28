@@ -1,0 +1,10 @@
+{
+  "entry": "Macro2",
+  "topic": "VAT and gross columns on a purchase list (17.5 %, recorded macro)",
+  "lines": 23,
+  "today": "2005-03-14",
+  "external": false,
+  "dialogs": [],
+  "features": ["Select", "ActiveCell", "Selection", "FormulaR1C1", "AutoFill", "End(xlUp)", "whole columns", "NumberFormat"],
+  "libreoffice": "differs: LibreOffice fills nothing down when the Destination of Selection.AutoFill is put together with End(xlUp) (with a fixed address all cells are the same)"
+}
