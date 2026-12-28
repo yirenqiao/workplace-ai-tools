@@ -174,14 +174,14 @@ def create_app(autostart: bool = True) -> FastAPI:
         f = await asyncio.to_thread(desk.add_form, pid, file.filename or "form.xlsx", raw)
         return {"id": f["id"], "name": f["name"], "questions": len(f["items"])}
 
-    def card(x: dict, f: dict, a: dict) -> dict:
+    def card(x: dict, f: dict, a: dict, seal: str) -> dict:
         return {"n": x["n"], "no": x["no"], "section": x["section"], "text": x["text"], "topic": f["topic"], "status": f["status"], "why": f["why"], "group": f["draft"]["group"], "state": a.get("state", ""), "short": (a.get("text") or f["draft"]["text"]).split("\n")[0][:160],
-                "hint": bool((a.get("hint") or {}).get("quotes")), "before": bool(f["before"]), "stale": bool(f["before"] and f["before"]["stale"])}
+                "read": (a.get("hint") or {}).get("of") == seal, "before": bool(f["before"]), "stale": bool(f["before"] and f["before"]["stale"])}
 
     @app.get("/api/forms/{fid}")
     def form_one(fid: int):
         f, said = desk.form(fid), desk.answers(fid)
-        return {**{k: f[k] for k in ("id", "project", "kind", "name", "customer", "due", "added", "sent", "sources")}, "count": counts(fid), "papers": len(desk.papers(f["project"])), "items": [card(x, g, said.get(x["key"]) or {}) for x, g in zip(desk.items(fid), desk.findings(fid))]}
+        return {**{k: f[k] for k in ("id", "project", "kind", "name", "customer", "due", "added", "sent", "sources")}, "count": counts(fid), "papers": len(desk.papers(f["project"])), "items": [card(x, g, said.get(x["key"]) or {}, desk.seal(f["project"])) for x, g in zip(desk.items(fid), desk.findings(fid))]}
 
     @app.put("/api/forms/{fid}")
     def form_change(fid: int, body: FormIn):
@@ -224,6 +224,8 @@ def create_app(autostart: bool = True) -> FastAPI:
         x, items, found, said = desk.item(fid, n), desk.items(fid), desk.findings(fid), desk.answers(fid)
         f, form = found[n], desk.form(fid)
         a, about = said.get(x["key"]) or {"state": "", "choice": "", "text": "", "memo": "", "owner": "", "due": "", "hint": None}, topics.about(f["topic"])
+        if (a["hint"] or {}).get("of") != desk.seal(form["project"]):          # read before the papers changed
+            a = {**a, "hint": None}
         twin = [m for m, g in enumerate(found) if m != n and f["topic"] and g["topic"] == f["topic"] and form["kind"] != BASICS]
         open_ = [i["n"] for i in items if not (said.get(i["key"]) or {}).get("state")]
         return {"n": n, "all": len(items), "no": x["no"], "section": x["section"], "text": x["text"], "choices": x["choices"], "at": x.get("at", ""), "kind": form["kind"], "form": form["name"], "customer": form["customer"],

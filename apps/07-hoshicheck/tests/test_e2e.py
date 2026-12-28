@@ -150,7 +150,7 @@ def test_whole_tour(page, server, tmp_path):
     body = page.inner_text("body")
     assert "only 3 of 4; not: SA-LT-05" in body and "Passwords must have at least 12 characters." in body and "At least 10 characters." in body and "has changed" in body
     button(page, "Let the AI read again").click()
-    page.get_by_role("heading", name="Found by the AI (checked against the paper)").wait_for(timeout=60000)
+    page.get_by_text("The AI says: the papers show only a part of it.").wait_for(timeout=60000)
     button(page, "Let the AI word the answer").click()
     page.locator("section.panel", has=page.get_by_role("heading", name="Suggested wording")).get_by_role("button", name="Use this text").click(timeout=60000)
     until(page, "document.querySelector('.cols textarea').value.startsWith('We can confirm this.')")
@@ -245,8 +245,8 @@ def test_whole_tour(page, server, tmp_path):
     page.get_by_text("7 of 30 answered").wait_for()
 
 
-@pytest.mark.parametrize("lang, words", [("ja", {"nav": ("質問票", "質問", "自社の資料", "最後の確認", "改善計画", "返送"), "read": "AIに読み直してもらう", "found": "AIが見つけた文"}),
-                                         ("zh", {"nav": ("问卷", "问题", "公司资料", "最后检查", "改善计划", "回传"), "read": "让AI重新阅读", "found": "AI"})])
+@pytest.mark.parametrize("lang, words", [("ja", {"nav": ("質問票", "質問", "自社の資料", "最後の確認", "改善計画", "返送"), "read": "AIに読み直してもらう", "found": "AIの判定"}),
+                                         ("zh", {"nav": ("问卷", "问题", "公司资料", "最后检查", "改善计划", "回传"), "read": "让AI重新阅读", "found": "AI判断"})])
 def test_japanese_and_chinese(page, server, lang, words):
     """The other two languages: every page once, and the main thing done once."""
     begin(page, server)
@@ -260,7 +260,7 @@ def test_japanese_and_chinese(page, server, lang, words):
     page.goto(server + "#question/2-10")
     page.locator(".verdict").wait_for()
     button(page, words["read"]).click()
-    page.locator(".proof.ai").first.wait_for(timeout=60000)
+    page.get_by_text(words["found"]).first.wait_for(timeout=60000)
     page.locator(".decide button.partly").click()
     page.locator(".decide button.partly[aria-pressed=true]").wait_for()
     shot(page, f"{lang}-question")
@@ -273,7 +273,7 @@ def test_reading_all_open_questions(page, server):
     button(page, "Let the AI read again").click()
     page.get_by_text("The AI has finished.").wait_for(timeout=90000)
     page.reload()
-    page.get_by_text("AI candidate").first.wait_for(state="attached")
+    page.get_by_text("read by the AI").first.wait_for(state="attached")
 
 
 def test_without_ai(page, server):

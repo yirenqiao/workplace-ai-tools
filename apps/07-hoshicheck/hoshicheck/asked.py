@@ -330,6 +330,37 @@ def second_sign(text: str, about: dict, found: dict, finder: Finder) -> dict:
     return {**found, "near": near}
 
 
+SOFT = {"one_sign", "only_similar"}
+
+
+def with_model(found: dict, hint: dict, m: Material) -> dict:
+    """The rules and the model read the same papers in two ways that do not depend on each other. "Evidence found" only when both say so;
+    where they disagree, a person looks. What the model quotes stands word for word in a paper, that has been checked before."""
+    verdict, codes = hint["answer"], {c for c, _ in found["why"]}
+    quotes = []
+    for q in hint["quotes"]:
+        u = next((u for u in m.by_id[q["doc_id"]].units if u.label == q["label"]), None) if q["doc_id"] in m.by_id else None
+        if u is not None and not any(q["text"][:60] in e["quote"] or e["quote"][:60] in q["text"] for e in found["evidence"]):
+            quotes.append({"doc": u.doc, "name": u.name, "label": u.label, "source": u.source, "quote": q["text"], "need": "said", "kind": u.kind, "day": u.day.isoformat() if u.day else "", "ai": True})
+    same = {e["doc"] for e in found["evidence"]} & {q["doc_id"] for q in hint["quotes"]}
+    soft = found["status"] == PARTLY and codes <= SOFT
+    why = [w for w in found["why"] if w[0] not in SOFT]
+    if verdict == "yes" and (found["status"] == MET or soft and same):
+        status, why = MET, []
+    elif verdict == "no" and (found["status"] in (NONE, NO) or soft):
+        status, why = NO, [["says_no", {}]]
+        quotes = [{**q, "need": "concern"} for q in quotes]
+    elif verdict == "nothing" and (found["status"] == NONE or soft):
+        status, why = NONE, []
+    else:
+        status = PARTLY
+        why += [["ai_missing", {"words": hint["missing"]}]] if hint["missing"] and verdict != "nothing" else []
+        why = why or [["one_sign", {}]]
+    proof = [] if status == NONE else [*quotes, *found["evidence"]] if soft or found["status"] == NONE else [*found["evidence"], *quotes]
+    shown = {(e["doc"], e["label"]) for e in proof}
+    return {**found, "status": status, "why": why, "evidence": proof[:8], "near": [e for e in [*(quotes + found["evidence"] if status == NONE else []), *found["near"]] if (e["doc"], e["label"]) not in shown][:4]}
+
+
 def _answer(text: str, about: dict, m: Material, finder: Finder, judged: dict[str, dict]) -> dict:
     def topic(key: str) -> dict:
         if key in specs.MORE:          # with the words of the question, so that the right sentence is chosen
