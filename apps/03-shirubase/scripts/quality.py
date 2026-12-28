@@ -4,9 +4,9 @@
     python scripts/quality.py answers [own | A | B]                       what is answered, and what is "Not found"
     python scripts/quality.py conflicts [samples | own1 | own2 | A | B]   contradictions between policies
 
-"A" and "B" (questions in tests/questions.json, companies in tests/conflicts) were written by two separate writers, both of them a generating
-AI that had not seen the program, its rules or its prompts. "own1", "own2" and the questions "own" were written by the developer's AI before
-the rules for English existed. Everything but B was used to adjust the program; B was only used at the end, once.
+"A" and "B" (questions in tests/questions.json, companies in tests/conflicts) were written by generative AI that had not seen the program, its
+rules or its prompts. "own1", "own2" and the questions "own" were written by the generative AI that worked on the program, before the rules for
+English existed. Everything but B was used to adjust the program; B was only used at the end, once.
 Everything is calculated for one fixed day, 22 December 2026. A file name at the end keeps every single result.
 """
 import json
@@ -27,6 +27,8 @@ from shirubase.search import Search
 
 HERE = Path(__file__).resolve().parents[1]
 TODAY = date(2026, 12, 22)
+if len(sys.argv) < 2 or sys.argv[1] not in ("search", "answers", "conflicts"):
+    sys.exit(__doc__)
 what, part = sys.argv[1], (sys.argv[2:] or ["samples" if sys.argv[1] == "conflicts" else "own"])[0]
 
 
