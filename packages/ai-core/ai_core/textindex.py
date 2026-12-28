@@ -30,7 +30,7 @@ _SYNONYMS = {"ホテル": "宿泊", "泊まる": "宿泊", "泊まり": "宿泊"
 
 def tokenize(text: str) -> list[str]:
     out: list[str] = []
-    for run in _TOKEN.findall(unicodedata.normalize("NFKC", text).lower()):
+    for run in _TOKEN.findall(words_en.joined(unicodedata.normalize("NFKC", text)).lower()):
         if run[0] < "\u3005":
             if run not in _STOP_EN and (len(run) > 1 or run.isdigit()):
                 out.append(words_en.stem(run))

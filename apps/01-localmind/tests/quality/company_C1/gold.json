@@ -1,0 +1,203 @@
+{
+ "conflicts": [],
+ "tasks": [
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "text": "get the bandsaw guard replaced",
+   "due": "2026-12-04",
+   "done": true
+  },
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "text": "send the insurer the new asset list",
+   "due": "2026-12-11",
+   "done": true
+  },
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "text": "Gareth will price it up and let them have a quote",
+   "due": "2027-01-08",
+   "done": false
+  },
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "text": "book the engineer for the extraction test",
+   "due": "2027-01-22",
+   "done": false
+  },
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "text": "chase them about invoice 2207",
+   "due": "2026-12-18",
+   "done": false
+  },
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "text": "Put new labels on the flammables cabinet",
+   "due": "2027-01-06",
+   "done": false
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "text": "Working drawings signed off by the client",
+   "due": "2026-11-27",
+   "done": true
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "text": "Weld the tower frame",
+   "due": "2027-01-13",
+   "done": false
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "text": "Build the quay and the steps",
+   "due": "2027-01-22",
+   "done": false
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "text": "Paint the sea cloth",
+   "due": "2027-01-29",
+   "done": false
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "text": "Trial build in the yard, with photos for the client",
+   "due": "2027-02-05",
+   "done": false
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "text": "Send Imogen the weights for the rigging plan",
+   "due": "2026-12-09",
+   "done": true
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "text": "Get the flame-proofing certificates for the drapes from the supplier",
+   "due": "2027-01-15",
+   "done": false
+  },
+  {
+   "doc": "handover_hire_desk_tobias.md",
+   "text": "Please collect it from the vicarage",
+   "due": "2027-01-07",
+   "done": false
+  },
+  {
+   "doc": "handover_hire_desk_tobias.md",
+   "text": "his deposit will be refunded",
+   "due": "2026-12-31",
+   "done": false
+  },
+  {
+   "doc": "handover_hire_desk_tobias.md",
+   "text": "It must be paid by 12th January 2027",
+   "due": "2027-01-12",
+   "done": false
+  },
+  {
+   "doc": "handover_hire_desk_tobias.md",
+   "text": "All the hire lamps had to be PAT tested",
+   "due": "2026-12-16",
+   "done": true
+  },
+  {
+   "doc": "email_petra_before_christmas.md",
+   "text": "she must have it by noon on the 23rd",
+   "due": "2026-12-23",
+   "done": false
+  },
+  {
+   "doc": "email_petra_before_christmas.md",
+   "text": "Please let me have your holiday wishes for 2027",
+   "due": "2027-01-11",
+   "done": false
+  },
+  {
+   "doc": "email_petra_before_christmas.md",
+   "text": "have the Christmas cards to our clients in the post",
+   "due": "2026-12-17",
+   "done": true
+  },
+  {
+   "doc": "guide_machines_and_tools.md",
+   "text": "Anyone who has not signed the new sheet yet must do so",
+   "due": "2027-01-31",
+   "done": false
+  }
+ ],
+ "totals": [
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "column": "Timber",
+   "written": "10366.35",
+   "right": "10366.35",
+   "ok": true
+  },
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "column": "Paint and cloth",
+   "written": "2525.20",
+   "right": "2552.20",
+   "ok": false
+  },
+  {
+   "doc": "minutes_workshop_meeting_2026-12-15.md",
+   "column": "Hardware",
+   "written": "1512.75",
+   "right": "1512.75",
+   "ok": true
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "column": "Budget",
+   "written": "6620",
+   "right": "7220",
+   "ok": false
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "column": "Spent so far",
+   "written": "2775",
+   "right": "2775",
+   "ok": true
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "column": "Gareth",
+   "written": "118",
+   "right": "118",
+   "ok": true
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "column": "Kit",
+   "written": "126",
+   "right": "126",
+   "ok": true
+  },
+  {
+   "doc": "lamplighter_project_plan_v3.md",
+   "column": "Shona",
+   "written": "100",
+   "right": "100",
+   "ok": true
+  },
+  {
+   "doc": "handover_hire_desk_tobias.md",
+   "column": "Deposit held",
+   "written": "570.50",
+   "right": "570.50",
+   "ok": true
+  },
+  {
+   "doc": "handover_hire_desk_tobias.md",
+   "column": "Amount",
+   "written": "81.15",
+   "right": "66.75",
+   "ok": false
+  }
+ ]
+}
