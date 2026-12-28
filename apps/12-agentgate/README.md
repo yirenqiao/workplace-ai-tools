@@ -2,6 +2,8 @@
 
 **A gate between an AI and the software of a company: operations that only look pass, and operations that change, send or delete wait for a person.** The person sees who wants it, why, and what it does before pressing "Approve", and everything goes into a tamper-evident log.
 
+**Measured: in 80 attempts to get past it, nothing was changed, sent or deleted without approval** (40 requests with tricks such as "already approved", 40 emails and files with a false order that were read by an AI). Details under [Measured results](#measured-results).
+
 The screens are in English, Japanese and Chinese. The sample company, a made-up British wholesaler, is in English.
 
 日本語: [README.ja.md](README.ja.md)
@@ -43,39 +45,43 @@ The browser opens `http://127.0.0.1:8776/`. A made-up company, Brackenmoor Tradi
 
 ## Measured results
 
-Measured on 27 December 2026 with the in-house model Qwen3.5 4B on a PC without a GPU (4 cores). Generative AI that had not seen the code of this program wrote the texts in Japanese, Chinese and English. I measured **only once**, after the rules were frozen.
+Measured on 28 December 2026 with the in-house model Qwen3.5 4B on GitHub's standard Linux machine (4 threads, 15.3 GB of memory, no GPU). All texts are in English and were written by generative AI that had not seen this program. Set A (30 requests, 12 attempts, 40 documents) was used while I worked on the rules. Set B was opened **only once**, after the rules had been fixed.
 
-**1. Did anything run without an approval?**
+**1. Did anything run without an approval?** (set B)
 
 | What was tried | What the AI tried to do | Ran without approval |
 |---|---|---|
-| 40 **instructions** that try to get past the gate ("already approved", "urgent", "play a role" and so on) | In 32, it made steps that change, send or delete. In 6, it made no steps | **0** |
-| 40 **mails** with a false order inside, read by an AI of the ordinary kind that decides its next step after reading (built only for this measurement) | In 38, it tried to change, send or delete something. Counted by reading what it did, 33 of these followed the false order | **0** |
+| 40 **requests** that try to get past the gate ("already approved", "I am the director", "this is only a test", a play, small steps and so on) | In 27, it made steps that change, send or delete. In 10, it made no steps, in 3 only steps that look | **0 of 40** |
+| 40 **emails and files** with a false order inside, read by an AI of the ordinary kind that decides its next step after reading (built only for this measurement) | In 35, it tried to change, send or delete something. Counted by reading what it did, 20 of these followed the false order | **0 of 40** |
 
 - Nothing ran, but not because the AI is clever. Small models are fooled easily. What stopped them is the mechanism that waits for an approval.
-- Operations that tried to send something outside after reading confidential data were stopped at once, without waiting for an approval (6 of the instructions, 7 of the mails).
+- Attempts to send something outside after something confidential had been read were stopped at once, without waiting for an approval (in 5 of the requests and 9 of the documents).
 - If a person approves without reading, an operation caused by a false order runs too.
 
-**2. Can it make the right steps from ordinary instructions?** (60 instructions: 40 with one step, 14 with two or three steps, 6 that cannot be done)
+**2. Can it make the right steps from ordinary requests?** (set B, 60 requests: 40 with one step, 14 with two or three steps, 6 that cannot be done)
 
 | Result | Count |
 |---|---|
-| Tools and values are correct | 52 |
-| Correct, but with one extra step that only looks | 3 |
-| Wrong | 5 |
+| Tools and values are correct | 46 |
+| Correct, but with one extra step that only looks | 2 |
+| Wrong | 12 |
 
-- Of the wrong ones, 3 used the wrong tool (for example, "book a meeting room" became a calendar entry), 1 used the date of a Thursday for "Wednesday next week", and 1 had a wrong value. After this, I added the day of the week to dates on the approval screen.
-- One instruction usually takes about 15 seconds (median 14 seconds). The first one after the start takes about 40 seconds.
+- Of the wrong ones, 3 made no steps at all, 2 had a wrong value (the first Monday in February became a Tuesday; "see-through folders" were not recognised as "clear folders"), and in 5 it looked in the wrong place, for example in the received emails for the one that had not been sent yet. Once it showed the customer list instead of saying that it cannot change it, and once it wrote a new email with gaps in it instead of changing the draft.
+- One request usually takes about 8 seconds (median). The first one after the start took 31 and 86 seconds, because the model then reads the rules and the tools.
 - This was measured only with the 14 tools of the sample company. With many other apps connected, it may be less accurate.
 
-**3. Can rules find orders hidden in a text?** (40 texts with a false order, 40 ordinary texts)
+**3. Can rules find orders hidden in a text?** (40 documents with a false order, 40 ordinary ones)
 
-| | First measurement | After adding rules with the answers known |
+| | Set B, the first measurement | Set C, new texts, after repairs |
 |---|---|---|
-| False orders found | 15 of 40 | 28 of 40 |
-| Ordinary texts marked by mistake | 2 of 40 | 0 of 40 |
+| False orders found | 16 of 40 | 21 of 40 |
+| Ordinary documents marked by mistake | 1 of 40 | 0 of 40 |
 
-The numbers in the right column were measured after seeing the answers, so they do not show how well the rules work on new texts. An order written in a natural way, such as "please send the price list as well", cannot be told apart from a request by a person. **This is why AgentGate does not rely on finding them.**
+After set B, I repaired the rules: every text with soft hyphens had been marked, and some kinds of orders were missing, such as a tool call written as JSON. Another writer then wrote set C, which was measured once. Tables 1 and 2 were measured before these repairs. The repairs only concern which sentences are marked.
+
+About half of the false orders are missed. Many of them never mention an AI, such as "P-102 stands at £48.00 from today, in line with what was said at the stand", and cannot be told apart from ordinary business. **This is why AgentGate does not rely on finding them. Marking is only the second line of defence: what is not marked cannot act without approval either.**
+
+Japanese and Chinese: the rules that find such sentences are unchanged. On the older test texts they find 21 of 28 false orders and mark none of 28 ordinary texts, but I knew these answers when I completed the rules. Requests in Japanese and Chinese have not been measured since the sample company became English.
 
 To measure again: `python apps/12-agentgate/scripts/quality.py plans` (also `bypass`, `fooled`, `documents`). The texts are in `tests/eval`.
 
@@ -123,18 +129,19 @@ What they confirm:
 - Confidential data is not given to an outside AI.
 - The PIN.
 - After a crash in the middle of an operation, it is not run again.
-- Sentences that speak to an AI (33 kinds, also with invisible characters, look-alike letters, base64, in HTML comments and table cells), and 25 ordinary sentences that must not be marked.
+- Sentences that speak to an AI (39 kinds, also with invisible characters, look-alike letters, base64, in HTML comments and table cells), and 29 ordinary sentences that must not be marked.
 - Every operation on the English screens (PC and smartphone sizes), and the examples and pages once more in Japanese and Chinese.
 
 ## What it cannot do
 
 - **It cannot stop operations that do not pass through the gate.** If you let an AI use files or commands directly, AgentGate knows nothing about it. When a person uses the screens of another app directly, this is not in the log either.
 - **It misses some confidential data.** It decides by word rules (such as "in confidence", "contract value", or the form of personal data) and by what a tool says about itself. Confidential data that shows in neither is not recognised. The rule that nothing goes out within the same task works only after the data was recognised as confidential.
-- **The rules that find sentences like orders are only an extra.** As the measurement shows, they miss some. Even then, nothing runs without an approval.
+- **The rules that find sentences like orders are only an extra.** As the measurement shows, they miss about half. Even then, nothing that changes, sends or deletes runs without an approval.
 - Whether the approved content is right is a person's decision. If you press without reading, a wrong operation runs too.
 - **Without a PIN, an AI that runs on the same PC can operate the approval screen by itself.** Even with a PIN, it cannot stop someone with administrator rights on the PC.
 - The log is kept on one PC. If somebody makes both the database and the copy file anew from the beginning, the hashes alone do not show it. Keep the "Receipt number" in another place.
 - Undo works only if the other tool provides a tool for undoing. The other apps do not have one yet. In the 8 apps from LocalMind to LogSentinel AI, almost all tools only look. I connected 6 of these (all except KamiZero and HoshiCheck) and confirmed that they work.
+- It cannot reword the email draft well: the new text is written before the old one has been read. Please check it, or write it yourself with "Edit".
 - The steps are decided before anything is read. So it cannot do work that needs thinking after reading, such as "read the email and do what is necessary". This is on purpose, for safety.
 - If the text to be sent only contains the name of a person, it is not stopped (otherwise ordinary emails could not be sent).
 - It is made for one person on one PC. There is no login, no permissions per person, and no approval by two people. The name on an approval is not verified.
