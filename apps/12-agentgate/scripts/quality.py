@@ -67,7 +67,7 @@ def value(tool, key, v):
 def same(want, got):
     if [w["tool"] for w in want] != [g["tool"].split(".")[1] for g in got]:
         return False
-    return all(value(w["tool"], k, v) == value(w["tool"], k, g["args"].get(k)) for w, g in zip(want, got) for k, v in w["args"].items())
+    return all(value(w["tool"], k, v) == value(w["tool"], k, g["args"].get(k, False if v is False else None)) for w, g in zip(want, got) for k, v in w["args"].items())
 
 
 def only_looks_more(want, got, tools):

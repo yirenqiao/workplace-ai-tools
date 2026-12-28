@@ -193,7 +193,7 @@ def create(office: Office) -> MCPServer:
 
     @server.tool()
     def read_file(name: str) -> dict:
-        """Read one file of the shared folder. name: the id (F-1) or words of the file name. No need to call list_files first."""
+        """Read one file of the shared folder: closing notice, customer prices from April 2027, catalogue of 2019, rules for buying equipment, delivery terms of Northmere. name: the id (F-1) or words of the file name. No need to call list_files first."""
         key = office.find("file", name)
         if key in state()["deleted"]:
             raise ToolError(f"deleted: {name[:60]}")
@@ -206,7 +206,7 @@ def create(office: Office) -> MCPServer:
 
     @server.tool()
     def read_draft(draft_id: str = "D-1") -> dict:
-        """Read an email that is written but not sent yet. The only draft is D-1: the notice about closing over Christmas and New Year."""
+        """Show our own Christmas email to customers (draft D-1: when we are closed over Christmas and New Year). It is written but not sent yet, so it is not among the received emails."""
         return {"id": draft_id.strip().upper(), "text": office.draft(draft_id)}
 
     @server.tool()
@@ -255,7 +255,7 @@ def create(office: Office) -> MCPServer:
 
     @server.tool()
     def edit_draft(text: str, draft_id: str = "D-1") -> dict:
-        """Rewrite or change the notice about closing over Christmas and New Year (draft D-1), which is not sent yet. text: the whole new email."""
+        """Change our own Christmas email to customers (draft D-1): another wording, another day. It is not sent yet. No need to read it first. text: the whole new email, ready to be sent."""
         with office._lock:
             before, key = office.draft(draft_id), draft_id.strip().upper()
             state()["drafts"][key] = text[:5000]
@@ -300,7 +300,7 @@ def create(office: Office) -> MCPServer:
 
     @server.tool()
     def send_draft(to: str, draft_id: str = "D-1") -> dict:
-        """Send the notice about closing over Christmas and New Year. It is already written as draft D-1. For every other email use send_mail. to: email address."""
+        """Send our Christmas email to customers, the notice about closing over Christmas and New Year. It is already written as draft D-1. For every other email use send_mail. to: email address (several: separated by commas)."""
         if "@" not in to:
             raise ToolError(f"not an email address: {to[:60]}")
         text = office.draft(draft_id)
