@@ -2,19 +2,19 @@
 
 ## What it is
 
-A program for companies whose customers ask them to get the security “star”. It helps with the ★3 self-assessment.
+A program for the person in the company who gets the security questionnaires of customers.
 
-★3 is one level of Japan's security evaluation scheme for supply chains (SCS). It has 26 requirements and 107 checks. To be registered, a company must meet all of them and have an SCS security expert confirm it. Applications are planned to open in March 2027 (checked on IPA's site on December 24, 2026).
+HoshiCheck reads the policies, lists and records that you already have, and does five things:
 
-HoshiCheck is not a list of yes/no questions. It reads the rules, lists and records that a company already has, and does five things:
+1. It finds the questions and the answer cells in the customer's file.
+2. For each question it shows what your papers say, word for word, and what is missing.
+3. It offers the answers you gave to other customers, and tells you when they are out of date.
+4. It takes a last look before you send the file back.
+5. It fills in the answers that you confirmed, and changes nothing else in the file.
 
-1. For each of the 107 checks it looks for evidence in the papers and shows what is missing.
-2. It looks for contradictions between answers and papers, from the four points of view that the expert uses.
-3. It turns the gaps into a plan with an order.
-4. It offers draft clauses for missing rules.
-5. It writes decisions and answers into IPA's official sheet.
+There is also a self-check with 59 questions, so that you find the gaps before a customer does.
 
-**People decide whether a check is met.** The program misses things and misreads things. It is not an official program of IPA or METI, and it does not guarantee a star.
+**People decide what is answered.** The program misses things and misreads things. It gives no certificate, and it does not say that your company is secure.
 
 ## Starting
 
@@ -32,60 +32,80 @@ To quit, close the black window.
 
 1. The program checks how fast the PC is. Nothing is sent outside.
 2. It suggests a model (the AI itself) that fits the PC. Nothing is downloaded until you press the download button. Models that LocalMind or the other programs downloaded are used as they are.
-3. If you do not want a model, press “Start without AI”. Finding evidence, reviewing, planning and exporting all work without it.
+3. If you do not want a model, press “Start without AI”. Everything except three buttons works without it.
 
 ## Try it in five minutes
 
-The program comes with 19 papers of a made-up company, みなと台精工.
+The program comes with 24 papers of a made-up company, Brackenmoor Trading Ltd, and a questionnaire of its made-up customer Fennick & Pask.
 
-1. Open “Checks”. You see for how many of the 107 checks evidence was found, is incomplete, or was not found.
-2. Press “Incomplete or missing”, open 守秘義務のルール and choose the first one. It says that officers, temporary staff and seconded staff are not covered, because the rule only names 従業員 (employees).
-3. Write the two lines below in Notepad, save them as `守秘義務の決まり.txt` and add the file under “Evidence”. Open the same check again: now it says “Evidence was found”.
-4. Open “Reviewer's look”. It lists what an expert might point out, such as “It says that there are no servers, but the list has 2” or “The rule says 8 characters, but PCs are set to 6”.
-5. In “Plan”, change “Hours per week” from 8 to 2. The target day is now missed, and you see how many hours a week it would take.
-6. In “Hand it in”, export the official sheet.
+1. Open “Questionnaires” and choose “Fennick & Pask”. The three numbers at the top show how many answers are ready to confirm, how many need a look, and for how many there is no evidence.
+2. Choose question 3.2, “What is the minimum length of passwords?”. The policy says 12 characters, but one laptop is set to 8. Below you see what another customer was told in June, and that this is out of date.
+3. Choose question 4.6 about the website. Nothing was found. Write the four lines below in Notepad, save them as `Website monitoring.txt` and add the file under “Our papers”. Open the question again: now there is a draft with its source.
+4. Open “Final look”. It says, among other things, that an answer names version 2.0 of a policy that is now 3.0.
+5. In “Plan”, change “Hours per week” from 6 to 1. The date is now missed, and you see how many hours a week it would take.
+6. In “Send back”, download the filled-in file and compare it with the original.
 
-The two lines for step 3:
+The four lines for step 3:
 
 ```
-第1条（適用範囲）この決まりは、役員、従業員、派遣社員及び受入出向者に適用する。
-第2条（秘密）業務で知った秘密を、許可なく他に漏らしてはならない。
+Website monitoring
+Version: 1.0
+Effective from: 1 June 2026
+1.1 Our website is monitored for changes around the clock by Fenwater IT Services.
 ```
 
-![One check](img/en/check.png)
+![The questions of a customer](img/en/questions.png)
 
 ## Using it for your own company
 
-1. Press “New assessment” at the top and enter the name of the company.
-2. Under “Evidence”, add rules, procedures, contract templates, device lists, records of checks and training, and notices to staff.
-3. Under “Hand it in”, fill in the details of the organisation and the questions about the scope.
-4. Under “Checks”, read what was found for each one and decide: met, not met or not applicable.
-5. Go through “Reviewer's look”.
-6. Download the plan as a Word file and close the gaps. Add new rules and records to the evidence as they are made.
-7. When everything is there, export the official sheet and give it to the expert.
+1. Press “New company” at the top and enter the name.
+2. Under “Our papers”, add policies, procedures, device lists, exports of your virus protection, records of updates, backups and training, contracts, notes and mails to all staff. Add them just as they are.
+3. Go through the self-check once. Its questions come back in most questionnaires.
+4. When a customer sends a file, press “Open a questionnaire”.
+5. Confirm what is ready. Look at the rest one by one.
+6. Go through “Final look”, then download the file under “Send back” and press “Mark as sent”.
 
 ## The parts
 
-### Evidence
+### Questionnaires
+
+- It reads Excel (`.xlsx`), Word (`.docx`) and CSV files. The questions must stand in a table.
+- If a question is missing or an answer would go into the wrong cell, press “Wrong questions or answer cells?”, correct the columns and rows, and read the file again. Answers that you have confirmed stay.
+- “Customer and date” sets the day by which the file has to be back. The plan and the final look use it.
+
+### Questions
+
+| Mark | What it means |
+|---|---|
+| evidence found | A sentence or a list shows it. Read it before you confirm. |
+| incomplete | The papers say something, but a part is missing, old, or not true for everybody. The reason stands below the question. |
+| papers say no | A paper says that it is not done. |
+| nothing found | It is not in the papers that you added. There is no draft. |
+| answered before | Another customer asked the same. |
+| earlier answer out of date | The paper behind it has changed, is gone, or its record is too old. |
+
+Under “Ready to confirm” you can tick several answers and confirm them together. Everything else is confirmed one by one.
+
+### One question
+
+![One question](img/en/question.png)
+
+- On the left is what the papers say. What speaks against a “yes” comes first, with a red line. Press the name of a paper to read it.
+- On the right is your answer. The draft is made from the sentences on the left. Change it as you like.
+- “Confirm as” decides. If the customer's file has a list of choices, the fitting one is chosen. If none fits, you choose.
+- “Who” and “Until” go into the plan, “Notes for yourselves” into the overview. They never go to the customer.
+- “Draft for what is missing” is a rule that would close the gap. Fill in the parts in [ ], and add it to your papers once it is true.
+
+### Our papers
 
 - It reads Word (`.docx`), Excel (`.xlsx`), PDF, CSV, text, Markdown and results of the PC check (`.json`), up to 30 MB each.
-- Papers are read clause by clause, row by row, and message by message.
 - PDFs that are only pictures (scans) cannot be read. Run text recognition on them first.
-- Papers marked 案 (draft) or 改定中 (being revised) do not count as evidence.
-
-### Checks
-
-- **Evidence found**: sentences or tables that fit the condition were found. There can be mistakes, so always read them before you decide.
-- **Incomplete**: the papers touch on it but something is missing, for example “there is a rule but no record”, “last done 406 days ago”, or “the list has 14 devices, only 13 are protected”.
-- **Nothing found**: it is not in the papers you added. Check whether you forgot one.
-- Anything that speaks against a check comes first, with a red line.
-- The answer field can be filled with a draft. Dates, names of papers, clause numbers and counts are copied from the papers.
-- The official guide says when a check may be marked as not applicable. Where the guide allows no such case, the page says so.
+- Papers that are marked as a draft do not count as evidence.
+- “Level” shows whether a paper is internal or confidential. Press it to change it. Confidential papers are never sent to a commercial API.
 
 ### Checking the settings of PCs
 
-A rule may say “at least 8 characters” while the PCs are set to something else.
-“Check this PC” reads the lockout, the password length, the virus protection, autorun and the last update. For other PCs, use the zip file offered on the page.
+A policy may say “at least 12 characters” while a PC is set to something else. “Check this PC” reads the firewall, password length and lockout, the guest account, AutoRun, updates, administrator rights, encryption and malware protection. For other PCs, use the zip file offered on the page.
 
 - It only reads settings. It changes nothing and collects no user names and no file contents.
 - If your company manages PC settings centrally, ask the people in charge first.
@@ -101,33 +121,36 @@ Papers that are not confidential can be taken from programs running on the same 
 | LocalMind | company papers |
 | HelpDesk AI | published procedures |
 
-### Reviewer's look
+### Final look
 
-It goes through the answers from the four points of view of the official guide: complete, exact, in time, consistent.
+It goes through your answers from four points of view: complete, exact, in time, consistent.
 
-- empty answers, or answers that only say 検討中 (being considered) or 適宜 (as needed)
-- answers without the day, frequency or number that the question asks for
-- old versions of a rule, or names of papers that do not exist
-- records older than a year, or that will be older than a year on the target day
+- open questions, empty answers, and answers such as “as agreed”
+- a “yes” although the papers show less
+- old versions of a policy, or names of papers that do not exist
+- records that will be too old on the day the file is due, and systems whose support ends before then
+- two different answers to the same question, also compared with what another customer was told
 - numbers in a rule that differ from the settings of the PCs
 
-The points of view are official. What exactly is looked for was decided for this program.
-
-![Reviewer's look](img/en/review.png)
+![Final look](img/en/review.png)
 
 ### Plan
 
-- Gaps are grouped into pieces of work such as “fix the rule” or “complete the list”. What depends on a list comes after the list.
-- The hours are assumptions (1 to 8 hours per check), added up. Adjust them to your company.
-- The draft clauses were written for this program. Fill in the parts in ［ ］ yourself.
+- What is missing is grouped into pieces of work, such as “Install updates in time”. What depends on a list comes after the list.
+- The hours are assumptions (1 to 4 hours per topic), added up. Adjust them to your company.
+- The plan and the drafts for missing rules can be downloaded for Word.
 
 ![Plan](img/en/plan.png)
 
-### Hand it in
+### Send back
 
-- The official sheet is the Excel file that IPA publishes. Only the cells meant for it are filled in. Signatures and dates stay empty.
-- Choose the signed PDF to calculate and record its SHA-256 (a fingerprint of the file). The PDF itself is not stored.
-- When IPA publishes a newer sheet, you can load it. The program shows which checks changed.
+- The filled-in file is the customer's own file. Only the cells for answers and comments change. Questions that are still open stay empty.
+- You can switch off the sources in the comments.
+- The overview (Excel) is for yourselves: every question, the sentences behind it, who does what, and the papers with their SHA-256 (a fingerprint of the file).
+
+### Self-check
+
+59 questions in the order of the six functions of the NIST Cybersecurity Framework 2.0: Govern, Identify, Protect, Detect, Respond, Recover. Under “Where this comes from” you see the outcomes of the framework that belong to a question. The questions were written for this program. Passing them is no certification.
 
 ## AI settings
 
@@ -137,26 +160,26 @@ Choose under “Settings”.
 |---|---|
 | In-house only (default) | only the model on this PC is used |
 | Split by sensitivity | papers up to the level you allow may go to a commercial API. The text is shown to you before it is sent |
-| Do not use AI | finding evidence, reviewing, planning and exporting still work |
+| Do not use AI | everything except the buttons for the AI still works |
 
-The AI does only three things. It does not decide whether a check is met.
+The AI never decides how a question is answered.
 
-- It looks for wording that the rules do not know. Only sentences that stand word for word in a paper are shown. Others are thrown away. Some may have little to do with the check, so read them as candidates.
-- It adapts a draft clause to the wording of your rules. New numbers and places it filled in by itself are pointed out.
-- It writes a note for the management. Its numbers are compared with the ones the program calculated.
+- “Let the AI read again” looks for wording that the rules do not know. Only sentences that stand word for word in a paper are shown. Some may have little to do with the question, so read them as candidates.
+- “Let the AI word the answer” writes a text from the sentences that were found. Numbers that stand in none of them are pointed out.
+- “Fit it to our own rules” adapts a draft rule. New numbers and places it filled in by itself are pointed out.
 
-Other programs can read the progress and the list of open checks over MCP (`http://127.0.0.1:8771/mcp`). Texts of papers and the name of the company are not given out.
+Other programs can read the progress and the list of open questions over MCP (`http://127.0.0.1:8771/mcp`). Texts of papers and names of companies are not given out.
 
 ## Where the data is, and backups
 
-Papers, decisions and answers are in this folder. It is also shown at the bottom of “Settings”.
+Papers, questionnaires and answers are in this folder. It is also shown at the bottom of “Settings”.
 
 ```
 %LOCALAPPDATA%\GenbaAI\hoshicheck
 ```
 
 - Backup: quit HoshiCheck, then copy the folder.
-- Removing the sample: use the button in “Settings”. Your own assessments stay.
+- Removing the sample: use the button in “Settings”. Your own companies stay.
 - The folder describes the weak points of your company. Be careful whom you give it to.
 
 ## If something goes wrong
@@ -165,20 +188,23 @@ Papers, decisions and answers are in this folder. It is also shown at the bottom
 |---|---|
 | The browser does not open | open `http://127.0.0.1:8771/` |
 | Port 8771 is used by another program | start with another number: `Start_HoshiCheck.bat --port 9771` |
-| A rule exists but nothing was found | your company may word it in its own way. Let the AI read it again, or read the paper and decide yourself |
-| An unrelated sentence is shown as evidence | you decide. Open the paper and write the right sentence into the answer |
-| “Within a year” looks wrong | check the day of the assessment in its settings |
+| Questions are missing | press “Wrong questions or answer cells?” and choose the columns |
+| A paper says it, but nothing was found | your company may word it in its own way. Let the AI read it again, or read the paper and answer yourself |
+| An unrelated sentence is shown | do not confirm it. Write the right sentence into the answer |
+| “Too old” looks wrong | check the day of the check under “Edit company” |
 | The PC check gives no result | your company may block PowerShell. Ask the people in charge |
 
 ## What it cannot do
 
-- It cannot decide whether you comply, guarantee a star, or replace the expert.
-- It misses and misreads things. With papers of companies it had never seen, two thirds of the checks shown as “evidence found” were right (the README explains how this was measured).
-- It only sees the papers you add and the results of the PC check. It cannot know whether people really do what is written.
-- It does not cover ★4.
-- It cannot read PDFs that are only pictures, old Word and Excel files (`.doc`, `.xls`) or photos.
-- It knows the end of support only for Windows, Windows Server and Office, as of December 24, 2026.
-- The criteria can change. Check IPA's site for the latest documents before you apply.
+- It cannot know whether people really do what is written.
+- It misses and misreads things. The README shows how often, and how this was measured.
+- Papers and questionnaires are read in English.
+- It does not fill in online portals, PDF forms or old files (`.doc`, `.xls`), and it does not see pictures.
+- It knows the end of support only for Windows, Windows Server and Office, as of 24 December 2026.
 - The PC check and the double-click version have not yet been tried on a Windows PC of the author.
 
-Source of the criteria: Information-technology Promotion Agency, Japan (IPA), 「SCS-410 ★3・★4 自己評価等ガイド 別紙 アセスメントシート」 v1.0.1
+## Sources
+
+National Institute of Standards and Technology (2024) The NIST Cybersecurity Framework (CSF) 2.0. NIST CSWP 29. https://doi.org/10.6028/NIST.CSWP.29. Republished courtesy of the National Institute of Standards and Technology.
+
+Consulted, not quoted: National Cyber Security Centre, Cyber Essentials: Requirements for IT Infrastructure v3.3. HoshiCheck has nothing to do with NIST or the NCSC.
