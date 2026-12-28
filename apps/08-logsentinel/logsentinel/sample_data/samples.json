@@ -1,15 +1,15 @@
 {
- "note": "架空データ",
+ "note": "made-up data",
  "year": 2026,
+ "zone": "uk",
  "company": {
-  "name": "みなと台精工株式会社",
-  "address": "神奈川県横浜市みなと台区架空町1-2-3",
-  "department": "総務部",
-  "person": "森",
-  "phone": "045-000-0000",
-  "mail": "info@minatodai-seiko.example",
-  "customers": "",
-  "corporate": ""
+  "name": "Brackenmoor Trading Ltd",
+  "address": "Unit 4, Mill Lane Trading Estate, Ashcombe, ZZ99 1AB",
+  "department": "IT",
+  "person": "Daniel Marsh",
+  "phone": "01632 960 145",
+  "mail": "security@brackenmoor.example",
+  "ico": "Z0000000 (made up)"
  },
  "files": [
   {
@@ -19,7 +19,7 @@
    "name": "vpn_fortigate.log"
   },
   {
-   "name": "filesv01_security.csv"
+   "name": "files01_security.csv"
   },
   {
    "name": "web01_auth.log"
