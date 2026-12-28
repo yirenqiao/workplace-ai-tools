@@ -18,7 +18,7 @@ sync = pytest.importorskip("playwright.sync_api")
 
 PORT = 8981
 SHOTS = os.environ.get("SHOTS")
-SAMPLES = Path(__file__).resolve().parents[1] / "hoshicheck" / "sample_data"
+SAMPLES = Path(__file__).resolve().parents[1] / "evidencedesk" / "sample_data"
 
 
 @pytest.fixture(scope="module")
@@ -37,7 +37,7 @@ def server(home, model):
     port = PORT + int(os.environ.get("PYTEST_XDIST_WORKER", "gw0")[2:])
     model("qwen3.5-2b"), model("qwen3.5-4b")
     env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), PYTHONIOENCODING="utf-8", FAKE_REPLIES=str(Path(__file__).with_name("fake_replies.py")))
-    proc = subprocess.Popen([sys.executable, "-m", "hoshicheck", "--no-browser", "--port", str(port)], env=env)
+    proc = subprocess.Popen([sys.executable, "-m", "evidencedesk", "--no-browser", "--port", str(port)], env=env)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     for _ in range(450):
         try:

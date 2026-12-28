@@ -87,10 +87,10 @@ def answer(body: dict) -> str:
         conflict = all(hotel)
         return json.dumps({"same_topic": conflict, "a_quote": hotel[0], "b_quote": hotel[1] if MODE != "wrong" else "存在しない引用文です。",
                            "conflict": conflict, "topic": "宿泊費の上限", "why": "上限の金額が違います。"}, ensure_ascii=False)
-    if "quotes" in schema:      # HoshiCheck: the first line of the first paper, and in the "wrong" mode a sentence that nobody wrote
+    if "quotes" in schema:      # EvidenceDesk: the first line of the first paper, and in the "wrong" mode a sentence that nobody wrote
         first = user.split("【資料】\n", 1)[1].split("\n", 2)[1]
         return json.dumps({"quotes": [{"n": 1, "text": first if MODE != "wrong" else "存在しない引用文です。"}], "missing": ["実施した日"]}, ensure_ascii=False)
-    if "【ひな形】" in user:       # HoshiCheck: the template, with its first open place filled in
+    if "【ひな形】" in user:       # EvidenceDesk: the template, with its first open place filled in
         text = user.split("【ひな形】\n", 1)[1].split("\n\n【今の規程】", 1)[0]
         return re.sub(r"［[^］]*］", "総務部", text, count=1) + ("99日以内に行う。" if MODE == "wrong" else "")
     if schema and all("line" in v.get("properties", {}) for v in schema.values()):          # KamiZero: where does this field stand? The wrong mode makes numbers up.

@@ -1,6 +1,6 @@
 """Takes the pictures of the README and the manual from a running copy, in every language that is asked for.
 
-    python -m hoshicheck --no-browser      (with the sample)
+    python -m evidencedesk --no-browser      (with the sample)
     python scripts/screenshots.py [http://127.0.0.1:8771/] [en ja zh]
 """
 import os

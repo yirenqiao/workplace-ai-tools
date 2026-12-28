@@ -3,7 +3,7 @@
 # What it looks at: firewall, passwords and locking, guest account, AutoRun, updates, administrator rights, encryption, malware protection.
 param([string]$Out = "")
 $ErrorActionPreference = "SilentlyContinue"
-$r = [ordered]@{ format = "hoshicheck-pc-1"; name = $env:COMPUTERNAME; checked = (Get-Date -Format "yyyy-MM-dd") }
+$r = [ordered]@{ format = "evidencedesk-pc-1"; name = $env:COMPUTERNAME; checked = (Get-Date -Format "yyyy-MM-dd") }
 
 $v = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
 $cs = Get-CimInstance Win32_ComputerSystem

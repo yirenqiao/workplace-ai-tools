@@ -21,10 +21,10 @@ from ai_core import i18n, registry
 from ai_core.core import Core
 from ai_core.errors import AIError
 from ai_core.files import read_file
-from hoshicheck import asked, connect, draft, export, forms, judge, lifecycle, pcs, plan, reading, review, specs, topics
-from hoshicheck.ai import Ask, _as_written, _reply
-from hoshicheck.app import LOCALES, create_app
-from hoshicheck.desk import SAMPLES, Desk
+from evidencedesk import asked, connect, draft, export, forms, judge, lifecycle, pcs, plan, reading, review, specs, topics
+from evidencedesk.ai import Ask, _as_written, _reply
+from evidencedesk.app import LOCALES, create_app
+from evidencedesk.desk import SAMPLES, Desk
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "scripts")]
@@ -315,7 +315,7 @@ def test_results_of_pcs_are_checked_before_they_are_believed():
     assert (p["name"], p["lockout_threshold"], p["autorun_off"], p["checked"]) == ("WH-PC-01", 0, False, "2026-12-10")
     odd = pcs.parse(json.dumps({**json.loads(good), "min_password": "8; drop", "av_on": "yes", "name": "A|B\n" + "x" * 99, "extra": {"a": 1}}).encode())
     assert odd["min_password"] is None and odd["av_on"] is None and "|" not in odd["name"] and len(odd["name"]) <= 60 and "extra" not in odd
-    for raw in (b"", b"[]", b"{}", b"\xff\xfe", json.dumps({"format": "hoshicheck-pc-1", "name": "a", "checked": "soon"}).encode()):
+    for raw in (b"", b"[]", b"{}", b"\xff\xfe", json.dumps({"format": "evidencedesk-pc-1", "name": "a", "checked": "soon"}).encode()):
         with pytest.raises(AIError) as e:
             pcs.parse(raw)
         assert e.value.code == "pc_unknown"
@@ -329,7 +329,7 @@ def test_settings_of_pcs_count_for_more_than_papers():
 
 
 def test_the_check_only_reads_and_collects_no_names():
-    text = (HERE.parent / "hoshicheck" / "pc" / "pc_check.ps1").read_text("utf-8-sig")
+    text = (HERE.parent / "evidencedesk" / "pc" / "pc_check.ps1").read_text("utf-8-sig")
     assert not re.search(r"\b(?:Set|New|Remove|Stop|Start|Add|Clear|Disable|Enable|Invoke|Send|Register|Rename|Copy|Move)-(?!Object\b)\w+|reg add|net user|DownloadString|https?://", re.sub(r"New-Object Text\.UTF8Encoding", "", text))
     assert not re.search(r"UserName|USERNAME|USERPROFILE|Get-LocalUser\b(?! -SID)|SerialNumber|\.Name\b", text)
 
@@ -404,15 +404,15 @@ def test_languages_have_the_same_keys_and_places():
     assert set(all_["ja"]) == set(all_["zh"]) == set(all_["en"])
     for key, text in all_["en"].items():
         assert {frozenset(re.findall(r"\{(\w+)\}", all_[lang][key])) for lang in LANGS} == {frozenset(re.findall(r"\{(\w+)\}", text))}, key
-    used = set(re.findall(r'\b(?:t|named)\("([a-z_]+\.[a-z_0-9]+)"', (HERE.parent / "hoshicheck" / "static" / "app.js").read_text("utf-8")))
+    used = set(re.findall(r'\b(?:t|named)\("([a-z_]+\.[a-z_0-9]+)"', (HERE.parent / "evidencedesk" / "static" / "app.js").read_text("utf-8")))
     assert len(used) > 100 and not used - set(i18n.bundle("en", LOCALES))
     assert not [k for k, x in all_["en"].items() if re.search(r"[\u3040-\u30ff\u4e00-\u9fff¥]", x)]
 
 
 def test_the_name_stands_in_one_place():
     """The product may get another name: nothing but NAME may carry it on the screen."""
-    for path in [*LOCALES.glob("*.json"), HERE.parent / "hoshicheck" / "static" / "app.js", HERE.parent / "hoshicheck" / "static" / "index.html", HERE.parent / "hoshicheck" / "topics.json", HERE.parent / "hoshicheck" / "clauses.json"]:
-        assert "HoshiCheck" not in path.read_text("utf-8"), path.name
+    for path in [*LOCALES.glob("*.json"), HERE.parent / "evidencedesk" / "static" / "app.js", HERE.parent / "evidencedesk" / "static" / "index.html", HERE.parent / "evidencedesk" / "topics.json", HERE.parent / "evidencedesk" / "clauses.json"]:
+        assert "EvidenceDesk" not in path.read_text("utf-8"), path.name
 
 
 # ---------------------------------------------------------------- the program from outside
@@ -497,7 +497,7 @@ def test_the_files_for_other_pcs(client):
 @pytest.fixture
 def ask(home, model, monkeypatch):
     monkeypatch.setenv("FAKE_REPLIES", str(HERE / "fake_replies.py"))
-    core, desk = Core("hoshicheck"), Desk()
+    core, desk = Core("evidencedesk"), Desk()
     core.runtime.start(model("qwen3.5-2b"))
     yield Ask(core, desk)
     core.close()
@@ -517,7 +517,7 @@ def test_the_ai_can_only_show_what_stands_in_a_paper(ask):
 def test_an_invented_quote_is_dropped_and_an_invented_number_in_the_note_is_named(home, model, monkeypatch):
     monkeypatch.setenv("FAKE_LLAMA", "wrong")
     monkeypatch.setenv("FAKE_REPLIES", str(HERE / "fake_replies.py"))
-    core, desk = Core("hoshicheck"), Desk()
+    core, desk = Core("evidencedesk"), Desk()
     core.runtime.start(model("qwen3.5-2b"))
     try:
         ask = Ask(core, desk)
@@ -667,12 +667,12 @@ def test_what_this_program_tells_others(client):
     rows = call("open_checks", limit=5)
     assert len(rows) == 5 and set(rows[0]) == {"check", "title", "found", "missing"}
     assert not re.search(r"Fennick|Brackenmoor|Marsh|WH-PC", json.dumps([s, rows]))          # no customer, no person, no text of a paper
-    assert set(registry.all_apps()["hoshicheck"]) == {"url", "tools"}
+    assert set(registry.all_apps()["evidencedesk"]) == {"url", "tools"}
 
 
 def test_an_installed_copy_has_every_file():
-    package = HERE.parent / "hoshicheck"
-    patterns = tomllib.loads((HERE.parent / "pyproject.toml").read_text("utf-8"))["tool"]["setuptools"]["package-data"]["hoshicheck"]
+    package = HERE.parent / "evidencedesk"
+    patterns = tomllib.loads((HERE.parent / "pyproject.toml").read_text("utf-8"))["tool"]["setuptools"]["package-data"]["evidencedesk"]
     packed = {f for p in patterns for f in package.glob(p)}
     assert not {f.relative_to(package).as_posix() for f in package.rglob("*") if f.is_file() and f.suffix not in (".py", ".pyc")} - {f.relative_to(package).as_posix() for f in packed}
 

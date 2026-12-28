@@ -22,8 +22,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ai_core.files import read_file  # noqa: E402
 
-from hoshicheck import asked, forms, reading  # noqa: E402
-from hoshicheck.judge import Material  # noqa: E402
+from evidencedesk import asked, forms, reading  # noqa: E402
+from evidencedesk.judge import Material  # noqa: E402
 
 DAY = date(2026, 12, 14)
 KINDS = ("full", "partly", "no", "none")
@@ -79,10 +79,10 @@ def untouched(name: str, raw: bytes) -> tuple[int, int, list]:
 def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str, minutes: float, first: int = 1) -> None:
     """The model reads every question. What it shows is kept, so that a run can be cut into pieces."""
     from ai_core.core import Core
-    from hoshicheck.ai import Ask
-    from hoshicheck.desk import Desk
+    from evidencedesk.ai import Ask
+    from evidencedesk.desk import Desk
     done = json.loads(keep.read_text("utf-8")) if keep.is_file() else {}
-    core, desk = Core("hoshicheck"), Desk()
+    core, desk = Core("evidencedesk"), Desk()
     core.runtime.start(model)
     end = time.monotonic() + minutes * 60
     try:
