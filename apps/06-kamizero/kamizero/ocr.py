@@ -39,12 +39,13 @@ class Line:
         return self.box[3] - self.box[1]
 
 
-def _japanese(c: str) -> bool:
-    """The model knows 50 languages and likes to write 錄 for 録. On a Japanese paper only the letters of a Japanese PC are possible."""
+def _latin(c: str) -> float:
+    """The model knows 50 languages. On a paper in English only the letters of western Europe and the usual signs are possible, and an accent is only
+    believed when the model is clearly for it: specks of dust turn c into ç."""
     try:
-        return c == "" or c in "¥¢£–—−~‐•" or bool(c.encode("cp932"))
+        return 1. if c in ("", "₹") else float(bool(c.encode("cp1252"))) * (.4 if c.isalpha() and ord(c[0]) > 191 else 1.)
     except UnicodeEncodeError:
-        return False
+        return 0.
 
 
 # ---------------------------------------------------------------- geometry
@@ -135,7 +136,7 @@ class Reader:
         self._new = lambda name: ort.InferenceSession(str(folder / name), options, providers=["CPUExecutionProvider"])
         self.det, self.rec, self.ori = self._new(det), self._new(rec), self._new(ori)
         self.letters = ["", *listed((folder / letters).read_text(encoding="utf-8")), " "]
-        self.wanted = np.array([_japanese(c) for c in self.letters], np.float32)
+        self.weight = np.array([_latin(c) for c in self.letters], np.float32)
         self._lock = threading.Lock()
 
     # -- where is text? --------------------------------------------------------------------------
@@ -193,13 +194,12 @@ class Reader:
                 x[n, :, :, :a.shape[1]] = (a / 127.5 - 1).transpose(2, 0, 1)
             with self._lock:
                 y = self.rec.run(None, {"x": x})[0]
-            y = y * self.wanted
             for n, i in enumerate(part):
                 out[i] = self._decode(y[n], width / pieces[i].width)
         return out
 
     def _decode(self, y: np.ndarray, stretch: float) -> tuple[str, float, list[Char]]:
-        best = y.argmax(1)
+        best = (y * self.weight).argmax(1)
         chars, steps = [], len(best)
         start = 0
         for t in range(1, steps + 1):
@@ -207,7 +207,7 @@ class Reader:
                 continue
             if best[start]:
                 peak = start + int(y[start:t, best[start]].argmax())
-                row = y[start:t].max(0)
+                row = y[start:t].max(0) * (self.weight > 0)
                 near = np.argpartition(row, -6)[-6:]
                 other = sorted(((self.letters[i], float(row[i])) for i in near if i != best[start] and i != 0 and row[i] > 1e-4), key=lambda p: -p[1])
                 chars.append(Char(self.letters[best[start]], float(y[peak, best[start]]), other[:4], min(1., (peak + .5) / steps * stretch)))

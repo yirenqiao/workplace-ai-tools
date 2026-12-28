@@ -1,4 +1,4 @@
-"""KamiZero web application."""
+"""The web application."""
 from __future__ import annotations
 
 import asyncio
@@ -14,22 +14,22 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from ai_core import webapp
+from ai_core import i18n, webapp
 from ai_core.core import Core
 from ai_core.download import Download
 from ai_core.errors import AIError
 from ai_core.files import MAX_BYTES
 from ai_core.server import STATUS
 
-from . import APP, __version__, export, mcp_app, models
+from . import APP, NAME, __version__, countries, export, mcp_app, models
 from .ai import ACCOUNTS, Ask, letter
 from .tray import KINDS, Tray, read_value
 
 HERE = Path(__file__).resolve().parent
 LOCALES = HERE / "locales"
-# minutes that typing takes (assumed): the head of one paper, and one line of items. The real time in KamiZero is measured and taken off.
+# minutes that typing takes (assumed): the head of one paper, and one line of items. The time that is really spent here is measured and taken off.
 DEFAULT_MINUTES = {"paper_typed": 3, "line_typed": 0.4}
-STATUS.update(paper_missing=404, paper_not_read=409, paper_done=409, still_open=409, reader_missing=409, no_papers=409)
+STATUS.update(paper_missing=404, paper_not_read=409, paper_done=409, still_open=409, bank_open=409, reader_missing=409, no_papers=409)
 SHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
@@ -46,11 +46,13 @@ class SecondsIn(BaseModel):
 
 class OwnIn(BaseModel):
     names: list[str] = Field(max_length=10)
+    home: str = Field(default="", max_length=2)
 
 
 class TextIn(BaseModel):
     kind: str = Field(max_length=20)
     text: str = Field(max_length=300)
+    paper: int | None = None
 
 
 class AskIn(BaseModel):
@@ -82,7 +84,7 @@ def create_app(autostart: bool = True, reader=None) -> FastAPI:
         await asyncio.to_thread(tray.close)
         core.close()
 
-    app = FastAPI(title="KamiZero", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title=NAME, version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.core, app.state.tray, app.state.ask = core, tray, ask
 
     def minutes(feature: str) -> float:
@@ -108,7 +110,7 @@ def create_app(autostart: bool = True, reader=None) -> FastAPI:
 
     @app.get("/api/info")
     def info():
-        return {"version": __version__, "minutes": {k: minutes(k) for k in DEFAULT_MINUTES}, "data_dir": str(tray.folder), "max_mb": MAX_BYTES // 1024 ** 2, "kinds": KINDS, "accounts": ACCOUNTS, "reading": reading()}
+        return {"version": __version__, "minutes": {k: minutes(k) for k in DEFAULT_MINUTES}, "data_dir": str(tray.folder), "max_mb": MAX_BYTES // 1024 ** 2, "kinds": KINDS, "accounts": ACCOUNTS, "countries": {k: {"currency": c.currency, "look": c.look} for k, c in countries.COUNTRIES.items()}, "currencies": countries.CURRENCIES, "reading": reading()}
 
     # -- the parts that read letters -----------------------------------------------------------------
     @app.get("/api/reading")
@@ -125,7 +127,7 @@ def create_app(autostart: bool = True, reader=None) -> FastAPI:
     # -- papers --------------------------------------------------------------------------------------------
     @app.get("/api/papers")
     def papers():
-        return {"papers": [summary(r) for r in reversed(tray._rows())], "progress": tray.progress, "own": tray.own()}
+        return {"papers": [summary(r) for r in reversed(tray._rows())], "progress": tray.progress, "own": tray.own(), "home": tray.home()}
 
     @app.post("/api/papers")
     async def papers_add(file: UploadFile = File(...)):
@@ -173,7 +175,7 @@ def create_app(autostart: bool = True, reader=None) -> FastAPI:
     @app.post("/api/done")
     def all_done(body: SecondsIn):
         """Finishes every paper on which nothing is open and nothing was found wrong. The others are finished one by one."""
-        ready = [p["id"] for p in tray.all() if p["state"] == "read" and not p["done"] and not p["looks"] and not [f for f in p["findings"] if f["code"] != "reg_missing"]]
+        ready = [p["id"] for p in tray.all() if p["state"] == "read" and not p["done"] and not p["looks"] and not p["findings"]]
         for pid in ready:
             finish(pid, body.seconds / max(1, len(ready)))
         return {"done": ready}
@@ -210,12 +212,14 @@ def create_app(autostart: bool = True, reader=None) -> FastAPI:
 
     @app.post("/api/read_value")
     def value_of(body: TextIn):
-        return {"value": read_value(body.kind, body.text)}
+        rec = tray.record(tray.row(body.paper)) if body.paper else None
+        got = read_value(body.kind, body.text, *((rec["order"], rec["mark"]) if rec else ()))
+        return {"value": None, "options": got} if isinstance(got, list) else {"value": got, "options": []}
 
     # -- vendors, the own company --------------------------------------------------------------------------
     @app.get("/api/vendors")
     def vendors():
-        return [{k: v[k] for k in ("vkey", "name", "reg_no", "account", "papers")} | {"shown": sorted(v["hints"])} for v in tray.vendors()]
+        return [{k: v[k] for k in ("vkey", "name", "reg_no", "account", "papers")} | {"shown": sorted(v["hints"]), "banks": [{"tail": b["key"][-4:], "date": b["date"], "said": b["said"]} for b in v["banks"]]} for v in tray.vendors()]
 
     @app.delete("/api/vendors/{vkey}")
     def vendor_forget(vkey: str):
@@ -224,8 +228,11 @@ def create_app(autostart: bool = True, reader=None) -> FastAPI:
 
     @app.put("/api/own")
     def own(body: OwnIn):
+        if body.home and body.home not in countries.COUNTRIES:
+            raise AIError("bad_input", field="home")
         tray.meta("own", "\n".join(x.strip()[:80] for x in body.names if x.strip()))
-        return {"own": tray.own()}
+        tray.meta("home", body.home)
+        return {"own": tray.own(), "home": tray.home()}
 
     # -- AI ----------------------------------------------------------------------------------------------------
     def events(source):
@@ -259,24 +266,41 @@ def create_app(autostart: bool = True, reader=None) -> FastAPI:
             raise AIError("no_papers")
         return rows
 
+    def words(lang: str) -> export.Say:
+        texts = i18n.bundle(lang, LOCALES)
+        return lambda key: texts.get(key, key)
+
     def named(what: str, month: str, ending: str) -> dict:
-        return attachment(f"KamiZero_{what}_{month or date.today().isoformat()}{ending}")
+        return attachment(f"{NAME}_{what}_{month or date.today().isoformat()}{ending}")
 
     @app.get("/api/export.xlsx")
-    def export_excel(month: str = "", state: str = "done"):
-        return Response(export.to_excel(tray, chosen(month, state)), media_type=SHEET, headers=named("一覧", month, ".xlsx"))
+    def export_excel(month: str = "", state: str = "done", lang: str = "en"):
+        say = words(lang)
+        return Response(export.to_excel(tray, chosen(month, state), say), media_type=SHEET, headers=named(say("out.sheet_papers"), month, ".xlsx"))
 
     @app.get("/api/export.csv")
-    def export_csv(month: str = "", state: str = "done"):
-        return Response(export.to_csv(*export.heads(tray, chosen(month, state))), media_type="text/csv; charset=utf-8", headers=named("一覧", month, ".csv"))
+    def export_csv(month: str = "", state: str = "done", lang: str = "en"):
+        say = words(lang)
+        return Response(export.to_csv(*export.heads(tray, chosen(month, state), say)), media_type="text/csv; charset=utf-8", headers=named(say("out.sheet_papers"), month, ".csv"))
 
     @app.get("/api/export_lines.csv")
-    def export_lines(month: str = "", state: str = "done"):
-        return Response(export.to_csv(*export.lines(tray, chosen(month, state))), media_type="text/csv; charset=utf-8", headers=named("明細", month, ".csv"))
+    def export_lines(month: str = "", state: str = "done", lang: str = "en"):
+        say = words(lang)
+        return Response(export.to_csv(*export.lines(tray, chosen(month, state), say)), media_type="text/csv; charset=utf-8", headers=named(say("out.sheet_lines"), month, ".csv"))
+
+    @app.get("/api/export/{program}.csv")
+    def export_program(program: str, month: str = "", state: str = "done"):
+        if program not in export.PROGRAMS:
+            raise AIError("bad_input", field="program")
+        names, rows = export.PROGRAMS[program](tray, chosen(month, state))
+        if not rows:
+            raise AIError("no_papers")
+        return Response(export.to_csv(names, rows, "%d/%m/%Y"), media_type="text/csv; charset=utf-8", headers=named(program, month, ".csv"))
 
     @app.get("/api/store.zip")
-    def export_store(month: str = "", state: str = "done"):
-        return Response(export.store(tray, chosen(month, state)), media_type="application/zip", headers=named("電子取引", month, ".zip"))
+    def export_store(month: str = "", state: str = "done", lang: str = "en"):
+        say = words(lang)
+        return Response(export.store(tray, chosen(month, state), say), media_type="application/zip", headers=named(say("out.archive_name"), month, ".zip"))
 
     # -- samples -----------------------------------------------------------------------------------------------------
     @app.post("/api/samples")
