@@ -85,6 +85,7 @@ def start(page, server):
     button(page, "See the suggested model").click(timeout=60000)
     button(page, "Use this model").first.click(timeout=60000)
     button(page, "Open the app").click(timeout=60000)
+    page.get_by_text("Model: Qwen").wait_for(timeout=60000)        # before that, a question is answered without AI
 
 
 def write(page, text):
