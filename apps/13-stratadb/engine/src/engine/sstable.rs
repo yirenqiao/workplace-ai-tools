@@ -1,12 +1,12 @@
-//! SSTable：不可变的有序文件。
+//! SSTable: a sorted file that never changes.
 //!
 //! ```text
-//! [数据块 | CRC-32C]…  [过滤器块 | CRC]  [索引块 | CRC]  [文件尾 48 字节]
-//! 数据块   ：记录依次排列，每条 = varint 键长 | varint 值长 | 内部键 | 值
-//! 索引块   ：块数 u32，每块一项 = varint 键长 | 该块最后一个内部键 | 偏移 u64 | 长度 u32
-//! 过滤器块 ：布隆过滤器（建立在用户键上）
-//! 文件尾   ：过滤器偏移 u64 | 过滤器长度 u32 | 索引偏移 u64 | 索引长度 u32 |
-//!            记录数 u64 | 格式版本 u32 | 魔数 "STRATSST" | 以上 44 字节的 CRC-32C
+//! [data block | CRC-32C]...  [filter block | CRC]  [index block | CRC]  [footer, 48 bytes]
+//! data block  : one record after the other, each = varint key length | varint value length | internal key | value
+//! index block : number of blocks u32, then per block = varint key length | last internal key of the block | offset u64 | length u32
+//! filter block: a Bloom filter (built on the user keys)
+//! footer      : filter offset u64 | filter length u32 | index offset u64 | index length u32 |
+//!               number of records u64 | format version u32 | magic "STRATSST" | CRC-32C of these 44 bytes
 //! ```
 
 use super::bloom;
@@ -15,7 +15,7 @@ use super::env::{Faults, WFile};
 use super::format::{cmp_ikey, seek_ikey, split_ikey, user_key, TRAILER};
 use super::iter::InternalIter;
 use super::memtable::Found;
-use crate::i18n::{Error, Result};
+use crate::error::{Error, Result};
 use crate::util::codec::{get_varint, put_len_prefixed, put_varint, Reader};
 use crate::util::crc32c::crc32c;
 use std::cmp::Ordering;
@@ -32,7 +32,7 @@ pub fn sst_name(id: u64) -> String {
     format!("{:06}.sst", id)
 }
 
-/// 构建完成后的文件摘要。
+/// Summary of a finished file.
 #[derive(Clone, Debug)]
 pub struct BuiltTable {
     pub size: u64,
@@ -83,7 +83,7 @@ impl TableBuilder {
         Error::io(self.path.display(), e)
     }
 
-    /// 追加一条记录。内部键必须严格递增。
+    /// Appends a record. The internal keys must be strictly ascending.
     pub fn add(&mut self, ikey: &[u8], value: &[u8]) -> Result<()> {
         debug_assert!(self.entries == 0 || cmp_ikey(&self.last_key, ikey) == Ordering::Less);
         let (user, seq, _) = split_ikey(ikey);
@@ -130,12 +130,12 @@ impl TableBuilder {
         self.entries
     }
 
-    /// 目前为止的文件大小估计（含未落盘的当前块）。
+    /// Estimated file size so far (the current unwritten block included).
     pub fn estimated_size(&self) -> u64 {
         self.f.len() + self.block.len() as u64
     }
 
-    /// 写入过滤器、索引和文件尾并 fsync。
+    /// Writes the filter, the index and the footer, and syncs.
     pub fn finish(mut self) -> Result<BuiltTable> {
         self.flush_block()?;
         let filter = bloom::build(&self.hashes, self.bloom_bits);
@@ -170,7 +170,7 @@ impl TableBuilder {
         Ok(BuiltTable { size: self.f.len(), entries: self.entries, smallest: self.smallest, largest: self.last_key, min_seq: if self.entries == 0 { 0 } else { self.min_seq }, max_seq: self.max_seq })
     }
 
-    /// 放弃构建并删除半成品。
+    /// Gives up and deletes the unfinished file.
     pub fn abandon(self) {
         let _ = std::fs::remove_file(&self.path);
     }
@@ -182,7 +182,7 @@ struct IndexEntry {
     len: u32,
 }
 
-/// 全文件校验的统计。
+/// Figures from the verification of a whole file.
 #[derive(Default, Debug, Clone)]
 pub struct TableCheck {
     pub blocks: u64,
@@ -200,7 +200,7 @@ pub struct Table {
     index: Vec<IndexEntry>,
     filter: Vec<u8>,
     data_end: u64,
-    /// 置位后，最后一个引用释放时删除文件。
+    /// When set, the file is deleted together with its last reference.
     obsolete: AtomicBool,
     cache: Option<Arc<BlockCache>>,
 }
@@ -240,7 +240,7 @@ fn parse_block(data: Vec<u8>) -> Option<Block> {
 }
 
 impl Block {
-    /// 第 i 条记录的 (内部键, 值)。偏移在解析时已经校验过。
+    /// (internal key, value) of record i. The offsets were checked when the block was parsed.
     pub fn entry(&self, i: usize) -> (&[u8], &[u8]) {
         let pos = self.offsets[i] as usize;
         let (kl, n1) = get_varint(&self.data[pos..]).unwrap_or((0, 1));
@@ -258,7 +258,7 @@ impl Block {
         self.offsets.is_empty()
     }
 
-    /// 第一条内部键 >= target 的记录下标；都小于则返回 len。
+    /// Index of the first record with an internal key >= target; len when all are smaller.
     pub fn lower_bound(&self, target: &[u8]) -> usize {
         let (mut lo, mut hi) = (0usize, self.offsets.len());
         while lo < hi {
@@ -369,7 +369,7 @@ impl Table {
         self.index.len()
     }
 
-    /// 索引与过滤器占用的内存。
+    /// Memory used by the index and the filter.
     pub fn memory_bytes(&self) -> usize {
         self.filter.len() + self.index.iter().map(|e| e.last_key.len() + 40).sum::<usize>()
     }
@@ -392,7 +392,7 @@ impl Table {
         parse_block(buf).ok_or_else(|| Self::corrupt(&self.name, "block layout"))
     }
 
-    /// 读取第 i 个数据块（先查缓存；`fill_cache` 为 false 时不写入缓存）。
+    /// Reads data block i (from the cache first; with `fill_cache` = false it is not put into the cache).
     pub fn block(&self, i: usize, fill_cache: bool) -> Result<Arc<Block>> {
         let off = self.index[i].off;
         if let Some(c) = &self.cache {
@@ -409,7 +409,7 @@ impl Table {
         Ok(b)
     }
 
-    /// 第一个“最后一个键 >= target”的块下标。
+    /// Index of the first block whose last key is >= target.
     fn find_block(&self, target: &[u8]) -> usize {
         let (mut lo, mut hi) = (0usize, self.index.len());
         while lo < hi {
@@ -427,7 +427,7 @@ impl Table {
         bloom::may_contain(&self.filter, bloom::hash_key(user))
     }
 
-    /// 查找 `user` 在序列号 <= `seq` 范围内最新的版本。
+    /// Finds the newest version of `user` with a sequence number <= `seq`.
     pub fn get(&self, user: &[u8], seq: u64) -> Result<Option<Found>> {
         if !self.may_contain(user) {
             return Ok(None);
@@ -450,7 +450,7 @@ impl Table {
         Ok(Some(Found { seq: s, kind, value: v.to_vec() }))
     }
 
-    /// 完整校验：每个数据块的校验和、键的顺序、索引与记录数、布隆过滤器的成员关系。
+    /// Full verification: checksum of every data block, order of the keys, index and number of records, and that the Bloom filter knows every key.
     pub fn verify(&self) -> Result<TableCheck> {
         let mut chk = TableCheck::default();
         let mut prev: Vec<u8> = Vec::new();
@@ -489,7 +489,7 @@ impl Table {
         Ok(chk)
     }
 
-    /// 文件里第一个和最后一个内部键（校验清单时使用）。
+    /// The first and the last internal key of the file (used to verify the manifest).
     pub fn key_range(&self) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
         if self.index.is_empty() {
             return Ok(None);
@@ -499,7 +499,7 @@ impl Table {
     }
 }
 
-/// 表迭代器：索引定位到块，块内顺序前进。
+/// Table iterator: the index finds the block, within the block it goes forward.
 pub struct TableIter {
     table: Arc<Table>,
     fill_cache: bool,
@@ -543,7 +543,7 @@ impl InternalIter for TableIter {
         self.load(bi)?;
         if let Some(b) = &self.block {
             self.pos = b.lower_bound(target);
-            // 块的最后一个键 >= target，所以一定落在块内
+            // the last key of the block is >= target, so the record must be in this block
             if self.pos >= b.len() {
                 let next = self.block_idx + 1;
                 self.load(next)?;
@@ -593,7 +593,7 @@ mod tests {
         let mut rng = Rng::new(11);
         for i in 0..n {
             let user = format!("key{:06}", i);
-            // 每个键两个版本，偶尔带删除标记和大值
+            // two versions per key, now and then a tombstone or a large value
             let k2 = make_ikey(user.as_bytes(), 10_000 + i as u64, if i % 7 == 0 { KIND_DEL } else { KIND_PUT });
             let v2 = if i % 7 == 0 { vec![] } else { encode_value(0, &rng.bytes((i % 300) + if i % 97 == 0 { 20_000 } else { 0 })) };
             let k1 = make_ikey(user.as_bytes(), 10 + i as u64, KIND_PUT);
@@ -623,7 +623,7 @@ mod tests {
         assert_eq!(chk.entries, 4000);
         assert_eq!(t.key_range().unwrap().unwrap(), (meta.smallest.clone(), meta.largest.clone()));
 
-        // 点查：最新版本、快照版本、不存在的键
+        // point lookups: newest version, version of a snapshot, a key that is not there
         for i in (0..2000).step_by(13) {
             let user = format!("key{:06}", i);
             let f = t.get(user.as_bytes(), u64::MAX >> 8).unwrap().unwrap();
@@ -638,7 +638,7 @@ mod tests {
         assert!(t.get(b"key000000x", u64::MAX >> 8).unwrap().is_none());
         assert!(cache.hits.load(AtomicOrdering::Relaxed) > 0);
 
-        // 全量迭代
+        // iterate over everything
         let mut it = TableIter::new(t.clone(), false);
         it.seek_to_first().unwrap();
         let mut got = Vec::new();
@@ -648,7 +648,7 @@ mod tests {
         }
         assert_eq!(got, items);
 
-        // 从任意位置 seek
+        // seek from any position
         let mut rng = Rng::new(3);
         for _ in 0..300 {
             let idx = rng.below(items.len() as u64) as usize;
@@ -680,7 +680,7 @@ mod tests {
         assert!(!it.valid());
     }
 
-    /// 在每个偏移截断、在大量位置翻转比特：open 或 verify 必须报错，绝不 panic、绝不接受。
+    /// Cuts at every offset and flips bits in many places: open or verify must fail; never a panic, never acceptance.
     #[test]
     fn truncation_and_bit_flips_are_detected() {
         let d = TempDir::new("sst-corrupt");
@@ -699,15 +699,15 @@ mod tests {
                 Ok(t) => Arc::new(t),
             };
             let v = t.verify();
-            assert!(v.is_err(), "{what}: verify 没有发现损坏");
-            // 即使不跑 verify，读路径也不能返回错误的数据：要么报错，要么与原始内容一致
+            assert!(v.is_err(), "{what}: verify did not find the damage");
+            // without verify, the read path must not return wrong data either: it fails, or it returns the original content
             let mut it = TableIter::new(t.clone(), false);
             let mut i = 0;
             if it.seek_to_first().is_ok() {
                 while it.valid() {
-                    assert!(i < items.len(), "{what}: 多出了记录");
-                    assert_eq!(it.key(), &items[i].0[..], "{what}: 键被悄悄改变");
-                    assert_eq!(it.value(), &items[i].1[..], "{what}: 值被悄悄改变");
+                    assert!(i < items.len(), "{what}: a record too many");
+                    assert_eq!(it.key(), &items[i].0[..], "{what}: a key was changed silently");
+                    assert_eq!(it.value(), &items[i].1[..], "{what}: a value was changed silently");
                     i += 1;
                     if it.next().is_err() {
                         break;
@@ -717,7 +717,7 @@ mod tests {
         };
 
         for cut in (0..full.len()).step_by(7).chain(full.len() - 60..full.len()) {
-            check(&full[..cut], &format!("截断到 {cut}"));
+            check(&full[..cut], &format!("cut to {cut}"));
         }
         let mut rng = Rng::new(99);
         let mut positions: Vec<usize> = (0..full.len()).step_by(11).collect();
@@ -725,12 +725,12 @@ mod tests {
         for pos in positions {
             let mut m = full.clone();
             m[pos] ^= 1 << rng.below(8);
-            check(&m, &format!("翻转 {pos}"));
+            check(&m, &format!("flipped {pos}"));
         }
-        // 尾部追加垃圾
+        // append garbage at the end
         let mut m = full.clone();
         m.extend_from_slice(b"garbage");
-        check(&m, "追加垃圾");
+        check(&m, "garbage appended");
     }
 
     #[test]

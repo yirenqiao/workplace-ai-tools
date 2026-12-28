@@ -1,4 +1,4 @@
-//! 内存表：有序映射（标准库 B 树），键是 (用户键, 序列号倒序)。
+//! The memtable: an ordered map (B-tree of the standard library) with the key (user key, sequence number descending).
 
 use super::format::{make_ikey, pack, KIND_DEL, KIND_PUT};
 use std::collections::BTreeMap;
@@ -9,11 +9,11 @@ use std::sync::RwLock;
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct MemKey {
     user: Vec<u8>,
-    /// `!pack(seq, kind)`：升序即“新版本在前”。
+    /// `!pack(seq, kind)`: ascending order means "newer versions first".
     inv: u64,
 }
 
-/// 每条记录的固定开销估算（B 树节点、Vec 头等）。
+/// Estimated fixed overhead per record (B-tree node, Vec header and so on).
 const ENTRY_OVERHEAD: usize = 64;
 
 pub struct MemTable {
@@ -21,15 +21,15 @@ pub struct MemTable {
     size: AtomicUsize,
     entries: AtomicUsize,
     max_seq: AtomicU64,
-    /// 这个内存表对应的 WAL 文件编号。
+    /// The number of the WAL file that belongs to this memtable.
     pub wal_number: u64,
 }
 
-/// 一次查找的结果：最新的可见版本。
+/// The result of a lookup: the newest visible version.
 pub struct Found {
     pub seq: u64,
     pub kind: u8,
-    /// 已编码的值（过期时间 + 内容）；删除标记为空。
+    /// The encoded value (expiry and content); empty for a tombstone.
     pub value: Vec<u8>,
 }
 
@@ -54,7 +54,7 @@ impl MemTable {
         self.max_seq.load(Ordering::Relaxed)
     }
 
-    /// 批量插入（一次加锁）。`items` 为 (用户键, 序列号, 类型, 已编码的值)。
+    /// Inserts many at once (locks once). `items` are (user key, sequence number, kind, encoded value).
     pub fn insert_many(&self, items: Vec<(Vec<u8>, u64, u8, Vec<u8>)>) {
         let mut added = 0usize;
         let mut max_seq = 0u64;
@@ -80,7 +80,7 @@ impl MemTable {
         self.insert_many(vec![(user.to_vec(), seq, KIND_DEL, Vec::new())]);
     }
 
-    /// 查找 `user` 在序列号 <= `seq` 范围内最新的版本。
+    /// Finds the newest version of `user` with a sequence number <= `seq`.
     pub fn get(&self, user: &[u8], seq: u64) -> Option<Found> {
         let map = self.map.read().unwrap_or_else(|e| e.into_inner());
         let start = MemKey { user: user.to_vec(), inv: !pack(seq, 0xff) };
@@ -92,8 +92,8 @@ impl MemTable {
         Some(Found { seq: packed >> 8, kind: packed as u8, value: v.clone() })
     }
 
-    /// 从内部键 `after`（不含）或 `from`（含）开始，取最多 `limit` 条 (内部键, 值)。
-    /// 迭代器分批调用它，这样不用在两次调用之间持有锁。
+    /// Takes up to `limit` pairs (internal key, value), starting after the internal key `after` or at `from`.
+    /// The iterator calls it batch by batch, so no lock is held between two calls.
     pub fn fetch(&self, from: Option<(&[u8], u64)>, after: bool, limit: usize, out: &mut Vec<(Vec<u8>, Vec<u8>)>) {
         let map = self.map.read().unwrap_or_else(|e| e.into_inner());
         let lower = match from {
