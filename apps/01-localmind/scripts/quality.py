@@ -19,7 +19,7 @@ from pathlib import Path
 from ai_core import words_en
 from ai_core.core import Core
 from localmind import documents, rules
-from localmind.ask import ask, search_words
+from localmind.ask import ask, before
 from localmind.documents import Documents
 from localmind.night import Night, candidate_pairs
 
@@ -76,7 +76,7 @@ def questions(core: Core, name: str, part: str) -> None:
         passed_wrong += bool(not ok and green)
         k = kinds.setdefault(case["kind"], [0, 0])
         k[0], k[1] = k[0] + ok, k[1] + 1
-        print(f"{n:2} {'OK ' if ok else 'NO '} {took:5.1f}s {case['kind']:9} {case['q']}  ->  {'NOT FOUND' if seen['last'] == 'not_found' else ' '.join(text.split())[:200]}{'' if ok else '   needs ' + str(case['needs'])}{'' if green is None else ' (checked: ok)' if green else ' (checked: marked)'}", flush=True)
+        print(f"{n:2} {'OK ' if ok else 'NO '} {took:5.1f}s {case['kind']:9} {case['q']}  ->  {'NOT FOUND' if seen['last'] == 'not_found' else ' '.join(text.split())[:200]}{'' if ok else '   needs ' + str(case['needs'])}{'' if green is None else ' (checked: ok)' if green else ' (marked: ' + str(seen['checked']['unsupported'] + seen['checked']['unknown_numbers']) + ')'}", flush=True)
     print(f"{good} of {last - first + 1} right, {kinds}, {seconds / (last - first + 1):.1f} s each, wrong answers that the check let through: {passed_wrong}, {core.gateway._model_name('local')}")
 
 
@@ -85,7 +85,7 @@ def search(name: str) -> None:
     answered = [c for c in cases if c["kind"] != "missing"]
     for case in cases:
         history = [{"role": "user", "content": case["before"]}] if case["before"] else []
-        found = [h["doc"] for h in docs.search(search_words(case["q"], history))]
+        found = [h["doc"] for h in docs.search(f"{before(case['q'], history)} {case['q']}")]
         ok = not found if case["kind"] == "missing" else case["doc"] in found
         good, empty = good + (ok and case["kind"] != "missing"), empty + (ok and case["kind"] == "missing")
         print(f"{'OK ' if ok else 'NO '} {case['kind']:9} {case['q']}  ->  {list(dict.fromkeys(found))}{'' if ok else '   wanted ' + repr(case['doc'])}")
