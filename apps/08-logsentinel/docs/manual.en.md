@@ -70,13 +70,14 @@ With web hosting, the control panel usually offers the access log for download. 
 - **Look at these now**: got in, may have got in, file taken.
 - **Keep an eye on**: no success can be shown, but something reacted, for example with server errors.
 - **Tried, did not get in**: the daily attacks, grouped by kind.
-- “Looked at and found harmless” holds typing errors of staff and the like, so you can see why there was no alarm.
+- **“Looks ordinary, and why”** holds typing errors of staff, a login from a new place in the evening and the like, so you can see why there was no alarm. Read it too: a stolen password can look just like a colleague in a hotel.
 - “I have looked at today's result” keeps a record of when a person looked and what the result was.
 
 ### One incident
 
 - The large red dot marks the first success, small red dots especially serious actions.
 - “Explain with AI” puts one line into plain words. It has no part in the finding.
+- **“May have got in” can be wrong.** First ask whether it was a colleague on the road, your IT firm or a planned job.
 - If it was a check of your own or the work of a contractor, choose “This address belongs to our own people” or set the status to “Judged harmless”.
 - “Some of the opened files sound as if they hold data about people” is a hint from file names. A person has to look at the contents.
 
@@ -101,7 +102,7 @@ The order follows the advice of the NCSC, the British National Cyber Security Ce
 | Customers | what happened, whether data was seen, what it could mean for them, what they can do, contact. No machine names, no IP addresses |
 | The ICO | what a report has to contain under article 33 of the UK GDPR, to be copied into the ICO's own form |
 
-- “Check before sending” points out what must not be written (names of machines and accounts, claims nobody has checked, blame without proof), words the reader may not know, and numbers that are not among the facts.
+- “Check before sending” knows only some wordings. In the last measurement it stopped 24 of 30 sentences that must not go out, so a person has to read every sentence. It points out what must not be written (names of machines and accounts, claims nobody has checked, blame without proof), words the reader may not know, and numbers that are not among the facts.
 - The text for customers can be downloaded as Word after the person in charge has entered their name and pressed “Approve”. A changed text needs a new approval.
 - Lines that begin with `#` become headings in Word.
 - After “Improve wording with AI” you see whether a date was lost or a number added.
@@ -169,4 +170,5 @@ Your logs, the record of what was done and edited texts are in `%LOCALAPPDATA%\G
 - What is not in the logs stays unknown. The contents of data sent to a site are normally not logged.
 - It does not replace an investigation that determines how far an intruder got.
 - It sends nothing to the ICO or the police.
+- It can raise a false alarm, and it can overlook an intruder. A person has to look at every incident.
 - It has not been tried with the logs of a real company yet. Measurements are in the README.
