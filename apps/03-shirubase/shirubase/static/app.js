@@ -19,7 +19,7 @@ let drawWho = () => {};
 /** Stays on every page: what is shown depends on this choice. */
 function whoBar() {
   const tag = el("span.tag.ok", t("me.keeper")), select = el("select", { onchange: (e) => { choose(Number(e.target.value)); talk.length = 0; tag.hidden = !me.keeper; reload(); } });
-  drawWho = () => { tag.hidden = !me.keeper; select.replaceChildren(...info.people.map((p) => el("option", { value: p.id, selected: p.id === me.id }, `${p.name}（${p.dept}）`))); };
+  drawWho = () => { tag.hidden = !me.keeper; select.replaceChildren(...info.people.map((p) => el("option", { value: p.id, selected: p.id === me.id }, `${p.name} (${p.dept})`))); };
   drawWho();
   return el(".who", el("label.row", { style: "gap:8px" }, el("b", t("me.label")), select), tag, el("span.small.muted", t("me.hint")));
 }
@@ -69,7 +69,7 @@ function answerCard(item) {
       item.check.unsupported?.length && t("ask.un_sentences", { list: item.check.unsupported.join(" ") })].filter(Boolean)) })));
     const answered = item.state === "done", used = answered ? item.sources.filter((s) => cites.includes(s.n)) : [], rest = item.sources.filter((s) => !used.includes(s));
     if (used.length) parts.push(el("h3.small.muted", t("ask.the_clauses")), used.map((s) => clauseCard(s, { n: s.n })));
-    if (item.state !== "running") for (const n of item.notices.filter((x, i, all) => answered && cites.includes(x.n) && (x.code !== "conflict" || all.findIndex((y) => y.key === x.key && cites.includes(y.n)) === i))) parts.push(      // both sides may be cited
+    if (item.state !== "running") for (const n of item.notices.filter((x, i, all) => answered && cites.includes(x.n) && (x.code !== "conflict" || all.findIndex((y) => y.code === "conflict" && (y.key === x.key || y.other.clause === x.other.clause) && cites.includes(y.n)) === i))) parts.push(      // both sides may be cited, or two paragraphs that the same clause contradicts
       noticeBox({ ...n, title: item.sources[n.n - 1]?.title }));
     if (["not_found", "no_ai"].includes(item.state)) parts.push(rest.slice(0, 3).map((s) => clauseCard(s, { other: true })));
     else if (rest.length && item.state !== "failed") parts.push(el("details", el("summary.small", t("ask.nearest")), el(".stack", { style: "margin-top:10px" }, rest.map((s) => clauseCard(s, { n: s.n, other: true })))));
@@ -123,6 +123,8 @@ async function searchOffer() {
 
 // ---------------------------------------------------------------- documents
 const stateTag = (state) => el(`span.tag.state-${state}`, t(`state.${state}`));
+/** "5" alone would be hard to understand; 「第5版」 already says what it is. */
+const versionText = (v) => /^\d/.test(v) ? t("docs.version_n", { n: v }) : v;
 const scopeText = (s) => s === null ? t("docs.everybody") : s.length ? comma(s) : t("docs.nobody");
 const span = (d) => [d.effective ? t("docs.since", { from: day(d.effective) }) : t("docs.no_date"), d.expires && t("docs.until", { to: day(d.expires) })].filter(Boolean).join(" ");
 async function docsPage(id) {
@@ -134,8 +136,8 @@ async function docsPage(id) {
   const filter = el("input", { type: "text", placeholder: t("docs.search"), "aria-label": t("docs.search") }), old = el("input", { type: "checkbox" }), body = el("tbody");
   const draw = () => {
     const q = filter.value.trim().toLowerCase();
-    body.replaceChildren(...docs.filter((d) => (old.checked || ["current", "coming"].includes(d.state)) && (!q || `${d.number} ${d.title}`.toLowerCase().includes(q))).map((d) => el("tr", el("td", d.number || "–"), el("td", el("a", { href: `#docs/${d.id}` }, d.title), d.level === "confidential" ? [" ", levelTag(d.level)] : null),
-      el("td", d.version || "–"), el("td", stateTag(d.state)), el("td.small", span(d)), el("td", d.owner || "–"), el("td.small", scopeText(d.scope)))));
+    body.replaceChildren(...docs.filter((d) => (old.checked || ["current", "coming"].includes(d.state)) && (!q || `${d.number} ${d.title}`.toLowerCase().includes(q))).map((d) => el("tr", el("td", { style: "white-space:nowrap" }, d.number || "–"), el("td", el("a", { href: `#docs/${d.id}` }, d.title), d.level === "confidential" ? [" ", levelTag(d.level)] : null),
+      el("td", d.version || "–"), el("td", stateTag(d.state)), el("td.small", { style: "white-space:nowrap" }, span(d)), el("td", d.owner || "–"), el("td.small", scopeText(d.scope)))));
   };
   filter.addEventListener("input", draw); old.addEventListener("change", draw); draw();
   return el(".stack", { style: "gap:16px" }, el("p.lead", { style: "margin:0" }, t("docs.lead")),
@@ -144,7 +146,7 @@ async function docsPage(id) {
       el("section.panel", el("h2", t("docs.practice")), el("p.small.muted", { style: "margin-bottom:10px" }, t("docs.practice_text")), el(".row", el("button", { type: "button", onclick: act(async () => { const d = await post(as("/api/practice")); toast(t("docs.added", { title: d.title })); location.hash = `#docs/${d.id}`; }) }, t("docs.practice")), el("a.small", { href: "/api/practice.docx", download: "practice.docx" }, t("docs.practice_file"))))), await folderPanel()] : el("p.small.muted", t("docs.keeper_only")), sampleNote());
 }
 async function folderPanel() {
-  const folders = await api(as("/api/folders")), path = el("input", { type: "text", placeholder: "C:\\規程", "aria-label": t("folder.path"), style: "flex:1;min-width:220px" });
+  const folders = await api(as("/api/folders")), path = el("input", { type: "text", placeholder: "C:\\Policies", "aria-label": t("folder.path"), style: "flex:1;min-width:220px" });
   const result = (r) => el(".stack", { style: "gap:4px" }, el("p.small", t("folder.result", r)), r.failed?.length > 0 && el("details", el("summary.small", t("folder.failed", { n: r.failed.length })), el("ul.small", r.failed.map((f) => el("li", `${f.file}: ${errorText(f.code, f.params)}`)))));
   return el("section.panel", el("h2", t("folder.title")), el("p.small.muted", { style: "margin-bottom:10px" }, t("folder.text")),
     folders.map((f) => el(".stack", { style: "gap:4px;margin-bottom:12px" }, el(".row.between", el("span", { style: "font-family:var(--mono);overflow-wrap:anywhere" }, f.path), el(".row", { style: "gap:4px" }, f.last && el("span.small.muted", when(f.last)), el("button", { type: "button", onclick: act(async () => { await post(as(`/api/folders/${f.id}/sync`)); reload(); }) }, t("folder.sync")),
@@ -162,8 +164,8 @@ async function docPage(id, clause) {
       el("dl.specs", [["docs.number", d.number], ["docs.version", d.version], ["docs.valid", span(d)], ["doc.review", d.review && day(d.review)], ["docs.owner", d.owner], ["docs.scope", scopeText(d.scope)], ["doc.file", d.file]].filter(([, v]) => v).flatMap(([k, v]) => [el("dt", t(k)), el("dd", { style: "overflow-wrap:anywhere" }, v)])),
       me.keeper && el(".row", { style: "margin-top:12px" }, el("button", { type: "button", onclick: act(() => editDoc(d)) }, t("doc.edit")), el("button.quiet", { type: "button", onclick: act(async () => { await put(as(`/api/docs/${id}`), { withdrawn: !d.withdrawn }); reload(); }) }, t(d.withdrawn ? "doc.restore" : "doc.withdraw")),
         el("button.quiet.danger", { type: "button", onclick: act(async () => { if (await confirmBox(t("doc.delete_title"), t("doc.delete_text", { title: d.title }), t("common.delete"))) { await api(as(`/api/docs/${id}`), { method: "DELETE" }); location.hash = "#docs"; } }) }, t("common.delete")))),
-    d.versions.length > 1 && el("section.panel", el("h2", t("doc.versions")), el(".versions", d.versions.map((v) => el("a", { href: `#docs/${v.id}`, "aria-current": v.id === d.id ? "page" : null }, v.version || day(v.effective), " ", el("span.small.muted", v.effective && t("docs.since", { from: day(v.effective) })), " ", stateTag(v.state))))),
-    c.old && el("section.panel", el("h2", t("doc.changes", { version: c.old.version || day(c.old.effective) })), c.changes.length ? el(".stack", { style: "gap:14px" }, c.changes.map(change)) : el("p.muted", t("doc.changes_zero"))),
+    d.versions.length > 1 && el("section.panel", el("h2", t("doc.versions")), el(".versions", d.versions.map((v) => el("a", { href: `#docs/${v.id}`, "aria-current": v.id === d.id ? "page" : null }, versionText(v.version) || day(v.effective), " ", el("span.small.muted", v.effective && t("docs.since", { from: day(v.effective) })), " ", stateTag(v.state))))),
+    c.old && el("section.panel", el("h2", t("doc.changes", { version: versionText(c.old.version) || day(c.old.effective) })), c.changes.length ? el(".stack", { style: "gap:14px" }, c.changes.map(change)) : el("p.muted", t("doc.changes_zero"))),
     c.old && c.changes.length > 0 && el("section.panel", el("h2", t("doc.impact")), c.impact.length ? el(".stack", { style: "gap:14px" }, c.impact.map((x) => el(".stack", { style: "gap:6px" }, el("p", x.why === "reference" ? t("doc.impact_reference", { words: x.words, about: x.about }) : t("doc.impact_old_value", { values: comma(x.values), about: x.about })), clauseCard(x.clause, { other: true, quote: x.words || "" }))),
       me.keeper && el(".row", el("button", { type: "button", onclick: act(async () => { const r = await post(as(`/api/docs/${id}/reviewed`)); toast(t("doc.reviewed_done", { n: num(r.minutes) })); }) }, t("doc.reviewed")))) : el("p.muted", t("doc.impact_none"))),
     el("section.panel", el("h2", t("doc.clauses", { n: d.clauses.length })), book));
@@ -192,7 +194,7 @@ function findingBody(f) {
   const d = f.doc;
   return [el("p", t(`checks.${f.kind}_text`, { date: f.kind === "expired" ? day(d.expires) : d.review ? day(d.review) : "", owner: d.owner || "–" }))];
 }
-const findingTitle = (f) => f.kind === "conflict" || f.kind === "suspect" ? f.topic : f.kind === "reference" ? `${f.a.title}　${f.a.heading}` : `${f.doc.title}${f.doc.version ? `（${f.doc.version}）` : ""}`;
+const findingTitle = (f) => f.kind === "conflict" || f.kind === "suspect" ? f.topic : f.kind === "reference" ? `${f.a.title}, ${f.a.heading}` : `${f.doc.title}${f.doc.version ? ` (${versionText(f.doc.version)})` : ""}`;
 /** The card stays in the page as long as its finding is there: a person may be writing the note while something else is saved or found. */
 function findingCard(save) {
   let f;
@@ -243,7 +245,7 @@ async function checksPage() {
     for (const f of r.findings) { if (!cards.has(f.key)) cards.set(f.key, findingCard(save)); cards.get(f.key).show(f); }
     arrange(list, r.findings.filter((f) => !only || f.kind === only).map((f) => cards.get(f.key)));
     list.hidden = !r.findings.length; none.hidden = r.findings.length > 0;
-    if (me.keeper) missed.replaceChildren(r.missed.length ? el("ul", r.missed.slice(0, 12).map((m) => el("li", m.question, el("span.small.muted", `　${t("checks.times", { n: num(m.n) })}　${m.depts}`)))) : el("p.muted.small", t("checks.missed_none")));
+    if (me.keeper) missed.replaceChildren(r.missed.length ? el("ul", r.missed.slice(0, 12).map((m) => el("li", m.question, el("span.small.muted", ` · ${t("checks.times", { n: num(m.n) })} · ${m.depts.replaceAll(",", ", ")}`)))) : el("p.muted.small", t("checks.missed_none")));
   }
   await load(); draw();
   poll(run, 2500, async () => {
