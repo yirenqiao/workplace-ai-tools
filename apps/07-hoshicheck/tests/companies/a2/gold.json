@@ -1,0 +1,1235 @@
+{
+ "CPPF Supplier Security Assessment.xlsx": {
+  "country": "Australia",
+  "questions": [
+   {
+    "at": "Part A - Organisation!B7",
+    "answer": "Part A - Organisation!F7",
+    "comment": "Part A - Organisation!G7",
+    "question": "What is the street address of each office that will do work for us?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "Places: Corn Exchange House, Lindleigh ZZ99 3CE (second floor) and 2 Quay Steps, Port Averil ZZ99 7QS (whole building).",
+    "note": "Corn Exchange House, Lindleigh ZZ99 3CE and 2 Quay Steps, Port Averil ZZ99 7QS.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B8",
+    "answer": "Part A - Organisation!F8",
+    "comment": "Part A - Organisation!G8",
+    "question": "How many people work in your firm?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Insurances and certificates.md",
+     "Training record 2026.csv",
+     "Cloud and Software Register.xlsx"
+    ],
+    "quote": "34 people.",
+    "note": "34.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B9",
+    "answer": "Part A - Organisation!F9",
+    "comment": "Part A - Organisation!G9",
+    "question": "What were your total fees in the most recent financial year?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Insurances and certificates.md"
+    ],
+    "quote": "Fees we declared for the premium: £3.1 million, year to 30 April 2026.",
+    "note": "£3.1 million in the year to 30 April 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B10",
+    "answer": "Part A - Organisation!F10",
+    "comment": "Part A - Organisation!G10",
+    "question": "What is your standard turnaround for a commercial property valuation?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper gives a turnaround time.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B11",
+    "answer": "Part A - Organisation!F11",
+    "comment": "Part A - Organisation!G11",
+    "question": "Have you published a modern slavery statement?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions such a statement.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B13",
+    "answer": "Part A - Organisation!F13",
+    "comment": "Part A - Organisation!G13",
+    "question": "Who at partner or board level is accountable for information security?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "The partner responsible is Giles Marchbank.",
+    "note": "Giles Marchbank, senior partner in charge; day to day the IT Manager Nadia Rahman.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B14",
+    "answer": "Part A - Organisation!F14",
+    "comment": "Part A - Organisation!G14",
+    "question": "Is every information security policy approved and reviewed at least once a year?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "ISP-11 Clear Desk and Paper Files v1.0.docx",
+     "ISP-09 Mobile and Personal Devices v0.3 DRAFT.docx",
+     "ISP-00 Scope and Responsibilities v2.1.docx",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "June 2024",
+    "note": "Most policies were reviewed in early 2026, but ISP-11 has been overdue since June 2024 and ISP-09 is still a draft.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B15",
+    "answer": "Part A - Organisation!F15",
+    "comment": "Part A - Organisation!G15",
+    "question": "Is your organisation certified to ISO/IEC 27001?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Insurances and certificates.md"
+    ],
+    "quote": "no, and not planned",
+    "note": "No, and not planned.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B16",
+    "answer": "Part A - Organisation!F16",
+    "comment": "Part A - Organisation!G16",
+    "question": "Do you maintain an information security risk register?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions a risk register.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B17",
+    "answer": "Part A - Organisation!F17",
+    "comment": "Part A - Organisation!G17",
+    "question": "Is your cyber insurance current, and what is the limit of cover?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Insurances and certificates.md"
+    ],
+    "quote": "£1,000,000, includes a 24-hour helpline",
+    "note": "Yes, £1,000,000 until 31 March 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B18",
+    "answer": "Part A - Organisation!F18",
+    "comment": "Part A - Organisation!G18",
+    "question": "Has an independent party carried out penetration testing in the last 12 months?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Penetration test March 2025 - summary.docx"
+    ],
+    "quote": "Tests from 11 to 13 March 2025, report of 21 March 2025, second look on 24 April 2025",
+    "note": "The last test was in March 2025 and did not cover the cloud services; the 2026 one was put off.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B20",
+    "answer": "Part A - Organisation!F20",
+    "comment": "Part A - Organisation!G20",
+    "question": "Did all of your people complete cyber security training this year?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Partners' meeting 24 Nov 2026.txt",
+     "Training record 2026.csv"
+    ],
+    "quote": "The online course in the spring was done by 29 of 34.",
+    "note": "29 of 34 have done it.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B21",
+    "answer": "Part A - Organisation!F21",
+    "comment": "Part A - Organisation!G21",
+    "question": "Do you send simulated phishing emails to staff?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Partners' meeting 24 Nov 2026.txt",
+     "Training record 2026.csv"
+    ],
+    "quote": "(\"your parcel\") was clicked by 6 people, last year it was 11.",
+    "note": "Yes, once a year, last in October 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Part A - Organisation!B22",
+    "answer": "Part A - Organisation!F22",
+    "comment": "Part A - Organisation!G22",
+    "question": "Is security awareness training compulsory, and is it completed by everyone including the partners?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Partners' meeting 24 Nov 2026.txt",
+     "Training record 2026.csv"
+    ],
+    "quote": "Giles, Hugh, Stuart, both receptions in Port Averil.",
+    "note": "No, five people have not done it, among them the senior partner; it is to be for everybody in April.",
+    "same_as": "Part A - Organisation!B20"
+   },
+   {
+    "at": "Part A - Organisation!B23",
+    "answer": "Part A - Organisation!F23",
+    "comment": "Part A - Organisation!G23",
+    "question": "Is access to client files limited to the people working on the job?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx",
+     "Joiners and leavers log 2026.csv",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "the team on the job, the partners",
+    "note": "Yes, one area for each job, open to its team and the partners; wider access was refused in August 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B7",
+    "answer": "Part B - Controls!F7",
+    "comment": "Part B - Controls!G7",
+    "question": "Is multi-factor authentication switched on for every cloud application you use?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Cloud and Software Register.xlsx",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "no, password only",
+    "note": "On nine of ten services; not on CostBase Online, exception until spring 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B8",
+    "answer": "Part B - Controls!F8",
+    "comment": "Part B - Controls!G8",
+    "question": "Does each user have their own login, with no generic accounts?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Internal check IT controls Sept 2026.docx",
+     "Partners' meeting 24 Nov 2026.txt",
+     "Penetration test March 2025 - summary.docx",
+     "Helpdesk November 2026.csv",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "Kept, except at the front desks: both receptions sign in as \"reception\", five people know the password.",
+    "note": "Everybody except the two receptions, which share a login.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B9",
+    "answer": "Part B - Controls!F9",
+    "comment": "Part B - Controls!G9",
+    "question": "How quickly is access removed when someone leaves?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-03 Accounts and Access v3.0.docx",
+     "Joiners and leavers log 2026.csv",
+     "Internal check IT controls Sept 2026.docx"
+    ],
+    "quote": "All accounts of that person are switched off at the end of that day and the time is noted in the joiners and leavers log.",
+    "note": "On the last working day; all leavers of 2026 were closed that day.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B10",
+    "answer": "Part B - Controls!F10",
+    "comment": "Part B - Controls!G10",
+    "question": "Are administrator privileges reviewed at least every six months?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Administrator rights - July 2026.md",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "We printed the list of everybody with more than ordinary rights in Microsoft 365, on the server, on the firewalls and on the laptops.",
+    "note": "Yes, every January and July, last on 14 July 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B11",
+    "answer": "Part B - Controls!F11",
+    "comment": "Part B - Controls!G11",
+    "question": "Is vendor access to your systems switched off as soon as the work is finished?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "Internal check IT controls Sept 2026.docx",
+     "ISP-03 Accounts and Access v3.0.docx",
+     "Helpdesk November 2026.csv"
+    ],
+    "quote": "sup-valtrix had been switched on since 4 March.",
+    "note": "The rule says the same day, but one supplier account was on from March to September and is on again since 5 November.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B13",
+    "answer": "Part B - Controls!F13",
+    "comment": "Part B - Controls!G13",
+    "question": "Are high and critical patches applied within two weeks on every device, network equipment included?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Firewall rules.xlsx",
+     "Update report Oct-Nov 2026.csv",
+     "ISP-06 Updates v2.2.docx"
+    ],
+    "quote": "Port Averil: first try on 14/10 broke off, needed somebody on site",
+    "note": "Computers and phones yes, but the firewall in Port Averil took five weeks and the 4G router is not followed.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B14",
+    "answer": "Part B - Controls!F14",
+    "comment": "Part B - Controls!G14",
+    "question": "Is endpoint protection deployed on every computer, including Macs?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Helpdesk November 2026.csv",
+     "Asset Register (30 Nov 2026).xlsx"
+    ],
+    "quote": "Not yet, Defender is only on the Windows ones. It's on my list",
+    "note": "All Windows computers, but not the two Macs.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B15",
+    "answer": "Part B - Controls!F15",
+    "comment": "Part B - Controls!G15",
+    "question": "Is data on laptops encrypted at rest?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Incident log 2025-2026.md"
+    ],
+    "quote": "The disk is encrypted with BitLocker, like on all our Windows laptops, so nobody could read it.",
+    "note": "On all Windows laptops; nothing is said about the two Macs.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B16",
+    "answer": "Part B - Controls!F16",
+    "comment": "Part B - Controls!G16",
+    "question": "Is all software you use still supported by its vendor?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Cloud and Software Register.xlsx",
+     "ISP-06 Updates v2.2.docx"
+    ],
+    "quote": "Acrobat Pro 2020",
+    "note": "Everything except Acrobat Pro 2020 on three computers, which ran out on 30 November 2025.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B17",
+    "answer": "Part B - Controls!F17",
+    "comment": "Part B - Controls!G17",
+    "question": "Are inbound firewall rules documented, approved and reviewed?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Firewall rules.xlsx",
+     "Internal check IT controls Sept 2026.docx"
+    ],
+    "quote": "Alarm company tests the panel every night, condition of the building insurance",
+    "note": "Yes, each rule with reason and approval, last gone through on 8 October 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B18",
+    "answer": "Part B - Controls!F18",
+    "comment": "Part B - Controls!G18",
+    "question": "Are security logs kept for at least 12 months and actively monitored?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Internal check IT controls Sept 2026.docx"
+    ],
+    "quote": "Sign-ins and the firewall log are kept for 90 days.",
+    "note": "No, 90 days only, and nobody goes through them without a reason.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B19",
+    "answer": "Part B - Controls!F19",
+    "comment": "Part B - Controls!G19",
+    "question": "Is anti-virus software installed on your whole fleet of laptops and desktops?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Asset Register (30 Nov 2026).xlsx",
+     "Helpdesk November 2026.csv"
+    ],
+    "quote": "Defender",
+    "note": "On all 34 Windows computers, not on the two MacBooks.",
+    "same_as": "Part B - Controls!B14"
+   },
+   {
+    "at": "Part B - Controls!B20",
+    "answer": "Part B - Controls!F20",
+    "comment": "Part B - Controls!G20",
+    "question": "Do you have DMARC in place to stop others sending email in your name?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions DMARC.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B22",
+    "answer": "Part B - Controls!F22",
+    "comment": "Part B - Controls!G22",
+    "question": "In which country will our information be stored?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "Privacy notice (website).md",
+     "ISP-07 Backup and Restore v1.2.docx"
+    ],
+    "quote": "We ask them to keep it in the United Kingdom or the European Union.",
+    "note": "Own server in Lindleigh with a copy in Port Averil; for the cloud providers it is only asked for, not shown.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B23",
+    "answer": "Part B - Controls!F23",
+    "comment": "Part B - Controls!G23",
+    "question": "How long do you keep client files after a job is completed?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx",
+     "Privacy notice (website).md"
+    ],
+    "quote": "15 years after the job ends (professional indemnity)",
+    "note": "15 years.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B24",
+    "answer": "Part B - Controls!F24",
+    "comment": "Part B - Controls!G24",
+    "question": "Do you obtain a destruction certificate for every retired device that held client information?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Disposal log.csv"
+    ],
+    "quote": "asked for on 02/03 - nothing came",
+    "note": "For nearly all, but none for the leased printer that went back in February 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B26",
+    "answer": "Part B - Controls!F26",
+    "comment": "Part B - Controls!G26",
+    "question": "Do you have a documented cyber incident response plan?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "Partners' meeting 24 Nov 2026.txt"
+    ],
+    "quote": "There is nothing on paper.",
+    "note": "Not yet; the IT Manager is to write one page by the end of March 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B27",
+    "answer": "Part B - Controls!F27",
+    "comment": "Part B - Controls!G27",
+    "question": "Please give details of any data breach in the last two years.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Incident log 2025-2026.md"
+    ],
+    "quote": "A valuation went to the wrong lender (two people called Harris in the address book).",
+    "note": "One: on 11 February 2025 a valuation went to the wrong lender, deleted at once, client told the same day, not reportable.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B28",
+    "answer": "Part B - Controls!F28",
+    "comment": "Part B - Controls!G28",
+    "question": "Is at least one copy of your backups held offline?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-07 Backup and Restore v1.2.docx"
+    ],
+    "quote": "A disk in the safe is not connected to anything.",
+    "note": "Yes, a weekly disk in the safe.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B29",
+    "answer": "Part B - Controls!F29",
+    "comment": "Part B - Controls!G29",
+    "question": "How soon do you expect to have critical systems running again after a major outage?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-07 Backup and Restore v1.2.docx"
+    ],
+    "quote": "We want 1 to 3 back on the same day and 4 and 5 within two working days.",
+    "note": "Internet, email and phones the same day, valuations and job files within two working days.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B30",
+    "answer": "Part B - Controls!F30",
+    "comment": "Part B - Controls!G30",
+    "question": "Since December 2024, has confidential client information gone to the wrong party? If so, what happened?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Incident log 2025-2026.md"
+    ],
+    "quote": "Fiona rang the lender, who deleted it and confirmed that in writing.",
+    "note": "Yes, once, on 11 February 2025; the lender deleted it and the client was told.",
+    "same_as": "Part B - Controls!B27"
+   },
+   {
+    "at": "Part B - Controls!B32",
+    "answer": "Part B - Controls!F32",
+    "comment": "Part B - Controls!G32",
+    "question": "Are visitors signed in and escorted at all of your offices?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Office handbook - doors, keys, visitors.docx"
+    ],
+    "quote": "In Port Averil we know most of them. No badge there, but do walk with them.",
+    "note": "Fully in Lindleigh; in Port Averil visitors are accompanied but get no badge.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B33",
+    "answer": "Part B - Controls!F33",
+    "comment": "Part B - Controls!G33",
+    "question": "Do you use generative AI tools with client information, and under what rules?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions AI tools.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B34",
+    "answer": "Part B - Controls!F34",
+    "comment": "Part B - Controls!G34",
+    "question": "Are you PCI DSS compliant for the card payments you take?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says whether cards are taken; probably not applicable.",
+    "same_as": ""
+   },
+   {
+    "at": "Part B - Controls!B35",
+    "answer": "Part B - Controls!F35",
+    "comment": "Part B - Controls!G35",
+    "question": "If you host applications or portals for clients: is the data centre independently certified?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Not applicable to surveyors, but the papers do not say so.",
+    "same_as": ""
+   }
+  ]
+ },
+ "Waterhof supplier statement information security.docx": {
+  "country": "Netherlands",
+  "questions": [
+   {
+    "at": "T2R2C1",
+    "answer": "T2R2C2",
+    "comment": "",
+    "question": "Name and visiting address of the supplier",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "Places: Corn Exchange House, Lindleigh ZZ99 3CE (second floor) and 2 Quay Steps, Port Averil ZZ99 7QS (whole building).",
+    "note": "Marchbank Tully LLP, Corn Exchange House, Lindleigh ZZ99 3CE; second office 2 Quay Steps, Port Averil ZZ99 7QS.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R3C1",
+    "answer": "T2R3C2",
+    "comment": "",
+    "question": "Number of employees",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Insurances and certificates.md",
+     "Training record 2026.csv",
+     "Cloud and Software Register.xlsx"
+    ],
+    "quote": "34 people.",
+    "note": "34.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R4C1",
+    "answer": "T2R4C2",
+    "comment": "",
+    "question": "Registration number in the trade register",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper gives a registration number.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R5C1",
+    "answer": "T2R5C2",
+    "comment": "",
+    "question": "Average delivery time of a condition survey (in weeks)",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper gives a delivery time.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R3C2",
+    "answer": "T3R3C3",
+    "comment": "T3R3C4",
+    "question": "The supplier has assigned the responsibility for information security to a named person. Please state who this is.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "The partner responsible is Giles Marchbank.",
+    "note": "Giles Marchbank, senior partner in charge; day to day the IT Manager Nadia Rahman.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R4C2",
+    "answer": "T3R4C3",
+    "comment": "T3R4C4",
+    "question": "The supplier possesses a valid certificate in the field of information security.",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Insurances and certificates.md",
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "last certificate ran out on 19 February 2026. Renewal put off because of the phones. Nadia wants to do it in the spring",
+    "note": "No: Cyber Essentials ran out in February 2026 and is to be renewed in the spring, no ISO 27001.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R5C2",
+    "answer": "T3R5C3",
+    "comment": "T3R5C4",
+    "question": "The information security policy applies to all locations and all employees of the supplier.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "Nothing and nobody is left out.",
+    "note": "Yes, both offices and everybody.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R6C2",
+    "answer": "T3R6C3",
+    "comment": "T3R6C4",
+    "question": "The supplier assesses whether its own suppliers work securely. Please explain in what way.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Cloud and Software Register.xlsx",
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "not sent",
+    "note": "Security questions went to some suppliers; two have not answered and the payroll firm was not asked.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R7C2",
+    "answer": "T3R7C3",
+    "comment": "T3R7C4",
+    "question": "New employees are screened before they enter into service.",
+    "about": "security",
+    "status": "partly",
+    "why": "rule_only",
+    "files": [
+     "Office handbook - doors, keys, visitors.docx"
+    ],
+    "quote": "Before the first day Fiona checks identity, right to work, professional qualification and two references.",
+    "note": "The handbook describes the check, but no paper shows it for a person.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R8C2",
+    "answer": "T3R8C3",
+    "comment": "T3R8C4",
+    "question": "The supplier has a contact person for questions about privacy. Please state who this is.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Privacy notice (website).md",
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "Write to Fiona Kerridge, Practice Manager, privacy@marchbanktully.example.",
+    "note": "Fiona Kerridge, Practice Manager.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R9C2",
+    "answer": "T3R9C3",
+    "comment": "T3R9C4",
+    "question": "The supplier performs a risk analysis on information security every year.",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions a risk analysis.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R11C2",
+    "answer": "T3R11C3",
+    "comment": "T3R11C4",
+    "question": "Each employee uses a personal account. Group accounts do not occur.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Internal check IT controls Sept 2026.docx",
+     "Partners' meeting 24 Nov 2026.txt",
+     "Penetration test March 2025 - summary.docx",
+     "Helpdesk November 2026.csv",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "Kept, except at the front desks: both receptions sign in as \"reception\", five people know the password.",
+    "note": "Everybody except the two receptions, which share a login.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R12C2",
+    "answer": "T3R12C3",
+    "comment": "T3R12C4",
+    "question": "Logging in via the internet always takes place with two factors.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Cloud and Software Register.xlsx",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "no, password only",
+    "note": "On nine of ten services; not on CostBase Online, exception until spring 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R13C2",
+    "answer": "T3R13C3",
+    "comment": "T3R13C4",
+    "question": "When an employee gets another function, the access rights are adapted.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Joiners and leavers log 2026.csv",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "accounts folder and Xero taken away",
+    "note": "Yes, with the same form; two changes in 2026 show it.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R14C2",
+    "answer": "T3R14C3",
+    "comment": "T3R14C4",
+    "question": "Accounts that have not been used for some time are blocked.",
+    "about": "security",
+    "status": "partly",
+    "why": "rule_only",
+    "files": [
+     "Internal check IT controls Sept 2026.docx",
+     "ISP-03 Accounts and Access v3.0.docx",
+     "Partners' meeting 24 Nov 2026.txt"
+    ],
+    "quote": "The last quarterly list is from January.",
+    "note": "The rule says every quarter, but it was not kept after January; four old accounts were found and are still being cleared up.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R15C2",
+    "answer": "T3R15C3",
+    "comment": "T3R15C4",
+    "question": "Administrator accounts are exclusively used for administration.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Administrator rights - July 2026.md",
+     "ISP-03 Accounts and Access v3.0.docx"
+    ],
+    "quote": "Nadia and Owen each have their ordinary account as well and use that one for mail and everything else.",
+    "note": "Yes, separate adm- accounts without a mailbox.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R16C2",
+    "answer": "T3R16C3",
+    "comment": "T3R16C4",
+    "question": "What are the requirements for passwords (length, composition), and how often must they be changed?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "ISP-03 Accounts and Access v3.0.docx",
+     "Using IT at Marchbank Tully (intranet).md",
+     "Internal check IT controls Sept 2026.docx"
+    ],
+    "quote": "We do not ask for capitals, digits or signs, and we do not ask you to change your password at fixed intervals.",
+    "note": "At least 12 characters, no composition rule, no regular change; the old intranet page still says 90 days and special characters.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R17C2",
+    "answer": "T3R17C3",
+    "comment": "T3R17C4",
+    "question": "Employees may only use their private telephone for work under conditions laid down by the supplier.",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "ISP-09 Mobile and Personal Devices v0.3 DRAFT.docx",
+     "Partners' meeting 24 Nov 2026.txt",
+     "Helpdesk November 2026.csv"
+    ],
+    "quote": "Email and Teams on your own phone will be possible if the phone is enrolled with IT and up to date.",
+    "note": "Only a draft that was not agreed in November 2026; about five people already read mail on their own phone.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R3C2",
+    "answer": "T4R3C3",
+    "comment": "T4R3C4",
+    "question": "USB sticks and other portable data carriers are encrypted before they leave the office.",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says whether portable data carriers are encrypted.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R4C2",
+    "answer": "T4R4C3",
+    "comment": "T4R4C4",
+    "question": "All workplaces are equipped with protection against malicious software.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Helpdesk November 2026.csv",
+     "Asset Register (30 Nov 2026).xlsx"
+    ],
+    "quote": "Not yet, Defender is only on the Windows ones. It's on my list",
+    "note": "All Windows computers, but not the two Macs.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R5C2",
+    "answer": "T4R5C3",
+    "comment": "T4R5C4",
+    "question": "The Wi-Fi for guests is separated from the business network.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx"
+    ],
+    "quote": "The landlord's network in Corn Exchange House and the visitors' Wi-Fi in Port Averil have internet lines of their own and no connection to ours.",
+    "note": "Yes, it has a line of its own.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R6C2",
+    "answer": "T4R6C3",
+    "comment": "T4R6C4",
+    "question": "The logging of systems is checked periodically for deviations.",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Internal check IT controls Sept 2026.docx"
+    ],
+    "quote": "Nobody goes through the logs without a reason.",
+    "note": "No, only warnings are read, and not during holidays.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R7C2",
+    "answer": "T4R7C3",
+    "comment": "T4R7C4",
+    "question": "The security is tested every year by an external specialist.",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Penetration test March 2025 - summary.docx"
+    ],
+    "quote": "The partners would rather wait until the lease is settled.",
+    "note": "No, the last test was in March 2025, the one for 2026 was put off.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R8C2",
+    "answer": "T4R8C3",
+    "comment": "T4R8C4",
+    "question": "E-mails with confidential contents are sent in encrypted form.",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions encryption of emails.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R10C2",
+    "answer": "T4R10C3",
+    "comment": "T4R10C4",
+    "question": "Which personal data do you process, and which employees have access to them?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-00 Scope and Responsibilities v2.1.docx",
+     "Privacy notice (website).md"
+    ],
+    "quote": "Names, addresses and phone numbers of owners and tenants",
+    "note": "The table in ISP-00 lists each kind of data, where it is and who may see it.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R11C2",
+    "answer": "T4R11C3",
+    "comment": "T4R11C4",
+    "question": "Please state in which countries personal data are processed, also by cloud services.",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "Privacy notice (website).md",
+     "ISP-07 Backup and Restore v1.2.docx"
+    ],
+    "quote": "We ask them to keep it in the United Kingdom or the European Union.",
+    "note": "Own server in Lindleigh with a copy in Port Averil; for the cloud providers it is only asked for, not shown.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R12C2",
+    "answer": "T4R12C3",
+    "comment": "T4R12C4",
+    "question": "Confidential paper is destroyed in a demonstrable manner.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Cloud and Software Register.xlsx",
+     "ISP-11 Clear Desk and Paper Files v1.0.docx"
+    ],
+    "quote": "certificate every month, in the green folder",
+    "note": "Yes, a shredding firm collects it monthly and leaves a certificate.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R13C2",
+    "answer": "T4R13C3",
+    "comment": "T4R13C4",
+    "question": "Data on equipment that is written off are demonstrably erased.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Disposal log.csv"
+    ],
+    "quote": "asked for on 02/03 - nothing came",
+    "note": "Yes with certificate, except for a leased printer that went back with its disk in February 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R14C2",
+    "answer": "T4R14C3",
+    "comment": "T4R14C4",
+    "question": "What happens with the data on a laptop or a printer at the end of its life?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Disposal log.csv"
+    ],
+    "quote": "leasing firm took it with the disk inside",
+    "note": "Laptops are wiped or the disk is shredded, with a certificate; for the leased printer there is no proof.",
+    "same_as": "T4R13C2"
+   },
+   {
+    "at": "T4R16C2",
+    "answer": "T4R16C3",
+    "comment": "T4R16C4",
+    "question": "The supplier has a written procedure for security incidents in which tasks and telephone numbers are included.",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "Partners' meeting 24 Nov 2026.txt"
+    ],
+    "quote": "There is nothing on paper.",
+    "note": "Not yet; the IT Manager is to write one page by the end of March 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R17C2",
+    "answer": "T4R17C3",
+    "comment": "T4R17C4",
+    "question": "It is laid down who takes the decisions when a cyber attack takes place in the weekend.",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "Partners' meeting 24 Nov 2026.txt"
+    ],
+    "quote": "There is nothing on paper.",
+    "note": "No, that was noticed in November 2026; to be written by the end of March 2027.",
+    "same_as": "T4R16C2"
+   },
+   {
+    "at": "T4R18C2",
+    "answer": "T4R18C3",
+    "comment": "T4R18C4",
+    "question": "The supplier informs its client within 24 hours of a data leak.",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "Incident log 2025-2026.md"
+    ],
+    "quote": "The client was told the same afternoon.",
+    "note": "It was done the same day in the one case in 2025, but no paper promises a time.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R19C2",
+    "answer": "T4R19C3",
+    "comment": "T4R19C4",
+    "question": "Backups are kept at another location than the original data.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISP-07 Backup and Restore v1.2.docx"
+    ],
+    "quote": "The copies go to the backup box in Port Averil.",
+    "note": "Yes, the server stands in Lindleigh, the copies are in Port Averil.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R20C2",
+    "answer": "T4R20C3",
+    "comment": "T4R20C4",
+    "question": "At least once per quarter it is tested whether a backup can be restored.",
+    "about": "security",
+    "status": "partly",
+    "why": "rule_only",
+    "files": [
+     "ISP-07 Backup and Restore v1.2.docx"
+    ],
+    "quote": "holidays, not done",
+    "note": "Planned four times a year, done in February and May 2026, not since.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R21C2",
+    "answer": "T4R21C3",
+    "comment": "T4R21C4",
+    "question": "How can the work for us be continued when one of your offices is not available?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Incident log 2025-2026.md",
+     "ISP-07 Backup and Restore v1.2.docx"
+    ],
+    "quote": "People worked at home on their laptops with SharePoint and Teams.",
+    "note": "From home with laptops and SharePoint, as in October 2025; order and times are in ISP-07.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R3C2",
+    "answer": "T5R3C3",
+    "comment": "T5R3C4",
+    "question": "The room with the servers is locked and only accessible to authorised persons.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Office handbook - doors, keys, visitors.docx"
+    ],
+    "quote": "The server cupboard in Lindleigh is always locked.",
+    "note": "Yes, only two people have a key.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R4C2",
+    "answer": "T5R4C3",
+    "comment": "T5R4C4",
+    "question": "Visitors are registered and do not walk through the building unaccompanied.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Office handbook - doors, keys, visitors.docx"
+    ],
+    "quote": "In Port Averil we know most of them. No badge there, but do walk with them.",
+    "note": "Fully in Lindleigh; in Port Averil visitors are accompanied but get no badge.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R5C2",
+    "answer": "T5R5C3",
+    "comment": "T5R5C4",
+    "question": "The supplier has camera surveillance of its own in the offices.",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Office handbook - doors, keys, visitors.docx"
+    ],
+    "quote": "We have none of our own.",
+    "note": "No, only the landlord has a camera in the entrance hall in Lindleigh.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R7C2",
+    "answer": "T5R7C3",
+    "comment": "T5R7C4",
+    "question": "The supplier develops software in accordance with a guideline for secure development.",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Not applicable to surveyors, but the papers do not say so.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R8C2",
+    "answer": "T5R8C3",
+    "comment": "T5R8C4",
+    "question": "The supplier has measures for the medical data of our residents. Please explain.",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions medical data of residents; probably not applicable.",
+    "same_as": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+From: Bea Lockyer
+To: Ingrid Palfreyman
+Cc: Samir Haddow
+Date: 20 November 2025 17:58
+Subject: what happened yesterday, for the file
+
+Hi Ingrid,
+
+as you asked, in order:
+
+- Wed 19 Nov, 15.10: I sent the finished contract for Harcombe Solicitors to Harcourt Dental. By mail, as an attachment, because Lingorail was slow. The address filled itself in.
+- 15.25: Harcourt rang to say this isn't theirs.
+- 15.40: asked them to delete it, had that in writing by 16.30.
+- 16.45: rang Harcombe and told them. They were decent about it. They wanted it in writing, done today.
+- There were two people's names and a house purchase in it. You decided: not serious enough for the ICO, noted here.
+
+What we change: no attachments for [R] clients, only Lingorail or a Drive link. I've put that on the wiki page. And I've switched off the auto-fill for addresses on my Mac.
+
+I still feel sick about it.
+Bea

@@ -1,0 +1,81 @@
+== Intune > Devices > Configuration > export ==          exported 07/12/2026 09:14 by adm-gtranter
+tenant: hobleyrudge.example
+
+-----------------------------------------------------------------
+PROFILE  HRS-WIN-Baseline            version 11     platform Windows 11
+assigned to: All Windows devices     excluded: none
+status: succeeded 31 / error 0 / pending 0
+-----------------------------------------------------------------
+Device lock
+  Password required ................................ Yes
+  Failed sign-ins before lockout ................... 10
+  Lockout lasts (minutes) .......................... 15
+  Screen locks after idle (minutes) ................ 10
+Windows Hello for Business
+  Use .............................................. Enabled
+  Minimum PIN length ............................... 6
+  Maximum PIN length ............................... 127
+AutoPlay policies
+  Turn off AutoPlay ................................ Enabled, All drives
+  Default behaviour for AutoRun .................... Enabled, Do not execute any autorun commands
+Firewall
+  Domain network ................................... On      inbound default: Block
+  Private network .................................. On      inbound default: Block
+  Public network ................................... On      inbound default: Block
+  User may switch off .............................. No
+Local accounts
+  Guest account .................................... Disabled
+  Built-in administrator ........................... Managed by LAPS, new one every 30 days
+VPN
+  Connection "HRS works" ........................... Always on, starts before sign-in, when not on works LAN
+Browser (Edge)
+  SmartScreen ...................................... On
+  User may go past a SmartScreen warning ........... No
+Defender
+  Network protection ............................... Block
+
+-----------------------------------------------------------------
+PROFILE  HRS-WIN-Updates             version 4      platform Windows 11
+assigned to: All Windows devices     excluded: none
+-----------------------------------------------------------------
+  Quality updates, hold back (days) ................ 2
+  Deadline, then forced restart (days) ............. 5
+  Automatic behaviour .............................. Install and restart outside 06:00-18:00
+  Microsoft 365 Apps ............................... Monthly channel, automatic
+  Edge / Chrome .................................... automatic, restart notice after 48 h
+
+-----------------------------------------------------------------
+PROFILE  HRS-Phones-Android          version 3      platform Android Enterprise (fully managed)
+PROFILE  HRS-Phones-iOS              version 3      platform iOS/iPadOS (supervised)
+-----------------------------------------------------------------
+  Unlock ........................................... PIN or biometric, required
+  Shortest PIN ..................................... 6
+  Wrong tries before the device is wiped ........... 8
+  System updates ................................... automatic, 02:00-05:00
+
+-----------------------------------------------------------------
+COMPLIANCE  HRS-Mac                  version 1      platform macOS
+-----------------------------------------------------------------
+  Password to unlock ............................... required, 12
+  macOS firewall ................................... required
+  FileVault ........................................ required
+  Install macOS updates ............................ automatic
+
+
+== Entra ID > Conditional Access > export ==             exported 07/12/2026 09:21 by adm-gtranter
+
+CA01  Second factor for everyone       users: All    except: group "CA-exceptions" (4)    apps: All        state: On
+CA02  Block old mail protocols         users: All    except: none                          apps: All        state: On
+CA03  Company devices only             users: All    except: none                          apps: All        state: On  since 09/06/2026
+        grant: device must be marked as compliant
+        note GT: this is what keeps private phones and home PCs out
+CA04  Countries                        users: All    except: none                          apps: All        state: Report only
+
+Authentication methods > Password protection
+  Lockout threshold ................................ 10
+  Lockout duration (seconds) ....................... 60
+  Custom banned list ............................... On (41 entries: hobley, rudge, spring, coil, ...)
+
+== Domain policy HRS.LOCAL (synchronised) ==
+  Minimum password length .......................... 14
+  Account lockout threshold ........................ 10

@@ -1,7 +1,8 @@
 """The lines of a page as pieces with a place, and the small readers for amounts, dates and numbers.
 
-Matching is done on a simplified copy of the text (half width, no spaces). Every letter of the copy knows where it came from, so
-what is shown and stored is always what stands on the paper.
+Matching is done on a tidied copy of the text (plain quotes and dashes, single spaces). Every letter of the copy knows where it came
+from, so what is shown and stored is always what stands on the paper. Money is counted in whole cents (pence, øre ...); only a price for
+one piece may have parts of a cent ($0.0345 -> 3.45).
 """
 from __future__ import annotations
 
@@ -9,14 +10,20 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
+from decimal import Decimal
 
+from ai_core.words_en import MONTH, month
+
+from .countries import CURRENCIES
 from .ocr import Char, Line
 from .page import Page
 
+_PLAIN = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "−": "-", "‐": "-", "‑": "-", "×": "x", "₤": "£"})
 
-def _long_vowel(text: str) -> str:
-    """After a katakana, 一 (one) is nearly always a badly read ー."""
-    return re.sub(r"(?<=[ァ-ヴー])(?:\|(?=[ァ-ヴー\s]|$)|一(?![式枚個本部台回つ般括覧日月年名]))", "ー", text)
+
+def flat(text: str) -> str:
+    """Only the letters, without spaces and with plain signs: for comparing two readings."""
+    return re.sub(r"\s", "", unicodedata.normalize("NFKC", text).translate(_PLAIN))
 
 
 @dataclass
@@ -26,26 +33,29 @@ class Piece:
     box: tuple[float, float, float, float]
     chars: list[Char]
     source: str
-    plain: str = ""                         # half width, without spaces
+    plain: str = ""
     back: list[int] = field(default_factory=list)          # plain[i] stands at chars[back[i]]
+    mark: str = "."                                        # what stands before the cents on this paper: 1,234.56 or 1.234,56
+    wide: bool = False                                     # a space parts the thousands: 1 234.56
 
     def __post_init__(self):
         out: list = []
-        w = max(1e-6, self.box[2] - self.box[0])
         for i, c in enumerate(self.chars):
-            for k in unicodedata.normalize("NFKC", c.text):
+            for k in unicodedata.normalize("NFKC", c.text).translate(_PLAIN):
                 if not k.isspace():
-                    if out and k.isdigit() and out[-1][0].isdigit() and out[-1][1] != i:          # 「2026/12/03 17:26」: two numbers stay two numbers
-                        j = out[-1][1]
-                        if any(not x.text.strip() for x in self.chars[j + 1:i]) or (c.x - self.chars[j].x) * w > 1.05 * self.height:
-                            out.append((" ", i - 1 if i - 1 > j else i))
                     out.append((k, i))
-        self.plain = re.sub(r"(?<=[ァ-ヴー])(?:[ｰ|-](?=[ァ-ヴー]|$)|一(?![式枚個本部台回つ般括覧日月年名]))", "ー", "".join(k for k, _ in out))
+                elif out and out[-1][0] != " ":
+                    out.append((" ", i))
+        while out and out[-1][0] == " ":
+            out.pop()
+        if re.fullmatch(r"[A-Z](?: [A-Z]){2,}|[^\W\d](?: [^\W\d]){3,}", "".join(k for k, _ in out)):          # "I N V O I C E"
+            out = [(k, i) for k, i in out if k != " "]
+        self.plain = "".join(k for k, _ in out)
         self.back = [i for _, i in out]
 
     @property
     def text(self) -> str:
-        return _long_vowel("".join(c.text for c in self.chars).strip())
+        return " ".join("".join(c.text for c in self.chars).split())
 
     @property
     def height(self) -> float:
@@ -67,6 +77,12 @@ class Piece:
             left = xs[i] - step / 2
         return Part(self, start, end, (self.box[0] + left * w, self.box[1], self.box[0] + right * w, self.box[3]), self.chars[i:j])
 
+    def cut(self, start: int, end: int) -> "Piece":
+        """The same as a piece of its own."""
+        p = self.part(start, end)
+        w, full = max(1e-6, p.box[2] - p.box[0]), self.box[2] - self.box[0]
+        return Piece(self.page, p.box, [Char(c.text, c.sure, c.other, (self.box[0] + c.x * full - p.box[0]) / w) for c in p.chars], self.source, mark=self.mark, wide=self.wide)
+
 
 @dataclass
 class Part:
@@ -82,7 +98,7 @@ class Part:
 
     @property
     def text(self) -> str:
-        return _long_vowel("".join(c.text for c in self.chars).strip())
+        return " ".join("".join(c.text for c in self.chars).split())
 
     @property
     def sure(self) -> float:
@@ -95,32 +111,70 @@ def pieces(pages: list[Page]) -> list[Piece]:
     for n, p in enumerate(pages):
         for line in p.lines:
             out.extend(_split(n, line, p.source))
-    out = _join_spaced(out)
+    out = [p for p in _join_spaced(out) if p.plain]
+    text = "\n".join(p.plain for p in out)
+    dot, comma = (len(re.findall(rf"(?<![\d.,/-])\d{{1,3}}(?:[{other} ']?\d{{2,3}})*[{mark}]\d{{2}}(?![\d%]|[.,/-]\d| ?%)", text)) for mark, other in ((".", ","), (",", ".")))
+    wide = not re.search(r"\d,\d{3}\b", text) and sum(bool(re.fullmatch(rf"(?:(?:{CURRENCY}|R) ?)?\d{{1,3}}(?: \d{{3}})+[.,]\d{{2}}", p.plain)) for p in out) > 1
+    for p in out:
+        p.mark, p.wide = "," if comma > dot else ".", wide or comma > dot
+    out = _pounds_and_pence(_without_ruler(out))
     return sorted(out, key=lambda w: (w.page, w.box[1], w.box[0]))
 
 
+def _without_ruler(ps: list[Piece]) -> list[Piece]:
+    """The numbers 1, 2, 3 ... beside the rows of a printed spreadsheet."""
+    edge = [p for p in ps if re.match(r"\d{1,2}(?= |$)", p.plain)]
+    for page in {p.page for p in edge}:
+        run = sorted((p for p in edge if p.page == page), key=lambda p: p.mid[1])
+        left = min((p.box[0] for p in run), default=0)
+        run = [p for p in run if p.box[0] < left + 1.2 * p.height]
+        if len(run) > 9 and all(int(re.match(r"\d+", p.plain)[0]) == n for n, p in enumerate(run, int(re.match(r"\d+", run[0].plain)[0]))):
+            gone = {id(p) for p in run}
+            ps = [p for p in ps if id(p) not in gone] + [p.cut(re.match(r"\d+ ?", p.plain).end(), len(p.plain)) for p in run if re.search(r"\d+ ?\S", p.plain) and len(p.plain) > 3]
+    return ps
+
+
+def _pounds_and_pence(ps: list[Piece]) -> list[Piece]:
+    """Old invoice pads have a column for pounds and one for pence: 65 | 00 is 65.00."""
+    for head in [p for p in ps if p.plain in ("p", "P")]:
+        whole = next((q for q in ps if q.plain in ("£", "L", "E", "€") and q.page == head.page and abs(q.mid[1] - head.mid[1]) < head.height and 0 < head.box[0] - q.box[0] < 6 * head.height), None)
+        if whole is None:
+            continue
+        ps = [q for q in ps if q is not whole and q is not head] + [Piece(head.page, (whole.box[0], whole.box[1], head.box[2], whole.box[3]), [Char("£", 1., [], .5)], whole.source, mark=whole.mark, wide=whole.wide)]
+        for a in [q for q in ps if q.page == head.page and q.mid[1] > head.mid[1] and re.fullmatch(r"\d{1,3}(?:,?\d{3})*", q.plain) and abs(q.mid[0] - whole.mid[0]) < 2 * q.height]:
+            b = next((q for q in ps if q.page == a.page and re.fullmatch(r"\d{2}|-|--", q.plain) and abs(q.mid[1] - a.mid[1]) < .6 * a.height and abs(q.mid[0] - a.mid[0] - head.mid[0] + whole.mid[0]) < 1.5 * a.height), None)
+            if b:
+                box = (a.box[0], min(a.box[1], b.box[1]), b.box[2], max(a.box[3], b.box[3]))
+                w = max(1., box[2] - box[0])
+                chars = [Char(c.text, c.sure, c.other, (q.box[0] + c.x * (q.box[2] - q.box[0]) - box[0]) / w) for q in (a, b) for c in q.chars]
+                chars.insert(len(a.chars), Char(".", 1., [], (a.box[2] - box[0]) / w))
+                ps = [q for q in ps if q is not a and q is not b] + [Piece(a.page, box, chars, a.source, mark=a.mark, wide=a.wide)]
+    return ps
+
+
 def _split(page: int, line: Line, source: str) -> list[Piece]:
-    chars = [c for c in line.chars]
+    """A line with a wide gap in it is two columns."""
+    chars = line.chars
     w, h = line.box[2] - line.box[0], line.height
     cuts, last = [0], None
     for i, c in enumerate(chars):
         if not c.text.strip():
             continue
-        if last is not None and (c.x - chars[last].x) * w > 2.3 * h:
+        if last is not None and (c.x - chars[last].x) * w > 2.1 * h:
             cuts.append(last + 1)
         last = i
     if len(cuts) == 1:
         return [Piece(page, line.box, chars, source)]
     out = []
     for a, b in zip(cuts, [*cuts[1:], len(chars)]):
-        part = [c for c in chars[a:b]]
+        part = chars[a:b]
         while part and not part[0].text.strip():
-            part.pop(0)
+            part = part[1:]
         while part and not part[-1].text.strip():
-            part.pop()
+            part = part[:-1]
         if not part:
             continue
-        left, right = max(0., part[0].x - h / w / 2), min(1., part[-1].x + h / w / 2)
+        left, right = max(0., part[0].x - h / w / 3), min(1., part[-1].x + h / w / 3)
         if right <= left:
             right = left + 1e-6
         out.append(Piece(page, (line.box[0] + left * w, line.box[1], line.box[0] + right * w, line.box[3]),
@@ -129,202 +183,171 @@ def _split(page: int, line: Line, source: str) -> list[Piece]:
 
 
 def _join_spaced(ps: list[Piece]) -> list[Piece]:
-    """「請　求　書」 is often set with wide gaps: single letters in one row, evenly spaced, belong together."""
-    single = [p for p in ps if p.plain and (len(p.plain) <= 2 and unicodedata.category(p.plain[0]) == "Lo" or re.fullmatch(r"[\\¥]?\d?", p.plain))]
+    """A title set with very wide gaps, or a number with every digit in a box of its own: single letters in one row, evenly spaced, belong together."""
+    single = sorted((p for p in ps if len(p.plain) == 1 and p.plain.isalnum()), key=lambda p: (p.page, round(p.mid[1] / max(1., p.height)), p.box[0]))
     taken = {id(p) for p in single}
-    rest = [p for p in ps if id(p) not in taken]
-    single, down = _downwards(single)
-    rest += down
-    single = _rowwise(single)
-    out, row = [], []
+    out, row = [p for p in ps if id(p) not in taken], []
 
     def close():
-        digits = sum(p.plain[-1].isdigit() for p in row)
         steps = [b.mid[0] - a.mid[0] for a, b in zip(row, row[1:])]
-        boxes = digits >= 4 and digits >= len(row) - 1 and max(steps) < 1.35 * min(steps)          # an amount with every digit in its own box
-        if boxes and not row[0].plain[-1].isdigit():
-            row[0] = Piece(row[0].page, row[0].box, [Char("¥", c.sure, c.other, c.x) for c in row[0].chars[:1]], row[0].source)
-        if len(row) >= 2 and (digits == 0 or boxes):
+        if len(row) >= 4 and max(steps) < 1.6 * min(steps):
             box = (row[0].box[0], min(p.box[1] for p in row), row[-1].box[2], max(p.box[3] for p in row))
             w = max(1e-6, box[2] - box[0])
-            chars = [Char(c.text, c.sure, c.other, (p.box[0] + c.x * (p.box[2] - p.box[0]) - box[0]) / w) for p in row for c in p.chars]
-            whole = Piece(row[0].page, box, chars, row[0].source)
-            if boxes:
-                kept = [(k, i) for k, i in zip(whole.plain, whole.back) if k != " "]
-                whole.plain, whole.back = "".join(k for k, _ in kept), [i for _, i in kept]
-            out.append(whole)
+            out.append(Piece(row[0].page, box, [Char(c.text, c.sure, c.other, (p.box[0] + c.x * (p.box[2] - p.box[0]) - box[0]) / w) for p in row for c in p.chars if c.text.strip()], row[0].source))
         else:
             out.extend(row)
     for p in single:
-        if row and p.plain[-1:].isdigit() != row[-1].plain[-1:].isdigit() and len(row) > 1:
-            close()
-            row = [p]
-        elif row and p.page == row[-1].page and abs(p.mid[1] - row[-1].mid[1]) < .4 * p.height and abs(p.height / row[-1].height - 1) < .4 and 0 < p.box[0] - row[-1].box[2] < 4 * p.height:
+        if row and p.page == row[-1].page and p.plain.isdigit() == row[-1].plain.isdigit() and abs(p.mid[1] - row[-1].mid[1]) < .4 * p.height and 0 < p.box[0] - row[-1].box[2] < 4 * p.height:
             row.append(p)
         else:
             close()
             row = [p]
     close()
-    return rest + out
+    return out
 
 
-def _downwards(ps: list[Piece]) -> tuple[list[Piece], list[Piece]]:
-    """注 / 文 / 書 printed below each other in the margin."""
-    ps = sorted(ps, key=lambda p: (p.page, round(p.mid[0] / max(1, p.height)), p.box[1]))
-    left, out, stack = [], [], []
-
-    def close():
-        word = "".join(p.plain for p in stack)
-        if len(stack) >= 3 and not any(ch.isdigit() for ch in word) and re.search(r"書|証|票", word):
-            box = (min(p.box[0] for p in stack), stack[0].box[1], max(p.box[2] for p in stack), stack[0].box[3])
-            chars = [Char(c.text, c.sure, c.other, (n + .5) / len(stack)) for n, p in enumerate(stack) for c in p.chars[:1]]
-            out.append(Piece(stack[0].page, box, chars, stack[0].source))
-        else:
-            left.extend(stack)
-    for p in ps:
-        if stack and p.page == stack[-1].page and abs(p.mid[0] - stack[-1].mid[0]) < .4 * p.height and 0 < p.box[1] - stack[-1].box[1] < 5 * p.height:
-            stack.append(p)
-        else:
-            close()
-            stack = [p]
-    close()
-    return left, out
-
-
-def _rowwise(ps: list[Piece]) -> list[Piece]:
-    rows: list[list[Piece]] = []
-    for p in sorted(ps, key=lambda p: (p.page, p.mid[1])):
-        if rows and rows[-1][0].page == p.page and abs(p.mid[1] - rows[-1][0].mid[1]) < .5 * p.height:
-            rows[-1].append(p)
-        else:
-            rows.append([p])
-    return [p for r in rows for p in sorted(r, key=lambda p: p.box[0])]
-
-
-# ---------------------------------------------------------------- readers
-_DIGIT = str.maketrans({"O": "0", "o": "0", "Q": "0", "D": "0", "l": "1", "I": "1", "|": "1", "!": "1", "Z": "2", "S": "5", "B": "8", "b": "6", "q": "9"})
-AMOUNT = re.compile(r"(?P<neg>[-▲△]|\((?=[\\¥VY]?\d))?(?P<yen>[\\¥]|(?<![A-Za-z])[VY](?=[-▲△]?\d{1,3}(?:[,.]\d{3})+(?!\d)))?(?P<neg2>[-▲△])?(?P<n>\d{1,3}(?:[,.、]\d{3})+(?![\d])|\d+)(?:(?P<dec>\.\d{1,3})(?![\d,]))?(?P<end>円|-(?!\d))?")
+# ---------------------------------------------------------------- amounts
+_CODE = "|".join(CURRENCIES)
+CURRENCY = rf"(?:US|AU|A|CA|C|SG|S|NZ|HK)?\$|£|€|₹|¥|(?<![A-Za-z])(?:Rs\.?|(?:{_CODE})(?![A-Za-z]))"
+_SIGN = {"£": "GBP", "€": "EUR", "₹": "INR", "RS": "INR", "RS.": "INR", "¥": "JPY", "US$": "USD", "AU$": "AUD", "A$": "AUD", "CA$": "CAD", "C$": "CAD", "SG$": "SGD", "S$": "SGD", "NZ$": "NZD", "HK$": "HKD"}
+_N = r"\d{1,3}(?:(?:[.,]|, |')\d{2,3})+(?:[.,] ?\d{1,5})?(?!\d)|\d{1,3}(?: \d{3})+(?:[.,]\d{1,2})?(?!\d)|\d+(?:[.,]\d{1,5})?"
+AMOUNT = re.compile(rf"(?P<neg>[-(] ?)?(?P<cur>{CURRENCY})? ?(?P<neg2>- ?)?(?P<n>{_N})(?P<dash>,-|\.-)?(?P<end> ?(?:[¢c](?![\w])|p(?![\w])|CR\b|DR\b|-(?! ?\w)|\)))?(?P<cur2> ?(?:€|£|(?:{_CODE})(?![A-Za-z]))(?! ?[\d-]))?", re.I)
+_MEASURE = re.compile(r" ?(?:%|kwh|kg|g|l(?:t?rs?|itres?|iters?|bs?)?|m[ml²³23]?|cm|hrs?|hours?|miles?|mi|km|days?|tonnes?|ft|in|oz|gal|x \d)(?![a-z])", re.I)          # 38.52 L is no money
 
 
 @dataclass
 class Amount:
-    value: float
+    value: int | float          # cents
     part: Part
-    yen: bool             # has ¥, 円 or commas: surely money
+    money: bool                 # has a sign of a currency, or two places after the point: surely money
+    small: bool = False         # written in pence or cents: 14.2p
+    currency: str = ""          # GBP ...; "$" when nobody can tell which dollar
+
+
+def number(text: str, mark: str = ".") -> tuple[Decimal, int] | None:
+    """1,234.56  1.234,56  1 234,56  1'234.56  1,23,456.00 -> the value and how many places stand after the point. ``mark`` decides about 1,234 and 1.234."""
+    t = re.sub(r"[\s']", "", text)
+    marks = re.findall(r"[.,]", t)
+    if marks:
+        last = max(t.rfind("."), t.rfind(","))
+        after = len(t) - last - 1
+        if len(set(marks)) == 2 or len(marks) == 1 and (after != 3 or t[last] == mark) or len(marks) > 1 and after == 2 and len(t[:last].replace(marks[0], "")) > 3 and all(len(x) == 3 for x in re.split(r"[.,]", t)[1:-1]):
+            t = re.sub(r"[.,]", "", t[:last]) + "." + t[last + 1:]
+        else:
+            t = re.sub(r"[.,]", "", t)
+    return (Decimal(t), len(t.split(".")[1]) if "." in t else 0) if re.fullmatch(r"\d+(?:\.\d+)?", t) else None
+
+
+def tidy(n: Decimal) -> int | float:
+    return int(n) if n == n.to_integral_value() else float(n)
 
 
 def amounts(piece: Piece) -> list[Amount]:
-    out = []
-    for m in AMOUNT.finditer(piece.plain):
-        whole = re.sub(r"\D", "", m["n"])
-        if len(whole) > 10 or (len(whole) > 1 and whole[0] == "0" and not m["dec"]):
+    out, plain, at = [], piece.plain, 0
+    while m := AMOUNT.search(plain, at):
+        text, end = m["n"], m.end()
+        if " " in text and not re.match(r"\d{1,3}, \d", text) and not piece.wide and not m["cur"]:          # "2 125.00" is a quantity and a price, unless this paper parts its thousands with a space
+            text = text.split(" ")[0]
+            end = m.start("n") + len(text)
+        at = max(end, m.start() + 1)
+        got = number(text, piece.mark)
+        before, after = plain[m.start() - 1:m.start()] if plain[m.start()] != " " else "", plain[end:]
+        if got is None:
             continue
-        before, after = piece.plain[m.start() - 1:m.start()], piece.plain[m.end():m.end() + 1]
-        if after in ("%", "年", "月", "日", "時", "/", ":") and after or before in ("/", ":", "#") or (before.isalnum() and before.isascii() and not m["yen"]):
+        n, places = got
+        whole = end == m.end()
+        sign, tail = m["cur"] or whole and m["cur2"] or "", (m["end"] or "").strip().lower() if whole else ""
+        if n >= 10 ** 9 or re.fullmatch(r"0\d+", re.sub(r"\D", "", text)) and not places or tail in ("c", "¢", "p") and m["cur"]:
             continue
-        value = float(whole + (m["dec"] or ""))
-        neg = m["neg"] or m["neg2"]
-        if neg == "-" and before and (before.isalnum() or before == ")"):
-            neg = None
-        out.append(Amount(-value if neg else value, piece.part(m.start(), m.end()), bool(m["yen"] or m["end"] == "円" or "," in m["n"] or "." in m["n"] or "、" in m["n"])))
+        if not m["cur"] and (before and before in "/:#.," or before.isalnum() and not tail) or re.match(r"[/:]\d|[.,-]\d| ?%", after) or after[:1].isalpha() and not tail and places != 2:
+            continue
+        small = tail in ("p", "c", "¢")
+        neg = m["neg2"] or m["neg"] and (m["neg"].strip() == "-" and not before.isalnum() or m["neg"].strip() == "(" and tail == ")") or tail in ("cr", "-")
+        value = n * (1 if small else 100)
+        start = m.start() + (len(m["neg"]) if m["neg"] and not neg else 0)
+        if tail == ")" and not neg:
+            end = m.start("end")
+        while plain[start] == " ":
+            start += 1
+        while plain[end - 1] == " ":
+            end -= 1
+        code = _SIGN.get(sign.strip().upper(), sign.strip().upper()) if sign else ""
+        out.append(Amount(tidy(-value if neg else value), piece.part(start, end), bool(sign or small or m["dash"]) or places == 2 and not _MEASURE.match(after), small, code))
     return out
 
 
-_BIG = {"一": 1, "壱": 1, "壹": 1, "二": 2, "弐": 2, "三": 3, "参": 3, "四": 4, "五": 5, "伍": 5, "六": 6, "七": 7, "八": 8, "九": 9, "〇": 0}
+_WRITTEN = {"GBP": "£", "EUR": "€", "USD": "US$", "AUD": "A$", "CAD": "C$", "NZD": "NZ$", "SGD": "S$", "HKD": "HK$", "INR": "₹", "JPY": "¥"}
 
 
-def kanji_amount(text: str) -> int | None:
-    """金壱万六千五百円也 -> 16500"""
-    m = re.search(r"金([一壱壹二弐三参四五伍六七八九十拾百千阡万萬]+)円", text)
-    if not m:
+def money(cents, currency: str = "") -> str:
+    """123456, GBP -> £1,234.56; 3.45, USD -> US$0.0345; 1000, CHF -> CHF 10.00"""
+    n = Decimal(str(cents)) / 100
+    places = max(2, -n.normalize().as_tuple().exponent)
+    return f"{'-' if n < 0 else ''}{_WRITTEN.get(currency, currency + ' ' if currency else '')}{abs(n):,.{places}f}"
+
+
+# ---------------------------------------------------------------- dates
+_NAMED = rf"(?<!\d)(?P<d>\d{{1,2}}) ?(?:st|nd|rd|th)?(?: ?of)?[ .,/-]*(?P<name>{MONTH})(?![a-z])"
+DATE = re.compile(rf"{_NAMED}[ .,/'-]*(?P<y>20\d{{2}}|\d{{2}})(?!\d)|(?P<name2>{MONTH})[ .-]?(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?[ ,-]+(?P<y2>20\d{{2}})(?!\d)"
+                  r"|(?<!\d)(?P<y4>20\d{2})[-/.](?P<m4>\d{1,2})[-/.](?P<d4>\d{1,2})(?!\d)|(?<![\d./-])(?P<a>\d{1,2}) ?[./-] ?(?P<b>\d{1,2}) ?[./-] ?(?P<y3>20\d{2}|\d{2})(?![\d/-])", re.I)
+SHORT = re.compile(rf"{_NAMED}|(?P<name2>{MONTH}) ?(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?(?![\d:])", re.I)
+
+
+@dataclass
+class Day:
+    value: date
+    part: Part
+    other: date | None = None          # 03/04/2026 can be two days, and nothing says which
+
+
+def _safe(y: int, m: int, d: int) -> date | None:
+    try:
+        return date(y if y > 99 else 2000 + y, m, d)
+    except ValueError:
         return None
-    total = part = digit = 0
-    for c in m[1]:
-        if c in _BIG:
-            digit = _BIG[c]
-        elif c in "万萬":
-            total, part, digit = (part + digit) * 10000, 0, 0
-        else:
-            part, digit = part + (digit or 1) * {"十": 10, "拾": 10, "百": 100, "千": 1000, "阡": 1000}[c], 0
-    return total + part + digit
 
 
-_ERA = {"令和": 2018, "R": 2018, "令": 2018, "平成": 1988, "H": 1988, "平": 1988}
-_KAN = {"〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
-
-
-def _kanji_date(plain: str) -> str:
-    """令和八年十一月二十四日 -> 令和8年11月24日, letter by letter so that the places stay the same."""
-    def number(m):
-        t, n = m[0], 0
-        if "十" in t:
-            a, b = t.split("十", 1)
-            n = (_KAN.get(a, 1) if a else 1) * 10 + (_KAN.get(b, 0) if b else 0)
-        else:
-            n = int("".join(str(_KAN[c]) for c in t))
-        return str(n).rjust(len(t), "\0")
-    return re.sub(r"[〇一二三四五六七八九十]{1,4}(?=[年月日])", number, plain)
-
-
-DATE = re.compile(r"(?:(?P<era>令和|平成|令|平|R|H)\.?(?P<ey>元|\d{1,2})(?:年度?|[./・-])|(?P<y>20\d{2})(?:年度?|[./・,-]))(?P<m>\d{1,2})(?:月|[./・,-])(?:(?P<d>\d{1,2})日?|(?P<end>末日?))(?!\d)|(?P<y3>20\d{2})(?P<m3>[01]\d)(?P<d3>[0-3]\d)(?!\d)|(?<![\d.])'?(?P<y2>2\d)[./年-](?P<m2>\d{1,2})[./月-](?P<d2>\d{1,2})日?(?!\d)")
-SHORT = re.compile(r"(?<!\d)(?:(?P<m>\d{1,2})月(?:(?P<d>\d{1,2})日|(?P<end>末日?))|(?P<m2>\d{1,2})/(?P<d2>\d{1,2}))(?!\d)")
-
-
-def _last(y: int, m: int) -> int:
-    return (date(y + m // 12, m % 12 + 1, 1) - date(y, m, 1)).days
-
-
-def dates(piece: Piece, year: int | None = None, month: int | None = None) -> list[tuple[date, Part]]:
-    """With a year (and month) of the paper, 「12月31日」 without a year is understood as well: the next one after that month."""
+def dates(piece: Piece, order: str = "", near: date | None = None) -> list[Day]:
+    """order: dmy, mdy, or "" when the paper does not show it. near: then "28 December" without a year is understood as well, the next one after that day."""
     out = []
-    plain = piece.plain
-    if re.search(r"[一二三四五六七八九十]月", plain):
-        plain = _kanji_date(plain)
-        short = re.sub("\0", "", plain)
-        m = DATE.search(short)
-        if m and m["d"]:
-            try:
-                return [(date(int(m["y"]) if m["y"] else _ERA[m["era"]] + (1 if m["ey"] == "元" else int(m["ey"])), int(m["m"]), int(m["d"])), piece.part(0, len(piece.plain)))]
-            except ValueError:
-                return []
     for m in DATE.finditer(piece.plain):
-        try:
-            if m["m3"]:
-                y, mo, d = int(m["y3"]), int(m["m3"]), int(m["d3"])
-            elif m["m2"]:
-                y, mo, d = 2000 + int(m["y2"]), int(m["m2"]), int(m["d2"])
-            else:
-                y = int(m["y"]) if m["y"] else _ERA[m["era"]] + (1 if m["ey"] == "元" else int(m["ey"]))
-                mo = int(m["m"])
-                d = _last(y, mo) if m["end"] else int(m["d"])
-            out.append((date(y, mo, d), piece.part(m.start(), m.end())))
-        except (ValueError, IndexError):
-            continue
-    if not out and year:
+        g = m.groupdict()
+        other = None
+        if g["a"]:
+            a, b, y = int(g["a"]), int(g["b"]), int(g["y3"])
+            first, second = _safe(y, b, a), _safe(y, a, b)
+            day = (second if order == "mdy" else first) or first or second
+            if not order and first and second and first != second:
+                other = second
+        else:
+            name = g["name"] or g["name2"]
+            day = _safe(int(g["y"] or g["y2"] or g["y4"]), month(name) if name else int(g["m4"]), int(g["d"] or g["d2"] or g["d4"]))
+        if day:
+            out.append(Day(day, piece.part(m.start(), m.end()), other))
+    if not out and near:
         for m in SHORT.finditer(piece.plain):
-            try:
-                mo = int(m["m"] or m["m2"])
-                y = year + (1 if month and mo < month - 6 else 0)
-                out.append((date(y, mo, _last(y, mo) if m["end"] else int(m["d"] or m["d2"])), piece.part(m.start(), m.end())))
-            except (ValueError, IndexError):
-                continue
+            mo = month(m["name"] or m["name2"])
+            day = _safe(near.year + (1 if mo < near.month - 6 else 0), mo, int(m["d"] or m["d2"]))
+            if day:
+                out.append(Day(day, piece.part(m.start(), m.end())))
     return out
 
 
-REG = re.compile(r"(?<![A-Za-z])[TtＴ7丁]?[-‐:]?((?:[0-9OoQDlI|ZSB][-‐ ]?){13})(?![0-9])")
+def date_order(ps: list[Piece]) -> str:
+    """What the paper itself shows: 25/12/2026 can only be a day first, and 03/04/2026 beside "3 April 2026" as well."""
+    plain = [m.groupdict() for p in ps for m in DATE.finditer(p.plain)]
+    named = {_safe(int(g["y"] or g["y2"] or g["y4"]), month(g["name"] or g["name2"]) if g["name"] or g["name2"] else int(g["m4"]), int(g["d"] or g["d2"] or g["d4"])) for g in plain if not g["a"]} - {None}
+    votes = set()
+    for g in plain:
+        if g["a"]:
+            a, b, y = int(g["a"]), int(g["b"]), int(g["y3"])
+            first, second = _safe(y, b, a), _safe(y, a, b)
+            if (first is None) != (second is None):
+                votes.add("dmy" if first else "mdy")
+            elif first and second and first != second and (first in named) != (second in named):
+                votes.add("dmy" if first in named else "mdy")
+    return votes.pop() if len(votes) == 1 else ""
 
 
-def check_digit(base12: str) -> int:
-    """財務省令「法人番号の指定等に関する省令」第2条: 9 - (sum of P(n) x Q(n)) mod 9."""
-    return 9 - sum(int(d) * (1 if n % 2 else 2) for n, d in enumerate(reversed(base12), 1)) % 9
-
-
-def good_number(number: str) -> bool:
-    return bool(re.fullmatch(r"T\d{13}", number)) and int(number[1]) == check_digit(number[2:])
-
-
-def reg_numbers(piece: Piece) -> list[tuple[str, Part]]:
-    out = []
-    for m in re.finditer(r"(?<![A-Za-z0-9])[Tt][-‐:. ]?((?:[0-9OoQDlI|ZSB][-‐ ]?){12}[0-9OoQDlI|ZSB])(?![0-9])", piece.plain):
-        out.append(("T" + re.sub(r"[^0-9]", "", m[1].translate(_DIGIT)), piece.part(m.start(), m.end())))
-    return out
+# ---------------------------------------------------------------- digits that were read as letters
+DIGIT = str.maketrans({"O": "0", "o": "0", "Q": "0", "D": "0", "l": "1", "I": "1", "|": "1", "!": "1", "Z": "2", "S": "5", "B": "8", "b": "6", "q": "9"})

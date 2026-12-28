@@ -1,4 +1,4 @@
-"""The papers that were handed in: the files as they came, what was read from them, and what people corrected.
+"""The papers that were handed in: the files as they came, what was read from them, what people corrected, and what is known about suppliers.
 
 Reading runs in one background thread, one paper after the other. What was read is never overwritten by a correction: both are kept,
 so that it stays visible what the program got wrong. Everything lies in one folder on this PC.
@@ -15,7 +15,6 @@ import shutil
 import sqlite3
 import threading
 import traceback
-import unicodedata
 from contextlib import closing
 from pathlib import Path
 
@@ -25,30 +24,27 @@ from ai_core.errors import AIError
 from ai_core.files import MAX_BYTES
 from ai_core.paths import data_dir
 
-from . import check, fields, models, page
-from .words import dates, good_number, pieces
+from . import check, countries, fields, match, models, page
+from .fields import bare
+from .words import amounts, date_order, dates, number, pieces, tidy
 
 SAMPLES = Path(__file__).resolve().parent / "sample_data"
-KINDS = ("請求書", "納品書", "注文書", "領収書", "レシート", "見積書", "不明")
-HEAD = ("issuer", "reg_no", "number", "date", "due", "recipient", "total")
+KINDS = ("invoice", "credit", "delivery", "order", "receipt", "slip", "quote", "proforma", "statement", "unknown")
+HEAD = ("issuer", "country", "reg_no", "number", "date", "due", "po", "recipient", "currency", "total")
 CELLS = ("name", "qty", "unit", "price", "amount", "rate")
+BANK = ("bank", "holder", "iban", "bic", "sort_code", "bsb", "routing", "number")
+VERSION = 2          # 1 kept whole yen and read Japanese papers
 _DB = """
 CREATE TABLE IF NOT EXISTS papers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, file TEXT NOT NULL, sha TEXT NOT NULL, pages TEXT NOT NULL DEFAULT '', added TEXT NOT NULL, sample INTEGER NOT NULL DEFAULT 0,
   state TEXT NOT NULL DEFAULT 'waiting', error TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '', edits TEXT NOT NULL DEFAULT '{}', done TEXT NOT NULL DEFAULT '', seconds REAL NOT NULL DEFAULT 0,
-  account TEXT NOT NULL DEFAULT '', vkey TEXT NOT NULL DEFAULT '', number TEXT NOT NULL DEFAULT '', day TEXT NOT NULL DEFAULT '', total INTEGER, bank TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT '');
-CREATE TABLE IF NOT EXISTS vendors (vkey TEXT PRIMARY KEY, name TEXT NOT NULL, reg_no TEXT NOT NULL DEFAULT '', hints TEXT NOT NULL DEFAULT '{}', account TEXT NOT NULL DEFAULT '', updated TEXT NOT NULL);
+  account TEXT NOT NULL DEFAULT '', vkey TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '', number TEXT NOT NULL DEFAULT '', po TEXT NOT NULL DEFAULT '', day TEXT NOT NULL DEFAULT '', currency TEXT NOT NULL DEFAULT '', total INTEGER, bank TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS vendors (vkey TEXT PRIMARY KEY, name TEXT NOT NULL, reg_no TEXT NOT NULL DEFAULT '', hints TEXT NOT NULL DEFAULT '{}', account TEXT NOT NULL DEFAULT '', banks TEXT NOT NULL DEFAULT '[]', updated TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 """
 
 
 def now() -> str:
     return dt.datetime.now().isoformat(timespec="seconds")
-
-
-def bare(name: str | None) -> str:
-    """The same company, however it is written: ㈱, （株） and 株式会社, with or without spaces."""
-    t = unicodedata.normalize("NFKC", str(name or "")).replace("(株)", "株式会社").replace("(有)", "有限会社").replace("(同)", "合同会社")
-    return re.sub(r"[\s・･\-‐]", "", t).lower()
 
 
 def alike(a: str, b: str) -> float:
@@ -76,7 +72,14 @@ class Tray:
         self._wake, self._stop, self._thread = threading.Event(), threading.Event(), None
         self.progress: dict = {}
         with self._open() as db:
+            old = db.execute("SELECT 1 FROM sqlite_master WHERE name='papers'").fetchone() is not None and db.execute("PRAGMA user_version").fetchone()[0] < VERSION
+            if old:          # the files are kept and read again with the new rules; what was read from them with the old ones is of no use
+                kept = [dict(x) for x in db.execute("SELECT name,file,sha,added,id FROM papers WHERE sample=0 AND pages IN ('','0')")]
+                db.executescript("DROP TABLE papers; DROP TABLE vendors; DELETE FROM meta WHERE k='samples';")
             db.executescript(_DB)
+            if old:
+                db.executemany("INSERT INTO papers (name,file,sha,added,id) VALUES (:name,:file,:sha,:added,:id)", kept)
+            db.execute(f"PRAGMA user_version={VERSION}")
             db.execute("UPDATE papers SET state='waiting' WHERE state='reading'")          # the program was closed in the middle
             db.commit()
             first = db.execute("SELECT 1 FROM meta WHERE k='samples'").fetchone() is None
@@ -102,6 +105,10 @@ class Tray:
         """The names of the company that uses the program: papers that are addressed to somebody else are reported."""
         return [x for x in self.meta("own").split("\n") if x.strip()]
 
+    def home(self) -> str:
+        """The country of the own firm, "" as long as nobody has chosen one. It adds hints for papers from that country and the names of its tax rates in the exports."""
+        return self.meta("home")
+
     # -- samples --------------------------------------------------------------------------------------------------
     def load_samples(self) -> None:
         self.remove_samples()
@@ -123,9 +130,9 @@ class Tray:
             self.meta("own", "")
 
     # -- papers -----------------------------------------------------------------------------------------------------
-    def _rows(self, where: str = "1", args: tuple = ()) -> list[dict]:
+    def _rows(self, where: str = "1", args: tuple = (), what: str = "*") -> list[dict]:
         with self._open() as db:
-            return [dict(r) for r in db.execute(f"SELECT * FROM papers WHERE {where} ORDER BY id", args)]
+            return [dict(r) for r in db.execute(f"SELECT {what} FROM papers WHERE {where} ORDER BY id", args)]
 
     def row(self, pid: int) -> dict:
         found = self._rows("id=?", (pid,))
@@ -191,7 +198,9 @@ class Tray:
             self.read(waiting[0]["id"])
 
     def read(self, pid: int) -> None:
-        r = self.row(pid)
+        r = next(iter(self._rows("id=?", (pid,))), None)
+        if r is None:          # deleted a moment ago
+            return
         self._set(pid, state="reading", error="")
         try:
             def step(n, of):
@@ -232,7 +241,11 @@ class Tray:
         for n, p in enumerate(pages):
             p.image.save(folder / f"page-{n}.jpg", quality=86)
         paper = fields.extract(pages, page.peek(pages, reader) if reader else None)
-        record = check.judge(paper, check.again(pages, reader) if reader else None, seals={n: p.seals or [] for n, p in enumerate(pages)})
+        record = check.judge(paper, check.again(pages, reader) if reader else None, seals={n: p.seals or [] for n, p in enumerate(pages)}, home=self.home())
+        for n, t in enumerate(record["taxes"]):
+            t["n"] = n
+        record["order"] = date_order(paper.pieces) or (countries.COUNTRIES[land].order if (land := (record["fields"].get("country") or {}).get("value")) in countries.COUNTRIES else "")
+        record["mark"] = paper.pieces[0].mark if paper.pieces else "."
         record["pages"] = [{"w": p.image.width, "h": p.image.height, "turned": p.turned, "source": p.source} for p in pages]
         record["pieces"] = [{"page": p.page, "box": [round(x) for x in p.box], "text": p.text} for p in paper.pieces]
         self._vendor(record)
@@ -248,7 +261,7 @@ class Tray:
     # -- what is known about a vendor --------------------------------------------------------------------------
     def vendors(self) -> list[dict]:
         with self._open() as db:
-            return [{**dict(r), "hints": json.loads(r["hints"])} for r in db.execute("SELECT v.*, (SELECT COUNT(*) FROM papers p WHERE p.vkey=v.vkey) AS papers FROM vendors v ORDER BY name")]
+            return [{**dict(r), "hints": json.loads(r["hints"]), "banks": json.loads(r["banks"])} for r in db.execute("SELECT v.*, (SELECT COUNT(*) FROM papers p WHERE p.vkey=v.vkey) AS papers FROM vendors v ORDER BY name")]
 
     def forget(self, vkey: str) -> None:
         with self._lock, self._open() as db:
@@ -263,15 +276,14 @@ class Tray:
     def _vendor(self, record: dict) -> None:
         """Fills in what was learned: the name that belongs to the number, and places that a person has shown before."""
         f = record["fields"]
-        reg = f.get("reg_no") or {}
         issuer = f.get("issuer")
-        known = self._known(reg.get("value") if reg.get("ok") else None, (issuer or {}).get("value"))
+        known = self._known(_vkey(f)[1] if (f.get("reg_no") or {}).get("ok") else None, (issuer or {}).get("value"))
         if not known:
             return
         if issuer is None:
             issuer = f["issuer"] = {"value": None, "ok": False, "why": []}
         near = alike(issuer.get("value") or "", known["name"])
-        if near > .45 or issuer.get("value") is None or "under_seal" in issuer["why"]:
+        if near > .6 or issuer.get("value") is None or "under_seal" in issuer["why"]:
             if bare(issuer.get("value")) != bare(known["name"]):
                 issuer["read"] = issuer.get("value")
             issuer.update(value=known["name"], ok=True, why=[], proof=["known_vendor"])
@@ -279,20 +291,23 @@ class Tray:
             cell = f.get(name)
             if cell and cell.get("ok"):
                 continue
-            value = _by_hint(record["pieces"], hint, name, record["pages"])
+            value = _by_hint(record, hint, name)
             if value:
                 f[name] = {**value, "ok": True, "why": [], "proof": ["shown_before"], "others": []}
 
     def _learn(self, r: dict, record: dict) -> None:
-        """Called when a person has finished a paper."""
+        """Called when a person has finished a paper: from now on its bank account is the known one."""
         f = record["fields"]
         name = (f.get("issuer") or {}).get("value")
-        if not name:
+        if not name or record["type"]["value"] == "order":          # an order carries the own name
             return
-        reg = (f.get("reg_no") or {}).get("value") or ""
-        key = reg if good_number(reg) else bare(name)
+        key, reg = _vkey(f)
         old = self._known(reg, name)
-        hints = dict(old["hints"]) if old else {}
+        if old and not reg and old["reg_no"]:          # a delivery note without the tax number does not make it unknown
+            key, reg = old["vkey"], old["reg_no"]
+        hints, banks = dict(old["hints"]) if old else {}, list(old["banks"]) if old else []
+        for bank in _all_accounts(record):
+            banks = [b for b in banks if b["key"] != bank] + [{"key": bank, "date": (f.get("date") or {}).get("value") or "", "said": (record.get("bank_ok") or {}).get("value") or ""}]
         raw = json.loads(r["result"])
         for k, e in json.loads(r["edits"]).items():
             if k in HEAD and k != "issuer" and e.get("box"):
@@ -302,7 +317,7 @@ class Tray:
         with self._lock, self._open() as db:
             if old and old["vkey"] != key:
                 db.execute("DELETE FROM vendors WHERE vkey=?", (old["vkey"],))
-            db.execute("INSERT OR REPLACE INTO vendors VALUES (?,?,?,?,?,?)", (key, name, reg if good_number(reg) else "", json.dumps(hints, ensure_ascii=False), r["account"] or (old or {}).get("account", ""), now()))
+            db.execute("INSERT OR REPLACE INTO vendors VALUES (?,?,?,?,?,?,?)", (key, name, reg, json.dumps(hints, ensure_ascii=False), r["account"] or (old or {}).get("account", ""), json.dumps(banks, ensure_ascii=False), now()))
             db.commit()
 
     # -- what people see ------------------------------------------------------------------------------------------------
@@ -315,40 +330,125 @@ class Tray:
             _apply(rec, key, e)
         rec["items"] = [i for i in rec["items"] if not i.get("gone")]
         if edits:
-            check.recheck(rec)
+            check.recheck(rec, self.home())
         self._compare(r, rec)
         return rec
 
     def _compare(self, r: dict, rec: dict) -> None:
-        """Against the other papers of the same vendor, and against the name of the own company."""
-        f = rec["fields"]
-        others = [o for o in self._rows("vkey=? AND vkey<>'' AND id<>?", (r["vkey"], r["id"]))] if r["vkey"] else []
-        number, day, total = (str((f.get(k) or {}).get("value") or "") for k in ("number", "date", "total"))
+        """Against the other papers of the same supplier, the order and the delivery notes, and the name of the own company."""
+        f, kind = rec["fields"], rec["type"]["value"]
+        number_, day, total, po, name = ((f.get(k) or {}).get("value") for k in ("number", "date", "total", "po", "issuer"))
+        # by the number or by the name: a forged invoice may leave the tax number out
+        others = self._rows("(vkey<>'' AND vkey=? OR who<>'' AND who=?) AND id<>?", (r["vkey"], r["who"], r["id"]), "id,name,kind,number,total,day,bank")          # not what was read: that is much
         for o in others:
-            same = o["kind"] == rec["type"]["value"] and (number and o["number"] == number and str(o["total"]) == total or not number and total and o["day"] == day and str(o["total"]) == total)
+            same = o["kind"] == kind and (match.same_number(o["number"], number_) and (o["total"] == total or o["day"] == day) or not (number_ and o["number"]) and total is not None and o["day"] == (day or "") and o["total"] == total)
             if same:
                 rec["findings"].append({"code": "twice", "level": "bad", "field": None, "params": {"paper": o["id"], "name": o["name"]}})
                 break
-        bank = _bank_key(rec)
-        before = [o for o in others if o["bank"] and o["day"] and o["day"] <= (day or "9999") and o["bank"] != bank]
-        if bank and before and not any(o["bank"] == bank and o["day"] <= (day or "9999") for o in others):
-            last = max(before, key=lambda o: o["day"])
-            rec["findings"].append({"code": "bank_changed", "level": "bad", "field": "bank", "params": {"paper": last["id"], "date": last["day"], "old": last["bank"].split("|")[-1]}})
+        if kind != "order":          # an order is our own paper
+            self._compare_account(r, rec, others)
+        if kind == "invoice":
+            self._compare_order(r, rec, po, name, day)
         own, to = self.own(), f.get("recipient")
-        if own and to and to.get("value"):
+        if own and to and to.get("value") and kind != "order":
             near = max(alike(x, to["value"]) for x in own)
-            if near > .8 or any(bare(to["value"]) in bare(x) for x in own if len(bare(to["value"])) > 3):
+            if near > .8 or any(bare(to["value"]) in bare(x) for x in own if len(bare(to["value"])) > 5):
                 to.update(ok=True, why=[])
-            elif rec["type"]["value"] not in ("レシート",) and to.get("ok"):
+            elif kind not in ("receipt", "slip") and to.get("ok"):
                 rec["findings"].append({"code": "other_company", "level": "warn", "field": "recipient", "params": {"name": to["value"]}})
 
+    def _compare_order(self, r: dict, rec: dict, po: str | None, name: str | None, day: str | None) -> None:
+        """The order and the delivery notes with the same order number. If the number is missing or leads nowhere, those of the same supplier with the same goods."""
+        rows = self._rows("kind IN ('order','delivery') AND state='read' AND id<>?", (r["id"],))
+        if not rows:
+            return
+
+        def ours(o, x):          # on an order the supplier is the one that it is sent to
+            other = (x["fields"].get("recipient" if o["kind"] == "order" else "issuer") or {}).get("value")
+            return not name or not other or alike(other, name) > .6
+        def said(o):
+            return o["number"] if o["kind"] == "order" else o["po"]
+        found = [(o, x) for o in rows if match.same_number(said(o), po) for x in [self._plain(o)] if ours(o, x)]
+        by_goods, taken = False, [x["po"] for x in self._rows("kind='invoice' AND id<>?", (r["id"],), "po")]
+        numbered = bool(found)
+        for kind in [k for k in ("order", "delivery") if k not in {o["kind"] for o, _ in found}]:
+            others = [o for o in rows if o["kind"] == kind and not any(match.same_number(said(o), n) for n in taken) and not (numbered and said(o) and difflib.SequenceMatcher(None, said(o), po).ratio() < .8)]          # one that names another order is no candidate
+            near = [o for o in others if not (day and o["day"]) or abs((dt.date.fromisoformat(day) - dt.date.fromisoformat(o["day"])).days) < 120]
+            goods = [(o, x) for o in near for x in [self._plain(o)] if ours(o, x) and match.together(rec, x)]
+            if goods and (kind == "delivery" or len(goods) == 1):          # with two orders that would fit nobody can say which one it is
+                found, by_goods = found + goods, True
+        order = next((x for x in found if x[0]["kind"] == "order"), None)
+        notes = [x for x in found if x[0]["kind"] == "delivery"]
+        if order or notes:
+            out = match.compare(rec, order[1] if order else None, [x for _, x in notes])
+            rec["match"] = {"rows": out["rows"], "order": order[0]["id"] if order else None, "notes": [o["id"] for o, _ in notes], "by_goods": by_goods}
+            rec["findings"] += out["findings"]
+        elif po:
+            rec["match"] = {"rows": [], "order": None, "notes": [], "po": po}
+
+    def _compare_account(self, r: dict, rec: dict, others: list[dict]) -> None:
+        """Is it the account of last time? The answer stands in rec["account"], also when there is nothing to compare: nobody may take silence for a yes."""
+        day, bank = (rec["fields"].get("date") or {}).get("value"), _bank_key(rec)
+        known = [{"key": b["key"], "date": b["date"], "paper": None} for v in self.vendors() if r["vkey"] and v["vkey"] == r["vkey"] or r["who"] and fields.firm_key(v["name"]) == r["who"] for b in v["banks"]]
+        here = [{"key": o["bank"], "date": o["day"], "paper": o["id"]} for o in others if o["bank"] and o["kind"] != "order"]
+        if not bank:
+            if (known or here) and rec["type"]["value"] in ("invoice", "proforma", "statement", "unknown"):
+                last = max(known or here, key=lambda b: (b["date"], b["paper"] or 0))
+                rec["account"] = "unread"
+                rec["findings"].insert(0, {"code": "bank_unread", "level": "warn", "field": "bank", "params": {"paper": last["paper"], "date": last["date"], "old": last["key"][-4:]}})
+            return
+        # Known is an account only when a person has finished a paper with it. As long as there is none, the paper that came first and the one with the earliest date
+        # are what the others are compared with: two forged invoices with the same account must not confirm each other, and an old date must not help.
+        here.append({"key": bank, "date": day or "9999", "paper": r["id"]})
+        first = known or [min(here, key=lambda b: b["paper"]), min(here, key=lambda b: (b["date"], b["paper"]))]
+        if not known and all(b["paper"] == r["id"] for b in first):
+            rec["account"] = "first"
+            return
+        new = next((a for a in _all_accounts(rec) if not any(_same_account(b["key"], a) for b in (known if known else first[:1]))), "")          # one new account on the paper is enough, whichever was read first
+        other = [b for b in first if not _same_account(b["key"], new or bank)] if new or not known else []
+        if other:
+            last, ok = max(other, key=lambda b: (b["date"], b["paper"] or 0)), rec.get("bank_ok") or {}
+            said = ok.get("value") if ok.get("key") == bank else None          # confirmed was this account, not one that was typed in afterwards
+            old, now_ = _tails(last["key"], new or bank)
+            rec["account"] = "confirmed" if said else "changed"
+            rec["findings"].insert(0, {"code": "bank_confirmed" if said else "bank_changed", "level": "ok" if said else "bad", "field": "bank", "params": {"paper": last["paper"], "date": last["date"], "old": old, "new": now_, **({"said": said} if said else {})}})
+        elif len(here) > 1 or known:
+            last = max((b for b in known or here[:-1] if _same_account(b["key"], bank)), key=lambda b: (not _half(b["key"], bank), b["date"], b["paper"] or 0), default=None)
+            rec["account"], rec["account_date"] = "same" if last else "first", last and last["date"]
+            if last and _half(last["key"], bank):          # at another bank the same number is another account
+                rec["account"] = "unread"
+                rec["findings"].insert(0, {"code": "bank_unread", "level": "warn", "field": "bank", "params": {"paper": last["paper"], "date": last["date"], "old": last["key"][-4:]}})
+        else:
+            rec["account"] = "first"
+
+    def _plain(self, r: dict) -> dict:
+        """What was read with the corrections, without looking at other papers."""
+        rec = json.loads(r["result"])
+        for key, e in json.loads(r["edits"]).items():
+            _apply(rec, key, e)
+        rec["items"] = [i for i in rec["items"] if not i.get("gone")]
+        return rec
+
     def _index(self, pid: int) -> None:
-        r = self.row(pid)
-        rec = self.record(r)
-        f = rec["fields"]
-        reg, name = (f.get("reg_no") or {}).get("value") or "", (f.get("issuer") or {}).get("value")
-        total = (f.get("total") or {}).get("value")
-        self._set(pid, vkey=reg if good_number(reg) else bare(name), number=str((f.get("number") or {}).get("value") or ""), day=(f.get("date") or {}).get("value") or "", total=int(total) if total is not None else None, bank=_bank_key(rec), kind=rec["type"]["value"])
+        rec = self._plain(self.row(pid))
+        f = {k: (c or {}).get("value") for k, c in rec["fields"].items()}
+        vkey, reg = _vkey(rec["fields"])
+        self._set(pid, vkey=vkey, who=self._who(pid, fields.firm_key(f.get("issuer")), vkey, reg), number=str(f.get("number") or ""), po=str(f.get("po") or ""), day=f.get("date") or "", currency=f.get("currency") or "", total=f.get("total"), bank=_bank_key(rec), kind=rec["type"]["value"])
+
+    def _who(self, pid: int, who: str, vkey: str, reg: str) -> str:
+        """The name of the supplier as it is written on the papers before. One letter that was read wrong, or a name without its second half, must not make a new supplier:
+        its account would be compared with nothing. Two firms with a tax number of their own stay two."""
+        if len(who) < 5:
+            return who
+        with self._open() as db:
+            known = {(x["who"], x["reg"]) for x in db.execute("SELECT DISTINCT who, CASE WHEN vkey GLOB '*[0-9][0-9][0-9][0-9][0-9]*' THEN vkey ELSE '' END AS reg FROM papers WHERE who<>'' AND kind<>'order' AND id<>?", (pid,))}
+        known |= {(fields.firm_key(v["name"]), v["reg_no"]) for v in self.vendors()}
+        if any(w == who or reg and n == reg for w, n in known):
+            return next((w for w, n in sorted(known) if reg and n == reg), who)
+        def near(w):
+            return 1. if min(len(w), len(who)) > 7 and (w.startswith(who) or who.startswith(w)) else difflib.SequenceMatcher(None, w, who).ratio()
+        best = max(((near(w), w) for w, n in known if not (reg and n)), default=(0, ""))
+        return best[1] if best[0] > .86 else who
 
     def looks(self, rec: dict) -> list[dict]:
         """The places that a person has to look at, in the order of the paper."""
@@ -356,7 +456,8 @@ class Tray:
 
         def add(key, c, kind, **more):
             if c and not c.get("ok"):
-                out.append({"key": key, "kind": kind, "why": c.get("why", []), "value": c.get("value"), "page": c.get("page"), "box": c.get("box"), "read": c.get("read"), **more})
+                options = [o["value"] for o in c.get("others", [])] if {"day_or_month", "which_dollar"} & set(c.get("why", [])) else []
+                out.append({"key": key, "kind": kind, "why": c.get("why", []), "value": c.get("value"), "page": c.get("page"), "box": c.get("box"), "read": c.get("read"), "options": options, **more})
         add("type", rec["type"], "type")
         for k in HEAD:
             add(k, rec["fields"].get(k), k)
@@ -365,11 +466,11 @@ class Tray:
                 cells = [c for c in (t["base"], t["tax"]) if c and c.get("box")]
                 same = [c for c in cells if c["page"] == cells[0]["page"]]
                 box = [min(c["box"][0] for c in same), min(c["box"][1] for c in same), max(c["box"][2] for c in same), max(c["box"][3] for c in same)] if same else None
-                out.append({"key": f"tax.{t['rate']}", "kind": "tax", "rate": t["rate"], "why": t["why"], "value": {"base": (t["base"] or {}).get("value"), "tax": (t["tax"] or {}).get("value")}, "read": {k: t[k]["read"] for k in ("base", "tax") if t[k] and "read" in t[k]}, "page": same[0]["page"] if same else None, "box": box})
+                out.append({"key": f"tax.{t['n']}", "kind": "tax", "name": t["name"], "rate": t["rate"], "why": t["why"], "value": {"base": (t["base"] or {}).get("value"), "tax": (t["tax"] or {}).get("value")}, "read": {k: t[k]["read"] for k in ("base", "tax") if t[k] and "read" in t[k]}, "page": same[0]["page"] if same else None, "box": box, "options": []})
         for n, i in enumerate(rec["items"]):
             if not i["ok"]:
-                out.append({"key": f"item.{i.get('n', n)}", "kind": "item", "why": i["why"], "value": {k: (i["cells"].get(k) or {}).get("value") for k in CELLS}, "page": i["page"], "box": i["box"]})
-        for k in ("bank", "branch", "number"):
+                out.append({"key": f"item.{i.get('n', n)}", "kind": "item", "why": i["why"], "value": {k: (i["cells"].get(k) or {}).get("value") for k in CELLS}, "page": i["page"], "box": i["box"], "options": []})
+        for k in ("iban", "sort_code", "bsb", "routing", "number"):
             add(f"bank.{k}", rec["bank"].get(k), f"bank.{k}")
         return out
 
@@ -378,8 +479,8 @@ class Tray:
         out = {k: r[k] for k in ("id", "name", "state", "added", "done", "account")} | {"sample": bool(r["sample"]), "seconds": round(r["seconds"]), "error": json.loads(r["error"]) if r["error"] else None, "part": bool(r["pages"])}
         if rec:
             f = rec["fields"]
-            out |= {"type": rec["type"]["value"], "issuer": (f.get("issuer") or {}).get("value"), "date": (f.get("date") or {}).get("value"), "due": (f.get("due") or {}).get("value"), "total": (f.get("total") or {}).get("value"),
-                    "looks": len(self.looks(rec)) if not r["done"] else 0, "findings": rec["findings"], "items": len(rec["items"]), "fields": sum(1 for c in f.values() if c.get("value") is not None) + 2 * len(rec["taxes"]) + len(rec["items"]), "source": rec["source"], "share": rec["share"]}
+            out |= {"type": rec["type"]["value"], "issuer": (f.get("issuer") or {}).get("value"), "date": (f.get("date") or {}).get("value"), "due": (f.get("due") or {}).get("value"), "total": (f.get("total") or {}).get("value"), "currency": (f.get("currency") or {}).get("value"),
+                    "looks": len(self.looks(rec)) if not r["done"] else 0, "findings": rec["findings"], "items": len(rec["items"]), "fields": sum(1 for c in f.values() if c.get("value") is not None) + 2 * len(rec["taxes"]) + len(rec["items"]), "source": rec["source"]}
         return out
 
     def all(self) -> list[dict]:
@@ -398,10 +499,15 @@ class Tray:
             rec = self.record(r)
             for key, e in values.items():
                 edits[key] = {**_checked(key, e), "at": now()}
+            if "bank_ok" in values:          # it belongs to the account that is there now
+                now_ = json.loads(r["result"])
+                for key, e in edits.items():
+                    _apply(now_, key, e)
+                edits["bank_ok"]["key"] = _bank_key(now_)
             for key in right:
                 _known_key(key)
                 have = next((x for x in self.looks(rec) if x["key"] == key), None)
-                if have is not None:
+                if have is not None and not have.get("options"):          # with two possible days "right as it is" says nothing
                     edits.setdefault(key, {"value": have["value"], "same": True, "at": now()})
             more = {"edits": json.dumps(edits, ensure_ascii=False), "seconds": r["seconds"] + max(0., min(float(seconds), 1800.))}
             if account is not None:
@@ -421,6 +527,8 @@ class Tray:
             open_ = self.looks(rec)
             if open_:
                 raise AIError("still_open", n=len(open_))
+            if any(x["code"] == "bank_changed" for x in rec["findings"]):          # the one mistake that cannot be put right afterwards
+                raise AIError("bank_open")
             self._set(pid, done=now(), seconds=r["seconds"] + max(0., min(float(seconds), 1800.)))
             self._learn(r, rec)
         return self.row(pid)
@@ -459,9 +567,9 @@ def split(pages: list) -> list[list[int]]:
     for n, p in enumerate(pages):
         paper = fields.extract([p])
         number, issuer = (paper.fields[k].value if k in paper.fields else None for k in ("number", "issuer"))
-        titled = paper.kind.score > 1 and "total" in paper.fields
-        text = "".join(x.plain for x in paper.pieces[:12] + paper.pieces[-6:])
-        later = re.search(r"(?<!\d)([2-9])/(\d{1,2})(?!\d|/)", text)          # 「2/3」
+        titled = paper.kind.score > 1 and ("total" in paper.fields or number and issuer and "date" in paper.fields)          # a delivery note has no total
+        text = " ".join(x.plain for x in paper.pieces[:12] + paper.pieces[-6:])
+        later = re.search(r"page ?([2-9]|\d\d) ?(?:of|/) ?(\d{1,2})\b", text, re.I)
         if not groups or titled and not (later and int(later[1]) <= int(later[2])) and (number and number != last[0] or not number and bare(issuer) != bare(last[1])):
             groups.append([n])
             last = (number, issuer)
@@ -472,18 +580,28 @@ def split(pages: list) -> list[list[int]]:
 
 # ---------------------------------------------------------------- corrections
 def _known_key(key: str) -> None:
-    if not re.fullmatch(r"type|" + "|".join(HEAD) + r"|tax\.(?:10|8)|item\.\d{1,3}|bank\.(?:bank|branch|kind|number|holder)", key):
+    if not re.fullmatch(r"type|bank_ok|" + "|".join(HEAD) + r"|(?:tax|item)\.\d{1,3}|bank\.(?:" + "|".join(BANK) + ")", key):
         raise AIError("bad_input", field=key[:40])
 
 
-def _whole(v, key):
+def _number(v, key, whole: bool = False):
+    """whole: cents. The page turns 1,234.56 into 123456 before it sends it."""
     try:
-        n = float(str(v).replace(",", "").replace("¥", "").replace("￥", "").replace("円", "").replace("▲", "-").replace("△", "-").strip())
+        n = float(str(v).replace(",", "").strip())
     except ValueError as exc:
         raise AIError("bad_input", field=key) from exc
-    if abs(n) > 1e11 or n != n:
+    if abs(n) > 1e12 or n != n or whole and n != int(n):
         raise AIError("bad_input", field=key)
     return int(n) if n == int(n) else n
+
+
+def _rate(v, key):
+    if v in ("", None):
+        return None
+    n = "exempt" if v == "exempt" else _number(str(v).rstrip("% "), key)
+    if n != "exempt" and not 0 <= n < 100:
+        raise AIError("bad_input", field=key)
+    return n
 
 
 def _checked(key: str, e: dict) -> dict:
@@ -497,23 +615,27 @@ def _checked(key: str, e: dict) -> dict:
             raise AIError("bad_input", field=key)
         out["value"] = v
     elif key == "total":
-        out["value"] = int(_whole(v, key))
+        out["value"] = _number(v, key, True)
     elif key in ("date", "due"):
         try:
             out["value"] = dt.date.fromisoformat(str(v)).isoformat()
         except ValueError as exc:
             raise AIError("bad_input", field=key) from exc
-    elif key == "reg_no":
-        out["value"] = re.sub(r"[\s-]", "", unicodedata.normalize("NFKC", str(v))).upper()[:20]
+    elif key in ("currency", "country"):
+        out["value"] = str(v).strip().upper()
+        if out["value"] not in (countries.CURRENCIES if key == "currency" else countries.COUNTRIES):
+            raise AIError("bad_input", field=key)
+    elif key in ("reg_no", "bank.iban", "bank.bic", "bank.bsb", "bank.routing", "bank.number"):
+        out["value"] = countries.tidy(v)[:34]
     elif key.startswith("tax."):
-        out["value"] = None if v is None else {k: None if v.get(k) in ("", None) else int(_whole(v[k], key)) for k in ("base", "tax")}
+        out["value"] = None if v is None else {"name": str(v.get("name") or "Tax").strip()[:20], "rate": _rate(v.get("rate"), key), **{k: None if v.get(k) in ("", None) else _number(v[k], key, True) for k in ("base", "tax")}}
     elif key.startswith("item."):
         if v is None:
             out["value"] = None
         else:
-            out["value"] = {k: (str(v[k]).strip()[:200] if k in ("name", "unit") else _whole(v[k], key)) for k in CELLS if v.get(k) not in ("", None)}
+            out["value"] = {k: (str(v[k]).strip()[:200] if k in ("name", "unit") else _rate(v[k], key) if k == "rate" else _number(v[k], key, k == "amount")) for k in CELLS if v.get(k) not in ("", None)}
     else:
-        out["value"] = str(v).strip()[:120]
+        out["value"] = str(v).strip()[:160]
     if e.get("box") is not None:
         box = [float(x) for x in e["box"]][:4]
         if len(box) != 4:
@@ -533,19 +655,22 @@ def _apply(rec: dict, key: str, e: dict) -> None:
         return c
     if key == "type":
         rec["type"] = set_(rec["type"])
+    elif key == "bank_ok":          # who confirmed the new account, and when
+        rec["bank_ok"] = {"value": e["value"], "at": e.get("at"), "key": e.get("key")}
     elif key in HEAD:
         rec["fields"][key] = set_(rec["fields"].get(key))
     elif key.startswith("bank."):
         rec["bank"][key[5:]] = set_(rec["bank"].get(key[5:]))
     elif key.startswith("tax."):
-        rate = int(key[4:])
-        old = next((t for t in rec["taxes"] if t["rate"] == rate), None)
+        n = int(key[4:])
+        old = next((t for t in rec["taxes"] if t["n"] == n), None)
         if e["value"] is None:
-            rec["taxes"] = [t for t in rec["taxes"] if t["rate"] != rate]
+            rec["taxes"] = [t for t in rec["taxes"] if t["n"] != n]
             return
         if old is None:
-            old = {"rate": rate, "inclusive": False, "base": None, "tax": None}
+            old = {"n": n, "inclusive": False, "base": None, "tax": None}
             rec["taxes"].append(old)
+        old |= {k: e["value"].get(k) for k in ("name", "rate") if not e.get("same")}          # "right as it is" only says something about the amounts
         for k in ("base", "tax"):
             v = e["value"].get(k)
             if v != (old[k] or {}).get("value"):
@@ -573,9 +698,46 @@ def _apply(rec: dict, key: str, e: dict) -> None:
         old.update(ok=True, why=[], by="person")
 
 
+def _vkey(f: dict) -> tuple[str, str]:
+    """(what a supplier is known by, its tax number if the check digits are right or at least the form fits). Names change more often than numbers."""
+    reg, land = (f.get("reg_no") or {}).get("value") or "", (f.get("country") or {}).get("value")
+    reg = countries.split(reg)[1] if countries.judge_number(reg, land) in ("right", "form") else ""
+    return reg or bare((f.get("issuer") or {}).get("value")), reg
+
+
 def _bank_key(rec: dict) -> str:
+    """The account that the money goes to, whoever it is said to belong to."""
     b = {k: (c or {}).get("value") for k, c in rec["bank"].items()}
-    return f"{bare(b.get('bank'))}|{bare(b.get('branch'))}|{b['number']}" if b.get("number") else ""
+    return fields.account_key(b.get("iban"), b.get("sort_code") or b.get("bsb") or b.get("routing"), b.get("number"))
+
+
+def _all_accounts(rec: dict) -> list[str]:
+    """The account of the paper and every other one that is printed on it. What a person has typed counts more than what was read."""
+    typed = any((c or {}).get("by") == "person" and "was" in c for c in rec["bank"].values())
+    return list(dict.fromkeys(x for x in (_bank_key(rec), *(() if typed else rec.get("accounts", ()))) if x))
+
+
+def _same_account(a: str, b: str) -> bool:
+    """An IBAN is compared with an IBAN and a number with a number. If both papers have both, both have to be the same."""
+    same = []
+    for x in a.split("+"):
+        for y in b.split("+"):
+            if ("|" in x) == ("|" in y):
+                same.append(x == y or _half(x, y))
+    return bool(same) and all(same)
+
+
+def _half(a: str, b: str) -> bool:
+    """The same number, but on one of the papers the code of the bank is missing: probably the same account."""
+    return a != b and "|" in a and "|" in b and (a[0] == "|" or b[0] == "|") and a.split("|")[1] == b.split("|")[1]
+
+
+def _tails(old: str, new: str) -> tuple[str, str]:
+    """The last figures of both accounts. If only the bank is another one, its code."""
+    a, b = (x.split("+")[-1] for x in (old, new))
+    if "|" in a and "|" in b and a.split("|")[1] == b.split("|")[1]:
+        return a.split("|")[0], b.split("|")[0]
+    return a[-4:], b[-4:]
 
 
 # ---------------------------------------------------------------- places that a person has shown
@@ -595,32 +757,41 @@ def _hint(ps: list[dict], e: dict, sizes: list[dict]) -> dict | None:
     return out
 
 
-def read_value(kind: str, text: str):
-    """What a piece of text means for a field, for a person who points at it."""
+def read_value(kind: str, text: str, order: str = "", mark: str = "."):
+    """What a piece of text means for a field, for a person who points at it. A day that can be read in two ways comes back as a list of both."""
     from .ocr import Char
-    from .words import Piece, amounts, kanji_amount, reg_numbers
-    p = Piece(0, (0, 0, 100 * max(1, len(text)), 100), [Char(c, 1., [], (i + .5) / max(1, len(text))) for i, c in enumerate(text)], "text")
-    if kind in ("total", "base", "tax", "amount", "price", "qty"):
+    from .words import Piece
+    p = Piece(0, (0, 0, 100 * max(1, len(text)), 100), [Char(c, 1., [], (i + .5) / max(1, len(text))) for i, c in enumerate(text)], "text", mark=mark)
+    if kind in ("total", "base", "tax", "amount", "price"):
         got = amounts(p)
-        if not got and kanji_amount(p.plain) is not None:
-            return kanji_amount(p.plain)
-        return None if not got else int(got[-1].value) if got[-1].value == int(got[-1].value) else got[-1].value
+        got = [a for a in got if a.money] or got
+        return got[-1].value if got else None
+    if kind == "qty":
+        m = re.search(r"\d[\d.,]*", p.plain)
+        got = number(m[0].rstrip(".,"), mark) if m else None
+        return tidy(got[0]) if got else None
     if kind in ("date", "due"):
-        got = dates(p, dt.date.today().year, dt.date.today().month)
-        return got[0][0].isoformat() if got else None
+        got = dates(p, order, dt.date.today())
+        return None if not got else [got[0].value.isoformat(), got[0].other.isoformat()] if got[0].other else got[0].value.isoformat()
     if kind == "reg_no":
-        got = reg_numbers(p)
-        return got[0][0] if got else None
-    if kind == "number":
-        m = re.search(r"(?:No\.?|NO\.?|番号|注番|#)[:：]?\s*(.+)$", p.plain)
-        return (m[1] if m else p.plain).strip(":：") or None
+        got = fields._tax_numbers([p]) or fields._tax_numbers([Piece(0, p.box, [Char(c, 1., [], 0.) for c in f"VAT No {text}"], "text")])
+        return got[0].value if got else None
+    if kind == "currency":
+        got = fields._currency([p], None)
+        return got.value if got else None
+    if kind in ("number", "po"):
+        got = fields._read_number(p)
+        return got[-1][0] if got else None
+    if kind.startswith("bank."):
+        got = {"iban": fields._IBAN.search(p.plain), "sort_code": re.search(r"\d{2}[- ]?\d{2}[- ]?\d{2}", p.plain), "bsb": re.search(r"\d{3}[- ]?\d{3}", p.plain), "routing": re.search(r"\d{9}", p.plain), "number": re.search(r"\d[\d -]{4,16}\d", p.plain), "bic": re.search(r"\b[A-Z]{6}[A-Z\d]{2}(?:[A-Z\d]{3})?\b", p.plain)}
+        return (countries.tidy(got[kind[5:]][0]) if got[kind[5:]] else None) if kind[5:] in got else fields.clean_name(text) or None
     if kind in ("issuer", "recipient"):
-        return fields._clean_name(text) or None
+        return fields.clean_name(text) or None
     return text.strip() or None
 
 
-def _by_hint(ps: list[dict], hint: dict, kind: str, sizes: list[dict]) -> dict | None:
-    n = hint.get("page", 0)
+def _by_hint(record: dict, hint: dict, kind: str) -> dict | None:
+    n, ps, sizes = hint.get("page", 0), record["pieces"], record["pages"]
     if n >= len(sizes):
         return None
     here = [p for p in ps if p["page"] == n]
@@ -633,14 +804,14 @@ def _by_hint(ps: list[dict], hint: dict, kind: str, sizes: list[dict]) -> dict |
             else:
                 near = sorted((p for p in here if p is not lab and 0 < p["box"][1] - y0 < 3 * h and min(p["box"][2], x1) - max(p["box"][0], x0) > -h), key=lambda p: p["box"][1])
             for p in near[:2]:
-                v = read_value(kind, p["text"])
-                if v is not None:
+                v = read_value(kind, p["text"], record["order"], record["mark"])
+                if v is not None and not isinstance(v, list):
                     return {"value": v, "page": n, "box": p["box"], "text": p["text"]}
         return None
     for p in sorted(here, key=lambda p: abs(p["box"][0] / sizes[n]["w"] - hint["x"]) + abs(p["box"][1] / sizes[n]["h"] - hint["y"]))[:1]:
         if abs(p["box"][0] / sizes[n]["w"] - hint["x"]) + abs(p["box"][1] / sizes[n]["h"] - hint["y"]) < .035:
-            v = read_value(kind, p["text"])
-            if v is not None:
+            v = read_value(kind, p["text"], record["order"], record["mark"])
+            if v is not None and not isinstance(v, list):
                 return {"value": v, "page": n, "box": p["box"], "text": p["text"]}
     return None
 

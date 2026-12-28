@@ -13,7 +13,7 @@ import openpyxl
 import pytest
 from fastapi.testclient import TestClient
 
-from ai_core import i18n
+from ai_core import i18n, keys
 from ai_core.core import Core
 from ai_core.errors import AIError
 from ai_core.files import read_file
@@ -492,9 +492,13 @@ def test_confidential_macros_stay_on_this_pc(home, api):
     work = Work(Shelf())
     m = work.shelf.all()[0]
     work.shelf.update(m["id"], {"level": "confidential"})
-    core.settings.update({"engine": "auto", "provider": "openai", "provider_model": "x", "provider_url": api.url if hasattr(api, "url") else "", "external_max": "internal"})
-    route = next((e for e in Ask(core, work.shelf, work).stream(m["id"], "Who gets a discount?") if e["type"] in ("route", "confirm")), {})
-    assert route.get("destination") != "external"
+    keys.save("compatible", "sk-test-000000000000")          # gitleaks:allow
+    core.settings.update({"engine": "auto", "provider": "compatible", "provider_model": "fake-1", "provider_url": api.url + "/v1", "external_max": "internal", "confirm_external": False})
+    list(Ask(core, work.shelf, work).stream(m["id"], "Who gets a discount?"))
+    assert api.requests == []
+    work.shelf.update(m["id"], {"level": "internal"})          # the same settings do send when the level allows it, so the check above can fail
+    list(Ask(core, work.shelf, work).stream(m["id"], "Who gets a discount?"))
+    assert api.requests
 
 
 @pytest.fixture

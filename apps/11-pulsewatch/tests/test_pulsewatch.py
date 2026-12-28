@@ -603,12 +603,14 @@ def test_the_message_to_a_chat(home, desk, monkeypatch):
 def test_nothing_leaves_the_pc_even_with_an_api_key(home, api, stopped):
     from ai_core.core import Core
     core = Core("pulsewatch")
-    keys.save("openai", "sk-test-000000000000")          # gitleaks:allow
-    core.settings.update({"engine": "auto", "provider": "openai", "provider_model": "fake-1", "provider_url": api.url, "external_max": "internal", "confirm_external": False})
+    keys.save("compatible", "sk-test-000000000000")          # gitleaks:allow
+    core.settings.update({"engine": "auto", "provider": "compatible", "provider_model": "fake-1", "provider_url": api.url + "/v1", "external_max": "internal", "confirm_external": False})
     desk, iid = stopped
     with pytest.raises(AIError):
         ai.Ask(core, desk).guess(iid)
     assert api.requests == []
+    core.gateway.text([{"role": "user", "content": "Hello"}], "test")          # the same settings do send what is not confidential, so the check above can fail
+    assert api.requests
 
 
 # ---------------------------------------------------------------- languages

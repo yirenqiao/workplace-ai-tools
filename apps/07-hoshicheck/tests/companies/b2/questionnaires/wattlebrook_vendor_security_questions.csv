@@ -1,0 +1,54 @@
+Wattlebrook Pumps Pty Ltd - vendor security questions,,,
+"G'day and thanks for quoting. Type your answers in the second column, as long or as short as you like. Leave the last two columns alone.",,,
+Back to procurement@wattlebrook.example by 5 Feb 2027 please,,,
+,,,
+Question,Supplier response,Topic,WB ref
+THE BASICS,,,
+What's the street address of the factory?,,The basics,WB-001
+What are your standard payment terms?,,The basics,WB-002
+"Could you supply 40,000 clips a month from March 2027?",,The basics,WB-003
+WHO'S IN CHARGE,,,
+"Who looks after IT security at your place, and who do they answer to?",,Who's in charge,WB-004
+"Do you have a written policy on how staff may use your computers, and when was it last updated?",,Who's in charge,WB-005
+Are you certified to ISO 27001 or something similar?,,Who's in charge,WB-006
+"How do you teach your people to spot dodgy emails, and does that include the factory floor?",,Who's in charge,WB-007
+Do you run police checks on new starters?,,Who's in charge,WB-008
+DATA,,,
+"What personal information do you hold, where is it kept and who can get at it?",,Data,WB-009
+How long do you hang on to old job applications?,,Data,WB-010
+Do your staff know what you keep about them and what their rights are?,,Data,WB-011
+How do you keep our drawings apart from those of your other customers?,,Data,WB-012
+Are laptops that leave the building encrypted?,,Data,WB-013
+What happens to the hard drives when a computer is thrown out?,,Data,WB-014
+THE SITE,,,
+How do you handle visitors?,,The site,WB-015
+"Where do your servers sit, and who has access to that room?",,The site,WB-016
+BACKUPS AND GETTING GOING AGAIN,,,
+"How often are your servers backed up, and where do the copies go?",,Backups and getting going again,WB-017
+"When did you last bring a whole server back from a backup, and how long did it take?",,Backups and getting going again,WB-018
+"If your main server died tonight, how long before you were up and running?",,Backups and getting going again,WB-019
+GETTING IN,,,
+Is multi-factor authentication switched on for everyone's email?,,Getting in,WB-020
+How do your people connect when they work from home or a hotel?,,Getting in,WB-021
+Who signs off on a new login?,,Getting in,WB-022
+Which outside companies can get into your systems?,,Getting in,WB-023
+"Do you check out the security of those companies, and do you do it for all of them?",,Getting in,WB-024
+Does each support person of those companies have a login of their own?,,Getting in,WB-025
+KEEPING THINGS UP TO DATE,,,
+What's the longest it took you this year to install a critical patch?,,Keeping things up to date,WB-026
+"Do you still run anything the vendor has stopped supporting, and how do you keep it safe?",,Keeping things up to date,WB-027
+"Who gets the alert when a virus turns up, and what happens when that person is on leave?",,Keeping things up to date,WB-028
+Has anyone independent tested your defences in the past two years?,,Keeping things up to date,WB-029
+WHEN IT GOES WRONG,,,
+Tell us about a time somebody tried to scam your business.,,When it goes wrong,WB-030
+"If you were hacked at 2 am, who would be called, and is that written down?",,When it goes wrong,WB-031
+How quickly would you let us know if our information got out?,,When it goes wrong,WB-032
+Are you insured against cyber attacks?,,When it goes wrong,WB-033
+MIGHT NOT APPLY,,,
+"If you take credit cards, how do you look after the card details?",,Might not apply,WB-034
+Do you write any software or firmware that ends up in what you sell us?,,Might not apply,WB-035
+JUST CHECKING,,,
+Would your insurance pay if ransomware shut the factory down?,,Just checking,WB-036
+What do you do about the data on old PCs and phones before they leave you?,,Just checking,WB-037
+What are the rules for guests walking through the workshop?,,Just checking,WB-038
+Thanks! That's the lot.,,,
