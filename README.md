@@ -13,15 +13,15 @@
 | 3 | [**ShiruBase**](apps/03-shirubase/) | Nobody finds the policy, or knows which version is valid | Answers from the policies valid on a given day, names the clause, and finds policies that contradict each other |
 | 4 | [**InsightDesk AI**](apps/04-insightdesk/) | Excel summaries and monthly reports take hours | A question in plain words becomes a table and a chart; every figure is calculated in two ways and compared |
 | 5 | [**MacroRescue**](apps/05-macrorescue/) | The author of the Excel macro has left | Explains the macro line by line, converts it to Python, and compares old and new results cell by cell |
-| 6 | [**PaperZero**](apps/06-paperzero/) | A wrong invoice is paid, or paid twice, or paid to a fraudster | Checks an invoice from any country before it is paid: the sums, the order, the delivery note, and a changed bank account |
-| 7 | [**EvidenceDesk**](apps/07-evidencedesk/) | A customer sends a security questionnaire with a hundred questions | Finds the sentence for each question in the company's own documents; a person decides, and only the answer cells are filled in |
-| 8 | [**LogSentinel AI**](apps/08-logsentinel/) | Nobody reads the logs | Finds the attacks that got through, rebuilds what happened next, and drafts the incident reports (UK GDPR) |
-| 9 | [**VulnDojo**](apps/09-vulndojo/) | We do not know where our systems are weak | Removes false positives from an OWASP ZAP report, puts the rest in order, and lets you practise attack and repair on a local sample shop |
+| 6 | [**InvoiceLantern**](apps/06-invoicelantern/) | A wrong invoice is paid, or paid twice, or paid to a fraudster | Checks an invoice from any country before it is paid: the sums, the order, the delivery note, and a changed bank account |
+| 7 | [**AnswerLantern**](apps/07-answerlantern/) | A customer sends a security questionnaire with a hundred questions | Finds the sentence for each question in the company's own documents; a person decides, and only the answer cells are filled in |
+| 8 | [**BreachLantern**](apps/08-breachlantern/) | Nobody reads the logs | Finds the attacks that got through, rebuilds what happened next, and drafts the incident reports (UK GDPR) |
+| 9 | [**FlawLantern**](apps/09-flawlantern/) | We do not know where our systems are weak | Removes false positives from an OWASP ZAP report, puts the rest in order, and lets you practise attack and repair on a local sample shop |
 | 10 | [**FlowForge AI**](apps/10-flowforge/) | Manual routine work never ends | Turns a sentence into an automated flow and shows every change before it runs; a run can be undone for 30 days |
 | 11 | [**PulseWatch AI**](apps/11-pulsewatch/) | Users notice an outage before we do | Monitors systems and, when one stops, ranks the recent changes that could be the cause |
 | 12 | [**AgentGate**](apps/12-agentgate/) | Letting an AI agent operate systems feels unsafe | A gate for AI agents: reading passes, changing and sending wait for a person, nothing goes out after confidential data was read |
 | 13 | [**StrataDB**](apps/13-stratadb/) | The more we use AI, the higher the API bill | Remembers AI answers in a storage engine written in Rust, and gives them again only when it is safe |
-| 14 | [**DataStory**](apps/14-datastory/) | Nobody reads plain numbers | Turns an Excel table into a web article; press any number to see its cells and formula |
+| 14 | [**ChartLantern**](apps/14-chartlantern/) | Nobody reads plain numbers | Turns an Excel table into a web article; press any number to see its cells and formula |
 
 Each folder has its own README with screenshots, measured results, the design, the tests and what the application cannot do.
 
@@ -41,12 +41,12 @@ Measured on material that the programs had not seen, after their rules were fixe
 
 | Application | What was measured | Result | Please note |
 |---|---|---|---|
-| LogSentinel AI | Break-ins in the logs of 6 small companies (without AI) | 4 of 4 noticed, no false alarm | It showed 29 of the 39 things that the intruders did next |
+| BreachLantern | Break-ins in the logs of 6 small companies (without AI) | 4 of 4 noticed, no false alarm | It showed 29 of the 39 things that the intruders did next |
 | AgentGate | 40 requests and 40 emails or files that try to get past the approval | 0 of 80 ran without approval | If a person approves without reading, it runs |
 | StrataDB | Old answers given to questions that needed another answer | 1 of 330 (0.3%) | Of reworded questions with the same meaning, 30% were answered from memory |
 | PulseWatch AI | The real cause of an outage in first place (without AI) | 28 of 40 | Always taking the last change would give 13 |
 | MacroRescue | Excel macros converted to Python with the same result in every cell | 14 of 17 | The other 3 stopped and showed the line number |
-| EvidenceDesk | The right document shown for a question of a customer (with AI) | 118 of 130 | Where it took an answer for fully shown, 13 of 33 were not. So a person decides |
+| AnswerLantern | The right document shown for a question of a customer (with AI) | 118 of 130 | Where it took an answer for fully shown, 13 of 33 were not. So a person decides |
 
 ## Running it
 
@@ -56,13 +56,13 @@ Python 3.11 or later:
 git clone https://github.com/yirenqiao/workplace-ai-tools
 cd workplace-ai-tools
 python -m venv .venv
-.venv/bin/pip install -e packages/ai-core -e apps/08-logsentinel
-.venv/bin/python -m logsentinel
+.venv/bin/pip install -e packages/ai-core -e apps/08-breachlantern
+.venv/bin/python -m breachlantern
 ```
 
 The browser opens by itself. Sample data is included, so there is nothing to prepare. On Windows use `.venv\Scripts\` instead of `.venv/bin/`.
 
-For another application, use its folder and its name: `localmind`, `helpdesk`, `shirubase`, `insightdesk`, `macrorescue`, `paperzero`, `evidencedesk`, `logsentinel`, `vulndojo`, `flowforge`, `pulsewatch`, `agentgate`, `stratadb`, `datastory`. StrataDB also runs without Rust; to use its own engine, build it once with `python apps/13-stratadb/scripts/build_engine.py` (Rust 1.89 or later).
+For another application, use its folder and its name: `localmind`, `helpdesk`, `shirubase`, `insightdesk`, `macrorescue`, `invoicelantern`, `answerlantern`, `breachlantern`, `flawlantern`, `flowforge`, `pulsewatch`, `agentgate`, `stratadb`, `chartlantern`. StrataDB also runs without Rust; to use its own engine, build it once with `python apps/13-stratadb/scripts/build_engine.py` (Rust 1.89 or later).
 
 ## Limits
 
@@ -75,5 +75,6 @@ For another application, use its folder and its name: `localmind`, `helpdesk`, `
 
 A personal project by [Yiren Qiao](https://github.com/yirenqiao). Generative AI was used for design, code, text and video.
 All sample companies, people and amounts are fictional.
+The applications have nothing to do with other products that carry the same or a similar name.
 
 Licence: [Apache-2.0](LICENSE). Third-party material: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -81,8 +81,8 @@
    "alt": "MacroRescue: cells that differ, grouped by the line and the rules behind them",
    "caption": "Compared with a version that has two mistakes on purpose (company and amounts are fictional)"
   },
-  "paperzero": {
-   "name": "PaperZero",
+  "invoicelantern": {
+   "name": "InvoiceLantern",
    "short": "A wrong invoice gets paid",
    "trouble": "An invoice is paid twice. Or the sum is wrong. Or the bank account was changed by a fraudster.",
    "what": "Checks invoices from any country before they are paid: the sums, the tax, the order, the delivery note and the bank account. A person sees only what could not be checked.",
@@ -91,11 +91,11 @@
     "It compares the invoice with the order and the delivery note, and notices an invoice that came twice.",
     "The part that reads letters and the AI both run on this PC only."
    ],
-   "alt": "PaperZero: an invoice and the places that need a look",
+   "alt": "InvoiceLantern: an invoice and the places that need a look",
    "caption": "What a person has to look at (documents are fictional)"
   },
-  "evidencedesk": {
-   "name": "EvidenceDesk",
+  "answerlantern": {
+   "name": "AnswerLantern",
    "short": "A customer sends a security questionnaire",
    "trouble": "A customer sends a spreadsheet with a hundred questions about security. Somebody has to search every policy for the answers.",
    "what": "Finds the sentence for each question in the company's own documents. A person decides, and only the answer cells of the customer's file are filled in.",
@@ -104,11 +104,11 @@
     "It never proposes a “yes”. On unseen companies, 13 of 33 answers that looked complete were not.",
     "An earlier answer is offered again, unless the document behind it has changed."
    ],
-   "alt": "EvidenceDesk: a question, the sentence in the documents, and the answer",
+   "alt": "AnswerLantern: a question, the sentence in the documents, and the answer",
    "caption": "One question of a customer (company and customer are fictional)"
   },
-  "logsentinel": {
-   "name": "LogSentinel AI",
+  "breachlantern": {
+   "name": "BreachLantern",
    "short": "Nobody reads the logs",
    "trouble": "Hundreds of attacks arrive every day. Did one of them succeed? Nobody is looking.",
    "what": "It reads the logs of web sites, servers, Windows and VPN gateways and sorts attacks by whether they got through. If one did, it lists in order what happened next.",
@@ -117,20 +117,20 @@
     "From the same facts it writes four reports: for engineers, for management, for customers, and the notes for the data protection regulator. Times and numbers always agree.",
     "If the text for customers holds the name of a machine or an unproven “nothing leaked”, it is stopped before it goes out."
    ],
-   "alt": "LogSentinel AI: the time of the break-in and what followed, in order",
+   "alt": "BreachLantern: the time of the break-in and what followed, in order",
    "caption": "The night in which a training account was used to get in (company, people and machines are fictional)"
   },
-  "vulndojo": {
-   "name": "VulnDojo",
+  "flawlantern": {
+   "name": "FlawLantern",
    "short": "You don't know where your system is weak",
    "trouble": "A scanner reports many weak points. But which are real, and where do you start? Writing the report is work too.",
    "what": "It reads a ZAP report again, takes out false alarms, orders the rest by score, and writes a report in Japanese. Each weak point can be practised on one screen: attack, see if the watch notices, repair, attack again.",
    "points": [
     "It can attack only the practice shop it started. No address can be entered; it is fixed to 127.0.0.1 in the code.",
     "It checks each alert against the recorded answer, drops false alarms, and shows why with the words of the answer.",
-    "Attack a weak point, see whether LogSentinel AI (app 08) notices, repair it, and try again."
+    "Attack a weak point, see whether BreachLantern (app 08) notices, repair it, and try again."
    ],
-   "alt": "VulnDojo screen: attack, watch, repair and re-test on one screen",
+   "alt": "FlawLantern screen: attack, watch, repair and re-test on one screen",
    "caption": "Attack a SQL injection, the watch notices, and after the repair it fails (shop and data are fictional)"
   },
   "flowforge": {
@@ -185,8 +185,8 @@
    "alt": "StrataDB: the API costs saved in a month, and how they are calculated",
    "caption": "An estimate for an invented month with 362 uses"
   },
-  "datastory": {
-   "name": "DataStory",
+  "chartlantern": {
+   "name": "ChartLantern",
    "short": "Nobody reads plain figures",
    "trouble": "Tables and charts are handed out, and nobody reads them. What matters does not come across.",
    "what": "It looks for the changes worth telling in an Excel or CSV table and makes a web article whose charts move as you scroll. The article is one HTML file.",
@@ -195,7 +195,7 @@
     "A wrong number in edited text is reported at once. With a number that does not match the table, nothing is exported.",
     "The table does not say why something changed. Finding out and writing it down is for people."
    ],
-   "alt": "An article made with DataStory: the change in visitors as a headline and a line",
+   "alt": "An article made with ChartLantern: the change in visitors as a headline and a line",
    "caption": "Made from the visitor figures of invented tourist sites"
   }
  },
@@ -264,19 +264,19 @@
    "The other 3 stopped with a line number. The right results do not come from a real Excel"
   ],
   [
-   "EvidenceDesk",
+   "AnswerLantern",
    "Showing the right document for a customer's question",
    "118 of 130",
    "Where it took an answer for fully shown, 13 of 33 were not. That is why a person decides"
   ],
   [
-   "LogSentinel AI",
+   "BreachLantern",
    "Noticing the break-ins in the logs of 6 new companies (without AI)",
    "4 of 4",
    "No false alarm in this set, 5 and 7 in the two sets before. It showed 29 of 39 later deeds of the intruders"
   ],
   [
-   "VulnDojo",
+   "FlawLantern",
    "Keeping the real vulnerabilities in ZAP reports of 7 new organisations",
    "82 of 95",
    "10 real ones wrongly taken out, 18 of 108 others wrongly kept"
@@ -300,7 +300,7 @@
    "Of reworded questions with the same meaning, 30% were answered from memory"
   ],
   [
-   "DataStory",
+   "ChartLantern",
    "Wrong numbers in texts about 12 new tables: let through",
    "0 of 72",
    "9 of 125 right numbers were called wrong, 19 could not be checked"
