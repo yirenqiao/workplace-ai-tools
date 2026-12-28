@@ -1,15 +1,17 @@
 """A question: the memory first, then the AI. What the AI says is remembered only when the check by code finds nothing wrong."""
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Iterator
+from datetime import datetime
 
 from ai_core import answer
 from ai_core.errors import AIError
 
-from . import APP, costs
+from . import APP, costs, match
 from .library import PEOPLE, Library
-from .memory import Memory, sha
+from .memory import Memory, _now, sha
 
 SHAPE = {"ja": "3文以内で答える。最初の文で、聞かれたことに答える。前置きは書かない。", "en": "answer in at most 3 sentences. The first sentence answers the question. No introduction."}
 
@@ -26,6 +28,16 @@ def card(found: dict, memory: Memory) -> dict:
     if e["place"] == "external" and (p := costs.price(e["model"], e["asked_at"][:10], memory.settings()["prices"])):
         saved = round(costs.amount(e["in"], e["out"], p, memory.rate()), 4)
     return {k: e[k] for k in ("id", "text", "question", "asked_at", "model", "place", "level", "sources", "cited", "sample", "in", "out")} | {"how": found["how"], "log": found["log"], "saved": saved, "seconds": e["seconds"]}
+
+
+def dated(question: str, lang: str, now: datetime) -> str:
+    """The model does not know what "this month" is. The day is only named when the question needs it: a number in the question counts as known in the check of the answer."""
+    times = [t for t in match.read(question, match.language(question, lang), now.date())["times"] if not t.startswith("now")]
+    if not times:
+        return question
+    day = any(re.search(r"\d{4}-\d\d-\d\d", t) for t in times)
+    return question + {"ja": f"（今{'日' if day else '月'}は{now.year}年{now.month}月{f'{now.day}日' if day else ''}です。）", "zh": f"（今天是{now.year}年{now.month}月{now.day}日。）" if day else f"（现在是{now.year}年{now.month}月。）"}.get(
+        lang, f" (Today is {now.day} {now:%B %Y}.)" if day else f" (It is {now:%B %Y} now.)")
 
 
 def stream(core, memory: Memory, library: Library, question: str, lang: str = "en", person: str = "staff", mode: str = "", replaces: str = "", log: str = "", confirmed: bool = False) -> Iterator[dict]:
@@ -47,7 +59,7 @@ def stream(core, memory: Memory, library: Library, question: str, lang: str = "e
     if not hits and core.gateway.local_ready() and (words := answer.same_language(core.gateway, question, [r["text"] for r in rows])) != question:          # asked in another language than that of the texts
         hits = library.search(words, rows)
     text, route, usage, started = "", {}, {}, time.perf_counter()
-    for event in answer.stream(core.gateway, hits, question, "ask_memory", lang=lang, shape=SHAPE, keep=("doc_id", "id"), confirmed=confirmed):
+    for event in answer.stream(core.gateway, hits, dated(question, lang, _now()), "ask_memory", lang=lang, shape=SHAPE, keep=("doc_id", "id"), confirmed=confirmed):
         kind = event["type"]
         if kind == "delta":
             text += event["text"]
