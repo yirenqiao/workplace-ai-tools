@@ -2,10 +2,10 @@
 
 1. Code picks the pairs that are worth reading: clauses of different documents that are about the same thing and in which
    something differs (an amount, a deadline, who decides, allowed or not). Most pairs never reach the model.
-2. The local model reads one pair at a time and copies the two sentences that do not fit together.
-3. Code checks that both sentences really stand there, and that it can see a difference between them itself (another
-   number, another responsible person, allowed or not). Without that, nothing is shown as a finding: in the measurements
-   this removed most of the wrong ones and none of the right ones.
+2. The local model reads one pair at a time, after a few worked examples. It copies the two sentences that decide the
+   matter, says for which case each of them is, and whether an employee can obey both.
+3. Code checks that both sentences really stand there, and whether it can see a difference between them itself (another
+   number, another responsible person, allowed or not). A difference that code does not see is only a suspicion.
 
 Every pair is judged once and remembered, so a later run only reads what is new. Without a model, step 1 alone gives a
 list of suspicions, and says that they are only that.
@@ -17,7 +17,7 @@ import re
 
 from ai_core import answer, regulation, verify, words_en
 
-from . import english, japanese
+from . import comparisons, english, japanese
 
 
 def rules_for(*texts: str):
@@ -87,32 +87,25 @@ def suspicion(a: dict, b: dict) -> tuple[str, str] | None:
 
 
 # ---------------------------------------------------------------- the model reads one pair
-RELATIONS = {
-    "ja": ("同じことについて、違う決まりを書いている", "同じ内容を、別の言い方で書いている", "片方が、もう片方より詳しく書いているだけ", "対象の人、物、場面が違う", "片方が、例外または相手の規程に従う内容"),
-    "en": ("different rules for the same matter", "the same rule in other words", "one only gives more detail than the other", "about different people, things or situations", "one is a stated exception or follows the other document")}
 _SYSTEM = {
-    "ja": "あなたは社内規程の点検係です。2つの条文を比べ、JSONだけを出力します。\n"
-          "1. a_rule と b_rule：同じことを決めている1文を、それぞれの条文から一字一句そのまま書き写す。\n"
-          "2. difference：2つの文の違いを1文で書く。日本語で書く。\n"
-          "3. relation：2つの文の関係を選ぶ。\n"
-          "   「{0}」：金額、期限、回数、年齢、担当者、順番、できるかどうかが違い、社員がどちらに従えばよいか分からない。\n"
-          "   「{3}」：パートと正社員、国内と海外、別の書類や別の物など、当てはまる相手が重ならない。\n"
-          "   「{4}」：「ただし」「〜の場合を除く」「〜規程による」などで、使い分けが条文から分かる。\n"
-          "4. topic：何についての決まりかを短い名詞で書く。日本語で書く。",
-    "en": "You check the policies of a company. Compare two clauses and write only JSON.\n"
-          "1. a_rule and b_rule: from each clause copy, word for word, the one sentence that decides the same matter.\n"
-          "2. difference: say in one sentence how the two sentences differ. Write it in {language}.\n"
-          "3. relation: choose how the two sentences relate.\n"
-          "   \"{0}\": amount, deadline, frequency, person in charge, order of steps, or whether something is allowed differs, and an employee cannot tell which one to follow.\n"
-          "   \"{3}\": part-time and full-time staff, home and abroad, another kind of document or thing: the two never apply to the same case.\n"
-          "   \"{4}\": words such as \"unless\", \"except\" or \"as set out in\" say when which one applies.\n"
-          "4. topic: what the rule is about, as a short noun. Write it in {language}."}
-
-
-def _schema(relations: tuple[str, ...]) -> dict:
-    text = {"type": "string"}
-    return {"type": "object", "additionalProperties": False, "required": ["a_rule", "b_rule", "difference", "relation", "topic"],
-            "properties": {"a_rule": text, "b_rule": text, "difference": text, "relation": {"type": "string", "enum": list(relations)}, "topic": text}}
+    "ja": "あなたは社内規程の点検係です。2つの文書から1つずつ条文を受け取り、食い違いを調べ、JSONだけを出力します。\n"
+          "1. a_rule と b_rule：相手の条文と同じことを決めている文にいちばん近い1文を、それぞれの条文から一字一句そのまま書き写す。\n"
+          "2. a_case と b_case：それぞれの文について、だれが、どの場面で、何をするときのことかを、英語8語以内で書く。\n"
+          "3. same_case：1つの同じ出来事が両方の文に当てはまるときだけ yes（同じ行動、同じ物、同じ人）。話題が近くても、手順、物、人、場面が違うときは no。\n"
+          "4. both：社員が両方の文を同時に守れるとき、またはどちらが優先されるかが書いてあるときは yes。一方を守るともう一方を破ることになるときは no。同じことについて数字（金額、期限、回数、大きさ）が違うときは、厳しいほうに合わせられる場合でも no。\n"
+          "5. difference：2つの文の違いを1文で書く。{language}で書く。\n"
+          "6. topic：何についての決まりかを短い名詞で書く。{language}で書く。",
+    "en": "You check the policies of a company for contradictions. You get one clause from each of two documents and write only JSON.\n"
+          "1. a_rule and b_rule: from each clause copy, word for word, the one sentence that comes closest to deciding the same matter as the other clause.\n"
+          "2. a_case and b_case: for each of the two sentences, in at most 8 words, who does what in which situation.\n"
+          "3. same_case: \"yes\" only if one and the same event can fall under both sentences: the same action, the same thing, the same people. \"no\" if they are about different steps, things, people or situations, even when the subject is related.\n"
+          "4. both: \"yes\" if an employee can obey both sentences at once, or if one of them says when it gives way to the other. \"no\" if obeying one of them means breaking the other. "
+          "Different figures for the same thing (an amount, a time limit, how often, from which size) always mean \"no\", even if somebody could keep to the stricter one.\n"
+          "5. difference: say in one sentence how the two sentences differ. Write it in {language}.\n"
+          "6. topic: what the rule is about, as a short noun. Write it in {language}."}
+_TEXT, _YES_NO = {"type": "string"}, {"type": "string", "enum": ["yes", "no"]}
+_FIELDS = {"a_rule": _TEXT, "b_rule": _TEXT, "a_case": _TEXT, "b_case": _TEXT, "same_case": _YES_NO, "both": _YES_NO, "difference": _TEXT, "topic": _TEXT}
+_SCHEMA = {"type": "object", "additionalProperties": False, "required": list(_FIELDS), "properties": _FIELDS}
 
 
 def _topic(text: str, a: dict, b: dict) -> str:
@@ -122,23 +115,30 @@ def _topic(text: str, a: dict, b: dict) -> str:
     return text[:60] if text and regulation.norm(text).casefold() not in (regulation.norm(x["title"]).casefold() for x in (a, b)) else a["topic"] or b["topic"]
 
 
+def _as_written(quote: str, text: str) -> str:
+    """The quote as it stands in the clause. When the model has changed a word, the sentence that it meant; "" when nobody wrote anything like it."""
+    if verify.quote_exists(quote, text):
+        return quote
+    r = rules_for(text)
+    found = [max(r.sentences(text), key=lambda s: r.alike(q, s), default="") for q in r.sentences(quote)]
+    return found[0] if found and all(s and r.alike(q, s) >= .75 for q, s in zip(r.sentences(quote), found)) else ""
+
+
 def judge(core, a: dict, b: dict, lang: str = "en") -> dict:
-    """{conflict, seen, a_quote, b_quote, topic, why, exact, model}. seen: code can see the difference as well. The prompt is Japanese only when the reader wants Japanese."""
-    relations, clause = RELATIONS["ja" if lang == "ja" else "en"], answer.said({"ja": "【条文{}】", "en": "CLAUSE {}: "}, lang)
-    system = answer.said(_SYSTEM, lang)
-    for name, value in (("language", answer.LANGUAGE.get(lang, "English")), *enumerate(relations)):
-        system = system.replace(f"{{{name}}}", value)
-    user = "\n\n".join(f"{clause.format(x)}{r['title']}, {r['heading']}\n{r['text']}" for x, r in (("A", a), ("B", b)))
+    """{conflict, seen, a_quote, b_quote, topic, why, exact, model}. seen: the model speaks of one and the same case, and code can see the difference as well.
+    The prompt is Japanese only when the reader wants Japanese."""
+    system = answer.said(_SYSTEM, lang).replace("{language}", answer.LANGUAGE.get(lang, "English"))
+    asked = comparisons.pair(*((f"{r['title']}, {r['heading']}", r["text"]) for r in (a, b)))
     level = max((a["level"], b["level"]), key=("public", "internal", "confidential").index)
-    raw, info = core.gateway.text([{"role": "system", "content": system}, {"role": "user", "content": user}], "conflict", floor=level, local_only=True, max_tokens=380, temperature=0, schema=_schema(relations))
+    raw, info = core.gateway.text([{"role": "system", "content": system}, *comparisons.messages(lang), {"role": "user", "content": asked}], "conflict", floor=level, local_only=True, max_tokens=420, temperature=0, schema=_SCHEMA)
     try:
         v = json.loads(raw)
     except ValueError:
-        return {"conflict": False, "seen": False, "exact": False, "a_quote": "", "b_quote": "", "topic": "", "why": "", "relation": 1, "model": info.get("model", "")}
+        v = dict.fromkeys(_FIELDS, "")
     if verify.quote_exists(v["a_rule"], b["text"]) and verify.quote_exists(v["b_rule"], a["text"]):
         v["a_rule"], v["b_rule"] = v["b_rule"], v["a_rule"]        # right sentences, wrong places
-    exact = verify.quote_exists(v["a_rule"], a["text"]) and verify.quote_exists(v["b_rule"], b["text"])
-    differs, named = confirmed(a, b, v["a_rule"], v["b_rule"]), lambda m: f"「{(a if m[1] == 'A' else b)['title']}」" if lang == "ja" else f"“{(a if m[1] == 'A' else b)['title']}”"     # noqa: E731
-    visible = rules_for(a["text"], b["text"]).CLOSE < 1        # in English a difference that code does not see still counts as a suspicion
-    return {"conflict": v["relation"] == relations[0] and differs is not None and (bool(differs) or visible), "seen": bool(differs), "relation": relations.index(v["relation"]), "exact": exact, "a_quote": v["a_rule"], "b_quote": v["b_rule"],
+    qa, qb = _as_written(v["a_rule"], a["text"]), _as_written(v["b_rule"], b["text"])
+    differs = confirmed(a, b, qa, qb) if qa and qb else None
+    named = lambda m: f"「{(a if m[1] == 'A' else b)['title']}」" if lang == "ja" else f"“{(a if m[1] == 'A' else b)['title']}”"     # noqa: E731
+    return {"conflict": v["both"] == "no" and differs is not None and (bool(differs) or rules_for(qa, qb).CLOSE < 1), "seen": bool(differs) and v["same_case"] == "yes", "exact": bool(qa and qb), "a_quote": qa, "b_quote": qb,
             "topic": _topic(v["topic"], a, b), "why": re.sub(r"(?:条文|\b(?:[Cc]lause|CLAUSE|条款))\s*([AB])\b", named, v["difference"])[:240], "model": info.get("model", "")}

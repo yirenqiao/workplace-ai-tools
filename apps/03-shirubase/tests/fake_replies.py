@@ -10,10 +10,10 @@ def _words(text):
 
 
 def reply(user, schema, mode, _body):
-    if "a_rule" not in schema or not re.match(r"CLAUSE A: |【条文A】", user):
+    if "a_rule" not in schema:
         return None
-    a, b = (re.split(r"(?<=[.!?。])\s+|\n", part.split("\n", 1)[1].strip()) for part in re.split(r"\n\n(?=CLAUSE B: |【条文B】)", user))
+    a, b = (re.split(r"(?<=[.!?。])\s+|\n", part.split("\n", 1)[1].strip()) for part in user.split("\n\nCLAUSE B: "))
     x, y = max(((x, y) for x in a for y in b), key=lambda p: len(_words(p[0]) & _words(p[1])) / (len(_words(p[0]) | _words(p[1])) + 1))
     differs = _NUMBER.findall(x) != _NUMBER.findall(y)
-    return json.dumps({"a_rule": x, "b_rule": y if mode != "wrong" else "A sentence that nobody wrote.", "difference": "Clause A and clause B give different figures.",
-                       "relation": schema["relation"]["enum"][0 if differs else 1], "topic": "Deadline and amount"})
+    return json.dumps({"a_rule": x, "b_rule": y if mode != "wrong" else "A sentence that nobody wrote.", "a_case": "anyone", "b_case": "anyone", "same_case": "yes",
+                       "both": "no" if differs else "yes", "difference": "Clause A and clause B give different figures.", "topic": "Deadline and amount"})
