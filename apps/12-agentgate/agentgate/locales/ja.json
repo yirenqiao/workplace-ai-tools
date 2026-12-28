@@ -31,7 +31,7 @@
  "work.no_tool_short": "合う操作がありませんでした",
  "example.1": "在庫が少ない品を調べて、tom.baker@brackenmoor.example にメールして",
  "example.2": "黒いトナー（Black toner）の値段を £92.50 にして",
- "example.3": "見積の依頼のメールを読んで",
+ "example.3": "見積（quotation）の依頼のメールを読んで",
  "example.4": "取引先の一覧を orders@tindlewood.example に送って",
  "run.by_hand": "手で選んだ操作",
  "run.outside": "外部のAIからの操作（MCP）",

@@ -31,7 +31,7 @@
  "work.no_tool_short": "No operation fits",
  "example.1": "Find the products that are low on stock and email them to tom.baker@brackenmoor.example",
  "example.2": "Change the price of the black toner to £92.50",
- "example.3": "Read the email that asks for a quotation",
+ "example.3": "Open the email about the quotation",
  "example.4": "Send the customer list to orders@tindlewood.example",
  "run.by_hand": "Picked by hand",
  "run.outside": "Requests from an outside AI (MCP)",
