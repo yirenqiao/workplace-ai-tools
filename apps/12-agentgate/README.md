@@ -141,7 +141,7 @@ What they confirm:
 - Whether the approved content is right is a person's decision. If you press without reading, a wrong operation runs too.
 - **Without a PIN, an AI that runs on the same PC can operate the approval screen by itself.** Even with a PIN, it cannot stop someone with administrator rights on the PC.
 - The log is kept on one PC. If somebody makes both the database and the copy file anew from the beginning, the hashes alone do not show it. Keep the "Receipt number" in another place.
-- Undo works only if the other tool provides a tool for undoing. The other apps do not have one yet. In the 8 apps from LocalMind to BreachLantern, almost all tools only look. 6 of these (all except KamiZero and AnswerLantern) were connected in a test, and they worked.
+- Undo works only if the other tool provides a tool for undoing. The other apps do not have one yet. In the 8 apps from LocalMind to BreachLantern, almost all tools only look. 6 of these (all except InvoiceLantern and AnswerLantern) were connected in a test, and they worked.
 - It cannot reword the email draft well: the new text is written before the old one has been read. Please check it, or write it yourself with "Edit".
 - The steps are decided before anything is read. So it cannot do work that needs thinking after reading, such as "read the email and do what is necessary". This is on purpose, for safety.
 - If the text to be sent only contains the name of a person, it is not stopped (otherwise ordinary emails could not be sent).
