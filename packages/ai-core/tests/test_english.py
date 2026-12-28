@@ -248,3 +248,12 @@ def test_the_shared_english_texts_are_british_and_say_nothing_about_japanese():
     texts = json.loads((Path(answer.__file__).parent / "locales/en.json").read_text(encoding="utf-8"))
     found = {k: v for k, v in texts.items() if re.search(r"Japan|\blicense\b|(?:recogn|summar|organ|author)iz|\bcolor|¥|\byen\b", v, re.I)}
     assert found == {}
+
+
+def test_no_two_buttons_of_the_first_start_can_be_mixed_up():
+    """A test (or a person who only skims) that looks for "Open the app" must not press the button that does not wait for the model."""
+    import json
+    from pathlib import Path
+    texts = json.loads((Path(words_en.__file__).parent / "locales" / "en.json").read_text(encoding="utf-8"))
+    buttons = [texts[k].lower() for k in ("setup.see_recommend", "setup.use_installed", "setup.open_app", "setup.background", "setup.without_ai", "setup.use_api") if k in texts]
+    assert not [(a, b) for a in buttons for b in buttons if a != b and a in b]
