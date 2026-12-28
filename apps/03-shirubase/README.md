@@ -6,6 +6,10 @@ The interface is in English, Japanese and Chinese. The app reads policies writte
 
 ![An answer with its clauses, a coming change and a contradiction](docs/img/en/answer.png)
 
+<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: ShiruBase in 47 seconds"></a>
+
+Video: [ShiruBase in 47 seconds](docs/intro.en.mp4), in English with captions.
+
 Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does

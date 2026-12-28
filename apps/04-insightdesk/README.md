@@ -6,6 +6,10 @@ The interface is in English, Japanese and Chinese. The sample is the order book 
 
 ![Sales by branch compared with last year, as a chart and a table](docs/img/en/result.png)
 
+<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: InsightDesk AI in 54 seconds"></a>
+
+Video: [InsightDesk AI in 54 seconds](docs/intro.en.mp4), in English with captions.
+
 Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does

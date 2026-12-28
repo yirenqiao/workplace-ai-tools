@@ -8,6 +8,10 @@ It reads tables as people in Britain keep them: 14/12/2026, Nov-26, w/c 14 Dec, 
 
 **Press any number in the article to see the original cells and the formula.** A program does the calculation, not an AI. When you edit the text, the program checks at once whether the numbers still agree with the table.
 
+<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: ChartLantern in 47 seconds"></a>
+
+Video: [ChartLantern in 47 seconds](docs/intro.en.mp4), in English with captions.
+
 Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does

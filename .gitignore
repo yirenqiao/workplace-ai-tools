@@ -7,12 +7,13 @@ venv/
 dist/
 build/
 node_modules/
-# models, videos and release files never go into the git history (they are attached to Releases)
+# models and release files never go into the git history (they are attached to Releases); of the videos, only the short introductions do
 *.gguf
 *.onnx
 apps/06-invoicelantern/invoicelantern/reading/
 *.part
 *.mp4
+!apps/*/docs/intro.en.mp4
 *.wav
 *.zip
 *.exe

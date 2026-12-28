@@ -6,6 +6,10 @@ The interface and the explanations are in English, Japanese and Chinese. The thr
 
 ![Comparison of the old and the new version: 7 cells differ, grouped by the line that wrote them](docs/img/en/compare.png)
 
+<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: MacroRescue in 51 seconds"></a>
+
+Video: [MacroRescue in 51 seconds](docs/intro.en.mp4), in English with captions.
+
 Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does

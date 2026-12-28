@@ -6,6 +6,10 @@ The interface is in English, Japanese and Chinese. The reports are in English an
 
 ![One incident: a guessed VPN password, the timeline of what followed, and buttons for the four reports](docs/img/en/incident.png)
 
+<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: BreachLantern in 51 seconds"></a>
+
+Video: [BreachLantern in 51 seconds](docs/intro.en.mp4), in English with captions.
+
 Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > This is a tool for defence. It has no attack functions. It misses things: "nothing found" does not mean "nobody got in".

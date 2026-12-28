@@ -174,6 +174,7 @@ sudachipy, used by StrataDB, has its LICENSE (Apache-2.0) in the official packag
 | FFmpeg | LGPL / GPL (used as a program) | Writing the videos |
 | GSAP 3.15 | Standard "no charge" license (https://gsap.com/standard-license) | Motion in the videos. Not in the repository |
 | VOICEVOX:九州そら | Terms of the voice library (https://zunko.jp/con_ongen_kiyaku.html ), used with credit | Japanese voice of the videos |
+| Qwen3-TTS 0.6B CustomVoice, voice "Aiden" | Apache-2.0 | English voice of the videos. The voice is synthetic |
 | Noto Sans JP / SC | SIL Open Font License 1.1 | Characters in the manuals and videos |
 | uv | MIT / Apache-2.0 | Building the Windows version |
 | XlsxWriter | BSD-2-Clause | Making the sample workbooks of MacroRescue |

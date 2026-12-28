@@ -4,6 +4,10 @@
 
 ![One question: multi-factor authentication is on for only three of four cloud services](docs/img/en/question.png)
 
+<a href="docs/intro.en.mp4"><img src="docs/intro.en.png" width="440" alt="Video: AnswerLantern in 51 seconds"></a>
+
+Video: [AnswerLantern in 51 seconds](docs/intro.en.mp4), in English with captions.
+
 Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > **Why it never proposes a "yes"**: on companies it had not seen, the right document was on the screen for 9 of 10 questions (with AI). But where it took the answer for fully shown, that was wrong in 4 of 10 cases, and a wrong "yes" in such a questionnaire can become a breach of contract. So it shows the place, and a person reads and decides. It gives no certificate, and it does not say that a company is secure.
