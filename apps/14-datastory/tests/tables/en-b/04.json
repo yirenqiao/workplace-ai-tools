@@ -1,0 +1,227 @@
+{
+ "file": "04.xlsx",
+ "lang": "en",
+ "sheet": "Rota hours",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "Agency",
+   "other": null,
+   "measure": null,
+   "period": "2025-09",
+   "direction": "up",
+   "importance": 1,
+   "note": "From about 300 to about 1,500 hours a month, and it stays."
+  },
+  {
+   "type": "overtake",
+   "subject": "Agency",
+   "other": "Bank staff",
+   "measure": null,
+   "period": "2025-09",
+   "direction": "up",
+   "importance": 1,
+   "note": "Agency below bank staff in every month before, above in every month since."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Overtime",
+   "other": null,
+   "measure": null,
+   "period": "2025-01",
+   "direction": "up",
+   "importance": 1,
+   "note": "1,126 hours, otherwise 300 to 470."
+  },
+  {
+   "type": "share_change",
+   "subject": "Agency",
+   "other": null,
+   "measure": null,
+   "period": "2025-09",
+   "direction": "up",
+   "importance": 2,
+   "note": "4% of all hours before, about 20% since."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Contracted",
+   "other": null,
+   "measure": null,
+   "period": "2025-09",
+   "direction": "down",
+   "importance": 2,
+   "note": "From about 5,900 to about 4,700 hours a month."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "In August 2025 we used 322 hours of agency cover; in September it was 1,468.",
+   "numbers": [
+    {
+     "written": "322 hours",
+     "ok": true
+    },
+    {
+     "written": "1,468",
+     "ok": true
+    }
+   ],
+   "note": "Agency"
+  },
+  {
+   "text": "Agency cover jumped from 4.4% of all hours in August 2025 to 20.2% in September, an increase of 15.8%.",
+   "numbers": [
+    {
+     "written": "4.4%",
+     "ok": true
+    },
+    {
+     "written": "20.2%",
+     "ok": true
+    },
+    {
+     "written": "15.8%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "share of All hours; per cent instead of percentage points; '15.8%' is wrong (unit); correct: 15.8 percentage points"
+  },
+  {
+   "text": "Bank staff put in 4,544 hours over the financial year 2025-26.",
+   "numbers": [
+    {
+     "written": "4,544 hours",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Overtime; '4,544 hours' is wrong (subject); correct: 8,342 hours"
+  },
+  {
+   "text": "For the record, contracted staff worked 70,563 hours in 2025-26.",
+   "numbers": [
+    {
+     "written": "70,563 hours",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2024-25; '70,563 hours' is wrong (period); correct: 62,451 hours"
+  },
+  {
+   "text": "Hi Jo, the rota itself is the same size as ever: 87,965 hours in 2024-25 and 87,606 in 2025-26.",
+   "numbers": [
+    {
+     "written": "87,965 hours",
+     "ok": true
+    },
+    {
+     "written": "87,606",
+     "ok": true
+    }
+   ],
+   "note": "All hours"
+  },
+  {
+   "text": "Overtime in January 2025 came to 1,262 hours, roughly three times what we see in an ordinary month.",
+   "numbers": [
+    {
+     "written": "1,262 hours",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '1,262 hours' is wrong (value); correct: 1,126 hours"
+  },
+  {
+   "text": "Four in every five hours in 2024-25, or 80.2% to be exact, were ordinary contracted ones.",
+   "numbers": [
+    {
+     "written": "80.2%",
+     "ok": true
+    }
+   ],
+   "note": "Contracted / All hours"
+  },
+  {
+   "text": "We had to fill 7,997 hours in December 2024, counting every kind of staff.",
+   "numbers": [
+    {
+     "written": "7,997 hours",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is January 2025; '7,997 hours' is wrong (period); correct: 7,127 hours"
+  },
+  {
+   "text": "From 2024-25 to 2025-26 the hours on agency invoices more than tripled, going from 3,705 to 12,269.",
+   "numbers": [
+    {
+     "written": "3,705",
+     "ok": true
+    },
+    {
+     "written": "12,269",
+     "ok": true
+    }
+   ],
+   "note": "Agency"
+  },
+  {
+   "text": "So far in 2026-27, April to November, the agency has supplied 5,427 hours.",
+   "numbers": [
+    {
+     "written": "5,427 hours",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Bank staff; '5,427 hours' is wrong (subject); correct: 12,087 hours"
+  },
+  {
+   "text": "During November 2026 agency carers did about twice as much as the bank: 1,475 hours against 708.",
+   "numbers": [
+    {
+     "written": "1,475 hours",
+     "ok": true
+    },
+    {
+     "written": "708",
+     "ok": true
+    }
+   ],
+   "note": "Agency and Bank staff"
+  },
+  {
+   "text": "Contracted cover went down by 1,231 hours in a single month, September 2025, and never came back.",
+   "numbers": [
+    {
+     "written": "1,231 hours",
+     "ok": true
+    }
+   ],
+   "note": "August minus September 2025"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Poor pay is driving our own carers away, so we have to ring the agency.",
+   "reason": true
+  },
+  {
+   "text": "What contracted staff lost in September 2025, the agency gained almost hour for hour.",
+   "reason": false
+  },
+  {
+   "text": "We put the extra overtime in January 2025 down to a flu outbreak among the team.",
+   "reason": true
+  },
+  {
+   "text": "Since September 2025 the agency has been covering more hours than our bank staff.",
+   "reason": false
+  }
+ ]
+}

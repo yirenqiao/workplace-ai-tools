@@ -1,0 +1,217 @@
+{
+ "file": "01.xlsx",
+ "lang": "en",
+ "sheet": "Run log",
+ "stories": [
+  {
+   "type": "overtake",
+   "subject": "Donor milk",
+   "other": "Medication",
+   "measure": null,
+   "period": "2025-09",
+   "direction": "up",
+   "importance": 1,
+   "note": "Runs per month (rows). Donor milk is behind until August 2025, ahead in every month from September 2025."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Patient notes",
+   "other": null,
+   "measure": null,
+   "period": "2025-06",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about 14 runs a month to one or two, and it stays there."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Blood",
+   "other": null,
+   "measure": null,
+   "period": "2025-02",
+   "direction": "up",
+   "importance": 1,
+   "note": "61 runs in one month, about 25 in the others."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Donor milk",
+   "other": null,
+   "measure": null,
+   "period": "2025-09",
+   "direction": "up",
+   "importance": 2,
+   "note": "From about 8 to more than 20 runs a month. November 2026 stops on the 12th and must not be told as a fall."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "In 2025 our riders turned out 1,115 times, 59 more than the year before.",
+   "numbers": [
+    {
+     "written": "1,115",
+     "ok": true
+    },
+    {
+     "written": "59",
+     "ok": true
+    }
+   ],
+   "note": "rows per year"
+  },
+  {
+   "text": "We carried donor milk 183 times during 2025.",
+   "numbers": [
+    {
+     "written": "183",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Medication; '183' is wrong (subject); correct: 166"
+  },
+  {
+   "text": "February 2025 was extraordinary: 61 blood runs, when the other full months average 24.5.",
+   "numbers": [
+    {
+     "written": "61",
+     "ok": true
+    },
+    {
+     "written": "24.5",
+     "ok": true
+    }
+   ],
+   "note": "mean of the other full months"
+  },
+  {
+   "text": "Compared with 2024, there were 17.8% fewer blood runs in 2025.",
+   "numbers": [
+    {
+     "written": "17.8%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "blood runs rose; '17.8%' is wrong (direction); correct: 17.8% more"
+  },
+  {
+   "text": "Patient notes have all but vanished from the panniers, with 65 runs in the first five months of 2025 and just 10 in the rest of that year.",
+   "numbers": [
+    {
+     "written": "65",
+     "ok": true
+    },
+    {
+     "written": "10",
+     "ok": true
+    }
+   ],
+   "note": "January-May and June-December"
+  },
+  {
+   "text": "Milk really took off in September 2025, when we logged 29 runs after only 7 in August.",
+   "numbers": [
+    {
+     "written": "29",
+     "ok": false,
+     "error": "period"
+    },
+    {
+     "written": "7",
+     "ok": true
+    }
+   ],
+   "note": "value given is October 2025; '29' is wrong (period); correct: 22"
+  },
+  {
+   "text": "All told, the bikes covered 3,000 miles on duty in 2025.",
+   "numbers": [
+    {
+     "written": "3,000 miles",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "factor of ten; sum of Miles in 2025; '3,000 miles' is wrong (unit); correct: 30,000 miles"
+  },
+  {
+   "text": "Most of our work is done after tea: 575 of the 2025 runs, or just over 60%, were on the evening shift.",
+   "numbers": [
+    {
+     "written": "575",
+     "ok": true
+    },
+    {
+     "written": "60%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of the 1,115 runs of 2025; '60%' is wrong (value); correct: 51.6%"
+  },
+  {
+   "text": "The longest regular trip, from Fennow Milk Bank to Cressmoor General, averages just over 44 miles.",
+   "numbers": [
+    {
+     "written": "44 miles",
+     "ok": true
+    }
+   ],
+   "note": "mean of Miles on that route"
+  },
+  {
+   "text": "Ravelby Infirmary took 334 deliveries from us in 2025.",
+   "numbers": [
+    {
+     "written": "334",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Cressmoor General; '334' is wrong (subject); correct: 247"
+  },
+  {
+   "text": "By 12 November 2026 the milk bank had already called on us 281 times that year, against 166 in the whole of 2025.",
+   "numbers": [
+    {
+     "written": "281",
+     "ok": true
+    },
+    {
+     "written": "166",
+     "ok": true
+    }
+   ],
+   "note": "donor milk runs; 2026 only up to the 12th"
+  },
+  {
+   "text": "Medicines are the steady part of the job, at about 17 runs a month in 2024.",
+   "numbers": [
+    {
+     "written": "17",
+     "ok": true
+    }
+   ],
+   "note": "Medication, yearly count / 12"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Patient notes dried up because the hospitals now send them by e-mail.",
+   "reason": true
+  },
+  {
+   "text": "Donor milk has been ahead of medication ever since the autumn of 2025.",
+   "reason": false
+  },
+  {
+   "text": "It was an appeal on local radio that brought about the rush for blood in February 2025.",
+   "reason": true
+  },
+  {
+   "text": "Once June 2025 arrived, there were hardly any patient notes left to carry.",
+   "reason": false
+  }
+ ]
+}

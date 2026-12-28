@@ -1,0 +1,227 @@
+{
+ "file": "02.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": "Number",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "Ceremonies peak every August and are at their lowest between November and January; the pattern repeats in all three years."
+  },
+  {
+   "type": "measures_apart",
+   "subject": "Licensed venues",
+   "other": "Fees taken",
+   "measure": "Number",
+   "period": "FY2025",
+   "direction": null,
+   "importance": 1,
+   "note": "Fewer ceremonies at licensed venues every year, but more money from them."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Citizenship",
+   "other": null,
+   "measure": "Number",
+   "period": "2024-10",
+   "direction": "up",
+   "importance": 1,
+   "note": "From about 9 to about 22 a month, and it stays."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Rose Room",
+   "other": null,
+   "measure": "Number",
+   "period": "2025-06",
+   "direction": "down",
+   "importance": 1,
+   "note": "5 ceremonies in a month that has 34 in the other two years."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Fees taken",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "Total fees up 9% on 2024/25 (one fee of October 2023 is not known)."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Licensed venues hosted 385 of our ceremonies in 2023/24 but only 297 two years later.",
+   "numbers": [
+    {
+     "written": "385",
+     "ok": true
+    },
+    {
+     "written": "297",
+     "ok": true
+    }
+   ],
+   "note": "Number by financial year"
+  },
+  {
+   "text": "Fees from licensed venues grew from about £210,000 in 2023/24 to £236,115 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£210,000",
+     "ok": true
+    },
+    {
+     "written": "£236,115",
+     "ok": true
+    }
+   ],
+   "note": "Fees taken by financial year"
+  },
+  {
+   "text": "The committee should note that total fee income for 2025/26 was 9.2% lower than for 2024/25.",
+   "numbers": [
+    {
+     "written": "9.2%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "fees rose; '9.2%' is wrong (direction); correct: 9.2% higher"
+  },
+  {
+   "text": "The Walled Garden was the setting for 106 ceremonies in 2025/26.",
+   "numbers": [
+    {
+     "written": "106",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is the Council Chamber; '106' is wrong (subject); correct: 74"
+  },
+  {
+   "text": "August is the month for weddings and the like: the service conducted 145 ceremonies in August 2023 and 144 in August 2025.",
+   "numbers": [
+    {
+     "written": "145",
+     "ok": true
+    },
+    {
+     "written": "144",
+     "ok": true
+    }
+   ],
+   "note": "all five rows of the month"
+  },
+  {
+   "text": "In June 2025 the Rose Room was used for 32 ceremonies, compared with 34 in the same month of 2024.",
+   "numbers": [
+    {
+     "written": "32",
+     "ok": false,
+     "error": "period"
+    },
+    {
+     "written": "34",
+     "ok": true
+    }
+   ],
+   "note": "value given is May 2025; '32' is wrong (period); correct: 5"
+  },
+  {
+   "text": "New citizens' ceremonies earned the council £243,800 in the last financial year, 2025/26.",
+   "numbers": [
+    {
+     "written": "£243,800",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "factor of ten; '£243,800' is wrong (unit); correct: £24,380"
+  },
+  {
+   "text": "There were 7 citizenship ceremonies in September 2024 and 23 a month later, and the figure has stayed at the higher level.",
+   "numbers": [
+    {
+     "written": "7",
+     "ok": true
+    },
+    {
+     "written": "23",
+     "ok": true
+    }
+   ],
+   "note": "sudden change"
+  },
+  {
+   "text": "A ceremony at a licensed venue brought in an average of £895 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£895",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "fees / number; '£895' is wrong (value); correct: £795"
+  },
+  {
+   "text": "Rooms and types taken together, our registrars officiated 1,202 times in 2025/26.",
+   "numbers": [
+    {
+     "written": "1,202",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '1,202' is wrong (value); correct: 1,022"
+  },
+  {
+   "text": "Licensed venues accounted for about 29% of all ceremonies in 2025/26, down from almost 40% in 2023/24.",
+   "numbers": [
+    {
+     "written": "29%",
+     "ok": true
+    },
+    {
+     "written": "40%",
+     "ok": true
+    }
+   ],
+   "note": "share of Number"
+  },
+  {
+   "text": "Though nobody booked it between November and March, the Walled Garden still made £28,490 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£28,490",
+     "ok": true
+    }
+   ],
+   "note": "Fees taken"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Couples are turning away from licensed venues as the price has become too steep for them.",
+   "reason": true
+  },
+  {
+   "text": "Extra citizenship days were laid on to clear a backlog, hence the jump in October 2024.",
+   "reason": true
+  },
+  {
+   "text": "Income from licensed venues went up as the number of ceremonies there came down.",
+   "reason": false
+  },
+  {
+   "text": "Every August the diary is fuller than in any other month.",
+   "reason": false
+  }
+ ]
+}
