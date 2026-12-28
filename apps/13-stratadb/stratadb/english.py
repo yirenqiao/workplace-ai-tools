@@ -20,7 +20,7 @@ from ai_core.words_en import MONTH, month, number_words, stem
 from .english_words import COMPANY, EXTRA, GROUPS, LEAD, LIGHT, MEASURE, MODIFIERS, OPPOSITES, PERSONS, SAME, STOP, TAIL, UNSAID, VALUE
 
 _SHORT = {"cant": "can not", "wont": "will not", "dont": "do not", "doesnt": "does not", "didnt": "did not", "isnt": "is not", "arent": "are not", "wasnt": "was not", "havent": "have not", "hasnt": "has not", "shouldnt": "should not", "mustnt": "must not",
-          "neednt": "need not", "whats": "what is", "wheres": "where is", "whos": "who is", "hows": "how is", "whens": "when is", "im": "i am", "ive": "i have", "u": "you"}
+          "neednt": "need not", "whats": "what is", "wheres": "where is", "whos": "who is", "hows": "how is", "whens": "when is", "theres": "there is", "thats": "that is", "im": "i am", "ive": "i have", "u": "you"}
 _QUOTE = re.compile(r"\"([^\"]+)\"|(?<!\w)'([^']+)'(?!\w)")
 _BRITISH = re.compile(r"(?<=[a-z]{3})iz(?=(?:e|es|ed|ing|ation|ations)$)")
 
@@ -57,7 +57,7 @@ def _strip(text: str) -> str:
 # ---------------------------------------------------------------- times
 _DAY = "monday tuesday wednesday thursday friday saturday sunday".split()
 _WEEKDAY = r"(?i:(mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?)"
-_SEASON = {"christmas": 12, "xmas": 12, "easter": 4, "new year": 1, "summer": 7, "winter": 12, "autumn": 10, "spring": 4}
+_SEASON = {"christmas": 12, "easter": 4, "new year": 1, "summer": 7, "winter": 12, "autumn": 10, "spring": 4}
 _REL = {"this": 0, "last": -1, "previous": -1, "past": -1, "next": 1, "coming": 1, "following": 1}
 _NOW = re.compile(r"\b(?:right now|now(?:adays)?|currently|current|at the moment|at present|presently|these days|so far|to date|up to now|as of (?:today|now)|latest|newest|most recent|recent(?:ly)?|today|left|remaining|outstanding|overdue|in stock|still)\b", re.I)
 
@@ -105,12 +105,13 @@ def _times(text: str, today: date, fiscal: int) -> tuple[list[str], str]:
         return put(str(today.year + step)) if unit in ("year", "calendar year") else put(f"business year {fy + step}")
 
     text = re.sub(r"(?<=\d )(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b", lambda m: m.group().capitalize(), re.sub(r"(?<=\d(?:st|nd|rd|th) )(?:jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b", lambda m: m.group().capitalize(), text))
+    text = re.sub(r"\b[Xx]mas\b", "Christmas", text)
     # "may" and "march" typed in small letters, where they can only be months; and "May I ...", where it cannot
     text = re.sub(r"\b(in|since|until|by|last|next|this|of|before|after|during|\d(?:st|nd|rd|th)?) (may|march)\b(?! (?:i|we|you|he|she|they|it|be|not|staff|employees)\b)", lambda m: f"{m[1]} {m[2].capitalize()}", text)
     text = re.sub(r"(?:^|(?<=[.?!:,-] ))May (?!\d|and\b|to\b|or\b|sales|revenue|figures|payroll|invoices|report|is\b|was\b)", "may ", text)
     text = re.sub(rf"\b(?P<y>{year})-(?P<m>\d\d?)-(?P<d>\d\d?)\b", full, text)
     text = re.sub(rf"\b(?P<d>\d\d?)[/.](?P<m>\d\d?)[/.](?P<y>{year}|\d\d)\b", full, text)
-    text = re.sub(rf"\b(?:(?:{_WEEKDAY}),? )?(?:the )?(?P<d>\d\d?)(?:st|nd|rd|th)?(?: of)? (?P<m>{MONTH})\b(?:,? (?P<y>{year}))?", full, text)
+    text = re.sub(rf"\b(?:(?:{_WEEKDAY}),? )?(?:the )?(?P<d>\d\d?)(?:st|nd|rd|th)?(?: of\b)? (?P<m>{MONTH})\b(?:,? (?P<y>{year}))?", full, text)
     text = re.sub(rf"\b(?P<m>{MONTH}) (?:the )?(?P<d>\d\d?)(?:st|nd|rd|th)?\b(?!:|\d| ?[ap]m)(?:,? (?P<y>{year}))?", full, text)
     text = re.sub(r"\b(christmas) (eve|day)\b|\b(boxing day)\b|\bnew year'?s? (eve|day)\b", lambda m: put(f"{near(12)}-12-{24 if m[2] and m[2].lower() == 'eve' else 25 if m[1] else 26}") if m[1] or m[3] else put(f"{near(12)}-12-31" if m[4].lower() == "eve" else f"{int(near(12)) + 1}-01-01"), text, flags=re.I)
     text = re.sub(rf"\b(every|each) ({MONTH})\b", lambda m: f"{m[1]} m{month(m[2])}", text)
@@ -138,11 +139,12 @@ def _times(text: str, today: date, fiscal: int) -> tuple[list[str], str]:
     def before(m) -> str:
         word = (m[1] or "").lower()
         word = {"till": "until", "by": "until", "up to": "until", "through": "until", "to": "until", "-": "until", "and": "and"}.get(word, word)
-        if m[1] and m[1].lower() == "to" and re.search(r"\b(?:carry|move|postpone|change|roll|transfer|reschedule|shift|put)", text, re.I) and not re.search(r"\bfrom\b", text, re.I):
+        if m[1] and m[1].lower() == "to" and re.search(r"\b(?:carry|roll)", text, re.I) and not re.search(r"\bfrom\b", text, re.I):
             word = ""
         for i in re.findall(r"\x01(\d+)\x01", m[2]):
             marked[int(i)] = f"{word} {found[int(i)]}".strip() if word in ("until", "since", "before", "after", "from") else found[int(i)]
         return " "
+    text = re.sub(r"\bto (?=\x01\d+\x01\s+(?:meeting|party|training|event|lunch|dinner|course|call|class)\b)", "", text)          # "invite him to Friday's meeting"
     text = re.sub(r"(?:\b(since|until|till|by|before|after|from|up to|through|to) |(-) ?)?((?:\s*\x01\d+\x01\s*)+)", lambda m: before((m[0], m[1] or m[2], m[3])), text, flags=re.I)
     days, weeks = [i for i, x in enumerate(marked) if x.split()[0] in _DAY], [i for i, x in enumerate(marked) if x.startswith("week ")]
     if len(days) == len(weeks) == 1:          # "Friday next week"
@@ -157,7 +159,7 @@ _UNITS = {"day": "day", "days": "day", "night": "night", "nights": "night", "wee
           "litre": "litre", "litres": "litre", "m": "metre", "metre": "metre", "metres": "metre", "cm": "cm", "mm": "mm", "gb": "gb", "mb": "mb", "%": "%", "percent": "%", "per cent": "%", "pound": "£", "pounds": "£", "quid": "£", "gbp": "£", "dollar": "$", "dollars": "$", "usd": "$", "euro": "€", "euros": "€", "eur": "€",
           "p": "penny", "pence": "penny", "person": "person", "people": "person", "persons": "person", "times": "times"}
 _ANY_UNIT = "|".join(sorted((re.escape(u) for u in _UNITS), key=len, reverse=True))
-_BEFORE = [(">=", r"at least|no less than|not less than|a minimum of|minimum(?: of)?|from"), ("<=", r"up to|no more than|not more than|at most|a maximum of|maximum(?: of)?|max|not exceeding|no longer than|no later than"),
+_BEFORE = [(">=", r"at least|no less than|not less than|a minimum of|minimum(?: of\b)?|from"), ("<=", r"up to|no more than|not more than|at most|a maximum of|maximum(?: of\b)?|max|not exceeding|no longer than|no later than"),
            (">", r"more than|over|above|exceed(?:s|ing)?|greater than|in excess of|larger than|bigger than|longer than|older than|beyond|higher than"), ("<", r"less than|under|below|smaller than|cheaper than|fewer than|shorter than|younger than|lower than"),
            ("by", r"by"), ("to", r"to"), ("within", r"within|inside"), ("after", r"after"), ("before", r"before")]
 _NUMBER = re.compile(rf"(?:\b(?P<mark>{'|'.join(p for _, p in _BEFORE)}) (?:the |an? )?)?(?P<coin>[£$€] ?)?(?<![\w.])(?P<n>\d[\d,]*(?:\.\d+)?|\.\d+)(?: ?(?P<big>k|m|bn|million|billion|thousand|hundred|grand)\b)?"
@@ -218,23 +220,23 @@ _KINDS = [(re.compile(p), kind, put) for p, kind, put in (
     # must and may
     (r"\bwhat (?:should|shall|do|can|must|could) " + _I + r" (?:need to |have to )?do(?: (?:if|when|about|with|to))?\b|\bwhat (?:must |should |to )?(?:is to be done|do)(?: (?:if|when|about))?\b|\bwhat to do(?: (?:if|when|about|with))?\b|\bwhat now\b", "how", " "),
     (r"\b(?:do|does|did) (?=(?:\w+ ){1,6}(?:have|need|has) to\b)|\b(?:is|are) (?=(?:\w+ ){1,8}(?:required|necessary|needed|mandatory|compulsory|obligatory|obliged|supposed|expected)\b)", "", " "),
-    (r"\b(?:have|has|had|needs?|needed|got|ought|supposed|obliged|required|expected|necessary|compulsory|mandatory|obligatory)(?: for \w+)? to\b|\bmust\b|\bshould\b|\b(?:required|necessary|mandatory|compulsory|obligatory|needed|obliged)\b|\bneeds?\b|\brequires?\b", "must", " "),
+    (r"\b(?:have|has|had|needs?|needed|got|ought|supposed|obliged|required|expected|necessary|compulsory|mandatory|obligatory)(?: for \w+)? to\b|\bmust\b|\b(?:required|necessary|mandatory|compulsory|obligatory|needed|obliged)\b|\bneeds?\b|\brequires?\b", "must", " "), (r"\bshould\b", "should", " "),
     (r"\b(?:is|are|am|be|was|were) (?=(?:\w+ ){1,8}(?:allowed|permitted|entitled|eligible|able)\b)", "", " "),
     (r"\bis it (?:ok|okay|all right|alright|fine|acceptable|possible|allowed|permitted|permissible)(?: (?:if|to|for))?(?: " + _I + r"\b)?(?: to\b)?|\b(?:allowed|permitted|entitled|eligible|able|ok|okay|possible|fine|all right|alright|acceptable|permissible|free) (?:to|for)\b|\b(?:can|could|may|might)\b|\b(?:allowed|permitted|entitled|eligible|permissible)\b|\b(?:ok|okay|possible|all right|alright|acceptable)$", "can", " "),
     # differences and meanings
     (r"\b(?:what (?:is|are) )?(?:the )?(?:main |key |exact )?differences?(?: in \w+)?(?: between| of)?\b|\bhow (?:do|does|is|are) (?=.*\bdiffer)|\bdiffer(?:s|ent|ence)?(?: from| to| than)?\b|\b(?:versus|vs)\b\.?|\bcompared? (?:to|with)\b|\bdistinguish(?:es)?\b", "diff", " "),
-    (r"\bwhat (?:is|does) (?:the )?(?:meaning|definition) of\b|\b(?:meaning|definition)(?: of)?\b|\bwhat (?:do|does|is) (?=.*\b(?:mean|meant|stand for|stands for)\b)|\b(?:is |are )?meant by\b|\bmeans?\b|\bstands? for\b|\bdefine\b|\bthe (?:term|abbreviation|acronym)\b", "mean", " "),
+    (r"\bwhat (?:is|does) (?:the )?(?:meaning|definition) of\b|\b(?:meaning|definition)(?: of\b)?\b|\bwhat (?:do|does|is) (?=.*\b(?:mean|meant|stand for|stands for)\b)|\b(?:is |are )?meant by\b|\bmeans?\b|\bstands? for\b|\bdefine\b|\bthe (?:term|abbreviation|acronym)\b", "mean", " "),
     # until when, how long, how often, how many, how much
     (r"\b(?:by when|until when|till when|by what (?:date|time|day)|until what (?:date|time)|how late|when is the last (?:day|date|time)|what is the last (?:day|date))\b|\b(?:the )?(?:deadline|due date|cut ?-?off(?: date| time)?|closing date|latest (?:date|day|time))s?(?: for| to)?\b|\bat the latest\b|\blatest\b(?=.*\bwhen\b)", "until", " "), (r"\b(?:is|are|do|does) (?=.*\bdue\b)|\bdue(?: in)?\b(?=\W*$)", "until:due", " "),
-    (r"\bhow (?:far|long|much|early|soon) (?:in advance|ahead|beforehand|before)\b(?: of)?|\bhow much notice\b(?=.*\bholiday\b)", "howlong", " before "),
-    (r"\bin advance(?: of)?\b|\bbeforehand\b", "", " before "),
+    (r"\bhow (?:far|long|much|early|soon) (?:in advance|ahead|beforehand|before)\b(?: of\b)?|\bhow much notice\b(?=.*\bholiday\b)", "howlong", " before "),
+    (r"\bin advance(?: of\b)?\b|\bbeforehand\b", "", " before "),
     (r"\bhow much (?=notice\b)|\bhow long\b(?: a)?|\bhow much time\b|\bfor how long\b|\bwhat length of time\b", "howlong", " "),
     (r"\bhow (?:often|frequently|regularly|many times)\b|\bwhat (?:is )?(?:the )?(?:frequency|interval)(?: of| for)?\b", "howoften", " "),
-    (r"\b(?:how many|(?:what is )?(?:the )?(?:total )?number of|for how many|what number of) (?:working |calendar )?(day|week|month|year|hour|minute|night)s?\b(?: of)?", lambda m: "many:" + m[1], " "),
+    (r"\b(?:how many|(?:what is )?(?:the )?(?:total )?number of|for how many|what number of) (?:(working |business )|calendar )?(day|week|month|year|hour|minute|night)s?\b(?: of\b)?", lambda m: "many:" + m[2], lambda m: " workingday " if m[1] else " "),
     (r"\bhow much (?=(?:more |paid |unpaid |unused )?(?:holiday|parental|maternity|paternity|sick leave|annual leave|carryover))", "many:day", " "),
     (r"\bhow many\b|\b(?:what is )?(?:the )?(?:total )?number of\b|\bhow large a number of\b", "many", " askcount "),
     (r"\bhow (heavy|high|tall|wide|deep|big|large|fast|hot|warm|cold|old|far|loud)\b", "howmuch", lambda m: f" {MEASURE[m[1]]} "),
-    (r"\b(?:up to )?how (?:much|expensive)\b|\bwhat (?:is|are|was|were|will|would) (?:the |our |my )?(?:total )?(?:costs?|prices?|amount)(?: (?:of|for|to)\b|(?= (?:if|when|per_\w+)\b)|(?= *(?:$|,)))|\bwhat (?:do|does|did|will|would) (?=.*\bcosts?$)", "howmuch", " "),
+    (r"\b(?:up to )?how (?:much|expensive)\b|\bwhat (?:is|are|was|were|will|would) (?:the |our |my )?(?:total )?(?:costs?|prices?|amount)(?: (?:of|for|to)\b|(?= (?:if|when|per_\w+)\b)|(?= *(?:$|,)))|\bwhat (?:do|does|did|will|would) (?=.*\bcosts?$)|\bwhat (?:does|did|will|would) (?:it|that|this) cost(?: (?:us|me)\b)? to\b|\bhow much (?:is|was|will) it(?: be| cost)? to\b", "howmuch", " "),
     (r"\bcosts?$|(?<=^)(?:the )?(?:costs?|prices?) (?:of|for)\b", "howmuch?", " cost "),
     # the others
     (r"\bwhy\b|\bhow come\b|\b(?:what is )?(?:the )?(?:reason|cause|point|purpose)s? (?:for|of|behind|why)\b|\bwhat (?:causes|caused)\b", "why", " "),
@@ -244,13 +246,15 @@ _KINDS = [(re.compile(p), kind, put) for p, kind, put in (
     (r"\bwhen\b", "when", " "), (r"\bwhere(?:abouts)?\b|\bin (?:which|what) (?:place|location)\b|\b(?:what is )?(?:the )?(?:location|whereabouts) of\b", "where", " "),
     (r"\bwho (?:is|are) the (?=\w+ (?:who|that)\b)", "what", " "),
     (r"\bwhose\b", "whose", " "), (r"\bwhom\b|\bwho (?:do|does|did)\b|\bwho (?=(?:should|can|must|may|will|would|to) (?:i|we|you|the|my|our|a|an)\b)", "whom", " "), (r"\bwho\b|\b(?:what|which) (?:person|employee|colleague)\b", "who", " "),
+    (r"\b(?:what|which) (?!(?:is|are|was|were|do|does|did|can|could|will|would|should|must|may|might|has|have|the|a|an|i|we|you|kinds?|sorts?|types?)\b)(?=[a-z])", "what", " askcount "),
     (r"\b(?:what|which)\b(?: (?:kind|kinds|sort|sorts|type|types) of\b)?|^(?:please )?(?:list|name)\b", "what", " "))]
 _NOT_KNOWN = "".join(f"(?<!{w} )" for w in ("find out", "found out", "work out", *"know see about on and or tell ask say check decide explain remember show understand sure".split()))          # "find out who ..." is a question in the question
 _CONDITION = re.compile(rf"{_NOT_KNOWN}(?:(?:(?<=\S )|^)when (?!(?:is|are|was|were|do|does|did|will|would|can|could|should|must|may|have|has|shall|to|i |we )\b)|(?<=\S )when (?=(?:i|we|you|the|a|an|my|somebody|someone|they|it|he|she)\b))")
 _RELATIVE = re.compile(rf"{_NOT_KNOWN}(?<=[a-z]{{3}} )(?:who|that|which)(?= (?:is|are|has|have|had|was|were|do|does|did|can|will|would|not|\w+s|\w+ed|work|need|want)\b)")
 
 
-_TASK = re.compile(r"(?:write|draft|compose|translate|shorten|rewrite|reword|summarise|suggest|give|make|create|book|move|prepare|proofread|correct|remind|increase|turn|send) ")
+_TASK = re.compile(r"(?:write|draft|compose|translate|shorten|rewrite|reword|summarise|suggest|give|make|create|book|move|prepare|proofread|correct|remind|send) ")
+_ORDER = re.compile(r"(?:increase|turn|switch\w*|add|insert|remove|delete|change|set|setup|merge|combine|convert|sort|freeze|hide|print|reset|install|connect|sum) (?!of\b)")
 
 
 def _asked(text: str) -> tuple[str, set[str], str]:
@@ -259,15 +263,16 @@ def _asked(text: str) -> tuple[str, set[str], str]:
     task, second = _TASK.match(text), re.search(r"\b(?:and|or|,) (?:who|when|where)\b", text)
     closed = re.search(r"(?:^|, )(?:if|whether|is|are|was|were|do|does|did|has|have|had|can|could|may|might|will|would|shall|should|must|am)\b", text)
     text = re.sub(r"\b(\w+) who\b", lambda m: m[1] if concept(m[1]) in _ACTORS or m[1] in ("people", "someone", "anyone", "somebody", "anybody", "those") else m.group(), _RELATIVE.sub(" ", text))
-    if first and not text.startswith("when ") or re.search(r"\b(?:what|who|where|how)\b", text):          # "What do I do when ...": no question about the time
-        text = _CONDITION.sub(" ", text)
+    if first and not text.startswith("when ") or closed and closed.start() == 0 or re.search(r"\b(?:what|who|where|how)\b", text):          # "What do I do when ...": no question about the time
+        text = _CONDITION.sub(" askif ", text)
     elif re.match(r"(?:if|when) .*[,.]? (?:what|who|where|how)\b", text):
         text = re.sub(r"^(?:if|when) ", "", text)
+    text = re.sub(r"(?<=\S )if ", "askif ", text)
     kinds: list[str] = []
     modal = ""
-    must, can = (next((m.start() for p, k, _ in _KINDS if k == kind and (m := p.search(text))), 9999) for kind in ("must", "can"))
-    if min(must, can) < 9999:          # the first one counts: "how many days may I be ill before I need a note"
-        modal = "must" if must < can else "can"
+    where = {kind: m.start() for p, kind, _ in _KINDS if kind in ("must", "should", "can") and (m := p.search(text))}
+    if where:          # the first one counts: "how many days may I be ill before I need a note"
+        modal = min(where, key=where.get)
     for pattern, kind, put in _KINDS:
         m = pattern.search(text)
         if not m:
@@ -277,7 +282,7 @@ def _asked(text: str) -> tuple[str, set[str], str]:
             if kinds and kinds != ["what"]:
                 continue
             k = "howmuch"
-        if k and k not in ("must", "can"):
+        if k and k not in ("must", "should", "can"):
             kinds.append(k)
         text = re.sub(r"\s+", " ", pattern.sub(put, text)).strip()
     main = [k for k in kinds if k != "what"]          # "what" is in most of the others as well
@@ -286,6 +291,8 @@ def _asked(text: str) -> tuple[str, set[str], str]:
         main = [k for k in main if k not in ("who", "when", "where")]
     if task:
         main = ["do"]
+    elif not kinds and _ORDER.match(text):          # "reset the password" can only mean "how do I ..."
+        main = ["how"]
     elif first and first.group().endswith("where"):
         main = ["where"]
     return text, set(main or kinds or (["yesno"] if closed else [])), modal
@@ -293,7 +300,7 @@ def _asked(text: str) -> tuple[str, set[str], str]:
 
 # ---------------------------------------------------------------- taking a question apart
 _ROLE = {"from": "from", "to": "to", "into": "to", "onto": "to", "by": "by", "for": "for", "before": "before", "after": "after", "of": "of", "in": "in", "on": "in", "at": "in", "about": "in", "between": "", "with": "with", "during": "during"}
-_PASSIVE = re.compile(r"(?:\b(?:i|we) (?:will |can |may |must |have to |not )?(?:get|got|be|am|are|was|were|being|been)|\b(?:am|are|was|were) (?:i|we)(?: being)?) (?!allowed|permitted|required|entitled|supposed|expected|obliged|needed|interested|finished|meant|closed|tied|based|covered)\w+(?:ed|en|id)\b")
+_PASSIVE = re.compile(r"(?:\b(?:i|we) (?:will |can |may |must |have to |not |still |also |already )?(?:get|got|be|am|are|was|were|being|been)|\b(?:am|are|was|were) (?:i|we)(?: being| still| already| also)?) (?!allowed|permitted|required|entitled|supposed|expected|obliged|needed|interested|finished|meant|closed|tied|based|covered)\w+(?:ed|en|id)\b")
 _DONE = frozenset("paid sent sold bought approved booked cancelled signed delivered returned claimed ordered".split())
 _LIMITING = frozenset("over under above below than only until since outside except excluding unless".split())
 _NO = frozenset("not no never without cannot neither nor none nobody nothing".split())
@@ -302,7 +309,7 @@ _NO = frozenset("not no never without cannot neither nor none nobody nothing".sp
 def concept(word: str) -> str:
     """One name for all forms and synonyms of a word."""
     word = _BRITISH.sub("is", word)
-    return LIGHT.get(word) or GROUPS.get(word) or GROUPS.get(stem(word)) or stem(word)
+    return LIGHT.get(word) or GROUPS.get(word) or GROUPS.get(stem(word)) or re.sub(r"(?<=[a-z]{2})([bdfglmnprt])\1$", r"\1", stem(word))          # drill, drilling
 
 
 def _concepts(words) -> frozenset[str]:
@@ -330,12 +337,15 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
         return " \x02 " if " " in inner else f" {m[1] or m[2]} "
     text = _QUOTE.sub(quote, text)
     text = _strip(text)
-    tail = re.search(r"\b(for|with|from|to|by|about)$", text.lower())
+    if _TASK.match(text.lower()):
+        text = re.sub(r" for (?:me|us)$", "", text)
+    tail = re.search(r"\b(for|with|from|to|by|about|of)$", text.lower())
     text = re.sub(r"\b(a|the|my|his|her|their|valid) will\b", r"\1 testament", text)
     now = bool(_NOW.search(text))
     capital = re.findall(r"\b[A-Z][\w&-]*", text)
     shouting = len(capital) > 3 and len(capital) > .6 * len(text.split())
     names = set() if shouting else {w.lower() for w in re.findall(r"(?<=[\w,:;'\")] )[A-Z][\w&-]*|\b[A-Z][A-Z0-9]+\b|\b[A-Z][\w-]*(?= [A-Z][a-z])", text)} - {"i"}
+    names |= {w for w in owners if not shouting and w.capitalize() in question}          # "Karen's holiday ...": at the beginning every word has a capital letter
     when, text = _times(text, today, fiscal)
     subject, object_ = re.search(r"\b(?:i|we)\b", text, re.I), re.search(r"\b(?:me|us)\b", text, re.I)
     actor = "" if subject and object_ else ("i" if re.search(r"\bi\b", text, re.I) else "we") if subject else "me" if object_ else ""
@@ -344,6 +354,8 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
     past = bool(re.search(r"\b(?:did|was|were)\b", text) or not helped and re.search(r"\b(?:who|which|what|how many)\b(?: \w+){0,3}? (?:\w{2,}(?<!e)(?<!spe)ed|sold|sent|bought|paid|went|took|got|gave|made|left|came|spent|ran|won|lost|wrote)\b", text))
     early = re.match(r" (?:\w+ ){0,3}(?:did|was|were)\b", text)
     present = bool(re.search(r"\b(?:does|is|are|am)\b|\bdo (?:i|we|you|they|the|our|my|\w+s)\b", text))
+    halves = re.split(r"(?<=\S )(?:when|if|while|before|after)\b", text, maxsplit=1)
+    speaks = tuple(bool(re.search(r"\b(?:i|we)\b", h)) for h in halves)          # where "I" stands: "can I leave when the customer has paid" and "can the customer leave when I have paid"
     whose = {(m[2], m[1]) for m in re.finditer(r"\b(my|our) (\w+)", text)} | {(m[2], "mr" if m[1] == "mr" else "ms") for m in re.finditer(r"\b(mr|mrs|ms|miss)\.? (\w+)", text)}
     if re.search(r"\b(?:do|does|did|will|can|must|should|is) (?:the |our |my )?(?:company|firm|employer|business)\b", text):          # "how much does the company pay" and "how much do I pay"
         actor = "company"
@@ -378,7 +390,7 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
     beside: dict[str, list[str]] = {}
     counts: dict[str, str] = {}
     denied: set[str] = set()
-    of, near = set(), set()
+    of, near, condition, inside = set(), set(), set(), False          # condition: the words behind "when" and "if"
     counted: str | None = ""          # "how many grams in 5 ounces" and "how many ounces in 5 grams"
     negation, role, last, number, no = 0, "", "", None, False
     tokens = [w.strip(".") for w in re.findall(r"#\d+|per_\w+|[a-z0-9\u00c0-\u024f][\w&+.-]*[\w+]|[a-z0-9]|[,\x02]|[^\x00-\x7f]+", text)]
@@ -388,10 +400,13 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
             beside.setdefault(numbers[number]["n"], []).append(words[-1] if words else "")
             continue
         if w in ",\x02":
-            last, role = "", ""
+            last, role, inside = "", "", False
             continue
         if w == "askcount":
             counted = None
+            continue
+        if w == "askif":
+            last, role, inside = "", "", True
             continue
         if w in _NO:
             negation += 1
@@ -415,6 +430,9 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
         c = concept(w)
         if w in LIGHT and w not in names:
             light.add(c)
+            if no:          # "ordered but never got"
+                denied.add(c)
+                no = False
             last = ""
             continue
         if c in _NO_CONTENT or c in _OURS and not (i + 1 < len(tokens) and tokens[i + 1] in COMPANY):
@@ -422,6 +440,8 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
             continue
         words.append(c)
         show.setdefault(c, hidden.get(c, w))
+        if inside:
+            condition.add(c)
         if counted is None:
             counted = c
         if w in owners or i and tokens[i - 1] == "of" or i > 1 and tokens[i - 2] == "of" and tokens[i - 1] in ("a", "an", "the", "my", "our"):
@@ -434,7 +454,7 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
         elif role:
             roles.setdefault(c, role)
         role = ""
-        if last in names and w in names and last in roles:          # "for Brightwell Foods"
+        if i and tokens[i - 1] in names and w in names and last in roles:          # "for Brightwell Foods"
             roles.setdefault(c, roles[last])
         if last:
             pairs.add((last, c))
@@ -445,14 +465,16 @@ def read(question: str, today: date, fiscal: int = 4) -> dict:
             number = None
         last = c
     kinds, modal, words = _settle(kinds, modal, words, needs)
-    show = {w: show.get(w, w) for w in words}
+    show, pairs = {w: show.get(w, w) for w in words}, {(x, y) for x, y in pairs if x in words and y in words}
     return {"lang": "en", "times": when + ([f"now {today}"] if now else []), "day": today, "numbers": sorted(x["n"] for x in numbers), "order": [x["n"] for x in numbers], "marks": sorted(f"{x['mark']} {x['n']}" for x in numbers if x["mark"]), "beside": beside, "counts": counts, "quotes": quotes, "whole": whole,
-            "negation": negation % 2, "denied": denied, "kinds": kinds, "modal": modal, "words": words, "show": show, "light": light, "roles": roles, "pairs": pairs, "names": names, "actor": actor, "whose": whose, "of": of, "near": near, "tail": tail[1] if tail else "", "counted": counted, "tense": "past" if past and (early or not present) else "perfect" if not past and re.search(r"\b(?:has|have) (?!to\b)", text) else ""}
+            "negation": negation % 2, "denied": denied, "kinds": kinds, "modal": modal, "words": words, "show": show, "light": light, "roles": roles, "pairs": pairs, "names": names, "actor": actor, "whose": whose, "of": of, "near": near, "condition": condition, "speaks": speaks, "tail": tail[1] if tail and tokens and tokens[-1] == tail[1] else "", "counted": counted, "tense": "past" if past and (early or not present) else "perfect" if not past and re.search(r"\b(?:has|have) (?!to\b)", text) else ""}
 
 
 def _settle(kinds: set[str], modal: str, words: list[str], needs: bool) -> tuple[set[str], str, list[str]]:
     """The same wish in other clothes: "how much may I spend on X" and "what is the limit for X"."""
     kind = {k.split(":")[0] for k in kinds}
+    if modal == "should":          # "where should I park" is "where do I park", but "should I park there" is "do I have to"
+        modal = "" if kind and kind <= {"where", "how", "who", "whom", "howlong", "howoften"} else "must"
     for strong in ("diff", "howoften", "until", "where"):          # "when is it due", "where can I see how much holiday I have left"
         if strong in kind:
             kinds, kind = {min((k for k in kinds if k.split(":")[0] == strong), key=len)}, {strong}
@@ -501,7 +523,7 @@ def _alike(a: set[str], b: set[str], words: set[str], numbers: bool = False) -> 
     for p, q in ((x, y), (y, x)):
         if p <= {"what"} and len(q) == 1:
             k = next(iter(q))
-            if p and k == "many" and numbers and len(words) < 4 or k in _VALUE and (words & _VALUE[k] or not p and k in ("howmuch", "many", "howlong")) or not words or k == "what" and words & _ANY_VALUE:
+            if p and k == "many" and numbers and len(words) < 4 or k in _VALUE and words & _VALUE[k] or not words or k == "what" and words & _ANY_VALUE:
                 return ""
             if not p or k in ("howmuch", "many", "howlong"):
                 return "soft"
@@ -547,28 +569,50 @@ def _turned(a: dict, b: dict) -> str:
         for w, r in q["roles"].items():
             if w not in both or w in p["roles"]:
                 continue
+            if r != "by" and w in p["of"] and (w in _ACTORS or w in names):          # "the report for Karen" and "Karen's report"
+                result = "soft"
             if w in p["near"]:
                 if r not in ("for", "by", "during") and not ("translat" in both or q["numbers"]):          # "into German" and "in German", "to Celsius" and "in Celsius"
                     result = "soft"
+            elif r == "to" and p["show"][w].endswith("ing") and not q["show"][w].endswith("ing") and mine == theirs or (w, "translat") in p["pairs"]:          # "to decline a meeting", "declining a meeting", "into German", "German translation"
+                continue
             elif r == "to" and (w in _ACTORS or w in names):          # "send the contract to Northmere" and "send Northmere the contract", but not "the Northmere contract"
                 if any(x == w and y in both for x, y in p["pairs"]):
                     result = "soft"
-            elif not (r == "for" and any(x == w and y in _ACTORS for x, y in [*q["pairs"], (w, w)])):          # "the limit for hotels" is "the hotel limit", but "scan to email" is not "scan an email"
-                head = [x for x in mine[:mine.index(w)] if q["roles"].get(x) != r and x not in _ADVERBS]
-                if head and theirs.index(head[-1]) < theirs.index(w):
-                    result = "soft"
-            if r != "by" and w in p["of"] and (w in _ACTORS or w in names):          # "the report for Karen" and "Karen's report"
+            elif r == "from" and w not in names and w not in _ACTORS:          # "print from the start" and "start printing"
                 result = "soft"
+            else:          # "the limit from May" is "the May limit", but "scan to email" is not "scan an email"
+                before = mine[:mine.index(w)]
+                if r == "for" and not (before and before[-1] in _ADVERBS):
+                    continue
+                head = [x for x in mine[:mine.index(w)] if q["roles"].get(x) != r and x not in _ADVERBS]
+                if head and (theirs.index(head[-1]) < theirs.index(w) or r == "to" and (w, head[-1]) not in p["pairs"]):
+                    result = "soft"
         for m, x in q["pairs"]:
-            if (m in _MODIFIERS or m in names) and x in both and any(k == m and y != x and y in both for k, y in p["pairs"]) and (m, x) not in p["pairs"]:
+            if m in _MODIFIERS and x in both and m in both and (m, x) not in p["pairs"] or (m in _MODIFIERS or m in names) and x in both and any(k == m and y != x and y in both for k, y in p["pairs"]) and (m, x) not in p["pairs"]:
                 result = "soft"
         # "my phone in the warehouse" is not "the warehouse phone"
-        if any(concept(n) == y and x in both and not any(concept(m) in (x, y) for m, _ in p["whose"]) for n, o in q["whose"] if o in ("my", "our") for x, y in p["pairs"]):
+        if any(concept(n) == y and x in both and x in q["near"] and not any(concept(m) in (x, y) for m, _ in p["whose"]) for n, o in q["whose"] if o in ("my", "our") for x, y in p["pairs"]):
             result = "soft"
         # "can customers cancel an order" and "can we cancel a customer order": somebody else does it
         spoken = [[w for w in o if "for" not in (a["roles"].get(w), b["roles"].get(w))] for o in (mine, theirs)]
         if q["actor"] and not p["actor"] and "claim" not in both and any(w in _ACTORS and set(spoken[0][:spoken[0].index(w)]) != set(spoken[1][:spoken[1].index(w)]) for w in spoken[0]):
             result = "soft"
+    # "can I go home when I am ill" and "can I be ill when I go home"
+    if a["condition"] and b["condition"] and (a["condition"] - b["condition"]) & both and (b["condition"] - a["condition"]) & both:
+        return "hard"
+    if a["condition"] and b["condition"] and (a["condition"] ^ b["condition"]) & both:
+        result = "soft"
+    if any((w in a["of"]) != (w in b["of"]) for w in both & names):          # "Karen's holiday is approved" and "Karen approves the holiday"
+        result = "soft"
+    if any(order[0][:order[0].index(w)][-1:] != order[1][:order[1].index(w)][-1:] for w in both & _ADVERBS):          # "pay the supplier to deliver early" and "pay the supplier early"
+        result = "soft"
+    if {a["speaks"], b["speaks"]} == {(True, False), (False, True)}:
+        return "hard"
+    # "recall a sent email" and "send a recalled email"
+    done = [{w for w in both if q["show"][w].endswith("ed") or q["show"][w] in _DONE} for q in (a, b)]
+    if done[0] - done[1] and done[1] - done[0]:
+        result = "soft"
     # "do bank holidays count as leave" and "does leave count as a bank holiday": both nouns have changed sides
     bare = [[w for w in o if not any(w in q["roles"] or w in q["near"] for q in (a, b))] for o in order]
     if a["kinds"] != {"diff"} and any(bare[1].index(x) > bare[1].index(v) > bare[1].index(y) for i, v in enumerate(bare[0]) for x in bare[0][:i] for y in bare[0][i + 1:]):
@@ -599,7 +643,7 @@ def compare(a: dict, b: dict) -> dict:
     if any(q not in b["whole"] for q in a["quotes"]) or any(q not in a["whole"] for q in b["quotes"]):
         hard.append("quote")
     sa, sb = set(a["words"]), set(b["words"])
-    if a["negation"] != b["negation"] or a["denied"] and b["denied"] and not a["denied"] & b["denied"] and a["denied"] <= sb and b["denied"] <= sa:
+    if a["negation"] != b["negation"] or a["denied"] and b["denied"] and not a["denied"] & b["denied"] and a["denied"] <= sb | b["light"] and b["denied"] <= sa | a["light"]:
         hard.append("negation")
     kind = _alike(a["kinds"], b["kinds"], sa & sb, bool(a["numbers"]))
     if not kind and a["modal"] != b["modal"]:
@@ -627,6 +671,8 @@ def compare(a: dict, b: dict) -> dict:
         unsaid = unsaid | {"onbusiness"}
     if asked <= {"howmuch", "what"} and "limit" in sa & sb and not (sa & _SPEND and sb & _SPEND):          # "how much may I spend on a hotel" and "the hotel limit"
         unsaid = unsaid | _SPEND
+    if asked == {"howmuch", "what"} and sa & sb & _VALUE["howmuch"]:          # "how much rent do we pay" and "what is the rent"
+        unsaid = unsaid | {"pay"}
     if asked == {"howmuch", "what"} and any(w.startswith("per_") for w in sa & sb):          # "how much is it per week" and "what is the weekly rate"
         unsaid = unsaid | _RATE
     only = [[w for w in dict.fromkeys(x["words"]) if w not in other and w not in unsaid] for x, other in ((a, sb), (b, sa))]
@@ -640,4 +686,4 @@ def compare(a: dict, b: dict) -> dict:
     if any({x, y} in _OPPOSITES for x in only[0] for y in only[1]):
         hard.append("words" if "before" not in only[0] + only[1] else "direction")
     shown = [[x["show"].get(w, w) for w in o] for x, o in zip((a, b), only)]
-    return {"same": not hard and not soft and not only[0] and not only[1] and bool(sa or a["quotes"] or a["numbers"]), "hard": hard, "soft": soft, "words": shown}
+    return {"same": not hard and not soft and not only[0] and not only[1] and bool(sa or a["quotes"] or a["numbers"] or a["times"]), "hard": hard, "soft": soft, "words": shown}

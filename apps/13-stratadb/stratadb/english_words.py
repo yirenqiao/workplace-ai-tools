@@ -38,7 +38,7 @@ LEAD = re.compile(r"^(?:[\s,.:;!-]+|(?:"
                   r"give (?:me|us)(?= (?:the|our|my)\b)|what i (?:want|need) to know is|my question is|is it (?:true|correct|right) that|am i right (?:in thinking )?that"
                   r")(?=[\s,.:;!?-]|$))", re.I)
 TAIL = re.compile(r"(?:[\s,.:;!?-]+|(?:\bplease|\bpls|\bthanks?(?: you)?(?: (?:in advance|so much|a lot|very much))?|\bcheers|\bmany thanks|\b(?:any )?(?:help|advice|ideas?)(?: (?:please|welcome|appreciated))?|\bdo you know|"
-                  r"(?<=[,-] )(?:right|correct)|\bis that (?:right|correct)|\bfor (?:me|us)|\bor not|\bthough|\banyway))$", re.I)
+                  r"(?<=[,-] )(?:right|correct)|\bis that (?:right|correct)|\bor not|\bthough|\banyway))$", re.I)
 
 # ---------------------------------------------------------------- the same thing under several names
 SAME = _table(r"""
@@ -97,7 +97,7 @@ personal protective equipment|protective (?:equipment|gear|clothing) => ppe
 fork ?lifts?(?: trucks?)?|fork trucks? => forklift
 hotel (?:rooms?|stays?|accommodation|costs?|expenses|bills?|prices?)|overnight (?:stay|accommodation)s? => hotel
 (?:on|for|during|when on|while on) (?:a |an |any |my |our )?(?:business|work) (?:trip|travel|journey)s?|(?:when |while |if )?(?:i am |we are |i |we )?(?:travell?ing|travel|away) (?:for work|on business|for business) => onbusiness
-(?:my |our |their |his |her |your )?own (?=\w)|personal (?=car|phone|laptop|device|email|vehicle|computer|usb|mobile|tablet)|private (?=car|phone|laptop|device|email|vehicle|computer|usb|mobile|tablet) => own_
+(?:my |our |their |your )?own (?=\w)|personal (?=car|phone|laptop|device|email|vehicle|computer|usb|mobile|tablet)|private (?=car|phone|laptop|device|email|vehicle|computer|usb|mobile|tablet) => own_
 (?:work|company|firms?|business|office) (?=(?:phone|laptop|mobile|car|van|computer|tablet|vehicle|device|email)s?\b) => company_
 usb (?:sticks?|drives?|keys?|memory sticks?|flash drives?)|memory sticks?|flash drives?|thumb drives? => usbstick
 wi ?fi|wireless (?:network|internet|lan)|wlan => wifi
@@ -134,9 +134,15 @@ run(?:s|ning)? out|ran out|comes? to an end => finish
 cover(?:s|ed)? the costs? of|pays? the costs? of => pay for
 (?:(?:that|which) )?(?:costs?|costing|worth|valued at) (?=[£$€]|(?:more|less) than|over|under|up to) => 
 in (?:days|weeks|months|hours|minutes|years)(?= *(?:$|[,?.])) => 
-how high (?=(?:is|are|was|were) (?:the |our |my )?(?:average|value|price|rate|cost|limit|deposit|fee|discount|budget|turnover|salary)) => how much_
+how high (?=(?:is|are|was|were) .*\b(?:average|value|price|rate|cost|limit|deposit|fee|discount|budget|turnover|salary|bonus|rent)\b) => how much_
 how far (?=(?:behind|ahead|over|under|below|above)\b) => how much_
-who (?:do|should|can|must) (?:i|we) (?:call|ring|phone|telephone|contact|get in touch with|speak to|talk to|ask|tell|inform|go to|turn to) => who contact
+who (?:do|should|can|must) (?:i|we) (?:have to |need to )?(?:call|ring|phone|telephone|contact|get in touch with|speak to|talk to|ask|tell|inform|go to|turn to) => who contact
+which (?:staff|employees?|people|person|colleagues?) => who
+put (.{3,40}?) on (?:my |our |the )?expenses => claim \1
+(?:on (?:my|your|our|their|his|her) own|by (?:myself|yourself|ourselves|themselves)) => alone
+pick(?:s|ed|ing)? up => collect
+get(?:s|ting)? hold of => get
+over (?=the (?:weekend|holidays|summer|phone)\b) => 
 whose (?:approve|approval|permission|sign ?off|authorisation|ok|okay|consent) (?:do (?:i|we) need|is (?:needed|required)|must (?:i|we) (?:have|get))(?: (?:for|to))? => who approve
 opening (?:hours|times)|business hours|hours of opening => openinghours
 terms of payment|payment terms => paymentterms
@@ -234,8 +240,7 @@ install installs installed installing installation
 attach attaches attached attaching attachment attachments
 connect connects connected connecting connection connections
 renew renews renewed renewing renewal renewals
-come comes coming came
-arrive arrives arrived arriving arrival arrivals
+arrive come comes coming came arrives arrived arriving arrival arrivals
 marketing
 accounting accountancy
 engineering
@@ -256,6 +261,8 @@ sell sells selling sold
 hold holds holding held
 eat eats eating ate eaten
 large big
+add adds added adding insert inserts inserted inserting
+collect collects collected collecting collection collections
 small little
 fast quick quickly
 join joins joined joining register registers registered registering registration

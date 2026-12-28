@@ -575,3 +575,138 @@ What is a formal way to end an email?|What is a formal way to start an email?
 Can I expense the taxi?|Do I have to expense the taxi?
 Where may I park?|Where must I park?
 Where can I sign in?|Where do I have to sign in?
+We ordered it but never paid for it. What do I do?|We paid for it but never ordered it. What do I do?
+We ordered it but never got it. What do I do?|We never ordered it but got it. What do I do?
+How many days are there until 31 March 2027?|How many weeks are there until 31 March 2027?
+How many days are there from 1 May 2026 to 1 June 2026?|How many bank holidays are there from 1 May 2026 to 1 June 2026?
+How long is it from 1 May 2026 to 1 June 2026?|What happened from 1 May 2026 to 1 June 2026?
+Is 14 December 2026 a Monday?|Is 14 December 2026 a Tuesday?
+What day is 14 December 2026?|What week is 14 December 2026?
+Which staff get a bonus?|Which staff pay a bonus?
+Which staff get the bonus?|What is the staff bonus?
+Who gets the bonus?|Which customers get the bonus?
+Can I work alone in the warehouse?|Can I work in my own warehouse?
+Can I repair the van on my own?|Can I repair my own van?
+Can I use my own tools?|Can I use the tools on my own?
+Can I take the van over the weekend?|Can I take the van before the weekend?
+Can I drive over the pallet?|Can I drive the pallet?
+Who picks up the parcels?|Who drops off the parcels?
+When does the courier collect?|When does the courier deliver?
+How do I add a page in Word?|How do I add a page number in Word?
+How do I insert a row in Excel?|How do I insert a row above in Excel?
+How do I put a hotel on my expenses?|How do I put a hotel on my calendar?
+Can I put my phone on expenses?|Can I put my phone on charge?
+When does the delivery arrive?|When does the delivery leave?
+Where does the delivery come from?|Where does the delivery come to?
+Where do our customers come from?|Where do our customers arrive?
+Who comes to the meeting?|Who comes from the meeting?
+Who is coming on Friday?|Who is coming next Friday?
+How much rent do we pay?|How much rent do we get?
+How much rent do we pay?|When do we pay the rent?
+How much deposit do customers pay?|How much deposit do customers get back?
+How much deposit do we pay?|How much is the deposit customers pay?
+How much bonus do we pay?|How much tax do we pay on the bonus?
+What is the rate for the hire car?|What is the rate we pay for the hire car damage?
+How much is it to rent a van?|How much is it to insure a van?
+What does it cost to send a parcel?|What does it cost to return a parcel?
+How high is the credit limit?|How high is the shelf?
+How high is the credit limit for Tarnsby Motors?|How high is the credit for Tarnsby Motors?
+Do I get paid while on jury service?|Do I get jury service while on leave?
+Am I still paid when I am ill?|Am I still employed when I am ill?
+Am I paid when I am ill?|Do I pay when I am ill?
+Can I go home when I am ill?|Can I be ill when I go home?
+Do I get a day off when I move house?|Do I get a house move on my day off?
+Is the shop open when the boss is away?|Is the boss away when the shop is open?
+Can I leave when the customer has paid?|Can the customer leave when I have paid?
+Do I sign when the driver leaves?|Does the driver sign when I leave?
+Is the printer for the office free?|Is the office for the printer free?
+Is there a form for the van?|Is there a van for the form?
+Do we need insurance for the event?|Do we need an event for the insurance?
+Can I get a key for the cupboard?|Can I get a cupboard key for the visitor?
+What is the time limit for a claim?|What is the claim limit for time?
+What is the fee for a late payment?|What is the late fee for a payment?
+What is the discount for staff?|What is the staff discount for trade customers?
+Who checks the invoices for errors?|Who checks the errors for invoices?
+Do we stock paper for the printer?|Do we stock printer paper for customers?
+What is a very small order?|What is a small order?
+Is my very first payslip online?|Is my last payslip online?
+How do I drill into a wall?|How do I fill a hole in a wall?
+How do I call a customer?|How do I bill a customer?
+How do I install a shelf?|How do I install a stall?
+How do I sell a till?|How do I fill a till?
+How many boxes in a pallet?|How many pallets in a box?
+How many hours are 90 minutes?|How many minutes are 90 hours?
+How many euros is £100?|How many pounds is €100?
+What is £100 in euros?|What is €100 in pounds?
+How many staff are off sick today?|How many staff were off sick last week?
+Who is alone in the building?|Who is in the building?
+Which customers paid with a voucher?|Which customers have a paid voucher?
+Which invoice is with the auditor?|Which auditor has the invoice?
+Who works with Karen?|Who does Karen work with?
+Do we work with Fennick & Pask?|Does Fennick & Pask work for us?
+Can I eat with customers?|Can customers eat?
+Where should I park?|Where may I not park?
+Who should sign the lease?|Who signed the lease?
+Who should I tell?|Who should tell me?
+How long should the paint dry?|How long may the paint dry?
+How often should I back up?|How often can I back up?
+What should I wear?|What may I wear?
+Should I sign the form?|Can I sign the form?
+Reset the password|Why reset the password?
+Turn off the alarm|When is the alarm turned off?
+Add a page number in Word|Remove a page number in Word
+Print the list|What is on the print list?
+Move the meeting to Friday|Move the meeting from Friday
+Move the meeting to Friday|Move the Friday meeting
+Invite Tom to Friday's meeting|Invite Tom to the meeting until Friday
+Is Tom away until Friday?|Is Tom away on Friday?
+Is Tom away from Friday?|Is Tom away on Friday?
+Does the sale run to Friday?|Does the sale run on Friday?
+Do I like to be paid?|Do I have to pay?
+How do I stop paying a supplier?|How do I pay a supplier to stop?
+How do I start printing?|How do I print from the start?
+When does training start?|When do trains start?
+Is parking free when visiting a customer?|Is a customer visit free when parking?
+Can I visit when parking is free?|Can I park when visiting is free?
+Am I insured when I drive home?|Am I insured at home when I drive?
+Do I get paid while training?|Do I get paid training?
+What do I do when I am ill?|What do I do when a colleague is ill?
+What do I do if the lift stops?|What do I do if the lift does not stop?
+Does the shop open when the manager is ill?|Does the shop close when the manager is ill?
+Translate the letter from French|Translate the letter into French
+German translation of the contract|German contract translation costs
+Which manager approved the order?|Which order did the manager approve?
+Which driver took the van?|Which van did the driver take?
+Which customers bought paper?|Which paper did customers buy?
+What tools does the fitter need?|Which fitter needs the tools?
+Do I have free parking?|Is the parking near the office free?
+Do we use paid software?|Do we have to use the software we paid for?
+Are new staff trained?|Are staff given new training?
+Do old laptops get replaced?|Do laptops get old batteries replaced?
+Is the main door the fire exit?|Is the fire door the main exit?
+Is the second invoice paid?|Is the invoice paid a second time?
+When does the first train go?|When does the train go first?
+Can I pay the supplier to deliver early?|Can I pay the supplier early to deliver?
+How do I ask a customer to pay?|How do I pay a customer?
+How do I tell a customer to wait?|How long do I tell a customer to wait?
+How do I get access to the folder?|How do I give access to the folder?
+How do I give a customer access to the folder?|How do I stop a customer's access to the folder?
+Do I need a pass to visit the site?|Do I need to visit the site for a pass?
+Do we pay for travel to the training?|Do we pay for training to travel?
+Can I travel to the training by car?|Can I travel to the training by train?
+What is the quote from Tindlewood Stationers?|What is the quote to Tindlewood Stationers?
+What did Tindlewood quote us?|What did we quote Tindlewood?
+What does Tindlewood charge us?|What do we charge Tindlewood?
+What do we owe Tindlewood?|What does Tindlewood owe us?
+Did we invoice Tindlewood?|Did Tindlewood invoice us?
+Has Tindlewood paid us?|Have we paid Tindlewood?
+Is Tindlewood a customer?|Is Tindlewood a supplier?
+When did we last visit Tindlewood?|When did Tindlewood last visit us?
+Should I call Tindlewood back?|Should Tindlewood call me back?
+Email Tindlewood our price list|Email us Tindlewood's price list
+Does Karen report to Priya or Helen?|Does Priya report to Karen or Helen?
+Karen's holiday is approved, right?|Karen approves the holiday, right?
+Is Karen Tom's manager?|Is Tom Karen's manager?
+Who is Tom's manager?|Who is Tom the manager of?
+Who trained Tom?|Who did Tom train?
+Who invited the supplier?|Who did the supplier invite?
