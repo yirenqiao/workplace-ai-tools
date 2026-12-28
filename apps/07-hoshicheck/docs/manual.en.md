@@ -77,10 +77,10 @@ Effective from: 1 June 2026
 
 | Mark | What it means |
 |---|---|
-| evidence found | A sentence or a list shows it. Read it before you confirm. |
-| incomplete | The papers say something, but a part is missing, old, or not true for everybody. The reason stands below the question. |
+| evidence found | Two signs that do not depend on each other lead to the same paper. Read it before you confirm. |
+| needs a look | Something was found, but in one way only, or a part is missing, old, or not true for everybody. The reason stands below the question. |
 | papers say no | A paper says that it is not done. |
-| nothing found | It is not in the papers that you added. There is no draft. |
+| nothing found | No sentence was recognised as an answer, so there is no draft. The closest passages are shown all the same. |
 | answered before | Another customer asked the same. |
 | earlier answer out of date | The paper behind it has changed, is gone, or its record is too old. |
 
@@ -90,7 +90,7 @@ Under “Ready to confirm” you can tick several answers and confirm them toget
 
 ![One question](img/en/question.png)
 
-- On the left is what the papers say. What speaks against a “yes” comes first, with a red line. Press the name of a paper to read it.
+- On the left is what the papers say. What speaks against a “yes” comes first, with a red line. Below stand the closest passages of your papers. Press the name of a paper to read it.
 - On the right is your answer. The draft is made from the sentences on the left. Change it as you like.
 - “Confirm as” decides. If the customer's file has a list of choices, the fitting one is chosen. If none fits, you choose.
 - “Who” and “Until” go into the plan, “Notes for yourselves” into the overview. They never go to the customer.
@@ -164,7 +164,7 @@ Choose under “Settings”.
 
 The AI never decides how a question is answered.
 
-- “Let the AI read again” looks for wording that the rules do not know. Only sentences that stand word for word in a paper are shown. Some may have little to do with the question, so read them as candidates.
+- “Let the AI read again” reads the closest passages for a question, or for all open questions in the background (about half a minute each). It says how far they answer the question. Only sentences that stand word for word in a paper are shown. “Evidence found” then means that the rules and the AI agree. When you add or remove a paper, the AI has to read again.
 - “Let the AI word the answer” writes a text from the sentences that were found. Numbers that stand in none of them are pointed out.
 - “Fit it to our own rules” adapts a draft rule. New numbers and places it filled in by itself are pointed out.
 
