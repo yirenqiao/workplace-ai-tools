@@ -360,7 +360,7 @@
     if (e.data.set) for (const [key, block] of Object.entries(e.data.set)) {
       for (const x of block.exprs) D.exprs[x[0]] = x[1];
       const node = $(`[data-key="${CSS.escape(key)}"]`); if (!node) continue;
-      node.replaceChildren(...block.parts.flatMap((p) => key === "title" && typeof p === "string" ? p.split("\u3000").flatMap((x, i) => i ? [el("br"), x] : [x]) : [p]).map((p) => { if (typeof p === "string" || p instanceof Node) return p; const b = el(p.cause ? "mark" : "button", p.cause ? "cause" : `n${p.bad ? " bad" : p.note ? " own" : ""}`, p.text); if (!p.cause) { b.type = "button"; if (p.x !== undefined && p.x !== null) b.dataset.x = p.x; if (p.note) b.dataset.note = p.note; if (p.why) b.dataset.why = p.why; } return b; }));
+      node.replaceChildren(...block.parts.flatMap((p) => key === "title" && typeof p === "string" ? p.split("\u3000").flatMap((x, i) => i ? [el("br"), x] : [x]) : [p]).map((p) => { if (typeof p === "string" || p instanceof Node) return p; const b = el(p.cause ? "mark" : "button", p.cause ? "cause" : `n${p.bad ? " bad" : p.unsure ? " open" : p.note ? " own" : ""}`, p.text); if (!p.cause) { b.type = "button"; if (p.x !== undefined && p.x !== null) b.dataset.x = p.x; if (p.note) b.dataset.note = p.note; if (p.why) b.dataset.why = p.why; } return b; }));
     }
     if (e.data.show) { const node = $(`[data-key="${CSS.escape(e.data.show)}"]`); const at = node?.closest(".step, h1, h2, .lead"); if (at) scrollTo({ top: scrollY + at.getBoundingClientRect().top - (at.matches(".step") ? narrow() ? innerHeight * .58 : (innerHeight - at.offsetHeight) / 2 : innerHeight * .3), behavior: ms(1) ? "smooth" : "auto" }); }
     if (e.data.top !== undefined) scrollTo(0, e.data.top);

@@ -24,6 +24,7 @@ MEAN = re.compile(r"(?<![a-z])(?<!business )rates?(?![a-z])|ratio|average|avg|\b
 STOCK = re.compile(r"\bmembers(?:hip)?\b|population|inventory|headcount|\bstock\b(?! (?:sold|loss|issued))|balance|enrol|on roll|tenants|subscribers|registered|residents|employees|staff in post|\bfte\b|waiting list|outstanding|arrears|caseload|open (?:cases|tickets|jobs)|vacanc|人口|在庫|会員数|世帯数|残高|従業員|職員数|在籍|登録者|生徒数|児童数|園児|部員|利用者登録|会员数|库存|员工", re.I)
 MONEY = re.compile(r"sales|revenue|turnover|takings|income|amount|売上|売り上げ|金額|収入|収益|販売額|销售额|营业额|金额", re.I)
 PLAN = re.compile(r"budget|target|\bplan|forecast|previous|last year|prior", re.I)          # what was meant to be, not what was
+COUNTED = re.compile(r"^(?:number|no\.?|count|total|quantity|qty|units|items|crossings|sessions|orders|jobs|tickets|sales)\b", re.I)
 PIECES = re.compile(r"^(?:units|qty|quantity|items|pieces|cases|boxes)(?: sold| ordered)?$", re.I)
 PEOPLE = re.compile(r"visit|journeys|passenger|admission|attendance|footfall|appointment|booked|bookings|\bcalls|loans|customers|borrowers|members|patients|donors", re.I)
 MAIN = re.compile(r"^(?:(?:net |total |gross )?(?:sales|revenue|turnover|spend)(?: value)?|売上(?:金額|高|額)?|金額|販売額|销售额|金额)$", re.I)
@@ -84,7 +85,13 @@ def guess(table: dict, money: str = "", hint: str = "") -> dict:
                     m["agg"] = "sum"
         if len(table["rows"]) > 60 and (times or not numbers) and not any(re.search(r"件数|records|笔数", c["name"], re.I) for c in numbers):          # many rows per period: how many there are is a measure too
             one = next((m[1] for c in texts if (m := re.match(r"(\w[\w ]*?) (?:no\.?|number|ref|reference|id)$", c["name"], re.I))), "")          # "Order no": the rows are orders
+            if not one and (m := re.match(r"(?!daily|weekly|monthly|data|sheet|table|event)([a-z]+?)s? (?:log|list|register|book|records?|export|report)$", table.get("sheet", ""), re.I)):          # so are those of a "Run log"
+                one = m[1]
             config["measures"].append({"col": -1, "name": words("en").plural(one).capitalize() if one else "", "unit": "", "agg": "sum"})
+        if len(config["measures"]) > 1 and config["measures"][-1]["col"] == -1:          # a log with nothing but its miles: how often comes before how far
+            top = next(c for c in numbers if c["col"] == config["measures"][0]["col"])
+            if not (top["unit"][:1] in "£$€" and top["unit"] or any(p.search(top["name"]) for p in (MONEY, PEOPLE, MAIN, COUNTED)) or _agg(top["name"], top["unit"]) != "sum") and top["name"].isascii() and config["measures"][-1]["name"]:
+                config["main"] = len(config["measures"]) - 1
         if same:
             for m in config["measures"]:
                 m["name"] = next((r for c, _p, r in dated if c["col"] == m["col"]), m["name"])
@@ -151,7 +158,8 @@ def _title_measure(table: dict) -> str:
     if t.isascii() or not re.search(r"[\u3040-\u9fff]", t):          # "Brackenmoor Trading Ltd: Monthly sales by branch, 2023/24 to 2025/26" -> Sales
         parts = [x.strip(" \0") for x in re.split(r"[:|–—;\0]|\s-\s|,", t) if len(x.strip(" \0")) > 2]
         part = next((x for x in parts if re.search(r"\s(?:by|per)\s", x)), None) or next((x for x in parts if WORDY.search(x)), parts[0] if parts else "")
-        part = re.split(r"\s+(?:by|per|for|in|at|from|to|and|over|across|since|during|between)\b", part)[0]
+        part = re.split(r"\s+(?:by|per)\b" if re.search(r"\s(?:by|per)\s", part) else r"\s+(?:for|in|at|from|to|and|over|across|since|during|between)\b", part)[0]
+        part = re.split(r"\s+(?:for|in|at|from|over|across|since|during|between)\b", part)[0].strip(" /&")
         while (short := re.sub(r"^(?:the|our|monthly|weekly|daily|annual|yearly|quarterly|total|number of|(?:summary|table|overview|breakdown|analysis|list) of|report on)\s+|\s+(?:report|summary|analysis|figures|data|statistics|table|return|log)$", "", part, flags=re.I)) != part:
             part = short
         return part[:1].upper() + part[1:40]

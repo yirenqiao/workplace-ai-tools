@@ -42,7 +42,7 @@ def told(story: dict, q, chapters: list[dict]) -> bool:
 def main() -> None:
     which = next((a for a in sys.argv[1:] if not a.startswith("-")), "en-a")
     loud, folder = "-v" in sys.argv, HERE / "tests/tables" / which
-    n = {k: 0 for k in ("must", "must_told", "may", "may_told", "wrong", "stopped", "right", "false_alarm", "own", "own_ok", "reason", "why", "why_seen", "plain", "plain_seen", "top")}
+    n = {k: 0 for k in ("must", "must_told", "may", "may_told", "wrong", "stopped", "right", "false_alarm", "own", "own_ok", "reason", "why", "why_seen", "plain", "plain_seen", "top", "right_open", "wrong_open")}
     for f in sorted(folder.glob("*.json")):
         truth = json.loads(f.read_text("utf-8"))
         w = words(truth["lang"])
@@ -67,12 +67,14 @@ def main() -> None:
                 place = s["text"].find(want["written"])
                 hit = next((g for g in got if g["a"] <= place < g["b"] or place <= g["a"] < place + len(want["written"])), None)
                 bad = hit is None or hit["status"] not in ("ok", "skip")
+                open_ = hit is not None and hit["status"] == "unsure"
+                n["right_open" if want["ok"] else "wrong_open"] += open_
                 if want["ok"]:
                     n["right"] += 1
-                    n["false_alarm"] += bad
+                    n["false_alarm"] += bad and not open_
                 else:
                     n["wrong"] += 1
-                    n["stopped"] += bad and hit is not None
+                    n["stopped"] += bad and hit is not None and not open_
                     n["reason"] += bad and hit is not None and hit["status"] == want["error"]
                 if loud and (bad if want["ok"] else not bad or hit is None):
                     print(f"{f.stem} {'false alarm' if want['ok'] else 'missed ' + want['error']}: {want['written']} {hit and (hit['status'], hit.get('right'), hit.get('whose'))} | {s['text']}")
@@ -93,7 +95,8 @@ def main() -> None:
                     if loud and g["status"] != "ok":
                         print(f"{f.stem} own text: {g} | {text}")
     print(f"\nstories that must be told: {n['must_told']} of {n['must']}; stories that may be told: {n['may_told']} of {n['may']}")
-    print(f"wrong numbers stopped: {n['stopped']} of {n['wrong']} (with the right reason: {n['reason']}); right numbers stopped by mistake: {n['false_alarm']} of {n['right']}")
+    print(f"wrong numbers: {n['stopped']} of {n['wrong']} called wrong (with the right reason: {n['reason']}), {n['wrong_open']} \"could not be checked\", {n['wrong'] - n['stopped'] - n['wrong_open']} passed")
+    print(f"right numbers: {n['right'] - n['false_alarm'] - n['right_open']} of {n['right']} passed, {n['right_open']} \"could not be checked\", {n['false_alarm']} called wrong by mistake")
     if n["why"]:
         print(f"claims of a cause marked: {n['why_seen']} of {n['why']}; sentences without one marked by mistake: {n['plain_seen']} of {n['plain']}")
     print(f"numbers in the article itself that found their calculation: {n['own_ok']} of {n['own']}")

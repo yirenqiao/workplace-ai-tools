@@ -217,7 +217,7 @@ def clean(sheet: dict, year: int | None = None) -> dict:
     body, section, only = _sections(body)
     if only:
         fixed("section", 1, only)
-    body, totals = _totals(body, names)
+    body, totals = _totals(body, names, section)
     for t in totals:
         fixed("total", 1, t["label"])
     if not body:
@@ -246,7 +246,7 @@ def clean(sheet: dict, year: int | None = None) -> dict:
         years = dated == len(filled) and all(isinstance(x, (int, float)) or values.norm(x).isdigit() for x in filled)
         if dated == len(filled) and (not years or re.search(r"年|year|期|月|date|^$", bare, re.I) or c == 0):
             kind = "time"
-        elif re.search(r"番号|コード|ID$|\bNo\.?$|№|郵便|電話|編號|编号|\b(?:ref|reference|code|postcode|phone|barcode|sku)$|\b(?:order|invoice|account|ticket|job|case|customer|member|employee|bus|asset) number$|^(?:bus |tram |delivery )?(?:route|line|room|ward|gate|bay|bed|till|machine|van|round|unit|week|wk)$", bare, re.I):
+        elif re.search(r"番号|コード|(?<![a-z])ID$|\bNo\.?$|№|郵便|電話|編號|编号|\b(?:ref|reference|code|postcode|phone|barcode|sku)$|\b(?:order|invoice|account|ticket|job|case|customer|member|employee|bus|asset) number$|^(?:bus |tram |delivery )?(?:route|line|room|ward|gate|bay|bed|till|machine|van|round|unit|week|wk)$", bare, re.I):
             kind = "text"
         elif numeric >= len(filled) * .9:
             kind = "number"
@@ -294,7 +294,7 @@ def clean(sheet: dict, year: int | None = None) -> dict:
         seen[col["name"]] += 1
         if seen[col["name"]] > 1:
             col["name"] += f"_{seen[col['name']]}"
-    return {"title": title, "unit": unit, "columns": columns, "rows": out, "raw": raw, "fixes": fixes, "totals": totals, "notes": notes, "blanks": blanks, "year": year}
+    return {"title": title, "sheet": sheet["name"], "unit": unit, "columns": columns, "rows": out, "raw": raw, "fixes": fixes, "totals": totals, "notes": notes, "blanks": blanks, "year": year}
 
 
 def _name(name: str) -> tuple[str, str]:
@@ -344,9 +344,9 @@ def _sections(body: list) -> tuple[list, dict[int, str], str]:
     return rest, section, ""
 
 
-def _totals(body: list, names: list[str]) -> tuple[list, list[dict]]:
-    """Takes the total rows out, or everything would count twice, and adds up what they claim."""
-    rest, totals, block = [], [], []
+def _totals(body: list, names: list[str], section: dict[int, str]) -> tuple[list, list[dict]]:
+    """Takes the total rows out, or everything would count twice, and adds up what they claim. "Trading total" names the rows above it."""
+    rest, totals, block, over = [], [], [], []
     for r, row in body:
         words = [values.norm(c) if c.isascii() else values.norm(c).replace(" ", "") for c in row[:4] if isinstance(c, str) and not values.is_empty(c)]
         label = next((w for w in words if len(w) <= 40 and TOTAL.search(w)), "")
@@ -356,6 +356,7 @@ def _totals(body: list, names: list[str]) -> tuple[list, list[dict]]:
         if not label:
             rest.append((r, row))
             block.append(row)
+            over.append(r)
             continue
         partial = bool(re.search(r"小計|中計|小计|sub-? ?total", label, re.I)) or not re.search(r"^(?:総|合計|計|合计|总|grand|overall|all|totals?$|total \D{0,3}\d)", label, re.I)
         sources, wrong = [block, [x for _r, x in rest]] if partial else [[x for _r, x in rest], block], []
@@ -373,7 +374,9 @@ def _totals(body: list, names: list[str]) -> tuple[list, list[dict]]:
                 if added:
                     wrong.append({"column": names[c], "written": written, "added": added[0]})
         totals.append({"label": label, "row": r + 1, "wrong": wrong[:5]})
-        block = []
+        if partial and not section.get(over[0] if over else None) and not wrong and (named := re.sub(r"\b(?:sub-?)?totals?\b", "", label, flags=re.I).strip()) and named.isascii() and not re.match(r"(?:for|to|so|of|in|year|month|\d)", named, re.I):
+            section |= dict.fromkeys(over, named)
+        block, over = [], []
     return rest, totals
 
 

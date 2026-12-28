@@ -546,5 +546,13 @@
  "time.each.step": "",
  "base.prev.step": "前一期",
  "drop.times": "“{text}”有两种读法。",
- "drop.thing": "写了所计数的对象（“{text}”），但原句中没有。"
+ "drop.thing": "写了所计数的对象（“{text}”），但原句中没有。",
+ "why.unsure": "无法核对：从句子看不出指的是什么。",
+ "why.fits": "与“{whose}”相符。",
+ "story.open": "{n}个数字与表一致，无法核对的有{open}个",
+ "story.export_open": "有些数字无法与表核对。这不等于错误，但还没有人核对过：{numbers}。只有在您自己核对过之后才继续。读者点击这些数字时会看到说明。",
+ "story.checked": "我已核对",
+ "page.unchecked": "程序无法把这个数字与表核对。",
+ "proof.open": "无法核对",
+ "error.numbers_open": "有些数字无法核对（{n}个）：{numbers}"
 }

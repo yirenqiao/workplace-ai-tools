@@ -80,9 +80,9 @@ async function storyPage(arg) {
 
   function status() {
     const bad = view.bad;
-    state.className = `state${bad ? " bad" : ""}`;
-    fill(state, ...[el("b", bad ? t("story.bad", { n: num(bad) }) : t("story.good", { n: num(view.numbers) })), el("span.small", open ? t("story.checking") : [view.own && t("story.own_count", { n: num(view.own) }), view.causes && t("story.cause_count", { n: num(view.causes) })].filter(Boolean).join(t("common.comma"))),
-      bad > 0 && el("button.quiet", { type: "button", onclick: () => { const k = Object.keys(view.blocks).find((x) => view.blocks[x].bad.length && fields.has(x) && live(x)); fields.get(k)?.focus(); } }, t("story.next_bad"))].filter(Boolean));
+    state.className = `state${bad ? " bad" : view.unsure ? " open" : ""}`;
+    fill(state, ...[el("b", bad ? t("story.bad", { n: num(bad) }) : view.unsure ? t("story.open", { n: num(view.numbers), open: num(view.unsure) }) : t("story.good", { n: num(view.numbers) })), el("span.small", open ? t("story.checking") : [view.own && t("story.own_count", { n: num(view.own) }), view.causes && t("story.cause_count", { n: num(view.causes) })].filter(Boolean).join(t("common.comma"))),
+      bad + view.unsure > 0 && el("button.quiet", { type: "button", onclick: () => { const k = Object.keys(view.blocks).find((x) => view.blocks[x][bad ? "bad" : "unsure"].length && fields.has(x) && live(x)); fields.get(k)?.focus(); } }, t("story.next_bad"))].filter(Boolean));
   }
   const live = (key) => !key.startsWith("c") || view.chapters.find((c) => c.id === key.split(".")[0])?.on;
 
@@ -93,13 +93,15 @@ async function storyPage(arg) {
     field.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(go, 700); });
     field.addEventListener("blur", () => { if (!field.value.trim()) { field.value = sent; toast(errorText("empty_text")); } go(); });
     field.addEventListener("focus", () => tell({ show: key }));
+    const from = (n, label2) => el("button", { type: "button", onclick: act(async () => { const note = el("input", { type: "text", maxLength: 300, style: "width:100%", "aria-label": t("story.own_note") }); if (await dialog(t("story.own_title", { n: n.text }), el(".stack", el("p", t("story.own_text")), el("label.field", el("span", t("story.own_note")), note)), [{ label: t("common.cancel"), value: false }, { label: t("common.save"), value: true, primary: true }]) && note.value.trim()) { await queue; took(await post(`${path}/own`, { key, number: n.text, note: note.value, lang })); } }) }, t(label2));
     const draw = (b) => {
       if (!b) return;
       wrap.classList.toggle("bad", b.bad.length > 0);
       const same = field.value.trim().replace(/\s+/g, " ") === b.text.replace(/\s+/g, " ");
       fill(told, ...b.bad.map((n) => el(".issue", el("span", el("b", n.text), ` ${n.why}`), el(".row",
         n.right && el("button", { type: "button", onclick: () => { if (!same || field.value.slice(n.a, n.b) !== n.text) { go(); return; } field.value = field.value.slice(0, n.a) + n.right + field.value.slice(n.b); go(); } }, t("story.fix", { right: n.right })),
-        el("button", { type: "button", onclick: act(async () => { const note = el("input", { type: "text", maxLength: 300, style: "width:100%", "aria-label": t("story.own_note") }); if (await dialog(t("story.own_title", { n: n.text }), el(".stack", el("p", t("story.own_text")), el("label.field", el("span", t("story.own_note")), note)), [{ label: t("common.cancel"), value: false }, { label: t("common.save"), value: true, primary: true }]) && note.value.trim()) { await queue; took(await post(`${path}/own`, { key, number: n.text, note: note.value, lang })); } }) }, t("story.own"))))),
+        from(n, "story.own")))),
+        ...b.unsure.map((n) => el(".issue.soft", el("span", el("b", n.text), ` ${n.why}`), from(n, "story.checked"))),
         ...b.causes.map((c) => el(".issue.soft", t("story.cause", { text: c }))), ...view.dropped.filter((d) => d.key === key).map((d) => el(".issue.plain", el("span", t("story.dropped")), el("span", t("story.quote", { text: d.text })), el("span.small", d.why))));
     };
     issues.set(key, draw); fields.set(key, field); draw(view.blocks[key]);
@@ -154,7 +156,8 @@ async function storyPage(arg) {
     await queue;
     if (view.bad) { const b = Object.keys(view.blocks).filter(live).flatMap((k) => view.blocks[k].bad.map((n) => n.text)); await dialog(t("story.stop"), el(".stack", el("p", t("story.stop_text")), el("p", el("b", b.slice(0, 8).join(t("common.comma"))))), [{ label: t("common.close"), value: true, primary: true }]); return; }
     if (view.causes && !await confirmBox(t("story.export"), t("story.export_cause", { n: num(view.causes) }), t("story.export"), false)) return;
-    get(`${path}/export`); toast(t("story.exported"));
+    if (view.unsure && !await confirmBox(t("story.export"), t("story.export_open", { numbers: Object.keys(view.blocks).filter(live).flatMap((k) => view.blocks[k].unsure.map((n) => n.text)).slice(0, 8).join(t("common.comma")) }), t("story.export"), false)) return;
+    get(`${path}/export${view.unsure ? "?unsure=1" : ""}`); toast(t("story.exported"));
   });
   draw();
   write.append(state, tabs, el(".row", el("button.primary", { type: "button", onclick: out }, t("story.export")), el("button", { type: "button", onclick: draft }, t("story.ai")), el("button.quiet", { type: "button", onclick: act(async () => { await queue; get(`${path}/numbers.csv${q()}`); }) }, t("story.csv"))), note, list);

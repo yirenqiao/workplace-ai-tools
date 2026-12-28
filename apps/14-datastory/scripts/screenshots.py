@@ -25,6 +25,7 @@ def ask(path, body=None, method="POST"):
     return json.load(opener.open(r))
 
 
+ask("core/settings", {"setup_done": True}, "PUT")          # the pictures show the program after its first start
 with sync_playwright() as p:
     for lang in sys.argv[2:] or LOCALES:
         (OUT / lang).mkdir(parents=True, exist_ok=True)

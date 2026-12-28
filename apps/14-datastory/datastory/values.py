@@ -93,6 +93,7 @@ def tidy_unit(unit: str) -> str:
         return "thousand"
     if re.fullmatch(r"millions?", s, re.I):
         return "million"
+    s = s.lower() if re.fullmatch(r"[A-Z][a-z]{2,}", s) else s          # "Hours" alone in a line
     return "%" if re.fullmatch(r"per ?cent(?:age)?", s, re.I) else {"mins": "minutes", "min": "minutes", "hrs": "hours", "deg c": "°C", "c": "°C", "°c": "°C", "persons": "people"}.get(s.lower(), s)
 
 
