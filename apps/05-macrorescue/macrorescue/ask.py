@@ -20,8 +20,7 @@ PIECE = 6           # lines in a piece
 ROOM = {"ja": 1700, "en": 3500}          # characters that the model reads, about 900 tokens: most of the waiting time
 ROLE = {"ja": "Excel マクロの引き継ぎを手伝う人", "en": "the person who helps somebody to take over an Excel macro"}
 SHAPE = {"ja": "3文以内で答える。最初の文で、聞かれたことに答える。前置きは書かない。シートや列の見出しなど、資料の言葉をそのまま使う。",
-         "en": "answer in at most 3 sentences, in plain words for somebody who cannot read code. The first sentence answers the question. No introduction. Use the names of sheets and headings as they stand in the sources. "
-               "The sources describe what the code does and nothing else. If they do not say what is asked (who decides something, when something is paid, where a number comes from), do not work out a guess from similar words; write only: Not found"}
+         "en": "answer in at most 3 sentences, in plain words for somebody who cannot read code. The first sentence answers the question. No introduction. Use the names of sheets and headings as they stand in the sources."}
 PURPOSE = {"ja": "3文で、1文は60字以内で書く。1文目は、どのシートを読んで、どのシートに何を書くマクロか。2文目は、特別な決まりを2つまで。3文目は、最後に画面やブックに何が残るか。資料の言葉をそのまま使い、書かれていない目的や効果は書かない。前置きは書かない。",
            "en": "write 3 sentences of at most 25 words each. First sentence: which sheet the macro reads, and what it writes into which sheet. Second sentence: at most two special rules. Third sentence: what is left on the screen or in the workbook at the end. "
                  "Use the words of the source. Do not write about aims or benefits that are not in the source. No introduction."}
@@ -42,7 +41,7 @@ class Ask:
         whole = {"doc": r["title"], "level": r["level"], "module": "", "from": 0, "to": 0}
         out = []
         if r["rules"]:
-            text = "\n".join((t("src.rule", n=x["line"], proc=x["proc"], text=x["text"]) if x["proc"] else t("src.line", n=x["line"], text=x["text"])) + (" → " + t("x.comma").join(x["then"]) if x["then"] else "") + (" " + t("src.note", text=x["comment"]) if x["comment"] else "") for x in r["rules"][:24])
+            text = "\n".join((t("src.rule", n=x["line"], proc=x["proc"], text=x["text"]) if x["proc"] else t("src.line", n=x["line"], text=x["text"])) + (" → " + t("x.comma").join(x["then"]) if x["then"] else "") + (f" ({x['who']})" if x["who"] else "") + (" " + t("src.note", text=x["comment"]) if x["comment"] else "") for x in r["rules"][:24])
             out.append({"doc": r["title"], "heading": t("tab.rules"), "text": text, "level": r["level"], "module": r["rules"][0]["module"], "from": r["rules"][0]["line"], "to": r["rules"][-1]["line"]})
         if r["risks"]:
             out.append({"doc": r["title"], "heading": t("tab.risks"), "text": "\n".join(t("src.line", n=x["line"], text=x["text"]) for x in r["risks"][:14]), "level": r["level"], "module": r["risks"][0]["module"], "from": min(x["line"] for x in r["risks"][:14]), "to": max(x["line"] for x in r["risks"][:14])})
@@ -78,18 +77,20 @@ class Ask:
             return t(key) + t("common.colon") + text
         starts = [t("x.quote", a=e["name"]) + "".join(f" ({t('start.' + s['how'], label=s['label'], sheet=s.get('sheet', ''))})" for s in e["starts"] if s["how"] != "list") for e in r["entries"]]
         begin = [line("doc.file", r["file"]), *([line("sum.starts", t("x.comma").join(starts))] if starts else []), *(line("sum.author", a) for a in r["author"])]
-        outside = sorted({p["what"] for p in r["problems"] if p["kind"] == "outside"})
-        return "\n".join(begin), "\n".join([line("sum.reads", areas("reads")), line("sum.writes", areas("writes")), *([line("sum.outside", t("x.comma").join(outside))] if outside else [])])
+        clears = list(dict.fromkeys(x for p in r["procs"] for x in p["clears"]))
+        outside = sorted({p["what"] for p in r["problems"] if p["kind"] == "outside" and not p["member"]})
+        return "\n".join(begin), "\n".join([line("sum.reads", areas("reads")), line("sum.writes", areas("writes")), *([line("sum.clears", "; ".join(clears))] if clears else []), *([line("sum.outside", t("x.comma").join(outside))] if outside else [])])
 
     def stream(self, macro_id: int, question: str, lang: str = "en", confirmed: bool = False) -> Iterator[dict]:
         pieces = self.pieces(macro_id, lang)
         texts = [p["text"] for p in pieces]
         search = answer.same_language(self.core.gateway, question, texts)
         found = [h["index"] for h in TextIndex(texts, [p["heading"] for p in pieces]).search(search if search == question else f"{search} {question}", len(pieces))]
-        first = [0] if self.work.report(macro_id)["rules"] else []          # the buried rules: condition and result in one line are the easiest to read correctly
+        # always: what it reads, writes and empties, and the buried rules, where condition and result stand in one line and are the easiest to read correctly
+        first = [len(pieces) - 1, *([0] if self.work.report(macro_id)["rules"] else [])]
         order, room = [], ROOM["ja" if lang == "ja" else "en"]
         for i in dict.fromkeys([*first, *found, *range(len(pieces))]):
-            if len(texts[i]) <= room or not order:
+            if len(texts[i]) <= room or i in first:
                 order.append(i)
                 room -= len(texts[i])
         yield from self._answer([pieces[i] for i in order], question, "ask_macro", lang, SHAPE, confirmed, 400)

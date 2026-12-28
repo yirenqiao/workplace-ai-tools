@@ -64,7 +64,7 @@ function summaryTab(m) {
     const merge = (key) => { const by = new Map(); for (const a of all.flatMap((x) => x[key])) { if (!a.known && a.sheet && all.some((x) => x[key].some((y) => y.known))) continue; const old = by.get(a.sheet) || { sheet: a.sheet, known: a.known, cols: [] }; a.cols.forEach((x) => { if (!old.cols.some((y) => y.col === x.col)) old.cols.push(x); }); by.set(a.sheet, old); } return [...by.values()]; };
     const reads = merge("reads"), writes = merge("writes"), outside = [...new Set(e.why.filter((w) => w.kind === "outside" && !w.member).map((w) => w.what))];
     return el("section.panel", el("h2", el("a", { href: go(m, "code", encodeURIComponent(p.module), p.line) }, e.name)), el(".flow", el("div", el("p.small.muted", t("sum.reads")), reads.length ? reads.map(area) : el("p", t("sum.nothing"))), el(".arrow", { "aria-hidden": "true" }, "→"), el("div", el("p.small.muted", t("sum.writes")), writes.length ? writes.map(area) : el("p", t("sum.nothing")))),
-      el("dl.facts", [["sum.starts", comma(e.starts.map(startWords))], ["sum.steps", p.calls.length && comma(p.calls)], ["sum.asks", e.prompts.length && comma(e.prompts.map((q) => q.text))], ["sum.outside", outside.length && el("span.tag.warn", { style: "white-space:normal" }, comma(outside))]].filter(([, v]) => v).flatMap(([k, v]) => [el("dt", t(k)), el("dd", v)])));
+      el("dl.facts", [["sum.starts", comma(e.starts.map(startWords))], ["sum.steps", p.calls.length && comma(p.calls)], ["sum.clears", all.some((x) => x.clears.length) && comma([...new Set(all.flatMap((x) => x.clears))])], ["sum.asks", e.prompts.length && comma(e.prompts.map((q) => q.text))], ["sum.outside", outside.length && el("span.tag.warn", { style: "white-space:normal" }, comma(outside))]].filter(([, v]) => v).flatMap(([k, v]) => [el("dt", t(k)), el("dd", v)])));
   };
   const tile = (tab, n, key, kind = "") => el(`a${kind}`, { href: go(m, tab) }, el("b", n), el("span", t(key)));
   return el(".stack", { style: "gap:16px" },
@@ -175,7 +175,7 @@ function rulesTab(m) {
     const seg = el(".seg", ["valid", "old", "ask"].map((s) => el("button", { type: "button", "data-state": s, "aria-pressed": String(r.state === s), onclick: () => store(r.state === s ? "" : s) }, t(`rules.state_${s}`))));
     memo.addEventListener("change", () => store());
     box.append(el("div", el(".row", { style: "gap:8px" }, el("span.tag", t(`rules.kind_${r.kind}`)), el("span.small", comma(r.lines.slice(0, 6).map((x) => t("cmp.by_line", { module: x.module, line: x.line }))).length < 60 ? r.lines.slice(0, 6).map((x, i) => [i > 0 && " ", lineLink(m, x.module, x.line, t("cmp.by_line", { module: x.module, line: x.line }))]) : lineLink(m, r.module, r.line, t("cmp.by_line", { module: r.module, line: r.line })))),
-      el("p.text", { style: "margin-top:6px" }, r.text), r.then.length > 0 && el("ul", r.then.map((x) => el("li", x))), el("p.small", { style: "margin-top:6px" }, r.comment ? t("rules.author", { text: r.comment }) : el("span.muted", `${t("rules.reason")}${t("common.colon")}${t("rules.no_reason")}`))), el(".judge", seg, memo));
+      el("p.text", { style: "margin-top:6px" }, r.text), r.then.length > 0 && el("ul", r.then.map((x) => el("li", x))), r.who && el("p.small", { style: "margin-top:6px" }, r.who), el("p.small", { style: "margin-top:6px" }, r.comment ? t("rules.author", { text: r.comment }) : el("span.muted", `${t("rules.reason")}${t("common.colon")}${t("rules.no_reason")}`))), el(".judge", seg, memo));
     return box;
   };
   paint();

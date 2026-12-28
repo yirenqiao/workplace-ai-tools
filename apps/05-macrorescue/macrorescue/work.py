@@ -111,7 +111,7 @@ class Work:
         for m in macros.modules:
             for p in m.procs:
                 q = teller.proc(p.name)
-                procs.append({"name": q.name, "module": q.module, "line": q.line, "end": q.end, "what": q.what, "private": q.private, "params": q.params, "steps": q.steps, "calls": q.calls, "starts": q.starts, "says": q.says,
+                procs.append({"name": q.name, "module": q.module, "line": q.line, "end": q.end, "what": q.what, "private": q.private, "params": q.params, "steps": q.steps, "calls": q.calls, "starts": q.starts, "says": q.says, "clears": list(dict.fromkeys(q.clears)),
                               "reads": self._areas(teller, q.reads), "writes": self._areas(teller, q.writes)})
         reachable = {p["name"]: self._reachable(p["name"], macros) for p in procs}
         entries = []
@@ -123,12 +123,13 @@ class Work:
         found_rules = rules.find(teller)
         for r in found_rules:
             r["key"] = rule_key(r)
+            r["who"] = next((t("rule.who", a=value, b=name) for sheet, col, value in r.pop("asks") if macros.workbook and (name := workbook.beside(self.shelf.source(macro_id), sheet, col, value))), "")
         head = [c for m in macros.modules for n, c in sorted(m.comments.items()) if n < min((p.line for p in m.procs), default=0) and re.search(r"\w", c) and not re.fullmatch(r"[=\-*\s]+", c)]
         python = [{"text": mask(line), "at": list(done.lines[i]) if i in done.lines else None} for i, line in enumerate(done.code.rstrip("\n").split("\n"), 1)]
         return {"modules": [{"name": m.name, "kind": m.kind, "code": mask(macros.texts.get(m.name, "")).rstrip("\n").split("\n")} for m in macros.modules if m.procs or m.consts or m.vars or m.declares],
                 "procs": procs, "entries": entries, "gist": self._gist(procs, entries, found_rules, t), "author": head[:10], "forms": macros.forms, "rules": found_rules,
                 "risks": [{**r, "text": t(f"risk.{r['code']}", **{k: self.why(str(v), t) for k, v in r["params"].items()}), "todo": t(f"risk.{r['code']}_do")} for r in risks.find(macros, done)],
-                "python": python, "problems": [{"module": x.module, "line": x.line, "kind": x.kind, "what": self.why(x.what, t), "text": mask(x.text)} for x in done.problems], "statements": done.statements}
+                "python": python, "problems": [{"module": x.module, "line": x.line, "kind": x.kind, "member": x.what.startswith("@member"), "what": self.why(x.what, t), "text": mask(x.text)} for x in done.problems], "statements": done.statements}
 
     @staticmethod
     def _gist(procs: list[dict], entries: list[dict], found: list[dict], t: Texts) -> str:

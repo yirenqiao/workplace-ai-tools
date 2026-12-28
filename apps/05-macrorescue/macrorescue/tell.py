@@ -74,6 +74,7 @@ class Proc:
     calls: list[str] = field(default_factory=list)
     asks: list[str] = field(default_factory=list)
     says: list[str] = field(default_factory=list)
+    clears: list[str] = field(default_factory=list)         # what it empties or deletes
     starts: list[dict] = field(default_factory=list)            # button, shortcut, event
 
 
@@ -105,7 +106,7 @@ class Teller:
         self.dicts: set[str] = set()
         self.withs: list[Node] = []
         self.now: Proc | None = None
-        self._known: dict[tuple[str, str], str] = {}            # (procedure, variable) -> the heading it was filled from
+        self._known: dict[tuple[str, str], tuple] = {}            # (procedure, variable) -> (sheet, column, heading) it was filled from
 
     # -- everything about one procedure --------------------------------------------------------------
     def proc(self, name: str) -> Proc:
@@ -561,15 +562,19 @@ class Teller:
 
     # -- what a variable stands for --------------------------------------------------------------------------
     def _named(self, n: Node) -> str:
-        """strCode in a condition as strCode (“Code”), when it always comes from the column with this heading, also through the call of a function"""
+        """strCode in a condition as strCode (“Code”): when it always comes from the column with this heading, also through the call of a function"""
         words = self.x(n)
-        heading = self._filled_from(self.now.name.lower(), n.name.lower()) if n.kind == "Name" and self.now is not None else ""
-        return self.t("x.const", name=words, value=self.t("x.quote", a=heading)) if heading and words == n.name else words
+        heading = self.source_of(n)[2] if n.kind == "Name" and words == n.name else ""
+        return self.t("x.const", name=words, value=self.t("x.quote", a=heading)) if heading else words
 
-    def _filled_from(self, proc: str, name: str) -> str:
+    def source_of(self, n: Node) -> tuple[str, int, str]:
+        """(sheet, column, heading) of a cell, or of the variable that was filled from it"""
+        return self._heading_of(self.now.name.lower(), n) if self.now is not None else ("", 0, "")
+
+    def _filled_from(self, proc: str, name: str) -> tuple[str, int, str]:
         if (proc, name) in self._known:
             return self._known[proc, name]
-        self._known[proc, name] = ""            # a variable that is filled from itself ends here
+        nothing = self._known[proc, name] = ("", 0, "")            # a variable that is filled from itself ends here
         _m, p = self.procs[proc]
         params = [q["name"].lower() for q in p.params]
         values = [(proc, s.value) for s in walk(p.body) if s.kind == "Let" and s.target.kind == "Name" and s.target.name.lower() == name]
@@ -577,14 +582,14 @@ class Teller:
             at = params.index(name)
             values = [(low, c.args[at][1] if len(c.args) > at and not any(k for k, _ in c.args) else None) for low, (_, q) in self.procs.items() for c in walk(q.body) if c.kind == "Call" and c.func.kind == "Name" and c.func.name.lower() == proc]
         found = {self._heading_of(low, v) for low, v in values}
-        self._known[proc, name] = found.pop() if len(found) == 1 else ""
+        self._known[proc, name] = found.pop() if len(found) == 1 else nothing
         return self._known[proc, name]
 
-    def _heading_of(self, proc: str, n: Node | None) -> str:
+    def _heading_of(self, proc: str, n: Node | None) -> tuple[str, int, str]:
         while n is not None and n.kind == "Call" and n.func.kind in ("Name", "Member") and n.func.name.lower() in ("trim", "cstr", "ucase", "lcase", "clng", "cint", "cdbl", "ccur", "cdate", "val") and n.args:
             n = n.args[0][1]
         if n is None:
-            return ""
+            return "", 0, ""
         if n.kind == "Name":
             return self._filled_from(proc, n.name.lower())
         saved = self.module, self.sheet_of, self.withs
@@ -592,7 +597,8 @@ class Teller:
         self.module, self.sheet_of, self.withs = m, {**self.global_sheets, **self._sheet_variables(p.body)}, []
         place = self.place(n, True)
         self.module, self.sheet_of, self.withs = saved
-        return self.head(place.sheet, place.col, place.row) if place is not None and place.col and place.row else ""
+        heading = self.head(place.sheet, place.col, place.row) if place is not None and place.col and place.row else ""
+        return (place.sheet, place.col, heading) if heading else ("", 0, "")
 
     # -- conditions -----------------------------------------------------------------------------------------------
     def cond(self, n: Node, no: bool = False) -> str:
@@ -816,9 +822,13 @@ class Teller:
             return
         key = f"x.s.do.{low}"
         if t.has(key):
+            if low in self.CLEARS and (place is not None or low == "delete"):
+                self.now.clears.append(t(key, a=where))
             self._step(n, depth, t(key, a=where, b=a[0] if a else "", c=a[1] if len(a) > 1 else ""), "look" if low == "autofit" else "quiet" if low in ("select", "activate") else "step")
             return
         self._step(n, depth, t("x.s.other", a=source(c)), "unknown")
+
+    CLEARS = {"clear", "clearcontents", "delete", "removeduplicates"}
 
     def _is_dict_name(self, n: Node | None) -> bool:
         return n is not None and n.kind == "Name" and n.name.lower() in self.dicts

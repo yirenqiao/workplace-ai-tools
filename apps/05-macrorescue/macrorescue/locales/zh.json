@@ -59,6 +59,7 @@
  "sum.starts": "启动方式",
  "sum.reads": "读取的地方",
  "sum.writes": "写入的地方",
+ "sum.clears": "清空或删除",
  "sum.outside": "会动到工作簿以外",
  "sum.asks": "画面上的提问",
  "sum.steps": "调用的过程",
@@ -704,6 +705,10 @@
  "x.s.file": "读写文件：{a}",
  "x.s.other": "执行 {a}",
  "x.s.setting": "把 {a} 设为 {b}",
+ "x.s.set.to": "把邮件发给 {b}",
+ "x.s.set.cc": "把邮件抄送（CC）给 {b}",
+ "x.s.set.bcc": "把邮件密送（BCC）给 {b}",
+ "x.s.set.subject": "邮件主题为 {b}",
  "x.s.do_own": "执行“{a}”（传入{b}）",
  "x.s.do_own0": "执行“{a}”",
  "x.s.msgbox": "在画面上显示：{a}",
@@ -806,5 +811,6 @@
  "rule.used_in": "使用的行：{a}",
  "rule.unused": "没有任何地方使用",
  "rule.number": "公式中的数字 {a}：{b}",
- "rule.case": "{a}，{b}"
+ "rule.case": "{a}，{b}",
+ "rule.who": "数据中“{a}”是“{b}”"
 }

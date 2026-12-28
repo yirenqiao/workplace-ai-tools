@@ -65,13 +65,13 @@ def find(teller: Teller) -> list[dict]:
         start = next((p.line for p in module.procs if p.name == proc and p.what == "function"), 0)
         return next((c for c in (module.comments.get(line, ""), above(line), above(start) if start and line > start else "") if re.search(r"\w", c)), "")
 
-    def add(kind: str, module, proc: str, line: int, text: str, then: list[str] = (), core: str = "") -> None:
-        """core: the words of the expression alone, to see whether a condition already says them"""
+    def add(kind: str, module, proc: str, line: int, text: str, then: list[str] = (), core: str = "", asks: list = ()) -> None:
+        """core: the words of the expression alone, to see whether a condition already says them. asks: (sheet, column, value) that the condition looks for"""
         for o in out:
             if o["kind"] == kind and o["text"] == text and o["then"] == list(then):
                 o["lines"].append({"module": module.name, "line": line})
                 return
-        out.append({"kind": kind, "text": text, "then": list(then), "module": module.name, "proc": proc, "line": line, "lines": [{"module": module.name, "line": line}], "comment": comment(module, line, proc), "code": mask(module.lines[line - 1].strip()), "core": core or text})
+        out.append({"kind": kind, "text": text, "then": list(then), "module": module.name, "proc": proc, "line": line, "lines": [{"module": module.name, "line": line}], "comment": comment(module, line, proc), "code": mask(module.lines[line - 1].strip()), "core": core or text, "asks": list(asks)})
 
     for m in macros.modules:
         for c in m.consts:
@@ -94,7 +94,7 @@ def find(teller: Teller) -> list[dict]:
                 if s.kind == "If":
                     for cond, _, line in s.branches:
                         if any(_meaning(x, loops) for x in _parts(cond)):
-                            add("condition", m, p.name, line, _step_text(told, line), _after(told, line))
+                            add("condition", m, p.name, line, _step_text(told, line), _after(told, line), asks=_values(teller, cond))
                 elif s.kind == "Select":
                     for _, _, line in s.cases:
                         tests = [x for ts, _, ln in s.cases if ln == line for tst in ts for x in tst if isinstance(x, Node)]
@@ -120,6 +120,11 @@ def find(teller: Teller) -> list[dict]:
         r["n"] = i
         del r["core"]
     return out
+
+
+def _values(teller: Teller, cond: Node) -> list[tuple[str, int, str]]:
+    """The texts that a condition compares with a column: [(“Sales lines”, 3, “C015”)]"""
+    return [(sheet, col, b.value) for x in _parts(cond) if x.kind == "Bin" and x.op == "=" for a, b in ((x.a, x.b), (x.b, x.a)) if b.kind == "Str" and b.value and (where := teller.source_of(a))[1] for sheet, col, _ in [where]]
 
 
 def _uses(s: Node, name: str) -> bool:

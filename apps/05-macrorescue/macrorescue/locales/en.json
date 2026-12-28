@@ -59,6 +59,7 @@
  "sum.starts": "How it is started",
  "sum.reads": "Reads",
  "sum.writes": "Writes",
+ "sum.clears": "Empties or deletes",
  "sum.outside": "Touches things outside",
  "sum.asks": "Asks on the screen",
  "sum.steps": "Procedures it uses",
@@ -704,6 +705,10 @@
  "x.s.file": "Read or write a file: {a}",
  "x.s.other": "Do {a}",
  "x.s.setting": "Set {a} to {b}",
+ "x.s.set.to": "Send the mail to {b}",
+ "x.s.set.cc": "Send a copy of the mail (CC) to {b}",
+ "x.s.set.bcc": "Send a hidden copy of the mail (BCC) to {b}",
+ "x.s.set.subject": "The subject of the mail is {b}",
  "x.s.do_own": "Do “{a}” with {b}",
  "x.s.do_own0": "Do “{a}”",
  "x.s.msgbox": "Show on the screen: {a}",
@@ -806,5 +811,6 @@
  "rule.used_in": "Used in lines {a}",
  "rule.unused": "Not used anywhere",
  "rule.number": "The number {a} in: {b}",
- "rule.case": "{a}: {b}"
+ "rule.case": "{a}: {b}",
+ "rule.who": "“{a}” is “{b}” in the data"
 }

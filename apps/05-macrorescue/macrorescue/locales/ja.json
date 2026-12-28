@@ -59,6 +59,7 @@
  "sum.starts": "始め方",
  "sum.reads": "読むところ",
  "sum.writes": "書くところ",
+ "sum.clears": "消すところ",
  "sum.outside": "ブックの外に触る",
  "sum.asks": "画面で聞くこと",
  "sum.steps": "呼び出す手順",
@@ -704,6 +705,10 @@
  "x.s.file": "ファイルを読み書きする：{a}",
  "x.s.other": "{a} を行う",
  "x.s.setting": "{a} を {b} にする",
+ "x.s.set.to": "メールを {b} に送る",
+ "x.s.set.cc": "メールの写し（CC）を {b} に送る",
+ "x.s.set.bcc": "メールの見えない写し（BCC）を {b} に送る",
+ "x.s.set.subject": "メールの件名は {b}",
  "x.s.do_own": "「{a}」を行う（{b}を渡す）",
  "x.s.do_own0": "「{a}」を行う",
  "x.s.msgbox": "画面に出す：{a}",
@@ -806,5 +811,6 @@
  "rule.used_in": "使っている行：{a}",
  "rule.unused": "どこからも使われていない",
  "rule.number": "式の中の数 {a}：{b}",
- "rule.case": "{a}が、{b}"
+ "rule.case": "{a}が、{b}",
+ "rule.who": "データでは「{a}」は「{b}」"
 }
