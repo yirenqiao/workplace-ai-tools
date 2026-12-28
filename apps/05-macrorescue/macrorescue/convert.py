@@ -193,7 +193,7 @@ class Converter:
                     name += "_"
                 used.add(name)
                 self.procs[low], self.pynames[low] = (m, p), name
-                self.rtypes[low] = SCALARS.get(p.rtype.lower(), OBJECTS.get(p.rtype.lower(), "var"))
+                self.rtypes[low] = "Array" if p.get("rarray") else SCALARS.get(p.rtype.lower(), OBJECTS.get(p.rtype.lower(), "var"))
             for t in m.types:
                 self.types[t.name.lower()] = t
             for e in m.enums:
@@ -354,7 +354,7 @@ class Converter:
                 self._line(f"{n} = Array(*{n})", p.line, 1)
         if p.what != "sub":
             t = SCALARS.get(p.rtype.lower(), "var" if OBJECTS.get(p.rtype.lower(), "var") == "var" else "")
-            self._line(f"result = {START.get(t, 'Nothing') if t else 'Nothing'}", p.line, 1)
+            self._line(f"result = {self._new_array({'type': p.rtype, 'dims': []}) if p.get('rarray') else START.get(t, 'Nothing') if t else 'Nothing'}", p.line, 1)
         for n in self._needs_start(p):
             self._line(f"{s.names[n]} = {self._start_of(n)}", 0, 1)
         before = len(self.out)
@@ -616,11 +616,36 @@ class Converter:
                 i = at
                 continue
             if n.kind == "Label":
+                back = max((k for k in range(i + 1, len(body)) if any(g.kind == "GoTo" and g.label.lower() == n.name.lower() for g in walk(body[k]))), default=0)
+                if back and n.name.lower() not in handlers and n.name.lower() not in self._open_labels() and not self._leaves(body[i + 1:back + 1]):
+                    self._again(n, body[i + 1:back + 1], indent)
+                    i = back + 1
+                    continue
                 self._line(f"# {n.name}:", n.line, indent)
                 i += 1
                 continue
             self._statement(n, indent)
             i += 1
+
+    def _again(self, n: Node, part: list[Node], indent: int) -> None:
+        """A label with a GoTo that jumps back to it, the loop of people who do not know loops: part is what lies between the two"""
+        name = n.name.lower()
+        inner = any(g.kind == "GoTo" and g.label.lower() == name for x in walk(part) if x.kind in ("For", "ForEach", "Do") for g in walk(x.body))
+        self._line(f"while True:  # {n.name}:", n.line, indent)
+        if inner:
+            self._line(f"with label({_q(n.name)}):", n.line, indent + 1)
+        self.loops.append({"kind": "again", "body": part})
+        self._open_labels()[name], self._label_depth()[name] = f"raise Jump({_q(n.name)})" if inner else "continue", len(self.loops)
+        self._block(part, indent + 1 + inner)
+        del self._open_labels()[name]
+        self.loops.pop()
+        if part[-1].kind != "GoTo":
+            self._line("break", part[-1].line, indent + 1 + inner)
+
+    def _leaves(self, part: list[Node]) -> bool:
+        """Does an Exit For or Exit Do in here leave a loop that stands around it?"""
+        inside = {id(x) for n in part for loop in walk(n) if loop.kind in ("For", "ForEach", "Do") for x in walk(loop.body)}
+        return bool(self.loops) and any(x.kind == "Exit" and x.what in ("for", "do") and id(x) not in inside for n in part for x in walk(n))
 
     def _open_labels(self) -> dict[str, str]:
         return self.s.__dict__.setdefault("open_labels", {})
@@ -763,13 +788,16 @@ class Converter:
         if t.kind == "Name":
             low = t.name.lower()
             if low == self.s.proc.name.lower() and self.s.proc.what != "sub":
-                self._simple(f"result = {self._cast(v, self.s.proc.rtype)}", n.line, indent)
+                self._simple(f"result = {v.code + ('.copy()' if n.value.kind == 'Name' and v.type == 'Array' else '') if self.s.proc.get('rarray') or v.type == 'Array' else self._cast(v, self.s.proc.rtype)}", n.line, indent)
                 return
             if low in self.s.names or low in self.g_names:
                 name = self.s.names.get(low) or self.g_names[low]
                 kind = self._type_of(low)
                 if kind == "Range":         # rng = 5 writes into the cell
                     self._simple(f"{name}.Value = {self._value(v)}", n.line, indent)
+                    return
+                if kind == "Array" or v.type == "Array" and n.value.kind == "Name":          # an array is handed over as it is, and = makes a copy
+                    self._simple(f"{name} = {v.code}{'.copy()' if n.value.kind == 'Name' and v.type == 'Array' else ''}", n.line, indent)
                     return
                 declared = self.s.declared.get(low, self.g_declared.get(low, ""))
                 self._simple(f"{name} = {self._cast(v, declared)}", n.line, indent)
@@ -1349,7 +1377,7 @@ class Converter:
     def _member(self, n: Node, args: list | None, called: bool, write: bool = False, statement: bool = False) -> X:
         if n.obj is not None and n.obj.kind == "Name" and n.obj.name.lower() in ("vba", "excel", "application") and n.obj.name.lower() not in self.s.names:
             inner = n.name.lower()
-            if inner in FUNCTIONS and inner not in GLOBAL_OBJECTS and inner not in ("round", "inputbox", "choose") or n.obj.name.lower() == "vba" and inner in FUNCTIONS:
+            if inner in FUNCTIONS and inner not in GLOBAL_OBJECTS and inner not in ("round", "inputbox", "choose", "trim", "replace", "weekday") or n.obj.name.lower() == "vba" and inner in FUNCTIONS:
                 return self._function(FUNCTIONS[inner], args or [])
         obj = self._object(n.obj)
         return self._attribute(obj, n.name, args if called else None, n, write, statement)
@@ -1371,6 +1399,8 @@ class Converter:
                 raise Unsupported(f"WorksheetFunction.{name}")
             real = next((k for k in ("VLookup", "HLookup", "CountIf", "CountIfs", "CountA", "CountBlank", "SumIf", "SumIfs", "SumProduct", "RoundUp", "RoundDown", "AverageIf", "AverageIfs", "EoMonth", "EDate", "NetworkDays", "WorkDay") if k.lower() == low), name[0].upper() + name[1:])
             return X(f"{obj.code}.{real}({self._args(args or [])})", "float" if low in _EVAL_WF else "var")
+        if obj.type == "App" and low == "names":
+            return self._attribute(X("app.ActiveWorkbook", "Book"), "Names", args, n)
         if obj.type == "App" and low == "worksheetfunction":
             return X("app.WorksheetFunction", "WF")
         cls = CLASSES.get(obj.type)
@@ -1408,7 +1438,7 @@ class Converter:
                 raise Unsupported(real, "outside")
             if real == "Copy" and cls is rt.Sheet and not args:
                 raise Unsupported("@sheet_copy|", "outside")
-            if cls is rt.Sheet and "NotSupported(" in inspect.getsource(attr) and real in ("Subtotal",) or cls is rt.Range and real in ("TextToColumns", "AdvancedFilter", "Subtotal", "Justify"):
+            if cls is rt.Sheet and "NotSupported(" in inspect.getsource(attr) and real in ("Subtotal",) or cls is rt.Range and real in ("AdvancedFilter", "Subtotal", "Justify"):
                 raise Unsupported(f"Range.{real}")
             if real == "Run":
                 raise Unsupported("Application.Run")

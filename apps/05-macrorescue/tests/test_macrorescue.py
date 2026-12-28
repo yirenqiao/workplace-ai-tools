@@ -192,7 +192,7 @@ def test_rounding_goes_to_the_even_side():
 
 @pytest.mark.parametrize("part", range(4))
 def test_common_ways_to_write_things(small, tmp_path, part):
-    """112 short macros. The results were read one by one before they became the expected ones."""
+    """119 short macros. The results were read one by one before they became the expected ones."""
     for item in json.loads((HERE / "idioms.json").read_text("utf-8"))[part::4]:
         region = item.get("region", "en-GB")
         done = convert.convert([module(item["vba"])], region=region)

@@ -1484,7 +1484,10 @@ xlShiftDown, xlShiftUp, xlShiftToRight, xlShiftToLeft = -4121, -4162, -4161, -41
 xlSolid, xlAutomatic, xlColorIndexNone, xlColorIndexAutomatic, xlPatternNone = 1, -4105, -4142, -4105, -4142
 xlCellTypeBlanks, xlCellTypeConstants, xlCellTypeFormulas, xlCellTypeVisible, xlCellTypeLastCell = 4, 2, -4123, 12, 11
 xlNumbers, xlTextValues, xlLogical, xlErrors = 1, 2, 4, 16
-xlSheetVisible, xlSheetHidden, xlSheetVeryHidden = -1, 0, 2
+xlSheetVisible, xlSheetHidden, xlSheetVeryHidden, xlVeryHidden = -1, 0, 2, 2
+xlDelimited, xlFixedWidth, xlDoubleQuote, xlTextQualifierDoubleQuote = 1, 2, 1, 1
+xlGeneralFormat, xlTextFormat, xlMDYFormat, xlDMYFormat, xlYMDFormat, xlSkipColumn = 1, 2, 3, 4, 5, 9
+xlAdd, xlSubtract, xlMultiply, xlDivide, xlPasteSpecialOperationAdd, xlPasteSpecialOperationSubtract, xlPasteSpecialOperationMultiply, xlPasteSpecialOperationDivide, xlPasteSpecialOperationNone = 2, 3, 4, 5, 2, 3, 4, 5, -4142
 xlCalculationAutomatic, xlCalculationManual, xlCalculationSemiautomatic = -4105, -4135, 2
 xlSortNormal, xlSortTextAsNumbers, xlSortOnValues, xlTopToBottom, xlLeftToRight, xlPinYin, xlStroke, xlSortColumns, xlSortRows = 0, 1, 0, 1, 2, 1, 2, 1, 2
 xlAnd, xlOr, xlFilterValues, xlTop10Items, xlFilterCopy, xlFilterInPlace = 1, 2, 7, 3, 2, 1
@@ -1633,6 +1636,9 @@ class _Formula:
             sheet = book.Sheets(name)
         if re.fullmatch(r"\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}|\$?\d+:\$?\d+", ref):
             return sheet.Range(ref)
+        d = next((d for k, d in book.wb.defined_names.items() if k.lower() == ref.lower()), None)
+        if d is not None and d.attr_text and not re.search(r"![$A-Za-z0-9:,]+$", d.attr_text):          # a name for a value: VATRate = 0.2
+            return _Formula(self.sheet, "=" + d.attr_text, self.depth + 1).value()
         return book._named(ref)
 
 
@@ -2007,11 +2013,11 @@ _TABLE = {
     "INT": lambda a, d: float(math.floor(_n(a[0], d))), "TRUNC": lambda a, d: _round_half_up(_n(a[0], d), int(_n(a[1], d)) if len(a) > 1 else 0, "ROUND_DOWN"), "ABS": lambda a, d: abs(_n(a[0], d)), "MOD": lambda a, d: math.fmod(_n(a[0], d), _n(a[1], d)) if (_n(a[0], d) < 0) == (_n(a[1], d) < 0) else _n(a[0], d) - _n(a[1], d) * math.floor(_n(a[0], d) / _n(a[1], d)),
     "SQRT": lambda a, d: math.sqrt(_n(a[0], d)), "POWER": lambda a, d: _n(a[0], d) ** _n(a[1], d), "SIGN": lambda a, d: float((_n(a[0], d) > 0) - (_n(a[0], d) < 0)), "CEILING": lambda a, d: _multiple(a, d, True), "FLOOR": lambda a, d: _multiple(a, d, False),
     "VLOOKUP": _f_vlookup, "HLOOKUP": lambda a, d: _f_vlookup(a, d, True), "MATCH": _f_match, "INDEX": _f_index, "TRANSPOSE": _f_transpose,
-    "AND": lambda a, d: all(bool(_calc(v)) for v, _ in _flat(a, d) if v is not None), "OR": lambda a, d: any(bool(_calc(v)) for v, _ in _flat(a, d) if v is not None), "NOT": lambda a, d: not _n(a[0], d), "TRUE": lambda a, d: True, "FALSE": lambda a, d: False,
+    "AND": lambda a, d: all(bool(_calc(v)) for v, _ in _flat(a, d) if v is not None), "OR": lambda a, d: any(bool(_calc(v)) for v, _ in _flat(a, d) if v is not None), "IFERROR": lambda a, d: _f_iferror(_one(a[0], d), _one(a[1], d)), "IFNA": lambda a, d: _one(a[1], d) if _one(a[0], d) == "#N/A" and isinstance(_one(a[0], d), CellError) else _one(a[0], d), "NOT": lambda a, d: not _n(a[0], d), "TRUE": lambda a, d: True, "FALSE": lambda a, d: False,
     "ISERROR": lambda a, d: isinstance(_one(a[0], d), CellError), "ISNA": lambda a, d: _one(a[0], d) == "#N/A" and isinstance(_one(a[0], d), CellError), "ISBLANK": lambda a, d: _one(a[0], d) is None, "ISNUMBER": lambda a, d: _one(a[0], d) is not None and not isinstance(_one(a[0], d), (str, bool)), "ISTEXT": lambda a, d: isinstance(_one(a[0], d), str) and not isinstance(_one(a[0], d), CellError), "NA": lambda a, d: CellError("#N/A"),
     "LEN": lambda a, d: float(len(_formula_text(_one(a[0], d)))), "LEFT": lambda a, d: _formula_text(_one(a[0], d))[:int(_n(a[1], d)) if len(a) > 1 else 1], "RIGHT": lambda a, d: (lambda s, n: s[-n:] if n else "")(_formula_text(_one(a[0], d)), int(_n(a[1], d)) if len(a) > 1 else 1),
     "MID": lambda a, d: _formula_text(_one(a[0], d))[int(_n(a[1], d)) - 1:int(_n(a[1], d)) - 1 + int(_n(a[2], d))], "TRIM": lambda a, d: re.sub(r"([ \u3000])[ \u3000]+", r"\1", _formula_text(_one(a[0], d)).strip(" \u3000")), "UPPER": lambda a, d: _formula_text(_one(a[0], d)).upper(), "LOWER": lambda a, d: _formula_text(_one(a[0], d)).lower(),
-    "PROPER": lambda a, d: _formula_text(_one(a[0], d)).title(), "SUBSTITUTE": lambda a, d: _formula_text(_one(a[0], d)).replace(_formula_text(_one(a[1], d)), _formula_text(_one(a[2], d))), "CONCATENATE": lambda a, d: "".join(_formula_text(_one(x, d)) for x in a), "CONCAT": lambda a, d: "".join(_formula_text(v) for v, _ in _flat(a, d)), "REPT": lambda a, d: _formula_text(_one(a[0], d)) * int(_n(a[1], d)),
+    "PROPER": lambda a, d: _formula_text(_one(a[0], d)).title(), "SUBSTITUTE": lambda a, d: _formula_text(_one(a[0], d)).replace(_formula_text(_one(a[1], d)), _formula_text(_one(a[2], d))), "CONCATENATE": lambda a, d: "".join(_formula_text(_one(x, d)) for x in a), "CONCAT": lambda a, d: "".join(_formula_text(v) for v, _ in _flat(a, d)), "REPLACE": lambda a, d: (lambda s, i, n, new: s[:i - 1] + new + s[i - 1 + n:])(_formula_text(_one(a[0], d)), int(_n(a[1], d)), int(_n(a[2], d)), _formula_text(_one(a[3], d))), "REPT": lambda a, d: _formula_text(_one(a[0], d)) * int(_n(a[1], d)),
     "TEXT": _f_text, "VALUE": lambda a, d: _n(a[0], d), "FIND": lambda a, d: _f_find(a, d, True), "SEARCH": lambda a, d: _f_find(a, d, False), "EXACT": lambda a, d: _formula_text(_one(a[0], d)) == _formula_text(_one(a[1], d)), "CLEAN": lambda a, d: re.sub(r"[\x00-\x1f]", "", _formula_text(_one(a[0], d))),
     "ASC": lambda a, d: _narrow(_formula_text(_one(a[0], d))), "JIS": lambda a, d: _wide(_formula_text(_one(a[0], d))), "DBCS": lambda a, d: _wide(_formula_text(_one(a[0], d))),
     "TODAY": lambda a, d: app.today(), "NOW": lambda a, d: app.now(), "DATE": lambda a, d: DateSerial(_n(a[0], d), _n(a[1], d), _n(a[2], d)), "YEAR": lambda a, d: float(_dt_of(a[0], d).year), "MONTH": lambda a, d: float(_dt_of(a[0], d).month), "DAY": lambda a, d: float(_dt_of(a[0], d).day),
@@ -2443,7 +2449,8 @@ class Sheet:
         self.Parent._place(self.ws, Before, After)
         self.Activate()
 
-    def Protect(self, Password="", *_a, **_k) -> None:
+    def Protect(self, Password="", DrawingObjects=True, Contents=True, Scenarios=True, UserInterfaceOnly=False, AllowFormattingCells=False, AllowFormattingColumns=False, AllowFormattingRows=False, AllowInsertingColumns=False,
+                AllowInsertingRows=False, AllowInsertingHyperlinks=False, AllowDeletingColumns=False, AllowDeletingRows=False, AllowSorting=False, AllowFiltering=False, AllowUsingPivotTables=False) -> None:
         self.ws.protection.sheet = True
         if text(Password):
             self.ws.protection.password = text(Password)
@@ -3251,8 +3258,22 @@ class Range:
         if app._clip is None:
             raise VBAError(1004, "PasteSpecial method of Range class failed")
         if Operation is not Missing and int(number(Operation)) != xlNone:
-            raise NotSupported("PasteSpecial with an Operation (calculating while pasting)")
+            self._paste_sum(app._clip[0], int(number(Operation)))
+            return
         app._clip[0]._paste_to(self, xlPasteAll if Paste is Missing else int(number(Paste)), truth(SkipBlanks), truth(Transpose))
+
+    def _paste_sum(self, src: "Range", how: int) -> None:
+        """Paste Special with Add, Subtract, Multiply or Divide: often used to turn numbers stored as text into numbers"""
+        rows, cols = (self._rows, self._cols) if src.Count == 1 else (src._rows, src._cols)
+        if rows >= ROWS or cols >= COLS:
+            raise NotSupported("PasteSpecial with an Operation on a whole column or row")
+        for i in range(rows):
+            for j in range(cols):
+                a, b = self.sheet._get(self.r1 + i, self.c1 + j), src._at(1 if src.Count == 1 else i + 1, 1 if src.Count == 1 else j + 1)
+                a, b = (_parse_number(x) if isinstance(x, str) else number(x) for x in (a, b))
+                if a is None or b is None:          # a word stays as it is
+                    continue
+                self.sheet._put(self.r1 + i, self.c1 + j, CellError("#DIV/0!") if how == xlDivide and not b else {xlAdd: a + b, xlSubtract: a - b, xlMultiply: a * b, xlDivide: a / (b or 1)}[how])
 
     def Insert(self, Shift=Missing, CopyOrigin=Missing) -> None:
         clip = app._clip
@@ -3544,6 +3565,20 @@ class Range:
 
     NumberFormatLocal = NumberFormat
 
+    @property
+    def Style(self) -> str:
+        raise NotSupported("reading Range.Style")
+
+    @Style.setter
+    def Style(self, v) -> None:
+        """The buttons for currency, comma and percent; only the number format of these styles matters"""
+        money = '"' + _region("currency") + '"* '
+        formats = {f"{name}{end}": f"_-{sign}#,##0{places}_-;\\-{sign}#,##0{places}_-;_-{sign}\"-\"{gap}_-;_-@_-" for name, sign in (("currency", money.replace('"', "")), ("comma", "* ")) for end, places, gap in (("", ".00", "??"), (" [0]", "", ""))} | {"percent": "0%"}
+        f = formats.get(text(v).lower())
+        if f is None or app.region != "en-GB" and text(v).lower() != "percent":
+            raise NotSupported(f"the cell style {text(v)}")
+        self.NumberFormat = f
+
     def _align(self, **change) -> None:
         for cell in self._paintable():
             a = cell.alignment
@@ -3743,8 +3778,44 @@ class Range:
     def Justify(self) -> None:
         raise NotSupported("Range.Justify")
 
-    def TextToColumns(self, *_a, **_k) -> None:
-        raise NotSupported("Range.TextToColumns")
+    def TextToColumns(self, Destination=Missing, DataType=xlDelimited, TextQualifier=xlDoubleQuote, ConsecutiveDelimiter=False, Tab=False, Semicolon=False, Comma=False, Space=False, Other=False, OtherChar="", FieldInfo=Missing, **_k) -> None:
+        """Splits a column of texts. FieldInfo says how each part is read; xlDMYFormat turns British dates that are texts into dates"""
+        if int(number(DataType)) != xlDelimited or self._cols != 1:
+            raise NotSupported("Range.TextToColumns with a fixed width")
+        marks = "".join(c for on, c in ((Tab, "\t"), (Semicolon, ";"), (Comma, ","), (Space, " "), (Other, text(OtherChar)[:1])) if truth(on))
+        kinds, info = {}, None if FieldInfo is Missing else list(_v(FieldInfo))
+        for x in [] if info is None else [info] if not isinstance(info[0], Array_) else [list(x) for x in info]:
+            kinds[CLng(x[0])] = CLng(x[1])
+        to = self if Destination is Missing else Destination
+        r1, _c, r2, _d = self._limited(self.areas[0])
+        for r in range(r1, r2 + 1):
+            v = self.sheet._get(r, self.c1)
+            if v is None:
+                continue
+            parts = [text(v)] if not isinstance(v, str) else re.findall(rf'"((?:[^"]|"")*)"(?:[{re.escape(marks)}]|$)|([^{re.escape(marks)}]*)(?:[{re.escape(marks)}]|$)', v)[:-1] if marks else [v]
+            parts = [p if isinstance(p, str) else p[0].replace('""', '"') or p[1] for p in parts]
+            if truth(ConsecutiveDelimiter):
+                parts = [p for i, p in enumerate(parts) if p or i == 0]
+            c = to.c1
+            for i, p in enumerate(parts, 1):
+                kind = kinds.get(i, 1)
+                if kind == xlSkipColumn:
+                    continue
+                self._field(to.sheet, to.r1 + r - r1, c, v if len(parts) == 1 and not isinstance(v, str) else p, kind)
+                c += 1
+
+    @staticmethod
+    def _field(sheet: "Sheet", r: int, c: int, p, kind: int) -> None:
+        m = re.match(r"^\s*(\d{1,4})[/.\- ](\d{1,2})[/.\- ](\d{1,4})\s*$", p) if isinstance(p, str) else None
+        if kind == xlTextFormat:
+            sheet._cell(r, c).number_format = "@"
+        elif m and kind in (xlMDYFormat, xlDMYFormat, xlYMDFormat):
+            a, b, y = m.groups() if kind == xlDMYFormat else (m[2], m[1], m[3]) if kind == xlMDYFormat else (m[3], m[2], m[1])          # day, month, year
+            a, b = (a, b) if int(b) <= 12 else (b, a)
+            p = _dt.datetime(_century(y), int(b), int(a))
+        elif m and int(m[1]) <= 12 and int(m[2]) <= 12 and m[1] != m[2]:
+            raise NotSupported(f"Range.TextToColumns: is {p} day first or month first?")
+        sheet._put(r, c, p)
 
     def AdvancedFilter(self, *_a, **_k) -> None:
         raise NotSupported("Range.AdvancedFilter")
@@ -3765,7 +3836,7 @@ class Range:
     def Name(self, v) -> None:
         self.sheet.Parent._define(text(v), self)
 
-    _WRITABLE = {"Value", "Value2", "Formula", "FormulaLocal", "FormulaR1C1", "FormulaR1C1Local", "NumberFormat", "NumberFormatLocal", "HorizontalAlignment", "VerticalAlignment", "WrapText", "ShrinkToFit", "IndentLevel", "Orientation", "AddIndent", "ReadingOrder", "Locked", "ColumnWidth", "RowHeight", "Hidden", "MergeCells", "Name"}
+    _WRITABLE = {"Value", "Value2", "Formula", "FormulaLocal", "FormulaR1C1", "FormulaR1C1Local", "NumberFormat", "NumberFormatLocal", "HorizontalAlignment", "VerticalAlignment", "WrapText", "ShrinkToFit", "IndentLevel", "Orientation", "AddIndent", "ReadingOrder", "Locked", "ColumnWidth", "RowHeight", "Hidden", "MergeCells", "Name", "Style"}
 
     def __setattr__(self, name, value) -> None:
         if name not in self._WRITABLE:

@@ -1,0 +1,10 @@
+{
+  "entry": "MOTcheck",
+  "topic": "Colouring vehicles whose MOT has run out or is due",
+  "lines": 21,
+  "today": "2026-12-22",
+  "external": false,
+  "dialogs": [],
+  "features": ["Select", "ActiveCell", "Offset", "Do While", "ElseIf", "Date arithmetic", "ColorIndex", "xlNone"],
+  "libreoffice": "same"
+}

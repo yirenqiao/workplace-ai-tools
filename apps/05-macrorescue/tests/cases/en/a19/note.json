@@ -1,0 +1,10 @@
+{
+  "entry": "FifoCost",
+  "topic": "FIFO costing of stock issues against deliveries",
+  "lines": 63,
+  "today": "2026-11-30",
+  "external": false,
+  "dialogs": [],
+  "features": ["Option Base 1", "ranges into Variant arrays", "ReDim of a Double array", "Do While with two conditions", "WorksheetFunction.Min/Round", "number joined to text", "Sort with header", "LBound/UBound", "ColorIndex", "formulas"],
+  "libreoffice": "same"
+}
