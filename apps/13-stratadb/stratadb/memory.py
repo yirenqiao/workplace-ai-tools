@@ -3,7 +3,7 @@
 An answer is given again only when all of this holds. Whatever is in doubt goes to the AI once more.
 
 1. the question is literally the same, or a vector proposes it and match.py finds no difference at all
-2. 「先月」 and the like still mean the same days
+2. "last month" and the like still mean the same days
 3. everything that the old answer quotes is still there, word for word, and the person who asks now may read it
 4. nothing that the person's search finds now is newer than the answer
 5. it belongs to the same app, or both apps share; a confidential answer never leaves its app
@@ -29,7 +29,7 @@ from .store import open_store
 HIT = .88               # below this a vector does not even propose a question
 ASK = .93               # nearer than this, and only words differ: a person may decide
 LOG_DAYS = 400
-DEFAULTS = {"days": 90, "rate": costs.RATE, "prices": {}}
+DEFAULTS = {"days": 90, "rates": {}, "prices": {}}          # rates: {currency: what the user says one US dollar costs}
 APPS = {"localmind": "LocalMind", "helpdesk": "HelpDesk AI", "shirubase": "ShiruBase", "macrorescue": "MacroRescue", "hoshicheck": "HoshiCheck"}          # those that answer from texts through ai-core
 LEVELS = sensitivity.LEVELS
 
@@ -51,9 +51,9 @@ def _new_id() -> str:
 
 
 class Memory:
-    def __init__(self, folder: Path, embed=None, sync: bool = True, engine: str = "", fiscal: int = 4):
-        """embed(text) -> vector, or None while there is no model for it"""
-        self.folder, self._embed, self.fiscal = folder, embed or (lambda _t: None), fiscal
+    def __init__(self, folder: Path, embed=None, sync: bool = True, engine: str = "", fiscal: int = 4, currency=lambda: "GBP"):
+        """embed(text) -> vector, or None while there is no model for it; currency() -> the one of the settings"""
+        self.folder, self._embed, self.fiscal, self.currency = folder, embed or (lambda _t: None), fiscal, currency
         self._lock = threading.RLock()
         self.store, self.spare = open_store(folder, sync, engine)
         for name, value in (("settings", DEFAULTS), ("apps", {})):
@@ -80,6 +80,10 @@ class Memory:
                 s |= changes
                 self._put([("m:settings", s)])
             return s
+
+    def rate(self) -> float:
+        """What one US dollar costs in the currency of the settings."""
+        return self.settings()["rates"].get(self.currency()) or costs.RATES.get(self.currency(), 1)
 
     # -- which apps take part -------------------------------------------------------------------------------------------
     def apps(self) -> dict:
@@ -344,7 +348,7 @@ class Memory:
         secret = "confidential" in (level, e["level"] if e else "", sensitivity.classify(question)["level"]) or how == "no_access"
         row = {"at": when.isoformat(), "app": app, "kind": kind, "how": how, "score": round(score, 3), "question": "" if secret else question[:300], "ms": round(seconds * 1000, 1)}
         if e:
-            row |= {"entry": e["id"], "old": "" if secret else e["question"][:300], "asked_at": e["asked_at"], "differs": [] if secret else differs}
+            row |= {"entry": e["id"], "old": "" if secret else e["question"][:300], "asked_at": e["asked_at"], "differs": [] if secret else differs, "sample": e["sample"]}
             if kind == "hit":
                 row |= {"model": e["model"], "place": e["place"], "in": e["in"], "out": e["out"], "counted": e["counted"], "waited": e["seconds"]}
         key = self._log_key(when, secrets.token_hex(3))
@@ -369,9 +373,9 @@ class Memory:
     def saved(self, days: int = 30, now: datetime | None = None) -> dict:
         """Only answers that once came from a commercial API count as saved money. The local model costs nothing, so it saves only waiting."""
         now = now or _now()
-        first, s = (now - timedelta(days=days - 1)).replace(hour=0, minute=0, second=0), self.settings()
+        first, own, rate = (now - timedelta(days=days - 1)).replace(hour=0, minute=0, second=0), self.settings()["prices"], self.rate()
         rows, per_day, unknown = {}, {(first + timedelta(days=i)).strftime("%Y-%m-%d"): 0.0 for i in range(days)}, {}
-        total = {"hits": 0, "asked": 0, "yen": 0.0, "waited": 0.0, "local_hits": 0, "again": 0, "near": 0}
+        total = {"hits": 0, "asked": 0, "amount": 0.0, "waited": 0.0, "local_hits": 0, "again": 0, "near": 0}
         for k, v in self.store.scan(b"l:"):
             r = json.loads(v)
             if r["at"] < first.isoformat():
@@ -388,23 +392,22 @@ class Memory:
             if r["place"] != "external":
                 total["local_hits"] += 1
                 continue
-            p = costs.price(r["model"], r["at"][:10], s["prices"])
+            p = costs.price(r["model"], r["at"][:10], own)
             if not p:
                 unknown[r["model"]] = unknown.get(r["model"], 0) + 1
                 continue
-            row = rows.setdefault((r["app"], r["model"], p["in"], p["out"]), {"app": r["app"], "model": r["model"], "price": p, "count": 0, "in": 0, "out": 0, "guessed": 0, "yen": 0.0})
-            y = costs.yen(r["in"], r["out"], p, s["rate"])
+            row = rows.setdefault((r["app"], r["model"], p["in"], p["out"]), {"app": r["app"], "model": r["model"], "price": p, "count": 0, "in": 0, "out": 0, "guessed": 0, "amount": 0.0})
+            money = costs.amount(r["in"], r["out"], p, rate)
             row["count"] += 1
             row["in"] += r["in"]
             row["out"] += r["out"]
             row["guessed"] += not r["counted"]
-            row["yen"] += y
-            total["yen"] += y
-            per_day[r["at"][:10]] = per_day.get(r["at"][:10], 0) + y
-        out = sorted(rows.values(), key=lambda x: -x["yen"])
+            row["amount"] += money
+            per_day[r["at"][:10]] = per_day.get(r["at"][:10], 0) + money
+        out = sorted(rows.values(), key=lambda x: -x["amount"])
         for row in out:
-            row["yen"] = round(row["yen"], 2)
-        return total | {"yen": round(sum(r["yen"] for r in out), 2), "waited": round(total["waited"]), "rows": out, "days": [{"day": d, "yen": round(y, 2)} for d, y in sorted(per_day.items())], "unknown": unknown, "rate": s["rate"], "from": first.date().isoformat(), "to": now.date().isoformat(), "checked": costs.TABLE["checked"]}
+            row["amount"] = round(row["amount"], 2)
+        return total | {"amount": round(sum(r["amount"] for r in out), 2), "waited": round(total["waited"]), "rows": out, "days": [{"day": d, "amount": round(x, 4)} for d, x in sorted(per_day.items())], "unknown": unknown, "rate": rate, "currency": self.currency(), "from": first.date().isoformat(), "to": now.date().isoformat(), "checked": costs.TABLE["checked"]}
 
     def summary(self) -> dict:
         all_ = self.entries()
@@ -413,9 +416,8 @@ class Memory:
     # -- care -----------------------------------------------------------------------------------------------------------------------
     def remove_samples(self) -> None:
         with self._lock:
-            ids = {e["id"] for e in self.entries() if e["sample"]}
             rows = [x for e in self.entries() if e["sample"] for x in self._drop(e)]
-            rows += [(k.decode(), None) for k, v in self.store.scan(b"l:") if json.loads(v).get("sample") or json.loads(v).get("entry") in ids]
+            rows += [(k.decode(), None) for k, v in self.store.scan(b"l:") if json.loads(v).get("sample")]
             if rows:
                 self._put(rows)
 

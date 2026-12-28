@@ -11,12 +11,12 @@ from . import APP, costs
 from .library import PEOPLE, Library
 from .memory import Memory, sha
 
-SHAPE = "3文以内で答える。最初の文で、聞かれたことに答える。前置きは書かない。"
+SHAPE = {"ja": "3文以内で答える。最初の文で、聞かれたことに答える。前置きは書かない。", "en": "answer in at most 3 sentences. The first sentence answers the question. No introduction."}
 
 
 def context(lang: str) -> str:
     """Answers made under other instructions are other answers."""
-    return sha(APP, "ask", SHAPE, lang)
+    return sha(APP, "ask", answer.said(SHAPE, lang), lang)
 
 
 def card(found: dict, memory: Memory) -> dict:
@@ -24,15 +24,15 @@ def card(found: dict, memory: Memory) -> dict:
     e = found["entry"]
     saved = None
     if e["place"] == "external" and (p := costs.price(e["model"], e["asked_at"][:10], memory.settings()["prices"])):
-        saved = round(costs.yen(e["in"], e["out"], p, memory.settings()["rate"]), 2)
+        saved = round(costs.amount(e["in"], e["out"], p, memory.rate()), 4)
     return {k: e[k] for k in ("id", "text", "question", "asked_at", "model", "place", "level", "sources", "cited", "sample", "in", "out")} | {"how": found["how"], "log": found["log"], "saved": saved, "seconds": e["seconds"]}
 
 
-def stream(core, memory: Memory, library: Library, question: str, lang: str = "ja", person: str = "staff", mode: str = "", replaces: str = "", log: str = "", confirmed: bool = False) -> Iterator[dict]:
+def stream(core, memory: Memory, library: Library, question: str, lang: str = "en", person: str = "staff", mode: str = "", replaces: str = "", log: str = "", confirmed: bool = False) -> Iterator[dict]:
     """Events: memory | near | (those of ai_core.answer.stream) and at the end remembered. mode: "" | "again" (the old answer is not wanted) | "new" (not the same question)"""
     person = person if person in PEOPLE else "staff"
     rows = library.readable(person)
-    hits = library.search(question, rows, lang)
+    hits = library.search(question, rows)
     if not mode and not confirmed:
         found = memory.lookup(APP, question, lang=lang, context=context(lang), now=rows, shown=hits)
         if found["kind"] == "hit":
@@ -44,8 +44,8 @@ def stream(core, memory: Memory, library: Library, question: str, lang: str = "j
             return
     elif mode == "again" and log and not confirmed:
         memory.rejected(log)
-    if lang != "ja" and not hits and core.gateway.local_ready():
-        hits = library.search(answer.to_japanese(core.gateway, question), rows, "ja")
+    if not hits and core.gateway.local_ready() and (words := answer.same_language(core.gateway, question, [r["text"] for r in rows])) != question:          # asked in another language than that of the texts
+        hits = library.search(words, rows)
     text, route, usage, started = "", {}, {}, time.perf_counter()
     for event in answer.stream(core.gateway, hits, question, "ask_memory", lang=lang, shape=SHAPE, keep=("doc_id", "id"), confirmed=confirmed):
         kind = event["type"]
@@ -63,7 +63,7 @@ def stream(core, memory: Memory, library: Library, question: str, lang: str = "j
             sources = [{k: h[k] for k in ("id", "doc_id", "doc", "heading", "text", "level")} for h in hits]
             try:
                 eid = memory.remember(APP, question, text, lang=lang, context=context(lang), sources=sources, seen=sources, cited=event["citations"], level=route.get("level", "internal"), model=route.get("model", ""), place=route.get("destination", "local"),
-                                      tokens_in=usage.get("prompt_tokens") or costs.tokens(answer.rules(lang, "", SHAPE) + answer.context(hits) + question), tokens_out=usage.get("completion_tokens") or costs.tokens(text), counted=counted,
+                                      tokens_in=usage.get("prompt_tokens") or costs.tokens(answer.rules(lang, shape=SHAPE) + answer.context(hits) + question), tokens_out=usage.get("completion_tokens") or costs.tokens(text), counted=counted,
                                       seconds=time.perf_counter() - started, replaces=replaces)
             except AIError:
                 eid = None

@@ -1,0 +1,577 @@
+Can I use the company car at weekends?|Can I use my car at weekends?
+Who pays the supplier?|Who does the supplier pay?
+How much do we owe Quillmere Logistics?|How much does Quillmere Logistics owe us?
+When does the office open?|When does the office close?
+Can I take my holiday in June?|Can I take my holiday in July?
+How do I get to the warehouse?|How do I get from the warehouse?
+What should I take to the induction?|What is the induction?
+Do I need a licence to drive the van?|Do I need to drive the van?
+Which invoices were paid before delivery?|Which invoices were delivered before payment?
+Do agency staff get sick pay?|Do agency staff need sick pay?
+What's Karen's mobile number?|What's Karen's phone number?
+How much is SSP per week?|How much is sick pay per week?
+Who can approve expenses?|Who must approve expenses?
+What is the minimum order?|What is the maximum order?
+How many people work in Sales?|How many people worked in Sales?
+What is the average delivery time?|What is the delivery time?
+Is the front door locked?|Is the front door unlocked?
+How do I log in to the VPN?|How do I log out of the VPN?
+Can I book a meeting room for 10 people?|Can I book a meeting room at 10?
+What's the price list?|What's the list price?
+How do I transfer files to a USB stick?|How do I transfer files from a USB stick?
+What's the deadline for the VAT return?|What's the deadline for the tax return?
+Can customers cancel an order?|Can we cancel a customer order?
+How much holiday can I carry over?|How much holiday did I carry over?
+How do I approve a holiday request?|How do I request holiday approval?
+What happens if I am late?|What happens if I am early?
+Where do I put the empty pallets?|Where do I get the empty pallets?
+When can I take my break?|When must I take my break?
+Can I work from home on Friday?|Can I work from home on Fridays?
+Which staff can not drive the forklift?|Which staff can drive the forklift?
+Must I not use the lift?|Do I not have to use the lift?
+You must not use the lift, right?|You don't have to use the lift, right?
+How long is the lunch break?|When is the lunch break?
+Who is the manager of the Dunmere branch?|Who was the manager of the Dunmere branch?
+How do I convert Word to PDF?|How do I convert PDF to Word?
+Does Tom report to Aisha?|Does Aisha report to Tom?
+Is the limit £50 or £60?|Is the limit £50?
+Do I have to pay by card?|Do I have to pay a card?
+Can I leave early on Christmas Eve?|Can I leave early on New Year's Eve?
+What is the discount for orders over £500?|What is the discount for orders up to £500?
+What is the rent for the Dunmere office?|What is the rent for the Wexcliffe office?
+How much can I claim per night?|How much can I claim per day?
+When was the last fire drill?|When is the next fire drill?
+What time does the first shift start?|What time does the second shift start?
+How do I add a colleague to a Teams meeting?|How do I remove a colleague from a Teams meeting?
+Can I park in the visitor car park?|Can visitors park in the car park?
+Who do I tell if I'm ill?|Who tells me if someone is ill?
+Do we deliver on Saturdays?|Do they deliver on Saturdays?
+Do we deliver to Scotland?|Do we deliver from Scotland?
+How do I complain about a colleague?|How do I complain about a customer?
+What did we buy from Pellbrook Design?|What did Pellbrook Design buy from us?
+Do I need two quotes?|Do I need a quote?
+Can I print in colour?|Can I print without colour?
+Is training paid?|Is training unpaid?
+Is it safe to use the ladder alone?|Is it safe to use the ladder?
+What is the cost price of the A4 paper?|What is the price of the A4 paper?
+What's the notice period during probation?|What's the notice period after probation?
+Who approves expenses above £500?|Who approves expenses of £500?
+What's the difference between a quote and an invoice?|What's the difference between a quote and an order?
+How do I apply for parental leave?|How do I apply for leave?
+What is unpaid leave?|What is paid leave?
+Can I get a refund?|Can I give a refund?
+Can I buy a laptop?|Can I sell a laptop?
+How do I open a ticket?|How do I close a ticket?
+How long do we keep CCTV recordings?|Where do we keep CCTV recordings?
+Do apprentices get overtime pay?|Do apprentices do overtime?
+What is the VAT rate for books?|What is the VAT rate for e-books?
+Should I sign the delivery note before checking the goods?|Should I sign the delivery note after checking the goods?
+How many days can I work from home?|How many days do I have to work from home?
+Can I expense a taxi home?|Can I expense a taxi to work?
+How do I reset my password?|How do I reset a customer's password?
+How do I reset my password?|How do I reset his password?
+How do I reset my password?|How do I reset their password?
+How do I reset my password?|How often do I reset my password?
+What is the bank holiday in May?|What is the bank holiday in August?
+Is 26 December a bank holiday?|Is 27 December a bank holiday?
+What's the turnover this year?|What's the staff turnover this year?
+What's our turnover for 2025?|What's our turnover for 2026?
+What's the turnover for this financial year?|What's the turnover for this year?
+What were sales in the last 3 months?|What were sales in the last 3 weeks?
+How do I set up the printer on the second floor?|How do I set up the second printer on the floor?
+Can we invoice in euros?|Can we pay in euros?
+Which customers have an unpaid invoice?|Which customers have a paid invoice?
+Which customers have ordered but not paid?|Which customers have paid but not ordered?
+Is there a limit on hotel costs?|What is the limit on hotel costs?
+How do I write a complaint?|How do I answer a complaint?
+Do I need permission to record a meeting?|Who gives permission to record a meeting?
+What do I do with old batteries?|What do I do with new batteries?
+Translate this letter into French|Translate this French letter
+Write a reminder to Tindlewood Stationers|Write a reminder from Tindlewood Stationers
+Summarise the meeting for Karen|Summarise Karen's meeting
+Can I eat at my desk?|Can I not eat at my desk?
+Why can't I log in?|Why can I log in?
+How do I find out who approves holidays?|How do I find out when holidays are approved?
+Is Mr Price in today?|Is Mrs Price in today?
+Is grade A better than grade B?|Is grade B better than grade A?
+What does column A mean?|What does column B mean?
+How do I order stationery for the Dunmere branch?|How do I order stationery from the Dunmere branch?
+What is the maximum weight a person may lift?|What is the maximum weight a person may carry?
+How do I lift the pallet?|How do I use the pallet lift?
+Do I get paid for bank holidays?|Do I get bank holidays?
+Can I claim for training?|Can I claim for the train?
+Can I bring my dog to work?|Can I bring my dog to a client?
+How much sick leave did I take last year?|How much sick leave can I take this year?
+Where is the first aid kit?|Where is the first aider?
+Who is allowed to open the safe?|Who is allowed to close the safe?
+How do I turn on the alarm?|How do I turn off the alarm?
+Do both directors have to sign?|Do directors have to sign?
+How do I pay a supplier early?|How do I get a supplier paid late?
+What did the customer say about the quote?|What did we say to the customer about the quote?
+Does the policy cover contractors?|Does the policy cover employees?
+How do I invite an external guest?|How do I invite a guest?
+What's the password for the guest wifi?|What's the password for the office wifi?
+Is Section 3 of the policy still valid?|Is Section 4 of the policy still valid?
+Which laptop is the lightest?|Which laptop is the heaviest?
+When do we have to have paid the invoice?|When did we pay the invoice?
+Can temps use the canteen?|Can only temps use the canteen?
+Can I use the canteen without a badge?|Can I use the badge without a canteen?
+What is IT policy on USB sticks?|What is HR policy on USB sticks?
+Who do I ask about IT?|Who do I ask about it?
+What's the US phone number?|What's our phone number?
+Can I take a day off?|Can I take half a day off?
+Can I take 2 weeks off at once?|Can I take 2 days off at once?
+Is 14 days' notice enough?|Is a month's notice enough?
+Do I have to work my notice?|Do I have to give notice?
+What is the reference number for the lease?|What is the lease number for reference?
+What is the policy excess on the van?|What is the excess on the van policy for young drivers?
+Do we charge customers for returns?|Do suppliers charge us for returns?
+Can I swap shifts with Tom?|Can Tom swap shifts with me?
+Can I give my badge to a colleague?|Can a colleague give me his badge?
+Do you know who wrote the report?|Do you know when the report was written?
+What does the hotel cost in Paris?|What does the flight cost to Paris?
+Can I have a copy of my contract?|Can I have a copy of the supplier's contract?
+What is the limit for gifts to customers?|What is the limit for gifts from customers?
+What is the limit for gifts from suppliers?|What is the limit for gifts from customers?
+Can I accept a gift from a supplier?|Can I give a gift to a supplier?
+When did we last order toner?|When do we next order toner?
+How many hours can I work in a day?|How many hours can I work in a week?
+How many breaks do I get in an 8-hour shift?|How many breaks do I get in a 6-hour shift?
+Is lunch included in the 8 hours?|Is lunch not included in the 8 hours?
+How do I register a visitor?|How does a visitor register?
+How do I contact the landlord?|How does the landlord contact me?
+Can a line manager approve their own expenses?|Can a line manager approve my expenses?
+Who has to sign the contract first?|Who has to sign the first contract?
+How do I send a parcel to Ireland?|How do I send a parcel to Northern Ireland?
+What is the speed limit in the yard?|What is the height limit in the yard?
+Who keeps the spare key?|Where is the spare key kept?
+What is the penalty for late payment?|What is the discount for early payment?
+Do we get a discount from Fennick & Pask?|Do we give a discount to Fennick & Pask?
+Which form do I need to return goods?|Which goods do I need to return?
+How much is the deposit?|When is the deposit returned?
+Is the canteen open on bank holidays?|Is the office open on bank holidays?
+How do I delete a folder?|How do I restore a deleted folder?
+How do I recall a sent email?|How do I send a recalled email?
+Is the Q3 report ready?|Is the Q4 report ready?
+What is the budget for 2026/27?|What is the budget for 2025/26?
+Who was employee of the month in October?|Who was employee of the month in November?
+What was the profit before tax?|What was the profit after tax?
+What is 20% of £350?|What is £350 plus 20%?
+What's 20% off £350?|What's 20% of £350?
+How many grams are in 5 ounces?|How many ounces are in 5 grams?
+Convert 5 miles to km|Convert 5 km to miles
+What is the exchange rate from pounds to euros?|What is the exchange rate from euros to pounds?
+What is the exchange rate pounds to euros?|What is the exchange rate euros to pounds?
+Reply to the customer that we can deliver on Monday|Reply to the customer that we can not deliver on Monday
+Write a letter to the tenant about the landlord|Write a letter to the landlord about the tenant
+What is the maximum order value?|What is the maximum value of an order without approval?
+How do I claim mileage?|How do I calculate mileage?
+Can I wear trainers in the warehouse?|Can I wear trainers in the office?
+What must I wear in the warehouse?|What may I wear in the warehouse?
+When does my probation end?|When does my contract end?
+When does my probation end?|When did my probation start?
+How many sick days in a row before I need a note?|How many sick days in a year before I need a note?
+What is the fire exit for the second floor?|Where is the fire exit for the second floor?
+Do we have to accept returns after 30 days?|Do we have to accept returns within 30 days?
+Do I have to pay back training costs if I leave?|Do I have to pay training costs?
+How do I block a user?|How do I unblock a user?
+Do we store customer data in the UK?|Do we store customer data outside the UK?
+How long do we keep data of customers?|How long do we keep data of former customers?
+Can I share the file with a supplier?|Can I share the file of a supplier?
+Can my manager refuse my holiday?|Can I refuse my manager's holiday?
+How do I book holiday for my team?|How do I book holiday?
+What are the bank details of Quillmere Logistics?|What are our bank details for Quillmere Logistics?
+What do we pay Quillmere Logistics per pallet?|What does Quillmere Logistics pay us per pallet?
+Is it cheaper to rent or to buy the forklift?|Is it cheaper to rent the forklift?
+How do I check in a delivery?|How do I check out a delivery?
+Which day is the bin collection?|Which bins are collected?
+Do I need to lock my screen when I leave my desk?|Do I need to lock my desk when I leave?
+How do I sign in to Teams?|How do I sign up to Teams?
+Can I charge my phone at work?|Can I charge my electric car at work?
+Can I charge my personal phone calls to the company?|Can the company charge me for personal phone calls?
+What is a P45?|What is a P60?
+Where do I send my P45?|Who sends me my P45?
+When do I get my P45?|When do I hand in my P45?
+Is overtime paid at time and a half?|Is overtime paid at double time?
+What's the cut-off for same-day dispatch?|What's the cut-off for next-day dispatch?
+Which courier do we use for parcels under 2kg?|Which courier do we use for parcels over 2kg?
+Which courier do we use for parcels?|Why do we use a courier for parcels?
+How do I update my address?|How do I update a supplier's address?
+How do I change my working hours?|What are my working hours?
+Are contractors covered by our insurance?|Are contractors covered by their own insurance?
+Does our insurance cover contractors?|Does the contractors' insurance cover us?
+What is the target for this month?|What was the target for last month?
+What is the sales target for this year?|What are the sales for this year?
+What are the sales for Dunmere?|What are the sales targets for Dunmere?
+How many orders were cancelled last week?|How many orders were placed last week?
+Who is on call this weekend?|Who is on call next weekend?
+Who is on call on Saturday?|Who is on call on Sunday?
+What time is the 10 o'clock meeting over?|What time does the 11 o'clock meeting end?
+Is there a meeting on 14 December?|Is there a meeting on 14 January?
+What is on the agenda for the 3 March meeting?|What is on the agenda for the 5 March meeting?
+Do we close between Christmas and New Year?|Do we close on Christmas Day?
+Do we work on Good Friday?|Do we work on Friday?
+Do we work on Easter Monday?|Do we work on Monday?
+How do I protect a cell in Excel?|How do I protect a sheet in Excel?
+How do I sum a column in Excel?|How do I sum a row in Excel?
+How do I sort by date in Excel?|How do I sort dates in Excel?
+How do I add a header to page 1 only?|How do I add a header to all pages except page 1?
+How do I add a header to every page except the first?|How do I add a header to the first page?
+What does "net 30" mean?|What does "net 60" mean?
+Is "advice" a noun?|Is "advise" a noun?
+Give me 3 ideas for a team event|Give me 5 ideas for a team event
+Write an apology for a late delivery|Write a complaint about a late delivery
+Make this email shorter|Make this email longer
+Correct the spelling in this letter|Correct the grammar in this letter
+Write a job advert for a warehouse manager|Write a job advert for a warehouse assistant
+Thank the customer for the order|Remind the customer of the order
+Are visitors allowed on the shop floor?|Are visitors allowed on the shop floor without an escort?
+Do I need gloves for the band saw?|Are gloves forbidden at the band saw?
+Can I stack pallets three high?|Can I stack pallets four high?
+How often is the extinguisher serviced?|When was the extinguisher last serviced?
+How often is the extinguisher checked?|Who checks the extinguisher?
+How do I store gas bottles?|How do I dispose of gas bottles?
+Do night workers get a health check?|Do night workers need a health check before they start?
+Can under-18s work nights?|Can over-18s work nights?
+Can I take my laptop abroad?|Can I use my laptop abroad?
+Do I get the bonus if I resign?|Do I get the bonus if I am dismissed?
+Do I get paid while on jury service?|Do I get paid for jury service by the court?
+What's my holiday balance?|What's my colleague's holiday balance?
+How much holiday do I have left?|How much holiday have I taken?
+How much holiday does Tom have left?|How much holiday do I have left?
+Can I sell holiday?|Can I buy holiday?
+Is the holiday year from April to March?|Is the holiday year from January to December?
+Is it 25 days including bank holidays?|Is it 25 days excluding bank holidays?
+Is it 25 days with bank holidays?|Is it 25 days plus bank holidays?
+Can I eat during the meeting?|Can I eat before the meeting?
+Who covers reception during lunch?|Who covers lunch during reception?
+How do I get a badge?|How do I make a badge?
+What's the storage limit?|What's the storage period?
+What is the rate for overtime?|What is the limit for overtime?
+What's the notice for a meeting?|What's the notice period?
+Who manages the Dunmere warehouse?|Who works in the Dunmere warehouse?
+Who is responsible for the van?|Who has the van?
+How do I put a customer on hold?|How do I take a customer off hold?
+How do I export contacts from Outlook?|How do I import contacts to Outlook?
+How do I export contacts from Outlook to Excel?|How do I export contacts from Excel to Outlook?
+Can I use my phone in the warehouse?|Can I use the warehouse phone?
+Who uses the forklift?|Who gets the forklift?
+What is the deadline for applications?|What is the deadline for interviews?
+What date is the staff party?|What time is the staff party?
+What day is the staff meeting?|What time is the staff meeting?
+When is the staff party?|Where is the staff party?
+Why was the order late?|When was the order late?
+Do we pay for parking?|Do we get paid for parking?
+Do we pay suppliers in 30 days?|Do we pay suppliers in 60 days?
+Do we pay suppliers by bank transfer?|Do customers pay by bank transfer?
+Is the hotel paid by the company?|Is the hotel paid by the employee?
+Can I pay with the company credit card?|Can I pay with my own credit card?
+Can I pay with the company credit card?|Can I pay with my credit card?
+How do I claim for a lost parcel?|How do I report a lost parcel?
+What's the insurance for a parcel to France?|What's the postage for a parcel to France?
+How many parcels fit on a pallet?|How many pallets fit on a lorry?
+How many pallets fit in the van?|How many vans do the pallets need?
+How big is a pallet?|How heavy is a pallet?
+How long is the van?|How high is the van?
+How old is the forklift?|How fast is the forklift?
+How long is the drive to Wexcliffe?|How far is the drive to Wexcliffe?
+Can I drive to Wexcliffe?|Can I drive from Wexcliffe?
+What do we sell to schools?|What do we buy from schools?
+How do I open the archive?|Who opens the archive?
+What's the code for the front door?|What's the code for the back door?
+What's the wifi password?|What's the wifi name?
+Which printer is colour?|Which printer is broken?
+Is the printer broken?|Is the printer working?
+The printer is not working, what do I do?|The printer is not printing in colour, what do I do?
+The screen is black, what do I do?|The screen is blue, what do I do?
+My phone is lost, what do I do?|I found a phone, what do I do?
+My phone is lost, what do I do?|My phone was stolen, what do I do?
+I lost my badge, what do I do?|I forgot my badge, what do I do?
+Can I reserve a parking space?|Can I use a reserved parking space?
+Who gets a parking space?|How do I get a parking space?
+How much is a parking space?|How many parking spaces are there?
+Do I need a permit for parking?|Do I need a permit for the van?
+What's the maximum stay in the car park?|What's the maximum height in the car park?
+Is smoking allowed at the back entrance?|Is smoking allowed at the front entrance?
+Is vaping allowed indoors?|Is smoking allowed indoors?
+May I smoke outside?|May I smoke inside?
+Do I have to wear a hi-vis vest outside?|Do I have to wear a hi-vis vest?
+Can I bring children to work?|Can I bring children to the party?
+Do I need a DBS check?|Do I need a DBS check every year?
+How do I renew my DBS check?|How do I get a DBS check?
+How long does a DBS check take?|How long is a DBS check valid?
+How long does delivery take?|How late does delivery run?
+How long is a quote valid?|How long is a voucher valid?
+Until when can I return goods?|From when can I return goods?
+Until when can I book the hotel?|Until when can I cancel the hotel?
+By when do I have to cancel the training?|By when do I have to book the training?
+Can I cancel the training for free?|What does it cost to cancel the training?
+What does a course cost?|What does a course cover?
+Who paid for the course?|Who pays for the course?
+Which courses are free?|Which courses are full?
+How do I rate a course?|What is the course rate?
+How many people have booked the course?|How many people have cancelled the course?
+Is the course in English?|Is the course in Ashcombe?
+Has the invoice from Pellbrook Design been approved?|Has the invoice from Pellbrook Design been paid?
+Has the invoice to Pellbrook Design been paid?|Has the invoice from Pellbrook Design been paid?
+What's the total of the open invoices?|What's the number of the open invoices?
+What's the total of the open invoices?|What's the average of the open invoices?
+How many invoices are open?|How many invoices are overdue?
+How many invoices are over £1,000?|How many invoices are under £1,000?
+Who has more than 5 days of holiday left?|Who has less than 5 days of holiday left?
+Who has 5 days of holiday left?|Who has 5 sick days left?
+Which month had the highest sales?|Which month had the lowest sales?
+Which branch had the highest sales in May?|Which month had the highest sales in Dunmere?
+Which product sold best?|Which product sold worst?
+How did sales change from May to June?|How did sales change from June to July?
+Sales in May?|Sales until May?
+Sales since May?|Sales in May?
+Sales in the first week of May?|Sales in the first week of June?
+Sales before the price increase?|Sales after the price increase?
+Sales per branch?|Sales per month?
+Profit per branch?|Sales per branch?
+What was the price increase in 2025?|What was the price in 2025?
+How much did prices increase in 2025?|How much did sales increase in 2025?
+By how much did costs fall?|By how much did costs rise?
+Did costs fall to £5,000?|Did costs fall by £5,000?
+Can we lower the price?|Can we raise the price?
+Can I change the price in the system?|Who can change the price in the system?
+Do I need a second signature?|Do I need a signature?
+Is the first aid course compulsory?|Is the fire safety course compulsory?
+Is the course compulsory for managers?|Is the course compulsory for everyone?
+Do I have to do the course?|Do managers have to do the course?
+Do I need to be there at 9?|Do I need to be there by 9?
+Do I need to be there at 9am?|Do I need to be there at 9pm?
+Meeting at 10:30?|Meeting at 11:30?
+Who is the contact at Northmere Packaging?|Who is the contact for Northmere Packaging complaints?
+Is Karen Whitfield on holiday?|Is Karen Whitfield on sick leave?
+When is Karen Whitfield back from holiday?|When does Karen Whitfield go on holiday?
+When is Liam's birthday?|When is Liam's appraisal?
+What did Owen Price say?|What price did Owen say?
+Where does Priya sit?|Where did Priya sit?
+Who replaced Daniel Marsh?|Who did Daniel Marsh replace?
+Who replaces Daniel Marsh when he is away?|Who does Daniel Marsh replace?
+Who does Tom Baker report to?|Who reports to Tom Baker?
+Who does Aisha work with?|Who does Aisha work for?
+Email the customer that the order is delayed|Email the customer that the order is cancelled
+Email Tom about the delivery|Email Tom the delivery note
+Ask the supplier for a discount|Offer the supplier a discount
+Ask the supplier for a refund|Give the supplier a refund
+Draft a contract for a supplier|Draft a contract for a customer
+Draft an email to a supplier|Draft an email from a supplier
+Can I claim lunch on a business trip?|Can I claim lunch?
+Can anyone book the van?|Can I book the van?
+Who needs approval for purchases?|Who approves purchases?
+Which purchases need approval?|Which purchases are approved?
+How many invoices need approval?|How many invoices are approved?
+Which invoices are paid?|Which invoices do we pay?
+What is the deposit for?|How much is the deposit?
+What is the form for?|What is the form?
+Who needs training?|Who gives the training?
+Who is trained in first aid?|Who trains the first aiders?
+Which staff need a badge?|Which staff have a badge?
+What do I need for the interview?|What is the interview?
+What is needed for a claim?|What is a claim?
+Which documents do I need for the claim?|Which documents are in the claim?
+Which orders were cancelled?|Which orders can be cancelled?
+Which orders can be cancelled?|Which orders do we cancel?
+Which shifts are free?|Which shifts are paid?
+What are the rules for overtime?|What is overtime?
+What is the procedure for overtime?|What is the pay for overtime?
+How do I ask for a pay rise?|How much is the pay rise?
+How is overtime paid?|How is overtime approved?
+How are holidays calculated?|How are holidays booked?
+How much holiday do temps get?|How much holiday do managers get?
+Do temps get holiday pay?|Do temps get holiday?
+Do temps get a contract?|Do temps sign a contract?
+When does the contract start?|When was the contract signed?
+How long does the contract run?|How long is the contract?
+Which contract is with Fennick & Pask?|Which contract is from Fennick & Pask?
+How many contracts expire in 2027?|How many contracts begin in 2027?
+Which contracts expire in March 2027?|Which contracts expire by March 2027?
+What do we charge for delivery?|What do we pay for delivery?
+How much does delivery cost us?|How much does delivery cost the customer?
+How much does delivery cost?|How much does delivery cost the customer?
+Is delivery free?|When is delivery free?
+Is delivery free over £50?|Is delivery free for £50?
+Is delivery free from £50?|Is delivery free up to £50?
+Can a customer collect the goods?|Can a courier collect the goods?
+Can we collect goods from a customer?|Can a customer collect goods from us?
+Do we need a signature on delivery?|Do we need a signature before delivery?
+Who signs for the delivery?|Who signs the delivery note?
+Can I leave my laptop in the car?|Can I leave my car at the office?
+Can I leave the office early?|Can I leave early for the office?
+Do I need a coat in the cold store?|Do I need a pass for the cold store?
+How cold is the cold store?|How big is the cold store?
+What is the temperature in the cold store?|What is the temperature in the office?
+How warm must the office be?|How warm may the office be?
+How warm must the office be?|How warm is the office?
+How loud may the workshop be?|How loud is the workshop?
+How many first aiders do we need?|How many first aiders do we have?
+How many fire wardens must we have?|How many fire wardens may we have?
+How many toilets must there be?|How many toilets are there?
+How often may I use the gym?|How often must I use the gym?
+How long may I stay in the gym?|How long must I stay in the gym?
+Until when may I hand in the form?|Until when must I keep the form?
+When may I hand in the form?|When must I hand in the form?
+Where may I smoke?|Where must I not smoke?
+Where may I park?|Where must I not park?
+Who may drive the van?|Who may not drive the van?
+Who drives the van?|Who may drive the van?
+What may I post on LinkedIn?|What must I not post on LinkedIn?
+Am I insured on the way to work?|Am I insured at work?
+Am I insured on the way to work?|Am I insured on the way home?
+Does the company pay for my train ticket to work?|Does the company pay for my train ticket to a customer?
+Does the company pay for my glasses?|Do I pay for my glasses myself?
+Does the company pay for safety glasses?|Does the company pay for glasses?
+What does the company pay for glasses?|What do glasses cost?
+Can I get an advance on my salary?|Can I get my salary in advance?
+Can I pay in advance?|Can I pay afterwards?
+Can I pay the invoice in instalments?|Can I pay the invoice in euros?
+Do we accept cheques?|Do we write cheques?
+Do we accept cash?|Do we accept only cash?
+Is there a discount for cash?|Is there a discount without cash?
+What does "FAO" mean on a letter?|What does "FAO" mean on an invoice?
+What does VLOOKUP do?|What does HLOOKUP do?
+What does TRIM do in Excel?|What does TRIM do in Access?
+Excel formula for the average of column B|Excel formula for the sum of column B
+How do I round up in Excel?|How do I round down in Excel?
+How do I merge two cells in Excel?|How do I split two cells in Excel?
+How do I merge two files?|How do I merge three files?
+How do I hide a row?|How do I hide a column?
+How do I hide a row?|How do I unhide a row?
+How do I print on both sides?|How do I print on one side?
+How do I print two pages on one sheet?|How do I print one page on two sheets?
+How do I scan to email?|How do I scan an email?
+How do I send a scan by email?|How do I scan by email?
+How do I forward my phone to a colleague?|How do I forward a colleague's phone to me?
+How do I forward my calls?|How do I stop forwarding my calls?
+How do I connect my phone to the wifi?|How do I disconnect my phone from the wifi?
+How do I share my calendar?|How do I see a shared calendar?
+How do I share my screen in Teams?|How do I stop sharing my screen in Teams?
+How do I mute myself?|How do I mute others?
+How do I change the language of Word to English?|How do I change the language of Word from English?
+How do I translate a Word file?|How do I translate a word?
+Is Sage or Xero cheaper?|Is Sage or Xero better?
+Is the 5 o'clock train on time?|Is the 6 o'clock train on time?
+Which bus goes to Ashcombe?|Which bus comes from Ashcombe?
+What is a good subject line for an invoice reminder?|What is a good subject line for an invoice?
+Write a second reminder to Hollowbrook Café|Write a first reminder to Hollowbrook Café
+Write a reminder to Hollowbrook Café|Write a second reminder to Hollowbrook Café
+Write a reference for Liam Doyle|Write a reference request for Liam Doyle
+Write a warning to an employee who is often late|Write a warning to an employee who is never late
+Write a welcome email to a new customer|Write a welcome email to a new employee
+Write minutes of the meeting|Write an agenda for the meeting
+How long is maternity leave?|How long is paternity leave?
+How much notice do I give for maternity leave?|How much notice do I give for annual leave?
+Do I accrue holiday during sick leave?|Do I accrue sick leave during holiday?
+Can I take holiday during my notice period?|Can I give notice during my holiday?
+Do bank holidays count as annual leave?|Does annual leave count as a bank holiday?
+Is Good Friday a normal working day for us?|Is Black Friday a normal working day for us?
+When is payday in January?|When is payday in February?
+On which day do we get paid?|On which day do we pay the rent?
+What does the letter from HMRC mean?|What does the letter to HMRC say?
+What tax code am I on?|What tax code should I be on?
+Who works out my tax?|How do I work out my tax?
+How do I join the pension scheme?|How do I leave the pension scheme?
+How much do I pay into the pension?|How much does my employer pay into the pension?
+What's the employer's pension contribution?|What's the employee's pension contribution?
+Can I opt out of the pension?|Can I opt in to the pension?
+Can I opt out of the 48-hour week?|Do I have to opt out of the 48-hour week?
+How many hours is full time?|How many hours is part time?
+How many hours a week do I work?|How many hours a day do I work?
+Do I get paid for my lunch break?|Do I get a lunch break?
+How long is my lunch break on a 6-hour shift?|How long is my lunch break on an 8-hour shift?
+Can I swap my shift?|Can I refuse my shift?
+How do I swap a shift with a colleague?|How do I cover a shift for a colleague?
+Who do I tell if I'm running late?|What do I do if a colleague is running late?
+What's the dress code for customer visits?|What's the dress code for the office?
+Can I wear shorts in the office?|Can I wear shorts in the workshop?
+Can I listen to music at my desk?|Can I listen to music on the shop floor?
+Can I keep my phone on me on the shop floor?|Can I keep my phone in my locker on the shop floor?
+Which PPE do I need for the grinder?|Which PPE do I need for the welder?
+Who inspects the racking?|Who installs the racking?
+How often is the racking inspected?|How often is the racking repaired?
+How high can I stack boxes?|How high can I stack pallets?
+What weight can one person lift?|What weight can two people lift?
+How much can the shelf hold?|How much does the shelf cost?
+Where do I report a near miss?|Where do I report an accident?
+Who fills in the accident book?|Where is the accident book?
+Do I need to report a cut finger?|Do I need to report a broken finger?
+What do I do if the fire alarm goes off?|What do I do if I set off the fire alarm?
+Which exit do I use from the first floor?|Which exit do I use from the second floor?
+Who is the fire warden for the warehouse?|Who is the fire warden for the office?
+Can I use the lift during a fire?|Can I use the lift after a fire?
+How do I get a refund from a supplier?|How do I give a refund to a customer?
+A customer wants a refund, what do I do?|A customer wants a replacement, what do I do?
+A customer has paid twice, what do I do?|A customer has not paid, what do I do?
+We have paid a supplier twice, what do I do?|A customer has paid us twice, what do I do?
+How do I raise an invoice?|How do I pay an invoice?
+How do I raise a purchase order?|How do I approve a purchase order?
+What's our VAT number?|What's Quillmere's VAT number?
+What's the VAT on £240?|What's £240 including VAT?
+What's £240 plus VAT?|What's £240 minus VAT?
+What's the VAT rate on children's clothes?|What's the VAT rate on adult clothes?
+Is there VAT on exports?|Is there VAT on imports?
+When is the VAT return due?|When is the VAT payment due?
+When is the VAT return for Q3 due?|When is the VAT return for Q4 due?
+How do I correct a mistake on a VAT return?|How do I correct a mistake on an invoice?
+Can I pay an invoice before the due date?|Can I pay an invoice after the due date?
+What discount do we give for payment in 10 days?|What discount do we get for payment in 10 days?
+Which customers get a discount?|Which customers get 10% discount?
+How many customers do we have?|How many customers did we lose?
+How many new customers did we win in 2026?|How many customers did we win in 2025?
+Who is our biggest customer?|Who is our oldest customer?
+What was our best month?|What was our worst month?
+What did we sell most in November?|Who sold most in November?
+How much did Owen sell in November?|How much did Aisha sell in November?
+How much stock do we have of A4 paper?|How much stock do we have of A3 paper?
+When do we reorder A4 paper?|How do we reorder A4 paper?
+How many pallets came in on Monday?|How many pallets went out on Monday?
+How many pallets came in on Monday?|How many pallets came in on Tuesday?
+When will the pallets from Northmere arrive?|When will the pallets for Northmere leave?
+Can Quillmere deliver before 8am?|Can Quillmere deliver after 8am?
+Can Quillmere deliver on Saturday?|Can Quillmere collect on Saturday?
+Who unloads the lorries?|Who loads the lorries?
+How do I unlock my account?|How do I lock my account?
+How do I unlock my account?|How do I unlock my phone?
+How do I add a second monitor?|How do I add a monitor to a second PC?
+How do I map a network drive?|How do I disconnect a network drive?
+How do I install the printer driver?|How do I uninstall the printer driver?
+How do I update Windows?|How do I stop Windows from updating?
+Why is my PC so slow?|Why is the internet so slow?
+Why does Excel crash?|When does Excel crash?
+Is my backup running?|How do I run a backup?
+How do I restore a file from the backup?|How do I back up a file?
+How do I encrypt an email?|How do I encrypt a USB stick?
+Can I open attachments from unknown senders?|Can I open attachments from known senders?
+What do I do with a phishing email?|What is a phishing email?
+Can I send personal data by email?|Can I send personal data by post?
+How long do we keep job applications?|How long do we keep personnel files?
+Who may see personnel files?|Who may change personnel files?
+Can I see my personnel file?|Can my manager see my personnel file?
+Do we need consent for the newsletter?|Do we need consent for photos?
+How do I unsubscribe a customer from the newsletter?|How do I subscribe a customer to the newsletter?
+What is the notice period in the lease for the van?|What is the notice period in the lease for the office?
+Who signed the lease?|Who has to sign the lease?
+Does the lease end in 2027?|Does the lease begin in 2027?
+Can we end the lease early?|Can we extend the lease?
+Can the landlord end the lease early?|Can we end the lease early?
+What time is the Monday meeting?|What time is the Tuesday meeting?
+Who chairs the Monday meeting?|Who attends the Monday meeting?
+How do I invite someone to a Teams meeting?|How do I join a Teams meeting?
+How do I invite all staff to a meeting?|How do I invite some staff to a meeting?
+Who took the minutes at the last meeting?|Who takes the minutes at the next meeting?
+What was decided at the last meeting?|What was discussed at the last meeting?
+Is the training room free on 7 January?|Is the training room free on 17 January?
+Does the training room have a projector?|Does the meeting room have a projector?
+How do I say "delivery note" in French?|How do I say "delivery note" in Spanish?
+Is this sentence correct?|Correct this sentence
+Summarise this contract in five points|Summarise this contract in three points
+Summarise this contract|Summarise the risks in this contract
+Write a reply to this complaint|Write a reply to this enquiry
+Make this email friendlier|Make this email firmer
+What is a formal way to end an email?|What is a formal way to start an email?
+Can I expense the taxi?|Do I have to expense the taxi?
+Where may I park?|Where must I park?
+Where can I sign in?|Where do I have to sign in?
