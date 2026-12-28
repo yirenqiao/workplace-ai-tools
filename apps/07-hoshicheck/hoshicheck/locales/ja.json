@@ -50,7 +50,7 @@
  "home.filter_all": "すべて",
  "home.nothing": "当てはまる質問はありません。",
  "home.read_open": "AIに読み直してもらう",
- "home.read_text": "このPCのモデルにも、未回答の質問について資料を読ませられます。「根拠あり」は、規則とAIの判定が一致したものになります。1問に約30秒かかります。外部には何も送りません。",
+ "home.read_text": "このPCのモデルにも、未回答の質問について資料を読ませられます。規則より多く見つけ、結果は規則の判定と合わせて示します。グラフィックボードのないPCで1問に約40秒かかります。外部には何も送りません。",
  "home.reading": "AIが読んでいます：{done} / {total}（{found}件で候補あり）",
  "home.read_done": "AIが読み終えました。{found}問で記述が見つかりました。",
  "home.read_stopped": "AIを止めました（{done} / {total}）。",
@@ -509,5 +509,7 @@
  "check.ai_yes": "AIの判定：資料で示されています。",
  "check.ai_partly": "AIの判定：資料で示されているのは一部だけです。",
  "check.ai_nothing": "AIの判定：近い箇所には見当たりません。",
- "check.ai_off": "AIを使えないため、規則で見つけたものだけを示しています。{reason}"
+ "check.ai_off": "AIを使えないため、規則で見つけたものだけを示しています。{reason}",
+ "check.note": "注意",
+ "check.answer_unsure": "当てはまりそうな文が一つの方法でだけ見つかりました。読んで決めてください。"
 }

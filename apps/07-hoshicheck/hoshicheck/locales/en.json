@@ -50,7 +50,7 @@
  "home.filter_all": "All",
  "home.nothing": "No question here.",
  "home.read_open": "Let the AI read again",
- "home.read_text": "The model on this PC can read the papers for every open question, too. “Evidence found” then means that the rules and the AI agree. Each question takes about half a minute. Nothing leaves the PC.",
+ "home.read_text": "The model on this PC can read the papers for every open question, too. It finds more than the rules do, and its findings are combined with theirs. On a PC without a graphics card a question takes about 40 seconds. Nothing leaves the PC.",
  "home.reading": "The AI is reading: {done} / {total} (found something for {found})",
  "home.read_done": "The AI has finished. It found something for {found} questions.",
  "home.read_stopped": "The AI was stopped ({done} / {total}).",
@@ -509,5 +509,7 @@
  "check.ai_yes": "The AI also says: the papers show it.",
  "check.ai_partly": "The AI says: the papers show only a part of it.",
  "check.ai_nothing": "The AI found nothing about it in the closest passages.",
- "check.ai_off": "Without the AI only what the rules found is shown. {reason}"
+ "check.ai_off": "Without the AI only what the rules found is shown. {reason}",
+ "check.note": "Please note",
+ "check.answer_unsure": "Something fits, but it was found in one way only. Read it and decide."
 }
