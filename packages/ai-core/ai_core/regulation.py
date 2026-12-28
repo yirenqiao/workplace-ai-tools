@@ -195,7 +195,11 @@ def _clauses(lines: list[str]) -> list[dict]:
 
 
 def _is_heading(text: str) -> bool:
-    return len(text) <= 70 and len(text.split()) <= 10 and not re.search(r"[.;,:!?]$", text) and not re.search(r"\b(?:must|shall|may not|is|are|will|should|can|cannot|pays?|has to|have to)\b", text)
+    """"Accommodation", "Company sick pay", "Who can approve a purchase", "When you are paid": a question or a clause without a full stop is a heading, too."""
+    if len(text) > 70 or len(text.split()) > 10 or re.search(r"[.;,:!]$", text):
+        return False
+    return bool(text.endswith("?") or re.match(r"(?:Who|What|When|Where|Which|How|Why)\b", text) or re.match(r"If\b", text) and len(text.split()) <= 7
+                or not re.search(r"\b(?:must|shall|may not|is|are|will|should|can|cannot|pays|(?:you|we|they|staff|employees) pay|has to|have to)\b", text))
 
 
 def _clauses_en(lines: list[str]) -> list[dict]:
@@ -211,10 +215,9 @@ def _clauses_en(lines: list[str]) -> list[dict]:
         nonlocal now
         now = {"no": no, "heading": heading.strip(), "chapter": chapter, "page": page, "lines": [rest.strip()] if rest.strip() else []}
         out.append(now)
-    for raw in lines:
+    lines = [line for line in lines if line.strip()]
+    for raw, following in zip(lines, [*lines[1:], ""]):
         line = raw.strip()
-        if not line:
-            continue
         if m := _PAGE.match(line):
             page = int(m[1])
             continue
@@ -230,7 +233,7 @@ def _clauses_en(lines: list[str]) -> list[dict]:
         m = _PARAGRAPH.match(bare)
         if m and not re.match(r"(?:%|per cent|days?|weeks?|months?|hours?|people|pounds|years?|copies|staff|(?:January|February|March|April|May|June|July|August|September|October|November|December))\b", m[2]):
             no, rest = m[1], m[2].strip()
-            depth, heading = no.count("."), _is_heading(rest)
+            depth, heading = no.count("."), _is_heading(rest) or len(rest) <= 90 and not rest.endswith(".") and (line.startswith("#") or bool(re.match(rf"\s*#*\s*{re.escape(no)}\.1\b", following)))
             if depth or heading and (line.startswith("#") or not named) and (dotted or line.startswith("#") or rest[0].isupper()):
                 if depth == 0 and now is not None and not line.startswith("#") and not dotted and now["lines"] and re.match(r"\d", now["lines"][-1]):
                     now["lines"].append(line)          # one more step of a list
