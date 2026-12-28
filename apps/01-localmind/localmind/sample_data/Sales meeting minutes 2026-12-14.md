@@ -1,6 +1,6 @@
 # Minutes of the sales meeting
 
-This document is made up. The people and companies in it do not exist.
+Sample document with made-up data.
 
 Monday 14 December 2026, 10 to 11 am, Meeting Room 2
 Present: Owen Price (chair), Aisha Khan, Karen Whitfield (HR)

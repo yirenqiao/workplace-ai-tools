@@ -1,6 +1,6 @@
 # How to claim expenses
 
-This document is made up. Brackenmoor Trading Ltd does not exist.
+Sample document with made-up data.
 
 Written on 10 June 2024 by Finance
 

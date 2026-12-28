@@ -1,6 +1,6 @@
 # Working from home guide
 
-This document is made up. Brackenmoor Trading Ltd does not exist.
+Sample document with made-up data.
 
 Last revised: 1 October 2026. Owner: HR
 
