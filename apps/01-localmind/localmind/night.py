@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import threading
 import time
@@ -88,6 +89,16 @@ def _words(task: dict, lang: str) -> str:
     for n, relation in enumerate(said(_RELATIONS, lang)):
         text = text.replace(f"{{{n}}}", relation)
     return text
+
+
+def _whole(quote: str, text: str) -> str:
+    """The whole sentence, when the model copied only a part of it: what comes before ("If a trip comes up at short notice ...") often says that it is another case."""
+    tight = lambda x: re.sub(r"\s+", "", x)  # noqa: E731
+    for line in text.splitlines():
+        for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(])|(?<=。)", re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", line)):
+            if tight(quote).rstrip(".。") in tight(sentence):
+                return " ".join(sentence.split())
+    return quote
 
 
 def candidate_pairs(passages: list[dict], limit: int = MAX_PAIRS) -> list[tuple[int, int]]:
@@ -354,8 +365,8 @@ class Night:
         for x in self._json(_words(_PAIR_TASK, lang), user, _findings(relations), data, 700).get("findings") or []:
             if x["relation"] != relations[0]:
                 continue
-            item = {"topic": x["topic"], "why": x["why"], "a": {"doc": a["doc"], "heading": a["heading"], "quote": x["a_quote"]},
-                    "b": {"doc": b["doc"], "heading": b["heading"], "quote": x["b_quote"]}}
+            item = {"topic": x["topic"][:1].upper() + x["topic"][1:], "why": x["why"], "a": {"doc": a["doc"], "heading": a["heading"], "quote": _whole(x["a_quote"], a["text"])},
+                    "b": {"doc": b["doc"], "heading": b["heading"], "quote": _whole(x["b_quote"], b["text"])}}
             confirmed = verify.quote_exists(x["a_quote"], a["text"]) and verify.quote_exists(x["b_quote"], b["text"])
             found = data["conflicts" if confirmed else "rejected"]
             if not any((o["a"], o["b"]) == (item["a"], item["b"]) for o in found):          # small models repeat themselves
