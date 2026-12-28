@@ -110,7 +110,7 @@ StrataDB (Rust)
 
 ### Connecting other software
 
-LocalMind, HelpDesk AI, ShiruBase, MacroRescue and EvidenceDesk can use this memory too. **All of them are off at first.** Only the apps that you switch on under "Connect and prices" use it. When you stop StrataDB, they work as before.
+LocalMind, HelpDesk AI, ShiruBase, MacroRescue and AnswerLantern can use this memory too. **All of them are off at first.** Only the apps that you switch on under "Connect and prices" use it. When you stop StrataDB, they work as before.
 
 - The text of documents is not passed on, only a hash.
 - An old answer is compared with the current document once more before it is shown.
