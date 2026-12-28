@@ -305,7 +305,9 @@ def test_model_gets_no_rows_and_stays_inside(tables, core, monkeypatch, question
     def text(messages, feature, **options):
         sent.append((messages, options))
         words = options["schema"]["required"]
-        return json.dumps({w: options["schema"]["properties"][w]["enum"][-1] for w in words}), {"model": "x"}
+        one = options["schema"]["properties"][words[0]]
+        absent = one["enum"][-1] if "enum" in one else {"is": "", "choice": one["properties"]["choice"]["enum"][-1]}
+        return json.dumps(dict.fromkeys(words, absent)), {"model": "x"}
     monkeypatch.setattr(core.gateway, "text", text)
     made = plan.make(core.gateway, question, tables, TODAY)
     assert {"code": "not_in_data", "word": word} in made["notes"]
