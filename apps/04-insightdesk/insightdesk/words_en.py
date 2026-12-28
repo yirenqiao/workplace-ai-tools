@@ -44,7 +44,7 @@ _FIGURES = [
                     rf"|{_TYPICAL} (?:value|amount|size|worth) (?:of |per |for )?(?:an? |each |our |the |all )?(?:{_ORDER}|sale)s?|(?:an|the|each|one) {_ORDER}(?: is| was)? worth"),
     ("gross_margin", r"(?:gross |net |profit |sales )*margins?(?: percentages?| %| rates?| percent)?|profitability|gp ?%|percent(?:age)? profit|(?:gross )?profit (?:percentages?|%|rates?)|gross profit as an? (?:percentage|share) of (?:sales|revenue|turnover)"),
     ("gross_profit", r"gross profits?|gp|profits?|profitable|earnings|contribution|(?:make|made|making|makes|earn|earned|earning|earns) (?:on|from|out of)"),
-    ("average_price", rf"(?:{_TYPICAL} )?(?:selling |sales |unit |sale |net |sell )*prices?(?: per unit| each| point)?|(?:charge|charged|charging)(?: for| per)?|(?:go|goes|sells) for|(?:sales|revenue|turnover) per (?:unit|piece|item)|pricing"),
+    ("average_price", rf"(?:{_TYPICAL} )?(?:selling |sales |unit |sale |net |sell )*prices?(?: per unit| each| point)?|(?:charge|charged|charging)(?: for| per)?|(?:go|goes|sells) for|(?<!we )pays? for|(?:sales|revenue|turnover) per (?:unit|piece|item)|pricing"),
     ("sales", rf"(?:total |net )*(?:value|worth) of (?:the |our |all )?(?:{_ORDER}s|sales)"),
     ("order_value", rf"(?P<keep>bigger|biggest|larger|largest|smaller|smallest) {_ORDER}(?P<s>s?)(?: on average)?"),
     ("orders", rf"(?:number|count|numbers|total number|volume) of (?:sales |different |separate |individual )?(?:{_ORDER}s|sales)|how many (?:of (?:the |our |these |all )*)?(?:sales |different |separate |individual )?(?:{_ORDER}s|sales|times)|how often|(?:sales )?{_ORDER} (?:numbers?|counts?|volumes?|totals?)"),
@@ -76,7 +76,7 @@ _LIMITS = [("gte", r"at least|no less than|not less than|a minimum of|minimum(?:
 _DENIED = ("not", "never", "without", "except", "excluding", "nobody", "nothing", "none")        # "have not ordered since June": no plan can say this
 # small talk and words of asking: they never change what is calculated
 _TALK = frozenset("""able about across actually add added again ago ahead all along already also altogether always amount amounts analyse analysis answer anybody anyone anything approximately against are around ask asked associated distinct unique net asking
-as available away back bar based basically because become been before being between bit both break breakdown broken business busy busier calculate came can chart charts check cheers clear come comes coming comparable compare compared compares comparing comparison
+as available away back bar based basically because become been before being between bring bringing brings brought bit both break breakdown broken business busy busier calculate came can chart charts check cheers clear come comes coming comparable compare compared compares comparing comparison
 company considered consider contributed contribute count create curious current currently data dataset dated dear decent derived differ differs differences entry entries equal detail details diagram did different difference display distribution divided do doing done down draw drawn each easy either else end ending even ever every everybody everyone everything exactly expensive
 fair far fast feel few figure figures fill final finally find fine firm fork first follow following follows gave general generally generate generated get gets getting give given gives glance go goes going gone good got grand graph graphs great group grouped guess guys had hand
 handle handled handles happen happened happening happens has have having hello help here hey hi highlight how however idea if imagine in including individual info information instead interested into involving it its itself just keep kind know known last let level like
@@ -536,7 +536,7 @@ class _Question:
             ids = [self._resolve("gross_margin")]
         if ids[:1] == [self._resolve("orders")] and re.search(r"\baverage\b", s) and re.search(r"\b(?:how much|worth|value|size)\b|<sold>", s):          # "What are their orders worth on average?"
             ids = [self._resolve("order_value")]
-        if not ids and re.search(r"\b(?:cheap(?:est|er)?|dearest|priciest|expensive)\b", s) and self._resolve("average_price"):
+        if not ids and re.search(r"\b(?:cheap(?:est|er)?|dearest|priciest|expensive)\b", s) and self._resolve("average_price") and {b["column"] for b in self.plan["by"]} <= {self.roles.get("product"), self.roles.get("group")}:
             ids = [self._resolve("average_price")]
         if ids == [self._resolve("order_value")] and not self.plan["by"] and (m := re.search(r"\b(?:biggest|largest|smallest) <m\d+>", s)) and "order" in self.roles:        # "our ten biggest orders": the orders themselves
             ids, self.plan["by"], self.plan["top"] = [sales], [{"column": self.roles["order"], "grain": ""}], self.plan["top"] or int(not re.search(rf"{_ORDER}s", self.said[said[0]]))
@@ -556,7 +556,7 @@ class _Question:
         pattern = "|".join([_MOST, _LEAST, _GREW, _FELL, _CHANGED, _TREND, _TOGETHER, *explained])
         rest = re.sub(rf"(?<![\w<])(?:{pattern})(?![\w>])", " , ", self.s)
         plan, quiet = self.plan, (f"sum:{self.roles.get('sales')}", self._resolve("orders"))
-        out, run = [w for w, key in zip(self.said, self.figures) if w != "how many" and key not in plan["metrics"] and key not in quiet and self.roles.get("order") not in [b["column"] for b in plan["by"]]], []
+        out, run = [w for w, key in zip(self.said, self.figures) if w != "how many" and not re.match("ma[dk]|earn", w) and key not in plan["metrics"] and key not in quiet and self.roles.get("order") not in [b["column"] for b in plan["by"]]], []
         if self._resolve("units") in plan["metrics"] and re.search(r"\b(?:do we|we|we still) (?:still |currently )?have\b|\bhave we got\b", self.s):       # "How many hot cups do we have?" asks for the stock
             out.append("have")
         for word in [*re.findall(r"<[^>]*>|[£$€]?\d[\d,.]*\w*%?|[^\W\d_][\w'&-]*|[^\s\w]", rest), ","]:
