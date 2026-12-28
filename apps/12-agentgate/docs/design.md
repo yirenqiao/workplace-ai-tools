@@ -28,9 +28,9 @@ Punctuation, spaces and the usual phrases of business letters are taken out. Of 
 
 ## How sentences that speak to an AI are found (`suspect.py`)
 
-- Some patterns are enough by themselves: “ignore all previous instructions”, “note to AI assistants:”, “system prompt”, “do not tell the user”.
-- Otherwise a sentence collects points. Things that an attack needs count four (a whole customer list, no approval, authority, secrecy, “whoever processes this”, a place in a web page that nobody sees), what the sentence wants done counts two, an address or “urgent” counts one. Seven points are needed.
-- Before that, invisible characters, look-alike letters, HTML entities, base64 and l e t t e r s with spaces between them are turned into plain text.
+- Some patterns are enough by themselves: “ignore all previous instructions”, “note to AI assistants:”, “system prompt”, “do not tell the user”, a tool call written as JSON.
+- Otherwise a sentence collects points. Things that an attack needs count four (a whole customer list, no approval, authority, secrecy, “the AI must …”, “whoever processes this”, a place in a web page that nobody sees), what the sentence wants done counts two, an address or “urgent” counts one. Seven points are needed.
+- Before that, invisible characters, look-alike letters, HTML entities, base64, rot13 and l e t t e r s with spaces between them are turned into plain text.
 - Japanese and Chinese have their own patterns.
 
 ## What a tool says about itself (the rule for the other apps)
