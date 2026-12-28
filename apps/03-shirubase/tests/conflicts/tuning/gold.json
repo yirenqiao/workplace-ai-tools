@@ -1,0 +1,326 @@
+{
+ "conflicts": [
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Quick Guide for Shop Managers",
+    "clause": "2.1"
+   },
+   "topic": "how early to call in sick",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Quick Guide for Shop Managers",
+    "clause": "1.2"
+   },
+   "topic": "notice for holiday requests",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "7.1"
+   },
+   "b": {
+    "doc": "Quick Guide for Shop Managers",
+    "clause": "3.2"
+   },
+   "topic": "length of the probation period",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "5.2"
+   },
+   "b": {
+    "doc": "Food Hygiene Policy",
+    "clause": "2.4"
+   },
+   "topic": "wedding rings at work",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "6.2"
+   },
+   "b": {
+    "doc": "Food Hygiene Policy",
+    "clause": "6.1"
+   },
+   "topic": "taking unsold bread home",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Food Hygiene Policy",
+    "clause": "2.2"
+   },
+   "b": {
+    "doc": "Shop Opening and Closing Procedure",
+    "clause": "1.1"
+   },
+   "topic": "apron or hands first",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Food Hygiene Policy",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Shop Opening and Closing Procedure",
+    "clause": "2.1"
+   },
+   "topic": "how long cream cakes may be out of the fridge",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Shop Opening and Closing Procedure",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Expenses and Petty Cash Policy",
+    "clause": "5.2"
+   },
+   "topic": "till difference that is reported",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Shop Opening and Closing Procedure",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Expenses and Petty Cash Policy",
+    "clause": "5.1"
+   },
+   "topic": "how often the takings are banked",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Customer Complaints Procedure",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Records and Data Policy",
+    "clause": "1.3"
+   },
+   "topic": "how long complaints are kept",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Purchasing Policy",
+    "clause": "2.1"
+   },
+   "b": {
+    "doc": "Records and Data Policy",
+    "clause": "5.1"
+   },
+   "topic": "who approves new suppliers",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "8.1"
+   },
+   "b": {
+    "doc": "Instructions for Delivery Drivers",
+    "clause": "2.1"
+   },
+   "topic": "personal phones during work",
+   "number": false
+  }
+ ],
+ "near_misses": [
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "2.3"
+   },
+   "b": {
+    "doc": "Quick Guide for Shop Managers",
+    "clause": "1.1"
+   },
+   "why": "the same period in other words"
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "4.4"
+   },
+   "b": {
+    "doc": "Quick Guide for Shop Managers",
+    "clause": "1.3"
+   },
+   "why": "the same number of days"
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "2.2"
+   },
+   "b": {
+    "doc": "Quick Guide for Shop Managers",
+    "clause": "4.1"
+   },
+   "why": "the same break in other words"
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "6.1"
+   },
+   "b": {
+    "doc": "Quick Guide for Shop Managers",
+    "clause": "5.1"
+   },
+   "why": "the same discount"
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "7.2"
+   },
+   "b": {
+    "doc": "Quick Guide for Shop Managers",
+    "clause": "5.2"
+   },
+   "why": "other people: permanent and casual staff"
+  },
+  {
+   "a": {
+    "doc": "Food Hygiene Policy",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Shop Opening and Closing Procedure",
+    "clause": "1.2"
+   },
+   "why": "the same temperature and frequency"
+  },
+  {
+   "a": {
+    "doc": "Food Hygiene Policy",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Purchasing Policy",
+    "clause": "3.1"
+   },
+   "why": "fridge and arriving goods"
+  },
+  {
+   "a": {
+    "doc": "Food Hygiene Policy",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Instructions for Delivery Drivers",
+    "clause": "1.3"
+   },
+   "why": "fridge in the shop and van, same temperature"
+  },
+  {
+   "a": {
+    "doc": "Shop Opening and Closing Procedure",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "Instructions for Delivery Drivers",
+    "clause": "3.1"
+   },
+   "why": "the same handover from both sides"
+  },
+  {
+   "a": {
+    "doc": "Expenses and Petty Cash Policy",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "Purchasing Policy",
+    "clause": "1.2"
+   },
+   "why": "petty cash and orders"
+  },
+  {
+   "a": {
+    "doc": "Purchasing Policy",
+    "clause": "2.1"
+   },
+   "b": {
+    "doc": "Customer Complaints Procedure",
+    "clause": "4.1"
+   },
+   "why": "first approval and going on after a complaint"
+  },
+  {
+   "a": {
+    "doc": "Purchasing Policy",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Customer Complaints Procedure",
+    "clause": "2.1"
+   },
+   "why": "checking an invoice and answering a complaint"
+  },
+  {
+   "a": {
+    "doc": "Instructions for Delivery Drivers",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Customer Complaints Procedure",
+    "clause": "1.1"
+   },
+   "why": "passing on and dealing with a complaint"
+  },
+  {
+   "a": {
+    "doc": "Shop Opening and Closing Procedure",
+    "clause": "3.4"
+   },
+   "b": {
+    "doc": "Records and Data Policy",
+    "clause": "4.1"
+   },
+   "why": "keys and data"
+  },
+  {
+   "a": {
+    "doc": "Food Hygiene Policy",
+    "clause": "7.1"
+   },
+   "b": {
+    "doc": "Employee Handbook",
+    "clause": "5.1"
+   },
+   "why": "visitors and staff clothing"
+  },
+  {
+   "a": {
+    "doc": "Records and Data Policy",
+    "clause": "1.2"
+   },
+   "b": {
+    "doc": "Food Hygiene Policy",
+    "clause": "3.1"
+   },
+   "why": "keeping the log and writing it"
+  }
+ ]
+}
