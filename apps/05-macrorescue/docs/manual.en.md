@@ -67,7 +67,7 @@ Then look at the other two: “Invoices” sends mail, so it is explained but no
 
 ### Buried rules
 
-- Conditions, fixed values, numbers in formulas, rounding and dates, each with its line. A note of the author is shown as the reason.
+- Conditions, fixed values, numbers in formulas, rounding and dates, each with its line. A note of the author is shown as the reason. For a code such as C015 you see who it is, if the workbook tells.
 - Mark each one as still valid, out of date, or to be asked, and leave a note. All of it goes into the handover document.
 
 ![Buried rules](img/en/rules.png)
@@ -111,7 +111,7 @@ Choose in “Settings”.
 | Do not use AI | Explanation, conversion, comparison and handover all work as before |
 
 - A macro marked “confidential” is always handled by the model on this PC.
-- The AI gets the explanation that the rules wrote. Numbers and sentences in its answer are checked against it.
+- The AI gets the explanation that the rules wrote, not your sheets. One thing in it comes from the data: when a rule looks for a code, the name that stands next to it (“C015” is “Northmere Packaging”). Numbers and sentences in its answer are checked against it.
 - Other software can read the list of macros and their explanations through MCP (`http://127.0.0.1:8769/mcp`). Confidential macros are left out, and nothing can be run.
 
 ## Where the data is, and backup

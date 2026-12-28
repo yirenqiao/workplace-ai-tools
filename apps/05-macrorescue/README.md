@@ -13,7 +13,7 @@ Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文]
 ## What it does
 
 1. **Explains each line.** The explanation uses the names of your sheets and column headings. The code `ws.Cells(i, 6).Value = "Returned goods"` becomes: If “Product” (column F, row i) of sheet “Sales lines” is “Returned goods”. You can read it in English, Japanese or Chinese.
-2. **Finds buried rules.** These are company rules that are written only in the code, such as "12% off, only for customer C015", "the sales month closes on the 25th" or "exact halves are rounded to the even side". Each rule is listed with its line number. If no reason is written in the code, the rule goes into the handover document as a question to ask somebody.
+2. **Finds buried rules.** These are company rules that are written only in the code, such as "12% off, only for customer C015", "the sales month closes on the 25th" or "exact halves are rounded to the even side". Each rule is listed with its line number. If the workbook tells who a code is, the name stands next to the rule (“C015” is “Northmere Packaging”). If no reason is written in the code, the rule goes into the handover document as a question to ask somebody.
 3. **Converts the macro to Python.** The conversion follows fixed rules. The AI does not write the code. If a line cannot be converted, the app does not guess. It shows the line number, and the new program stops there. Excel reads and writes dates and money the way Windows is set (04/05/2026 is 4 May in Britain and April 5 in the United States), so the new program does the same. It takes a macro for a British one unless its code is Japanese; you can choose the United Kingdom, the United States or Japan.
 4. **Compares cell by cell.** It compares the result of the old version with the result of the new one. For each cell that differs, it shows the line that wrote it and the rules related to the value.
 5. **Shows the lines that did not run.** Even when all cells are the same, a line that this data never reached is not proven correct. The app lists those lines.
@@ -49,11 +49,15 @@ The browser opens `http://127.0.0.1:8769/`. Three workbooks of a fictional compa
 - The three stops of set B were then repaired: a variable that `On Error Resume Next` leaves empty, a `GoTo` back over another label, and the last arguments of `TextToColumns`. The repaired version was run once on 10 new macros (set C): 7 of 8 were the same. The eighth ran into the time limit of 3 minutes, because the computer was busy with other work. With the same program it was the same when it ran again alone (28 seconds). Both macros with outside effects were noticed.
 - In all macros that were the same, the number formats, colours and borders were the same too. For those there was no second opinion (see below), so this says less.
 
-**About the "correct results" themselves**: nothing was run in a real Excel. The AIs that wrote the macros worked out the results with separate Python programs and compared them with LibreOffice set to British dates. LibreOffice differs from Excel in places, and lacks some commands. Where the two disagreed, the expected result rests on what the writer knows about Excel. In addition, 256 expressions such as `CDate("04/05/2026")` or `Format(1234.5, "Currency")` were checked against the documentation of VBA. Of the 232 for a British Excel, 180 give the same in LibreOffice, 36 differ there, and 16 could not be run there.
+**About the "correct results" themselves**: nothing was run in a real Excel. The AIs that wrote the macros worked out the results with separate Python programs and compared them with LibreOffice set to British dates. LibreOffice differs from Excel in places, and lacks some commands. Where the two disagreed, the expected result rests on what the writer knows about Excel. In addition, the tests hold 256 expressions such as `CDate("04/05/2026")` or `Format(1234.5, "Currency")` with the value that VBA should give. 171 of them were compared with the documentation of VBA. Of the 85 newer ones about regional settings, only `IsDate` and `WeekdayName` were looked up again; the others rest on knowledge of VBA. Of the 232 for a British Excel, 180 give the same in LibreOffice, 36 differ there, and 16 could not be run there.
 
-@@CODE@@
+**When the AI wrote the code directly**: Qwen3.5 4B got the 17 macros of set B with the column headings, and had to write the Python itself. None of the 17 was right: 15 programs stopped with an error, and 2 made a workbook with wrong cells. One macro took between 1.7 and 13.5 minutes on GitHub's standard Linux machine (4 threads, 15.3 GB of memory, no GPU). A larger model should do better, but its output would also have to be checked cell by cell.
 
-@@QUESTIONS@@
+**Answers to questions** (Qwen3.5 4B, same GitHub machine): another generative AI, which had read only the three sample macros, wrote 24 questions with the correct answers. 12 were for tuning (9 of 12 right at the end), and 12 were asked once with the finished program.
+
+- By a strict check (every figure and name of the correct answer has to be there, and what the code does not say must be answered with "Not found"), 7 of 12 were right.
+- Read by the author of the app, 8 of 12 were right. 2 came to the right figure or conclusion with a wrong reason (for example that VAT is worked out for each sale, not for the customer's total). 1 was wrong: it did not count the years from 2017 to 2027. For 1 the app showed no answer, because it could not confirm it.
+- One answer took 56 to 71 seconds. So check an answer against the lines it names; the explanation without AI is the safer part.
 
 **Japanese macros**: 40 Japanese macros are still in the tests, and 34 of the 34 with an expected result are the same. The app was tuned with them, so this does not show how it does with unseen ones.
 
@@ -72,7 +76,8 @@ take out the macros ─ parse the code
   │                                                                 └─ from each differing cell
   │                                                                    to its line and rules
   └─ summary of the purpose, answers to questions
-     (AI: reads only the explanation made by the rules, and its answers are checked)
+     (AI: reads only the explanation made by the rules, with the name that
+      stands next to a code in the data; its answers are checked)
 ```
 
 - **Why the AI does not convert the code**: see above how a small model did. With a large model, the work of checking the result would remain. Fixed rules always give the same result for the same code, and always show what they could not convert.
