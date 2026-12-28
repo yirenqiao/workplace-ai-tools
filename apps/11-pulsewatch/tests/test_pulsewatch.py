@@ -484,7 +484,7 @@ def test_a_confirmed_cause_helps_the_next_time(stopped):
 # ---------------------------------------------------------------- AI answers that are not shown
 @pytest.mark.parametrize("lang, answer, dropped", [
     ("en", {"pick": 2, "why": "It came right before the stop and may have been the cause [2].", "look": ["the settings"]}, ""), ("en", {"pick": 0, "why": "None of the changes fits [1].", "look": []}, ""),
-    ("en", {"pick": 1, "why": "It may have been this [1].", "look": []}, "source"), ("en", {"pick": 2, "why": "It may have been this [9].", "look": []}, "source"), ("en", {"pick": 2, "why": "It may have been this.", "look": []}, "no_source"),
+    ("en", {"pick": 1, "why": "It may have been this [1].", "look": []}, "source"), ("en", {"pick": 2, "why": "It may have been this [9].", "look": []}, "source"), ("en", {"pick": 2, "why": "It may have been this.", "look": []}, "no_source"), ("en", {"pick": 2, "why": "The error says so [1].", "look": []}, "no_source"),
     ("en", {"pick": 2, "why": "It may be that 5,000 people used it [2].", "look": []}, "number"), ("en", {"pick": 2, "why": "This change was the cause [2].", "look": []}, "firm"), ("en", {"pick": 2, "why": "It was definitely the release [2].", "look": []}, "firm"), ("en", {"pick": 2, "why": "It is possible that this was the cause: the new rule caused the password to expire [2].", "look": []}, ""),
     ("en", {"pick": 2, "why": "止まる直前の変化なので、可能性があります[2]。", "look": []}, "json"), ("en", "nonsense", "json"),
     ("ja", {"pick": 2, "why": "止まる直前の変化なので、可能性があります[2]。", "look": ["設定"]}, ""), ("ja", {"pick": 2, "why": "これが原因です。[2]", "look": []}, "firm"), ("zh", {"pick": 2, "why": "停止之前的变化，可能是原因[2]。", "look": []}, "")])
@@ -502,7 +502,7 @@ def test_what_the_model_gets(stopped):
     gateway = type("G", (), {"text": lambda self, messages, *a, **k: (asked.append(messages), ('{"why": "It may be this [2].", "pick": 2, "look": []}', {}))[1]})()
     for lang, head, words_ in (("en", "FACTS\n[1] SYMPTOM: Order site is returning errors. Error text: \"KeyError: rate\"", "British English"), ("zh", "FACTS\n[1] SYMPTOM: ", "Simplified Chinese"), ("ja", "【事実】\n[1] 【症状】Order siteがエラーを返しています。", "日本語")):
         ai.weigh(gateway, i, back, lang)
-        assert asked[-1][1]["content"].startswith(head) and words_ in asked[-1][0]["content"] and "192.0.2.21" not in asked[-1][1]["content"] and "Rolled out v2.0" in asked[-1][1]["content"]
+        assert asked[-1][1]["content"].startswith(head) and words_ in asked[-1][0]["content"] and "192.0.2.21" not in asked[-1][1]["content"] and "Rolled out v2.0" in asked[-1][1]["content"] and report.say("ja" if lang == "ja" else "en", "why.rel_same", target="Order site") in asked[-1][1]["content"]
 
 
 def test_polishing_may_lose_nothing():
