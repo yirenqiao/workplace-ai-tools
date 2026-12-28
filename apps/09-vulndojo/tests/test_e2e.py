@@ -41,7 +41,7 @@ def server(home, model):
     env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), PYTHONIOENCODING="utf-8", FAKE_REPLIES=str(Path(__file__).with_name("fake_replies.py")), LOGSENTINEL_PORT=str(port + 40))          # nobody there: the small check answers
     proc = subprocess.Popen([sys.executable, "-m", "vulndojo", "--no-browser", "--port", str(port)], env=env)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for _ in range(100):
+    for _ in range(600):
         try:
             opener.open(f"http://127.0.0.1:{port}/", timeout=1)
             break
@@ -57,7 +57,7 @@ def page(browser, request):
     width, height = getattr(request, "param", (1280, 800))
     context = browser.new_context(viewport={"width": width, "height": height}, locale="en-GB", timezone_id="Europe/London", accept_downloads=True)
     p = context.new_page()
-    p.set_default_timeout(10000)
+    p.set_default_timeout(60000)          # a busy PC needs time
     p.problems = []
     p.on("pageerror", lambda e: p.problems.append(str(e)))
     p.on("console", lambda m: p.problems.append(m.text) if m.type in ("error", "warning") and not re.search(r"status of 4(00|04|09)", m.text) else None)
@@ -91,10 +91,10 @@ def go(page, name):
 
 def start(page, server):
     page.goto(server)
-    button(page, "See the suggested model").click(timeout=60000)
-    button(page, "Use this model").first.click(timeout=60000)
-    button(page, "Open the app").click(timeout=60000)
-    page.locator("a.hole").first.wait_for(timeout=60000)
+    button(page, "See the suggested model").click(timeout=120000)
+    button(page, "Use this model").first.click(timeout=120000)
+    button(page, "Open the app").click(timeout=120000)
+    page.locator("a.hole").first.wait_for(timeout=120000)
 
 
 @pytest.mark.parametrize("page", [(1280, 800), (390, 844)], indirect=True, ids=["pc", "phone"])
@@ -127,15 +127,15 @@ def test_whole_tour(page, server, tmp_path):
     # the same by itself, for a hole that no log shows
     page.goto(f"{server}#lesson/access")
     button(page, "Play it through").click()
-    page.get_by_text("The monitoring cannot see this one").wait_for(timeout=30000)
-    page.locator(".note.ok", has_text="The same attack no longer gets through.").wait_for(timeout=30000)
-    button(page, "Play it through").wait_for(timeout=20000)
+    page.get_by_text("The monitoring cannot see this one").wait_for(timeout=90000)
+    page.locator(".note.ok", has_text="The same attack no longer gets through.").wait_for(timeout=90000)
+    button(page, "Play it through").wait_for(timeout=90000)
     shot(page, f"{size}-04-blind")
 
     # the others in one go
     go(page, "Practice ground")
     button(page, "Try every weak point that is still open").click()
-    until(page, "() => [...document.querySelectorAll('.tile b')].map((x) => x.textContent)[0] === '10 of 10'", timeout=30)
+    until(page, "() => [...document.querySelectorAll('.tile b')].map((x) => x.textContent)[0] === '10 of 10'", timeout=120)
     assert [x.inner_text() for x in page.locator(".tile b").all()] == ["10 of 10", "5 of 8", "3 of 8", "2 of 10"]
     shot(page, f"{size}-05-all")
 
@@ -148,11 +148,11 @@ def test_whole_tour(page, server, tmp_path):
     row.get_by_text("These words are part of a text written for readers").first.wait_for()
     assert "You have an error in your SQL syntax" in row.locator("code.box").first.inner_text()
     row.locator("summary", has_text="Read the response").click()
-    until(page, "() => document.querySelector('pre.answer').textContent.includes('About the fault in our search')")
+    until(page, "() => document.querySelector('pre.answer').textContent.includes('About the fault in our search')", timeout=60)
     row = page.locator("details.finding", has_text="Absence of Anti-CSRF Tokens")
     row.locator("summary").first.click()
     button(page, "Ask the AI").last.click()
-    page.get_by_text("The opinion alone changes nothing").wait_for(timeout=60000)
+    page.get_by_text("The opinion alone changes nothing").wait_for(timeout=120000)
     shot(page, f"{size}-06-report")
     row.get_by_label("Note (goes into the report)").fill("Add a token in the next release")
     row.get_by_label("Note (goes into the report)").blur()
@@ -176,7 +176,7 @@ def test_whole_tour(page, server, tmp_path):
     assert d.value.suggested_filename.startswith("Vulnerability assessment - Wexcliffe Harbour Stores - ") and "Vulnerability assessment report" in word
     assert "Tindlewood Stationers" in word and "We suggest a meeting next week." in word and "Add a token in the next release" in word and not re.search(r"[\u3040-\u30ff\u3400-\u9fff]", word)
     button(page, "Improve the wording with AI").click()
-    page.locator(".paper-desk .panel .panel").wait_for(timeout=60000)
+    page.locator(".paper-desk .panel .panel").wait_for(timeout=120000)
     shot(page, f"{size}-07-paper")
 
     # a report of one's own
@@ -184,7 +184,7 @@ def test_whole_tour(page, server, tmp_path):
     own = tmp_path / "Our own site.json"
     own.write_bytes(gzip.decompress((SAMPLES / "sample_juice.json.gz").read_bytes()))
     page.locator("input[type=file]").set_input_files(str(own))
-    page.locator(".big-name", has_text="Our own site").wait_for(timeout=30000)
+    page.locator(".big-name", has_text="Our own site").wait_for(timeout=90000)
     go(page, "Results")
     page.locator(".case").nth(2).wait_for()
     page.get_by_text("With Docker: use the real tools").wait_for()
@@ -208,13 +208,13 @@ def test_other_languages(page, server, lang, words, tmp_path):
     """The screens and the report in Japanese and in Chinese; the shop itself stays English."""
     page.add_init_script(f"if (window === top) localStorage.setItem('lang', '{lang}')")
     page.goto(server)
-    page.locator(".wizard button.primary").first.click(timeout=60000)
-    page.locator(".wizard button.primary").first.click(timeout=60000)
-    page.locator(".wizard button.primary").last.click(timeout=60000)
+    page.locator(".wizard button.primary").first.click(timeout=120000)
+    page.locator(".wizard button.primary").first.click(timeout=120000)
+    page.locator(".wizard button.primary").last.click(timeout=120000)
     page.locator(".top h1", has_text=words[0]).wait_for()
     page.locator("a.hole").first.click()
     button(page, words[1]).click()
-    page.locator(".note.ok", has_text=words[2]).wait_for(timeout=30000)
+    page.locator(".note.ok", has_text=words[2]).wait_for(timeout=90000)
     shot(page, f"{lang}-lesson")
     for p in ("dojo", "reports", "report/1", "report/2", "paper/1", "models", "savings", "settings"):
         page.goto(f"{server}#{p}")

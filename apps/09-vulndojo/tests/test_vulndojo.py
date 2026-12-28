@@ -420,6 +420,9 @@ MYSQL = "You have an error in your SQL syntax; check the manual that corresponds
     (case("40019", body="<html>", attack="1 and sleep(15)", other="which caused the request to take [15,012] milliseconds, when the original unmodified query with value [1] took [14,100] milliseconds"), "false"),
     (case("20019", status=302, attack="https://evil.example", headers=[("location", "https://evil.example")]), "sure"),
     (case("20019", status=302, attack="https://evil.example", headers=[("location", "/login?next=https://evil.example")]), "false"),
+    (case("20019", status=302, uri="https://www.shop.co.uk/go", headers=[("location", "https://evil.co.uk/")]), "sure"),
+    (case("20019", status=302, uri="http://192.0.2.1/go", headers=[("location", "http://198.51.2.1/")]), "sure"),
+    (case("20019", status=302, uri="https://www.shop.co.uk/go", headers=[("location", "https://help.shop.co.uk/")]), "false"),
     (case("40035", body="<html><title>Sorry, we can’t find that page</title>", uri="https://www.example.com/.git/config"), "false"),
     (case("40035", body="[core]\n\trepositoryformatversion = 0", ctype="text/plain", uri="https://www.example.com/.git/config"), "sure"),
     (case("40035", body="", status=403, uri="https://www.example.com/.env"), "false"),
@@ -483,7 +486,7 @@ def test_the_labelled_reports():
         assert count["real", "real"] >= least_kept and count["real", "not"] <= most_lost and count["not", "real"] <= most_wrong, (source, count)
 
 
-LABELLED = [("en_a.tar.xz", 72, 1, 2), ("ja_a.tar.xz", 76, 0, 1), ("ja_b.tar.xz", 72, 7, 12)]
+LABELLED = [("en_a.tar.xz", 72, 1, 2), ("en_b.tar.xz", 82, 10, 18), ("ja_a.tar.xz", 76, 0, 1), ("ja_b.tar.xz", 72, 7, 12)]          # en_b: measured once, after the rules were fixed; afterwards only names under .co.uk and the like were corrected, which do not occur in it
 
 
 def test_the_quote_stands_in_the_answer():
@@ -509,6 +512,19 @@ def test_the_sample_report_of_the_shop(desk):
     desk.attack("sqli")
     g = next(g for g in desk.report(1)["findings"] if g["name"] == "SQL Injection")
     assert g["rank"]["when"] == "done" and g["lesson"]["repaired"]
+
+
+def test_the_sample_is_a_report_about_the_shop_of_today(ground):
+    """Whoever changes a page of the shop has to let ZAP look at it again."""
+    ground.start(set())
+    seen = 0
+    for c in zap.read(desk_module.gzip.decompress((SAMPLES / "sample_shop.json.gz").read_bytes()))[1]:
+        path = c.uri.removeprefix("http://127.0.0.1:41000") or "/"
+        if c.method == "GET" and c.status in (200, 302, 404) and range_module._PATH.fullmatch(path) and "#" not in path and not path.startswith("/go"):          # there ZAP goes on to the next page
+            a = ground.send("GET", path)
+            assert (a.status, a.body) == (c.status, c.body), path
+            seen += 1
+    assert seen > 20
 
 
 def test_a_person_has_the_last_word(desk):

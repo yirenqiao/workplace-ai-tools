@@ -1,6 +1,6 @@
 """Takes the pictures of the manual from a running VulnDojo, in every language.
 
-    python -m vulndojo --no-browser      (with the sample)
+    python -m vulndojo --no-browser      (with the samples, and LogSentinel AI watching the log of the shop)
     python scripts/screenshots.py [http://127.0.0.1:8773/] [ja zh en]
 """
 import json
@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8773/"
 OUT = Path(__file__).resolve().parents[1] / "docs/img"
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
+LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-GB"}
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -50,10 +50,9 @@ with sync_playwright() as p:
             box = last(page).bounding_box()
             page.screenshot(path=str(OUT / lang / f"{name}.png"), full_page=True, clip={"x": left, "y": 0, "width": 1280 - left, "height": height or box["y"] + box["height"] + 14})
 
-        key = {"ja": ("データベースを外から読める", "通しで見る"), "zh": ("可从外部读取数据库", "连续播放"), "en": ("The database can be read from outside", "Play it through")}[lang]
         shot("lesson", "lesson/sqli", ".four .stage", lambda g: g.locator(".note.ok").first,
-             lambda: (page.locator(".stage", has_text=key[1] if False else None) or None, page.wait_for_selector(".four .stage:nth-child(4) .verdict:not(.busy)", timeout=60000), page.wait_for_timeout(1200)))
-        open_alert = {"ja": "エラーの画面に内部の情報が出る", "zh": "报错页面泄露内部信息", "en": "Error pages tell what is inside"}[lang]
+             lambda: (page.wait_for_selector(".four .stage:nth-child(4) .verdict:not(.busy)", timeout=60000), page.wait_for_timeout(1200)))
+        open_alert = {"ja": "エラーの画面に内部の情報が出る", "zh": "报错页面泄露内部信息", "en": "Error pages give away internal details"}[lang]
         shot("report", "report/1", "details.finding", lambda g: g.locator("details.finding").nth(5),
              lambda: (page.locator("details.finding", has_text=open_alert).locator("summary").first.click(), page.wait_for_timeout(300)), height=1200)
         browser.close()

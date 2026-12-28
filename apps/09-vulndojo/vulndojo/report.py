@@ -63,7 +63,7 @@ def draft(d: dict, lang: str = "en") -> str:
         lines.append(s("own", n=c["own"]))
     blind = [x for x in m if x["lesson"] and x["lesson"]["sight"] == "blind" and x["rank"]["when"] != "done"]
     if blind:
-        lines.append(s("blind", names=names(blind)))
+        lines.append(s("blind", n=len(blind), names=names(blind)))
     return "\n".join([*lines, "", s("head", text=s("please")), s("item", text=s("please1")), s("item", text=s("please2"))])
 
 

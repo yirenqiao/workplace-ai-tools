@@ -159,7 +159,7 @@ _FILES = re.compile(r"root:[^:\n]{0,40}:0:0:|\[(?:fonts|extensions|mci extension
 
 
 def _shown(c: Case, piece: str) -> str:
-    return around(c.body, piece) or piece
+    return around(c.body, piece).lstrip("~^ \n") or piece          # Python underlines the place in a line of its own
 
 
 # ---------------------------------------------------------------- one rule for each kind
@@ -314,13 +314,18 @@ def _file(c: Case) -> Verdict:
     return _v("unsure", "no_proof")
 
 
+def _site(host: str) -> str:
+    """www.shop.co.uk -> shop.co.uk, www.example.com -> example.com: what belongs to one owner."""
+    parts = host.lower().split(".")
+    return host if parts[-1].isdigit() else ".".join(parts[-3 if re.fullmatch(r"(?:ac|co|com|go|gov|ltd|me|ne|net|nhs|or|org|plc|police|sch)\.[a-z]{2}", ".".join(parts[-2:])) else -2:])
+
+
 def _redirect(c: Case) -> Verdict:
     host = urlsplit(c.uri).hostname or ""
     target = c.head("location")
     if 300 <= c.status < 400:
         to = urlsplit(urljoin(c.uri, target)).hostname or ""
-        same = to == host or to.endswith("." + ".".join(host.split(".")[-2:])) or host.endswith("." + to)
-        return _v("false", "stays_home", f"Location: {target}") if same or not target else _v("sure", "leads_away", f"Location: {target}")
+        return _v("false", "stays_home", f"Location: {target}") if _site(to) == _site(host) or not target else _v("sure", "leads_away", f"Location: {target}")
     wanted = c.evidence or c.attack
     refresh = c.head("refresh")
     m = re.search(r"(?i)<meta[^>]+http-equiv=['\"]?refresh[^>]+url=\s*['\"]?([^'\">\s]+)", c.body)
@@ -508,7 +513,7 @@ def _headers(c: Case) -> Verdict:
         there, home = urlsplit(urljoin(c.uri, src)).hostname or "", urlsplit(c.uri).hostname or ""
         if "integrity=" in c.evidence:
             return _v("false", "is_there", c.evidence)
-        if there == home or there.split(".")[-2:] == home.split(".")[-2:]:
+        if _site(there) == _site(home):
             return _v("false", "own_file", c.evidence)
         if re.search(r"(?i)//fonts\.|/css2?\?family=|googletagmanager|google-analytics|recaptcha|maps\.googleapis|js\.stripe|connect\.facebook|platform\.twitter|rel=['\"]?(?:canonical|icon|preconnect|dns-prefetch|alternate)", c.evidence):
             return _v("false", "changes_by_design", c.evidence)
@@ -574,7 +579,7 @@ def _csrf(c: Case) -> Verdict:
     if outside and re.search(r"(?is)(?:setRequestHeader|headers?\b).{0,80}(?:csrf|xsrf|verificationtoken|antiforgery|authenticity)", c.body):          # a script of the page sends it
         return _v("false", "has_token", outside[0])
     to, home = urlsplit((re.search(r"(?i)\baction\s*=\s*['\"]?([^'\"\s>]+)", tag[0]) or ["", ""])[1]).hostname, urlsplit(c.uri).hostname or ""
-    if to and to.split(".")[-2:] != home.split(".")[-2:]:
+    if to and _site(to) != _site(home):
         return _v("false", "goes_elsewhere", tag[0])
     shown = re.sub(r"(?i)\btype\s*=\s*['\"]?submit['\"]?", "", form)          # every button says so
     changes = re.search(r"(?i)\b(?:change|delete|remove|save|send|submit|register|sign up|apply|join|order now|place (?:an? |your )?order|buy|pay|donate|book (?:now|a|an|this|your)|update|subscribe|cancel|confirm|upload|comment|reply|enrol|request a)\b|変更|削除|登録|送信|申込|注文|購入", shown)
