@@ -1,0 +1,247 @@
+{
+ "file": "04.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "overtake",
+   "subject": "Online consultation",
+   "other": "Telephone",
+   "measure": "Booked",
+   "period": "2025-05",
+   "direction": "up",
+   "importance": 1,
+   "note": "From May 2025 online consultations are ahead of telephone appointments."
+  },
+  {
+   "type": "sudden_change",
+   "subject": null,
+   "other": null,
+   "measure": "Did not attend",
+   "period": "2024-09",
+   "direction": "down",
+   "importance": 1,
+   "note": "Missed appointments fall by about 40% in September 2024 and stay low."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Face to face",
+   "other": null,
+   "measure": "Booked",
+   "period": "2024-10",
+   "direction": "up",
+   "importance": 1,
+   "note": "About 1,000 more face-to-face appointments than usual in October 2024."
+  },
+  {
+   "type": "share_change",
+   "subject": "Online consultation",
+   "other": null,
+   "measure": "Booked",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "From 8% to 23% of all bookings in two years."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Booked",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "10% more bookings in 2025/26 than in 2023/24."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "Booked",
+   "measure": "Did not attend",
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "More appointments booked, fewer missed."
+  },
+  {
+   "type": "opposite",
+   "subject": "Telephone",
+   "other": null,
+   "measure": "Booked",
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "Telephone appointments fall while the total grows."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Patients booked 44,394 appointments at the surgery in 2025/26, a tenth more than two years before.",
+   "numbers": [
+    {
+     "written": "44,394",
+     "ok": true
+    }
+   ],
+   "note": "sum of Booked"
+  },
+  {
+   "text": "October 2024 was exceptional, with 2,178 face-to-face appointments in a single month.",
+   "numbers": [
+    {
+     "written": "2,178",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is October 2025; '2,178' is wrong (period); correct: 3,067"
+  },
+  {
+   "text": "Online consultations have more than trebled in two years and reached 10,429 in 2025/26.",
+   "numbers": [
+    {
+     "written": "10,429",
+     "ok": true
+    }
+   ],
+   "note": "sum of Booked"
+  },
+  {
+   "text": "Only 3.0% of bookings were missed in 2025/26, compared with 6.1% in 2023/24, a reduction of 3.1%.",
+   "numbers": [
+    {
+     "written": "3.0%",
+     "ok": true
+    },
+    {
+     "written": "6.1%",
+     "ok": true
+    },
+    {
+     "written": "3.1%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "Did not attend / Booked; per cent instead of percentage points; '3.1%' is wrong (unit); correct: 50.3% (3.1 percentage points)"
+  },
+  {
+   "text": "May 2025 was the first month in which the surgery had more online consultations than telephone appointments: 748 against 717.",
+   "numbers": [
+    {
+     "written": "748",
+     "ok": true
+    },
+    {
+     "written": "717",
+     "ok": true
+    }
+   ],
+   "note": "Booked by month"
+  },
+  {
+   "text": "Telephone bookings rose by 26.7% between 2023/24 and 2025/26.",
+   "numbers": [
+    {
+     "written": "26.7%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "sum of Booked; '26.7%' is wrong (direction); correct: 26.7% down"
+  },
+  {
+   "text": "The number of missed appointments dropped from 176 in August 2024 to 106 just a month later.",
+   "numbers": [
+    {
+     "written": "176",
+     "ok": true
+    },
+    {
+     "written": "106",
+     "ok": true
+    }
+   ],
+   "note": "sum of Did not attend"
+  },
+  {
+   "text": "Of the appointments that patients failed to keep in 2025/26, 234 were face to face.",
+   "numbers": [
+    {
+     "written": "234",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "Did not attend; value given is Telephone; '234' is wrong (subject); correct: 975"
+  },
+  {
+   "text": "Nearly one booking in four is now for an online consultation: 23.5% in 2025/26, up from 12% two years earlier.",
+   "numbers": [
+    {
+     "written": "23.5%",
+     "ok": true
+    },
+    {
+     "written": "12%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of Booked; '12%' is wrong (value); correct: 8%"
+  },
+  {
+   "text": "Face-to-face appointments stood at around 24,600 in 2025/26, all but unchanged from 2023/24.",
+   "numbers": [
+    {
+     "written": "24,600",
+     "ok": true
+    }
+   ],
+   "note": "sum of Booked"
+  },
+  {
+   "text": "The practice handled 3,817 bookings in March 2026; in March 2024 it had been 3,238.",
+   "numbers": [
+    {
+     "written": "3,817",
+     "ok": true
+    },
+    {
+     "written": "3,238",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "sum of Booked by month; '3,238' is wrong (value); correct: 3,538"
+  },
+  {
+   "text": "Home visits are few but steady, at 1,022 for the year 2025/26.",
+   "numbers": [
+    {
+     "written": "1,022",
+     "ok": true
+    }
+   ],
+   "note": "sum of Booked"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Text reminders have done their job: far fewer patients miss their slot.",
+   "reason": true
+  },
+  {
+   "text": "Fewer appointments have been missed since September 2024, although more are booked.",
+   "reason": false
+  },
+  {
+   "text": "People turned to the online form out of frustration with the phone queue.",
+   "reason": true
+  },
+  {
+   "text": "The growth in bookings is all in online consultations.",
+   "reason": false
+  }
+ ]
+}

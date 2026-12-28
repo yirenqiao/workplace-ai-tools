@@ -89,13 +89,14 @@ def _text(parts: list) -> str:
         elif p.get("cause"):
             out += f'<mark class="cause">{esc(p["text"])}</mark>'
         else:
-            more = "".join(f' data-{k}="{esc(str(p[k]), quote=True)}"' for k in ("x", "note", "why") if p.get(k) is not None)
-            out += f'<button type="button" class="n{" bad" if p.get("bad") else " own" if p.get("note") else ""}"{more}>{esc(p["text"])}</button>'
+            more = "".join(f' data-{k}="{esc(str(p[k]), quote=True)}"' for k in ("x", "note", "why") if p.get(k))
+            out += f'<button type="button" class="n{" bad" if p.get("bad") else " open" if p.get("unsure") else " own" if p.get("note") is not None else ""}"{more}>{esc(p["text"])}</button>'
     return NUMBER.sub(lambda m: f'<span class="keep">{m[0]}</span>' if m[1] or m[2] else m[0], out)
 
 
 def build(q: Cube, w: Words, story: dict, blocks: dict[str, dict], source: dict, edit: bool = False) -> str:
     """blocks: {key: {parts: [text | {text, x, …}], exprs: {key: expression}}}"""
+    w = w.like(q.table)
     on = [c for c in story["chapters"] if c["on"]]
     exprs = {k: x for key, b in blocks.items() for k, x in b["exprs"].items() if edit or "." not in key or key.split(".")[0] in {c["id"] for c in on} | {"figure"}}
     used = set().union(*map(_uses, exprs.values())) if exprs else set()

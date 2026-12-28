@@ -1,11 +1,11 @@
-"""Excel マクロから作った Python を動かすための部品。必要なのは openpyxl だけです。
+"""The parts that a program needs which was made from an Excel macro. Nothing but openpyxl has to be installed.
 
-VBA と Excel には、Python と違う決まりがいくつもあります。結果が変わらないように、ここで同じ動きにしています。
-  - 何も入っていないセルは、足し算では 0、文字の比較では "" になる
-  - Round は「偶数への丸め」。Round(2.5) は 2、Round(3.5) は 4
-  - セルに "001" や "2026/4/1" という文字を入れると、Excel は数や日付に直す（書式が「文字列」のときを除く）
-  - 日付は 1899年12月30日からの日数で、1を足すと次の日になる
-分からない動きは、似た動きで済ませずに NotSupported を出して止まります。
+VBA and Excel follow a good many rules that Python does not know. They are copied here, so that the results stay the same:
+  - an empty cell counts as 0 in a sum and as "" next to a text
+  - Round sends exact halves to the even side: Round(2.5) is 2, Round(3.5) is 4
+  - a text like "001" or "2026-04-01" that is put into a cell becomes a number or a date, unless the cell has the format "Text"
+  - a date is the number of days since 30 December 1899; add 1 and it is the next day
+What is not known here is not done "more or less": the program stops with NotSupported.
 """
 from __future__ import annotations
 
@@ -28,25 +28,24 @@ from openpyxl.utils import column_index_from_string, get_column_letter
 from openpyxl.utils.cell import range_boundaries
 
 
-# ================================================================ 値と、エラー
+# ================================================================ values and errors
 class VBAError(Exception):
-    """VBA の実行時エラー。number は Err.Number と同じ番号。"""
-    TEXT = {5: "プロシージャの呼び出し、または引数が不正です。", 6: "オーバーフローしました。", 7: "メモリが不足しています。", 9: "インデックスが有効範囲にありません。", 11: "0 で除算しました。",
-            13: "型が一致しません。", 53: "ファイルが見つかりません。", 91: "オブジェクト変数または With ブロック変数が設定されていません。", 94: "Null の使い方が不正です。",
-            424: "オブジェクトが必要です。", 438: "オブジェクトは、このプロパティまたはメソッドをサポートしていません。", 457: "このキーは既にこのコレクションの要素に割り当てられています。",
-            1004: "アプリケーション定義またはオブジェクト定義のエラーです。"}
+    """A run-time error of VBA. number is the same as Err.Number."""
+    TEXT = {5: "Invalid procedure call or argument", 6: "Overflow", 7: "Out of memory", 9: "Subscript out of range", 11: "Division by zero", 13: "Type mismatch", 53: "File not found",
+            91: "Object variable or With block variable not set", 94: "Invalid use of Null", 424: "Object required", 438: "Object doesn't support this property or method",
+            457: "This key is already associated with an element of this collection", 1004: "Application-defined or object-defined error"}
 
     def __init__(self, number: int = 5, text: str = ""):
         self.number, self.description = number, text or self.TEXT.get(number, "")
-        super().__init__(f"実行時エラー '{number}'：{self.description}")
+        super().__init__(f"Run-time error '{number}': {self.description}")
 
 
 class NotSupported(Exception):
-    """この部品がまだ知らない動き。まちがった結果を出す代わりに止まる。"""
+    """Something these parts do not know yet. They stop instead of giving a wrong result."""
 
 
 class External(NotSupported):
-    """ブックの外（ファイル、メール、印刷など）に触る命令。試しの実行では動かさない。"""
+    """A command that touches something outside of the workbook (files, mail, printing). It is never carried out."""
 
 
 class _Special:
@@ -63,19 +62,32 @@ class _Special:
 Nothing = _Special("Nothing")
 Null = _Special("Null")
 Missing = _Special("Missing")
-Empty = None                    # Empty は Python の None
+Empty = None                    # Empty is None in Python
 
 
 class CellError(str):
-    """#N/A などのエラー値"""
+    """An error value such as #N/A"""
 
 
 _EPOCH = _dt.datetime(1899, 12, 30)
 _ZEN = str.maketrans("０１２３４５６７８９．，－＋％＆", "0123456789.,-+%&")
+# What VBA takes from the regional settings of Windows: how a date is read and written, the currency, the first day of the week (1 = Sunday), the characters of Chr and Asc.
+REGIONS = {
+    "en-GB": {"order": "dmy", "currency": "£", "week": 2, "page": "cp1252", "short date": "dd/mm/yyyy", "long date": "dd mmmm yyyy", "medium date": "dd-mmm-yy", "long time": "hh:nn:ss", "medium time": "hh:nn AM/PM", "decimals": 2},
+    "en-US": {"order": "mdy", "currency": "$", "week": 1, "page": "cp1252", "short date": "m/d/yyyy", "long date": "dddd, mmmm d, yyyy", "medium date": "dd-mmm-yy", "long time": "h:nn:ss AM/PM", "medium time": "hh:nn AM/PM", "decimals": 2},
+    "ja-JP": {"order": "ymd", "currency": "¥", "week": 1, "page": "cp932", "short date": "yyyy/mm/dd", "long date": "yyyy年m月d日", "medium date": "yy-mm-dd", "long time": "h:nn:ss", "medium time": "hh:nn", "decimals": 0}}
+
+
+def _region(key: str):
+    return REGIONS[app.region][key]
+
+
+def _japan() -> bool:
+    return app.region == "ja-JP"
 
 
 def serial(d) -> float:
-    """日付 → 日数"""
+    """a date -> the number of days"""
     if isinstance(d, _dt.datetime):
         x = d - _EPOCH
         return x.days + (x.seconds + x.microseconds / 1e6) / 86400
@@ -85,7 +97,7 @@ def serial(d) -> float:
 
 
 def from_serial(n: float) -> _dt.datetime:
-    """日数 → 日付。秒より細かい誤差は丸める。"""
+    """the number of days -> a date. Anything finer than a second is rounded."""
     try:
         return _EPOCH + _dt.timedelta(seconds=round(n * 86400))
     except OverflowError as exc:
@@ -93,48 +105,96 @@ def from_serial(n: float) -> _dt.datetime:
 
 
 def _v(x):
-    """Range なら、その値（既定のメンバー）"""
+    """Of a Range its value (the default member)"""
     return x.Value if isinstance(x, Range) else x
 
 
-_NUM = re.compile(r"^[¥\\]?\s*([-+]?)\s*[¥\\]?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:[eE]([-+]?\d+))?\s*(%?)$")
+_NUM = re.compile(r"^[¥\\£$]?\s*([-+]?)\s*[¥\\£$]?\s*(\d[\d,]*(?:\.\d*)?|\.\d+)(?:[eEdD]([-+]?\d+))?\s*(-?)(%?)$")
 
 
-def _parse_number(s: str, percent: bool = False) -> float | None:
+def _parse_number(s: str, typed: bool = False) -> float | None:
+    """typed: as Excel reads it in a cell (5% is a number, 1,23 is none). CDbl and IsNumeric see it the other way round."""
     s = s.translate(_ZEN).strip()
     negative = s.startswith("(") and s.endswith(")")
     m = _NUM.match(s[1:-1] if negative else s)
-    if not m or m[4] and not percent:
+    signs = set(re.findall(r"[¥\\£$]", s))
+    if not m or m[5] and not typed or m[4] and (m[1] or negative or typed) or signs - ({"¥", "\\"} if _japan() else {_region("currency")}) or typed and "," in m[2] and not re.match(r"\d{1,3}(?:,\d{3})+(?:\.|$)", m[2]):
         return float(int(s[2:], 16)) if re.match(r"&[Hh][0-9A-Fa-f]+$", s) else None
-    n = float(m[2].replace(",", "")) * 10 ** int(m[3] or 0) / (100 if m[4] else 1)
-    return -n if (m[1] == "-") != negative else n
+    n = float(m[2].replace(",", "")) * 10 ** int(m[3] or 0) / (100 if m[5] else 1)
+    return -n if (m[1] == "-" or m[4] == "-") != negative else n
 
 
-_DATES = [re.compile(p) for p in (r"^(\d{4})[/\-.年](\d{1,2})[/\-.月](\d{1,2})日?(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$", r"^(\d{1,2})[/月](\d{1,2})日?()$", r"^(\d{4})[/年](\d{1,2})月?()$")]
+_CLOCK = r"(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?"
+_YMD = re.compile(rf"^(\d{{4}})[/\-.年](\d{{1,2}})[/\-.月](\d{{1,2}})日?(?:\s+{_CLOCK})?$", re.I)
+_MONTHS = {name.lower()[:n]: i for i, name in enumerate(calendar.month_name) if name for n in (3, 20)}
 _ERAS = {"令和": 2018, "R": 2018, "平成": 1988, "H": 1988, "昭和": 1925, "S": 1925}
 
 
-def _parse_date(s: str) -> _dt.datetime | None:
+def _parse_date(s: str, typed: bool = False) -> _dt.datetime | None:
+    """typed: a text that a macro puts into a cell. Excel then reads 04/05/2026 month first, even where CDate reads the day first."""
     s = unicodedata.normalize("NFKC", s).strip()
-    m = re.match(r"^(令和|平成|昭和|[RHS])\s*(\d{1,2}|元)[年./-](\d{1,2})[月./-](\d{1,2})日?$", s, re.I)
     try:
-        if m:
-            return _dt.datetime(_ERAS[m[1].upper()] + (1 if m[2] == "元" else int(m[2])), int(m[3]), int(m[4]))
-        if m := _DATES[0].match(s):
-            return _dt.datetime(int(m[1]), int(m[2]), int(m[3]), int(m[4] or 0), int(m[5] or 0), int(m[6] or 0))
-        if m := _DATES[1].match(s):
-            return _dt.datetime(app.today().year, int(m[1]), int(m[2]))
-        if (m := _DATES[2].match(s)) and 1 <= int(m[2]) <= 12:
-            return _dt.datetime(int(m[1]), int(m[2]), 1)
-        if m := re.match(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$", s):
-            return _EPOCH + _dt.timedelta(hours=int(m[1]), minutes=int(m[2]), seconds=int(m[3] or 0))
+        if m := _YMD.match(s):
+            return _dt.datetime(int(m[1]), int(m[2]), int(m[3])) + _clock(*m.groups()[3:], typed)
+        if m := re.match(f"^{_CLOCK}$", s, re.I):
+            return _EPOCH + _clock(*m.groups(), typed)
+        return _japanese_date(s) if _japan() else _english_date(s, typed)
     except ValueError:
         return None
+
+
+def _clock(h, m, s, half, typed: bool = False) -> _dt.timedelta:
+    h = int(h or 0)
+    if half and not 1 <= h <= 12 or int(m or 0) > 59 or int(s or 0) > 59 or h > 23 and not typed:
+        raise ValueError("no time")
+    return _dt.timedelta(hours=h % 12 + 12 * (half.lower() == "pm") if half else h, minutes=int(m or 0), seconds=int(s or 0))
+
+
+def _century(y: str) -> int:
+    return int(y) + (0 if len(y) > 2 else 2000 if int(y) < 30 else 1900)
+
+
+def _english_date(s: str, typed: bool) -> _dt.datetime | None:
+    if m := re.match(rf"^(.*\d)\s+{_CLOCK}$", s, re.I):
+        day = _english_date(m[1], typed)
+        return None if day is None else day + _clock(*m.groups()[1:], typed)
+    if m := re.match(r"^(\d{1,2})\s*(am|pm)$", s, re.I):
+        return _EPOCH + _clock(m[1], 0, 0, m[2])
+    if (m := re.match(r"^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{4}|\d{2}))?$", s)) and not ("." in s and typed):
+        if "." in s:            # VBA takes 13.50 and 04.28.14 for a time, and 04.28.2014 for nothing (see IsDate in its documentation)
+            return _EPOCH + _clock(m[1], m[2], m[3] or 0, "") if len(m[2]) == 2 and len(m[3] or "") < 3 else None
+        a, b, y = int(m[1]), int(m[2]), _century(m[3]) if m[3] else app.today().year
+        a, b = (b, a) if typed or _region("order") == "mdy" else (a, b)          # day, month
+        return _dt.datetime(y, b, a) if b <= 12 else _dt.datetime(y, a, b)           # 25 is no month: the other way round
+    if (m := re.match(r"^(\d{1,2})[/-](\d{4})$", s)) and 1 <= int(m[1]) <= 12:
+        return _dt.datetime(int(m[2]), int(m[1]), 1)
+    word = re.search(r"[A-Za-z]+", s)
+    if word is None or word[0].lower() not in _MONTHS:
+        if word and word[0].lower() == "sept" and re.search(r"\d", s):
+            raise NotSupported(f"reading \u201c{s}\u201d as a date (it depends on the version of Windows)")
+        return None
+    month = _MONTHS[word[0].lower()]
+    if m := re.match(r"^(\d{1,2})[\s/-]*[A-Za-z]+(?:[\s,/-]*(\d{4}|\d{2}))?$", s):
+        return _dt.datetime(_century(m[2]) if m[2] else app.today().year, month, int(m[1]))
+    if m := re.match(r"^[A-Za-z]+[\s/-]*(\d{1,2})[\s,/-]+(\d{4}|\d{2})$", s):
+        return _dt.datetime(_century(m[2]), month, int(m[1]))
+    if m := re.match(r"^[A-Za-z]+[\s,/-]*(\d{4}|\d{2})$", s):          # Apr 26 is a day, Apr 32 and Apr 2026 are a month
+        return _dt.datetime(app.today().year, month, int(m[1])) if len(m[1]) == 2 and 1 <= int(m[1]) <= calendar.monthrange(app.today().year, month)[1] else _dt.datetime(_century(m[1]), month, 1)
+    return None
+
+
+def _japanese_date(s: str) -> _dt.datetime | None:
+    if m := re.match(r"^(令和|平成|昭和|[RHS])\s*(\d{1,2}|元)[年./-](\d{1,2})[月./-](\d{1,2})日?$", s, re.I):
+        return _dt.datetime(_ERAS[m[1].upper()] + (1 if m[2] == "元" else int(m[2])), int(m[3]), int(m[4]))
+    if m := re.match(r"^(\d{1,2})[/月](\d{1,2})日?$", s):
+        return _dt.datetime(app.today().year, int(m[1]), int(m[2]))
+    if (m := re.match(r"^(\d{4})[/年](\d{1,2})月?$", s)) and 1 <= int(m[2]) <= 12:
+        return _dt.datetime(int(m[1]), int(m[2]), 1)
     return None
 
 
 def number(x) -> float | int:
-    """計算に使う数にする。文字は数に読めるときだけ。読めないと「型が一致しません」。"""
+    """A number to calculate with. A text only when it reads as a number; otherwise it is a "Type mismatch"."""
     x = _v(x)
     if isinstance(x, bool):
         return -1 if x else 0
@@ -157,7 +217,7 @@ def number(x) -> float | int:
 
 
 def _digits(x: float) -> str:
-    """Double を文字にする。15桁まで。"""
+    """A Double as text, 15 digits at most."""
     if x != x or x in (math.inf, -math.inf):
         raise VBAError(6)
     if x == int(x) and abs(x) < 1e15:
@@ -170,7 +230,7 @@ def _digits(x: float) -> str:
 
 
 def text(x) -> str:
-    """文字にする（CStr、& と同じ）"""
+    """As text (like CStr and &)"""
     x = _v(x)
     if isinstance(x, str):
         return str(x)
@@ -183,7 +243,7 @@ def text(x) -> str:
     if isinstance(x, float):
         return _digits(x)
     if isinstance(x, _dt.datetime):
-        day, clock = x.strftime("%Y/%m/%d"), f"{x.hour}:{x:%M:%S}"
+        day, clock = _format_date(x, _region("short date")), _format_date(x, _region("long time"))
         return clock if x.date() == _EPOCH.date() else day if (x.hour, x.minute, x.second) == (0, 0, 0) else f"{day} {clock}"
     if x is Null:
         raise VBAError(94)
@@ -191,12 +251,12 @@ def text(x) -> str:
 
 
 def cat(*parts) -> str:
-    """& でつなぐ"""
+    """Joined with &"""
     return "".join("" if _v(p) is Null else text(p) for p in parts)
 
 
 def truth(x) -> bool:
-    """If の条件"""
+    """The condition of an If"""
     x = _v(x)
     if isinstance(x, bool):
         return x
@@ -205,7 +265,7 @@ def truth(x) -> bool:
     return False if x is Null else number(x) != 0
 
 
-# ---------------------------------------------------------------- 計算
+# ---------------------------------------------------------------- calculating
 def _is_date(x) -> bool:
     return isinstance(x, (_dt.datetime, _dt.date))
 
@@ -217,7 +277,7 @@ def plus(a, b):
     if isinstance(a, str) and b is None or a is None and isinstance(b, str):
         return a or b or ""
     n = number(a) + number(b)
-    return from_serial(n) if _is_date(a) != _is_date(b) else n
+    return from_serial(n) if _is_date(a) or _is_date(b) else n
 
 
 def minus(a, b):
@@ -238,7 +298,7 @@ def divide(a, b):
 
 
 def intdiv(a, b) -> int:
-    """\\ （整数の割り算。小数は先に丸める）"""
+    """\\ (whole-number division; decimals are rounded first)"""
     a, b = _even(number(a)), _even(number(b))
     if b == 0:
         raise VBAError(11)
@@ -272,7 +332,7 @@ def _kind(x) -> str:
 
 
 def same(a, b) -> bool:
-    """型の決まっていない値どうしの ="""
+    """= between two values without a declared type"""
     a, b = _v(a), _v(b)
     if a is Null or b is Null:
         return False
@@ -285,7 +345,7 @@ def same(a, b) -> bool:
 
 
 def less(a, b) -> bool:
-    """型の決まっていない値どうしの <。数は、いつも文字より小さい"""
+    """< between two values without a declared type. A number is always smaller than a text"""
     a, b = _v(a), _v(b)
     ka, kb = _kind(a), _kind(b)
     if ka == kb == "text":
@@ -344,9 +404,9 @@ def bit_or(a, b):
     return a or b if isinstance(a, bool) and isinstance(b, bool) else int(number(a)) | int(number(b))
 
 
-# ---------------------------------------------------------------- 型を決めて入れる
+# ---------------------------------------------------------------- values with a declared type
 def _even(x) -> int:
-    """いちばん近い整数。ちょうど真ん中は偶数へ"""
+    """The nearest whole number; exact halves go to the even side"""
     return x if isinstance(x, int) else round(x)
 
 
@@ -411,7 +471,7 @@ def CVErr(x):
     return CellError({2042: "#N/A", 2007: "#DIV/0!", 2015: "#VALUE!", 2023: "#REF!", 2029: "#NAME?", 2036: "#NUM!", 2000: "#NULL!"}.get(int(number(x)), "#N/A"))
 
 
-# ================================================================ 関数
+# ================================================================ functions
 def Len(x) -> int:
     return len(text(x))
 
@@ -472,16 +532,16 @@ def Replace(x, find, new, start=1, count=-1, compare=0) -> str:
 
 
 def Trim(x) -> str:
-    """前と後ろの半角の空白だけを取る。全角の空白も、日本語版の Excel では取れる"""
-    return text(x).strip(" \u3000")
+    """Only spaces at both ends; the Japanese Excel also takes away the wide space (U+3000)"""
+    return text(x).strip(" \u3000" if _japan() else " ")
 
 
 def LTrim(x) -> str:
-    return text(x).lstrip(" \u3000")
+    return text(x).lstrip(" \u3000" if _japan() else " ")
 
 
 def RTrim(x) -> str:
-    return text(x).rstrip(" \u3000")
+    return text(x).rstrip(" \u3000" if _japan() else " ")
 
 
 def UCase(x) -> str:
@@ -507,7 +567,9 @@ def StrReverse(x) -> str:
 
 def Chr(n) -> str:
     n = CLng(n)
-    return chr(n) if 0 <= n < 128 else bytes([n >> 8, n & 255]).decode("cp932", "replace") if n > 255 else bytes([n]).decode("cp932", "replace")
+    if n > 255 and not _japan():
+        raise VBAError(5)
+    return chr(n) if 0 <= n < 128 else bytes([n >> 8, n & 255] if n > 255 else [n]).decode(_region("page"), "replace")
 
 
 def ChrW(n) -> str:
@@ -518,7 +580,7 @@ def Asc(x) -> int:
     s = text(x)
     if not s:
         raise VBAError(5)
-    b = s[0].encode("cp932", "replace")
+    b = s[0].encode(_region("page"), "replace")
     n = b[0] if len(b) == 1 else b[0] << 8 | b[1]
     return n - 65536 if n > 32767 else n
 
@@ -567,9 +629,11 @@ vbUpperCase, vbLowerCase, vbProperCase, vbWide, vbNarrow, vbKatakana, vbHiragana
 def StrConv(x, how, _locale=0) -> str:
     s, how = text(x), CLng(how)
     if how & 192:
-        raise NotSupported("StrConv の vbUnicode / vbFromUnicode")
+        raise NotSupported("StrConv with vbUnicode or vbFromUnicode")
+    if how & 60 and not _japan():
+        raise VBAError(5)
     if how & 3 == 3:
-        s = re.sub(r"[A-Za-zＡ-Ｚａ-ｚ]+", lambda m: m[0][0].upper() + m[0][1:].lower(), s)
+        s = re.sub(r"[^\x00\t-\r \u3000]+", lambda m: m[0][:1].upper() + m[0][1:].lower(), s)          # a new word begins after a space only: O'brien, Smith-jones
     elif how & 1:
         s = s.upper()
     elif how & 2:
@@ -584,7 +648,9 @@ def StrConv(x, how, _locale=0) -> str:
 
 
 def _fold(s: str) -> str:
-    """vbTextCompare：大文字と小文字、全角と半角、ひらがなとカタカナを区別しない"""
+    """vbTextCompare: capitals do not matter. In Japan neither do full and half width, hiragana and katakana"""
+    if not _japan():
+        return s.lower()
     s = unicodedata.normalize("NFKC", s).lower()
     return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
 
@@ -655,7 +721,7 @@ def Log(x) -> float:
 
 
 def Round(x, digits=0):
-    """VBA の Round。ちょうど真ん中は偶数へ（Excel の ROUND 関数とは違う）"""
+    """Round of VBA. Exact halves go to the even side (unlike the ROUND function of Excel)"""
     n, d = number(x), CLng(digits)
     if d < 0:
         raise VBAError(5)
@@ -666,14 +732,14 @@ def Round(x, digits=0):
 
 
 def Rnd(_x=1):
-    raise NotSupported("Rnd（乱数）。実行するたびに結果が変わるため、比べられません")
+    raise NotSupported("Rnd (random numbers): every run gives another result, so nothing can be compared")
 
 
 def Randomize(_x=0):
     return None
 
 
-# ---------------------------------------------------------------- 日付
+# ---------------------------------------------------------------- dates
 def Now() -> _dt.datetime:
     return app.now()
 
@@ -737,17 +803,29 @@ def Second(x) -> int:
     return CDate(x).second
 
 
+def _first_day(first) -> int:
+    """0 = as Windows has it (vbUseSystemDayOfWeek)"""
+    return CLng(first) or _region("week")
+
+
 def Weekday(x, first=1) -> int:
-    return (CDate(x).isoweekday() % 7 + 1 - (CLng(first) or 1)) % 7 + 1
+    return (CDate(x).isoweekday() % 7 + 1 - _first_day(first)) % 7 + 1
 
 
-def WeekdayName(n, short=False, first=1) -> str:
-    name = "日月火水木金土"[(CLng(n) + (CLng(first) or 1) - 2) % 7]
-    return name if truth(short) else name + "曜日"
+def WeekdayName(n, short=False, first=0) -> str:
+    """Without a third argument it counts from the first day of the week in Windows, unlike Weekday, which counts from Sunday"""
+    if not 1 <= CLng(n) <= 7:
+        raise VBAError(5)
+    at = (CLng(n) + _first_day(first) - 2) % 7
+    if _japan():
+        return "日月火水木金土"[at] + ("" if truth(short) else "曜日")
+    return (calendar.day_abbr if truth(short) else calendar.day_name)[(at - 1) % 7]
 
 
-def MonthName(n, _short=False) -> str:
-    return f"{CLng(n)}月"
+def MonthName(n, short=False) -> str:
+    if not 1 <= CLng(n) <= 12:
+        raise VBAError(5)
+    return f"{CLng(n)}月" if _japan() else (calendar.month_abbr if truth(short) else calendar.month_name)[CLng(n)]
 
 
 def _add_months(d: _dt.datetime, n: int) -> _dt.datetime:
@@ -791,37 +869,76 @@ def DateDiff(unit, a, b, first=1, _week=1) -> int:
     return int(math.floor(round(serial(b) * 86400) / k) - math.floor(round(serial(a) * 86400) / k))
 
 
-def DatePart(unit, x, first=1, _week=1) -> int:
+def DatePart(unit, x, first=1, week=1) -> int:
     d, u = CDate(x), text(unit).lower()
     if u == "ww":
-        jan = _dt.datetime(d.year, 1, 1)
-        return ((d - jan).days + Weekday(jan, first) - 1) // 7 + 1
-    return {"yyyy": d.year, "q": (d.month - 1) // 3 + 1, "m": d.month, "d": d.day, "y": d.timetuple().tm_yday, "w": Weekday(d, first), "h": d.hour, "n": d.minute, "s": d.second}[u]
+        return _week_of(d, _first_day(first), CLng(week))
+    parts = {"yyyy": d.year, "q": (d.month - 1) // 3 + 1, "m": d.month, "d": d.day, "y": d.timetuple().tm_yday, "w": Weekday(d, first), "h": d.hour, "n": d.minute, "s": d.second}
+    if u not in parts:
+        raise VBAError(5)
+    return parts[u]
+
+
+def _week_of(d: _dt.datetime, first: int, rule: int) -> int:
+    """The number of the week. rule: 1 = week 1 holds 1 January, 2 = it has at least four days of the new year (ISO), 3 = it is the first full week"""
+    if rule not in (1, 2, 3):
+        raise NotSupported("the first week of the year as it is set in Windows")
+
+    def begin(year: int) -> _dt.date:
+        jan = _dt.date(year, 1, 1)
+        back = (jan.isoweekday() % 7 + 1 - first) % 7
+        return jan - _dt.timedelta(days=back) + _dt.timedelta(days=7 * (rule == 2 and back > 3 or rule == 3 and back > 0))
+    day = d.date()
+    start = begin(day.year) if day >= begin(day.year) else begin(day.year - 1)
+    if rule == 2 and day >= begin(day.year + 1):
+        if day == begin(day.year + 1):
+            raise NotSupported(f"the week number of {day}: VBA is known to give 53 instead of 1 for some of these days")
+        start = begin(day.year + 1)
+    return (day - start).days // 7 + 1
 
 
 # ---------------------------------------------------------------- Format
-_NAMED = {"general number": "", "currency": "¥#,##0", "fixed": "0.00", "standard": "#,##0.00", "percent": "0.00%", "general date": "", "long date": "yyyy年m月d日", "medium date": "yy-mm-dd", "short date": "yyyy/mm/dd",
-          "long time": "h:nn:ss", "medium time": "hh:nn", "short time": "hh:nn"}
-_DATE_PART = re.compile(r'"[^"]*"|\\.|am/pm|a/p|ggg|gg|g|ee|e|yyyy|yy|mmmm|mmm|mm|m|dddd|ddd|dd|d|aaaa|aaa|hh|h|nn|n|ss|s|ww|w|q|\[h+\]|.', re.I | re.S)
+_NAMED = {"general number": "", "fixed": "0.00", "standard": "#,##0.00", "percent": "0.00%", "scientific": "0.00E+00", "general date": "", "c": "", "short time": "hh:nn"}
+_SWITCH = {"yes/no": ("Yes", "No"), "true/false": ("True", "False"), "on/off": ("On", "Off")}
+
+
+def _money(digits: int) -> str:
+    f = _region("currency") + "#,##0" + ("." + "0" * digits if digits > 0 else "")
+    return f"{f};({f})" if app.region == "en-US" else f
+
+
+def _named(f: str) -> str:
+    """The formats that have a name, and ddddd, dddddd, ttttt"""
+    low = f.lower()
+    low = {"ddddd": "short date", "dddddd": "long date", "ttttt": "long time"}.get(low, low)
+    return _money(_region("decimals")) if low == "currency" else _region(low) if low in ("short date", "long date", "medium date", "long time", "medium time") else _NAMED.get(low, f)
+
+
+_DATE_PART = re.compile(r'"[^"]*"|\\.|am/pm|a/p|ampm|ggg|gg|g|ee|e|yyyy|yy|mmmm|mmm|mm|m|dddd|ddd|dd|d|aaaa|aaa|hh|h|nn|n|ss|s|ww|w|q|\[h+\]|.', re.I | re.S)
 _ERA = ((_dt.datetime(2019, 5, 1), "令和", "R", 2018), (_dt.datetime(1989, 1, 8), "平成", "H", 1988), (_dt.datetime(1926, 12, 25), "昭和", "S", 1925), (_dt.datetime(1912, 7, 30), "大正", "T", 1911))
 
 
-def _format_date(d: _dt.datetime, f: str, cell: bool = False) -> str:
+def _format_date(d: _dt.datetime, f: str, cell: bool = False, first=1, week=1) -> str:
     parts, out, clock = _DATE_PART.findall(f), [], False
-    noon = any(p.lower() in ("am/pm", "a/p") for p in parts)
+    noon = any(p.lower() in ("am/pm", "a/p", "ampm") for p in parts)
     era = next((e for e in _ERA if d >= e[0]), _ERA[-1])
+    half = "AM" if d.hour < 12 else "PM"
     for i, p in enumerate(parts):
         q = p.lower()
-        if q[0] == "m" and q != "mmm" and q != "mmmm":       # 時刻の中の m は「分」
+        if q[0] == "m" and q != "mmm" and q != "mmmm":       # next to hours or seconds, m means minutes
             after = next((x.lower() for x in parts[i + 1:] if x[0].isalpha()), "")
             if clock or after in ("ss", "s"):
                 q = q.replace("m", "n")
         clock = q in ("h", "hh") or q.startswith("[h") or clock and not q[0].isalpha()
         hour = d.hour % 12 or 12 if noon else d.hour
-        table = {"yyyy": f"{d.year}", "yy": f"{d.year % 100:02d}", "mmmm": f"{d.month}月" if not cell else calendar.month_name[d.month], "mmm": calendar.month_abbr[d.month], "mm": f"{d.month:02d}", "m": f"{d.month}", "dddd": calendar.day_name[d.weekday()], "ddd": calendar.day_abbr[d.weekday()],
-                 "dd": f"{d.day:02d}", "d": f"{d.day}", "aaaa": "月火水木金土日"[d.weekday()] + "曜日", "aaa": "月火水木金土日"[d.weekday()], "ggg": era[1], "gg": era[1][0], "g": era[2], "e": f"{d.year - era[3]}", "ee": f"{d.year - era[3]:02d}",
-                 "hh": f"{hour:02d}", "h": f"{hour}", "nn": f"{d.minute:02d}", "n": f"{d.minute}", "ss": f"{d.second:02d}", "s": f"{d.second}", "q": f"{(d.month - 1) // 3 + 1}", "w": f"{Weekday(d)}", "ww": f"{DatePart('ww', d)}",
-                 "am/pm": "AM" if d.hour < 12 else "PM", "a/p": "A" if d.hour < 12 else "P"}
+        table = {"yyyy": f"{d.year}", "yy": f"{d.year % 100:02d}", "mmmm": f"{d.month}月" if _japan() and not cell else calendar.month_name[d.month], "mmm": calendar.month_abbr[d.month], "mm": f"{d.month:02d}", "m": f"{d.month}", "dddd": calendar.day_name[d.weekday()], "ddd": calendar.day_abbr[d.weekday()],
+                 "dd": f"{d.day:02d}", "d": f"{d.day}", "aaaa": calendar.day_name[d.weekday()], "aaa": calendar.day_abbr[d.weekday()],
+                 "hh": f"{hour:02d}", "h": f"{hour}", "nn": f"{d.minute:02d}", "n": f"{d.minute}", "ss": f"{d.second:02d}", "s": f"{d.second}", "q": f"{(d.month - 1) // 3 + 1}", "w": f"{Weekday(d, first)}",
+                 "am/pm": half if p.isupper() or cell else half.lower(), "ampm": half, "a/p": half[0] if p.isupper() or cell else half[0].lower()}
+        if _japan():
+            table |= {"aaaa": "月火水木金土日"[d.weekday()] + "曜日", "aaa": "月火水木金土日"[d.weekday()], "ggg": era[1], "gg": era[1][0], "g": era[2], "e": f"{d.year - era[3]}", "ee": f"{d.year - era[3]:02d}"}
+        if q == "ww":
+            table[q] = f"{DatePart('ww', d, first, week)}"
         if q.startswith("[h"):
             out.append(str(int(serial(d) * 24 + 1e-9)))
         elif p[0] == '"':
@@ -842,6 +959,9 @@ def _format_number(n: float, f: str) -> str:
     else:
         f = sections[0]
     f = re.sub(r"\[[^\]]*\]", "", f)
+    if m := re.fullmatch(r"([0#.]+)([Ee])([+-])(0+)", f):
+        low, _, power = f"{n:.{len(m[1].partition('.')[2])}e}".partition("e")
+        return _format_number(float(low), m[1]) + m[2] + ("-" if int(power) < 0 else "+" if m[3] == "+" else "") + f"{abs(int(power)):0{len(m[4])}d}"
     items = re.findall(r'"[^"]*"|\\.|[0#?.,%]|[Ee][+-]0+|_.|\*.|.', f, re.S)
     places = [i for i, p in enumerate(items) if p in ("0", "#", "?")]
     if not places:
@@ -871,7 +991,7 @@ def _format_number(n: float, f: str) -> str:
         left = re.sub(r"(?<=\d)(?=(?:\d{3})+$)", ",", left)
     out, used = [], False
     inner = [i for i in range(first, last + 1) if items[i] not in ("0", "#", "?", ",", ".")]
-    if inner and dot is None and not comma:          # 000-0000 のように、途中に文字が入る書式
+    if inner and dot is None and not comma:          # a format with characters between the digits, like 00-00-00
         digits, body = list(left.rjust(len(whole), "\0")), []
         extra = digits[:len(digits) - len(whole)]
         digits = digits[len(extra):]
@@ -903,19 +1023,21 @@ def _format_number(n: float, f: str) -> str:
     return ("-" if sign and any(c != "0" for c in left + right if c.isdigit()) else "") + "".join(out)
 
 
-_DATE_FORMAT = re.compile(r"[ymdhnsage]", re.I)
+_DATE_FORMAT = {True: re.compile(r"[ymdhnswqage]", re.I), False: re.compile(r"[ymdhnswq]|ttttt", re.I)}
 
 
 def _date_like(f: str) -> bool:
     bare = re.sub(r'"[^"]*"|\\.|\[(?!h)[^\]]*\]', "", f)
-    return bool(_DATE_FORMAT.search(bare)) and not re.search(r"[0#]", re.sub(r"\.0+", "", bare))
+    return bool(_DATE_FORMAT[_japan()].search(bare)) and not re.search(r"[0#]", re.sub(r"\.0+", "", bare))
 
 
-def Format(x, f=Missing, _first=1, _week=1) -> str:
+def Format(x, f=Missing, first=1, week=1) -> str:
     x = _v(x)
     if f is Missing or f == "":
         return text(x)
-    f = _NAMED.get(text(f).lower(), text(f))
+    if (switch := _SWITCH.get(text(f).lower())) is not None:
+        return switch[number(x) == 0]
+    f = _named(text(f))
     if not f:
         return text(x)
     if x is None or isinstance(x, str) and x == "":
@@ -932,28 +1054,29 @@ def Format(x, f=Missing, _first=1, _week=1) -> str:
     if set(f) <= set("@&"):
         return text(x).rjust(f.count("@"))
     if _date_like(f):
-        return _format_date(x if _is_date(x) else from_serial(number(x)), f)
+        return _format_date(x if _is_date(x) else from_serial(number(x)), f, first=first, week=week)
     return _format_number(float(number(x)), f)
 
 
-def FormatNumber(x, digits=2, *_a) -> str:
-    return _format_number(float(number(x)), "#,##0" + ("." + "0" * CLng(digits) if CLng(digits) > 0 else ""))
+def FormatNumber(x, digits=-1, *_a) -> str:
+    digits = 2 if CLng(digits) < 0 else CLng(digits)
+    return _format_number(float(number(x)), "#,##0" + ("." + "0" * digits if digits > 0 else ""))
 
 
 def FormatDateTime(x, how=0) -> str:
     d = CDate(x)
-    return {0: text(d), 1: _format_date(d, "yyyy年m月d日"), 2: _format_date(d, "yyyy/mm/dd"), 3: _format_date(d, "h:nn:ss"), 4: _format_date(d, "hh:nn")}[CLng(how)]
+    return {0: text(d), 1: _format_date(d, _region("long date")), 2: _format_date(d, _region("short date")), 3: _format_date(d, _region("long time")), 4: _format_date(d, "hh:nn")}[CLng(how)]
 
 
 def FormatPercent(x, digits=2, *_a) -> str:
     return _format_number(float(number(x)), "0" + ("." + "0" * CLng(digits) if CLng(digits) > 0 else "") + "%")
 
 
-def FormatCurrency(x, digits=0, *_a) -> str:
-    return _format_number(float(number(x)), "¥#,##0" + ("." + "0" * CLng(digits) if CLng(digits) > 0 else ""))
+def FormatCurrency(x, digits=-1, *_a) -> str:
+    return _format_number(float(number(x)), _money(_region("decimals") if CLng(digits) < 0 else CLng(digits)))
 
 
-# ---------------------------------------------------------------- 調べる
+# ---------------------------------------------------------------- looking at values
 def IsNumeric(x) -> bool:
     x = _v(x)
     if x is None or isinstance(x, (bool, int, float)):
@@ -1025,9 +1148,9 @@ def QBColor(n) -> int:
     return (0, 0x800000, 0x8000, 0x808000, 0x80, 0x800080, 0x8080, 0xC0C0C0, 0x808080, 0xFF0000, 0xFF00, 0xFFFF00, 0xFF, 0xFF00FF, 0xFFFF, 0xFFFFFF)[CLng(n)]
 
 
-# ================================================================ 配列、Dictionary、Collection
+# ================================================================ arrays, Dictionary, Collection
 class Array_:
-    """VBA の配列。始まりの番号（0 や 1）を持つ"""
+    """An array of VBA. It knows its first index (0, 1 or any other)"""
 
     def __init__(self, bounds: list[tuple[int, int]], fill=None, items: list | None = None):
         self.bounds, self.fill = [(CLng(a), CLng(b)) for a, b in bounds], fill
@@ -1060,7 +1183,7 @@ class Array_:
     def __iter__(self):
         if len(self.bounds) == 1:
             return iter(list(self.items))
-        # For Each は、1つ目の番号から先に進む
+        # For Each moves the first index first
         a = [b - s + 1 for s, b in self.bounds]
         order = [()]
         for n in reversed(a):
@@ -1140,7 +1263,7 @@ class Dictionary:
 
     def _k(self, k):
         if isinstance(k, Range):
-            return ("range", id(k), k)         # .Value を忘れると、セルそのものが鍵になる（VBA と同じ）
+            return ("range", id(k), k)         # without .Value the cell itself becomes the key, as in VBA
         if isinstance(k, (_dt.datetime, _dt.date)):
             return ("date", serial(k), k)
         if isinstance(k, bool):
@@ -1163,7 +1286,7 @@ class Dictionary:
 
     def __getitem__(self, k):
         t = self._find(k)
-        if t not in self.d:         # 読むだけで、空の項目ができる（VBA と同じ）
+        if t not in self.d:         # reading a missing key adds an empty entry, as in VBA
             self.d[t] = [k, None]
         return self.d[t][1]
 
@@ -1185,7 +1308,7 @@ class Dictionary:
 
     def Remove(self, k) -> None:
         if self._find(k) not in self.d:
-            raise VBAError(32811, "項目が見つかりません。")
+            raise VBAError(32811, "Element not found")
         del self.d[self._find(k)]
 
     def RemoveAll(self) -> None:
@@ -1234,7 +1357,7 @@ class Collection:
         return iter([v for _, v in self.items])
 
 
-# ================================================================ エラーの扱い
+# ================================================================ handling of errors
 class _Err:
     def __init__(self):
         self.Clear()
@@ -1267,7 +1390,7 @@ CATCH = (VBAError, ZeroDivisionError, OverflowError, AttributeError, TypeError, 
 
 
 class ignoring:
-    """On Error Resume Next：エラーが出ても、次の行へ進む。handler があれば、それを動かしてから進む"""
+    """On Error Resume Next: after an error it goes on with the next line. A handler, if there is one, runs before"""
 
     def __init__(self, handler=None):
         self.handler = handler
@@ -1285,7 +1408,7 @@ class ignoring:
 
 
 def attempt(f, otherwise=True):
-    """On Error Resume Next の中の If。条件でエラーが出ると、VBA は中の行へ進む"""
+    """An If under On Error Resume Next. When its condition fails, VBA goes on with the lines inside"""
     try:
         return truth(f())
     except CATCH as exc:
@@ -1294,11 +1417,11 @@ def attempt(f, otherwise=True):
 
 
 class Jump(Exception):
-    """GoTo ラベル"""
+    """GoTo a label"""
 
 
 class label:
-    """この中の raise Jump("名前") は、ここを抜けた所（ラベルの行）へ飛ぶ"""
+    """raise Jump("name") inside this block jumps to its end, where the label stands"""
 
     def __init__(self, name: str):
         self.name = name
@@ -1311,11 +1434,11 @@ class label:
 
 
 class StopMacro(Exception):
-    """End：マクロ全体を終わる"""
+    """End: the whole macro is over"""
 
 
 def set_mid(x, start, length, new) -> str:
-    """Mid(x, 開始, 長さ) = 文字"""
+    """Mid(x, start, length) = text"""
     s, a, n = text(x), CLng(start), text(new)
     k = min(len(n), len(s) - a + 1, len(n) if length is Missing else CLng(length))
     if not 1 <= a <= len(s):
@@ -1324,7 +1447,7 @@ def set_mid(x, start, length, new) -> str:
 
 
 class ExitLoop(Exception):
-    """内側のくり返しから、外側のくり返しを抜ける Exit"""
+    """An Exit inside an inner loop that leaves the outer one"""
 
 
 def steps(start, stop, step=1):
@@ -1339,12 +1462,12 @@ def steps(start, stop, step=1):
 
 
 def after_steps(start, stop, step=1):
-    """最後まで回ったあとの、くり返しの変数の値"""
+    """The value of the loop variable after the last turn"""
     start, stop, step = number(start), number(stop), number(step)
     return start + step * max(0, math.floor((stop - start) / step + 1e-9) + 1)
 
 
-# ================================================================ Excel の定数
+# ================================================================ constants of Excel
 xlUp, xlDown, xlToLeft, xlToRight = -4162, -4121, -4159, -4161
 xlAscending, xlDescending, xlYes, xlNo, xlGuess = 1, 2, 1, 2, 0
 xlValues, xlFormulas, xlComments, xlWhole, xlPart, xlByRows, xlByColumns, xlNext, xlPrevious = -4163, -4123, -4144, 1, 2, 1, 2, 1, 2
@@ -1361,7 +1484,10 @@ xlShiftDown, xlShiftUp, xlShiftToRight, xlShiftToLeft = -4121, -4162, -4161, -41
 xlSolid, xlAutomatic, xlColorIndexNone, xlColorIndexAutomatic, xlPatternNone = 1, -4105, -4142, -4105, -4142
 xlCellTypeBlanks, xlCellTypeConstants, xlCellTypeFormulas, xlCellTypeVisible, xlCellTypeLastCell = 4, 2, -4123, 12, 11
 xlNumbers, xlTextValues, xlLogical, xlErrors = 1, 2, 4, 16
-xlSheetVisible, xlSheetHidden, xlSheetVeryHidden = -1, 0, 2
+xlSheetVisible, xlSheetHidden, xlSheetVeryHidden, xlVeryHidden = -1, 0, 2, 2
+xlDelimited, xlFixedWidth, xlDoubleQuote, xlTextQualifierDoubleQuote = 1, 2, 1, 1
+xlGeneralFormat, xlTextFormat, xlMDYFormat, xlDMYFormat, xlYMDFormat, xlSkipColumn = 1, 2, 3, 4, 5, 9
+xlAdd, xlSubtract, xlMultiply, xlDivide, xlPasteSpecialOperationAdd, xlPasteSpecialOperationSubtract, xlPasteSpecialOperationMultiply, xlPasteSpecialOperationDivide, xlPasteSpecialOperationNone = 2, 3, 4, 5, 2, 3, 4, 5, -4142
 xlCalculationAutomatic, xlCalculationManual, xlCalculationSemiautomatic = -4105, -4135, 2
 xlSortNormal, xlSortTextAsNumbers, xlSortOnValues, xlTopToBottom, xlLeftToRight, xlPinYin, xlStroke, xlSortColumns, xlSortRows = 0, 1, 0, 1, 2, 1, 2, 1, 2
 xlAnd, xlOr, xlFilterValues, xlTop10Items, xlFilterCopy, xlFilterInPlace = 1, 2, 7, 3, 2, 1
@@ -1370,13 +1496,13 @@ xlFillDefault, xlFillCopy, xlFillSeries, xlFillFormats, xlFillValues, xlFillDays
 xlA1, xlR1C1, xlPortrait, xlLandscape, xlPaperA4, xlPaperA3, xlWBATWorksheet, xlCopy, xlCut, xlNormal, xlThemeColorDark1, xlThemeColorLight1, xlMaximized, xlMinimized = 1, -4150, 1, 2, 9, 8, -4167, 1, 2, -4143, 1, 2, -4137, -4140
 xlOpenXMLWorkbook, xlOpenXMLWorkbookMacroEnabled, xlExcel8, xlCSV, xlWorkbookDefault, xlTypePDF, xlWorkbookNormal = 51, 52, 56, 6, 51, 0, -4143
 vbCrLf, vbCr, vbLf, vbNewLine, vbTab, vbNullString, vbNullChar = "\r\n", "\r", "\n", "\r\n", "\t", "", "\0"
-vbOKOnly, vbOKCancel, vbAbortRetryIgnore, vbYesNoCancel, vbYesNo, vbRetryCancel, vbCritical, vbQuestion, vbExclamation, vbInformation, vbDefaultButton1, vbDefaultButton2 = 0, 1, 2, 3, 4, 5, 16, 32, 48, 64, 0, 256
+vbOKOnly, vbOKCancel, vbAbortRetryIgnore, vbYesNoCancel, vbYesNo, vbRetryCancel, vbCritical, vbQuestion, vbExclamation, vbInformation, vbDefaultButton1, vbDefaultButton2, vbDefaultButton3, vbApplicationModal, vbSystemModal = 0, 1, 2, 3, 4, 5, 16, 32, 48, 64, 0, 256, 512, 0, 4096
 vbOK, vbCancel, vbAbort, vbRetry, vbIgnore, vbYes, vbNo = 1, 2, 3, 4, 5, 6, 7
 vbBinaryCompare, vbTextCompare, vbDatabaseCompare, BinaryCompare, TextCompare = 0, 1, 2, 0, 1
 vbUseSystemDayOfWeek, vbSunday, vbMonday, vbTuesday, vbWednesday, vbThursday, vbFriday, vbSaturday = 0, 1, 2, 3, 4, 5, 6, 7
 vbEmpty, vbNull, vbInteger, vbLong, vbSingle, vbDouble, vbCurrency, vbDate, vbString, vbObject, vbError, vbBoolean, vbVariant, vbArray = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 8192
 vbBlack, vbRed, vbGreen, vbYellow, vbBlue, vbMagenta, vbCyan, vbWhite = 0, 0xFF, 0xFF00, 0xFFFF, 0xFF0000, 0xFF00FF, 0xFFFF00, 0xFFFFFF
-vbGeneralDate, vbLongDate, vbShortDate, vbLongTime, vbShortTime, vbFirstJan1 = 0, 1, 2, 3, 4, 1
+vbGeneralDate, vbLongDate, vbShortDate, vbLongTime, vbShortTime, vbUseSystem, vbFirstJan1, vbFirstFourDays, vbFirstFullWeek = 0, 1, 2, 3, 4, 0, 1, 2, 3
 
 _PALETTE = [0, 0xFFFFFF, 0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0xFF00FF, 0x00FFFF, 0x800000, 0x008000, 0x000080, 0x808000, 0x800080, 0x008080, 0xC0C0C0, 0x808080, 0x9999FF, 0x993366, 0xFFFFCC, 0xCCFFFF, 0x660066, 0xFF8080, 0x0066CC, 0xCCCCFF,
             0x000080, 0xFF00FF, 0xFFFF00, 0x00FFFF, 0x800080, 0x800000, 0x008080, 0x0000FF, 0x00CCFF, 0xCCFFFF, 0xCCFFCC, 0xFFFF99, 0x99CCFF, 0xFF99CC, 0xCC99FF, 0xFFCC99, 0x3366FF, 0x33CCCC, 0x99CC00, 0xFFCC00, 0xFF9900, 0xFF6600, 0x666699, 0x969696,
@@ -1395,14 +1521,14 @@ def _bgr(color) -> int | None:
     return int(rgb[-2:] + rgb[-4:-2] + rgb[-6:-4], 16)
 
 
-# ================================================================ 計算式（よく使う関数だけ）
+# ================================================================ formulas (the common functions only)
 class _Formula:
-    """シートの計算式を計算する。知らない関数があれば NotSupported"""
+    """Works out a formula of a sheet. An unknown function gives NotSupported"""
     PREC = {"=": 1, "<>": 1, "<": 1, ">": 1, "<=": 1, ">=": 1, "&": 2, "+": 3, "-": 3, "*": 4, "/": 4, "^": 5}
 
     def __init__(self, sheet: "Sheet", formula: str, depth: int):
         if depth > 60:
-            raise NotSupported("計算式の参照が深すぎます")
+            raise NotSupported("formulas that refer to each other too deeply")
         self.sheet, self.depth = sheet, depth
         self.items = [t for t in Tokenizer(formula).items if t.type != "WHITE-SPACE"]
         self.i = 0
@@ -1410,7 +1536,7 @@ class _Formula:
     def value(self):
         x = self._expr(0)
         if self.i < len(self.items):
-            raise NotSupported("計算式")
+            raise NotSupported("this kind of formula")
         if isinstance(x, Range):
             x = x._first_value(self.depth)
         return 0.0 if x is None else x
@@ -1424,7 +1550,7 @@ class _Formula:
     def _expr(self, level: int):
         t = self._next()
         if t is None:
-            raise NotSupported("計算式")
+            raise NotSupported("this kind of formula")
         if t.type == "OPERATOR-PREFIX":
             self.i += 1
             x = self._scalar(self._expr(5))
@@ -1438,7 +1564,7 @@ class _Formula:
                 continue
             p = self.PREC.get(t.value)
             if p is None:
-                raise NotSupported(f"計算式の {t.value}")
+                raise NotSupported(f"{t.value} in a formula")
             if p <= level:
                 break
             self.i += 1
@@ -1486,7 +1612,7 @@ class _Formula:
             while True:
                 n = self._next()
                 if n is None:
-                    raise NotSupported("計算式")
+                    raise NotSupported("this kind of formula")
                 if n.type == "FUNC" and n.subtype == "CLOSE":
                     self.i += 1
                     break
@@ -1499,17 +1625,20 @@ class _Formula:
             if name in lazy:
                 return lazy[name](*[self._scalar(a) for a in args])
             return _call_function(name, args, self)
-        raise NotSupported("計算式")
+        raise NotSupported("this kind of formula")
 
     def _reference(self, ref: str):
         book, sheet, m = self.sheet.Parent, self.sheet, re.match(r"^(?:'((?:[^']|'')+)'|([^!']+))!(.+)$", ref)
         if m:
             name, ref = (m[1] or m[2]).replace("''", "'"), m[3]
             if "[" in name:
-                raise NotSupported("ほかのブックを見る計算式")
+                raise NotSupported("a formula that looks into another workbook")
             sheet = book.Sheets(name)
         if re.fullmatch(r"\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}|\$?\d+:\$?\d+", ref):
             return sheet.Range(ref)
+        d = next((d for k, d in book.wb.defined_names.items() if k.lower() == ref.lower()), None)
+        if d is not None and d.attr_text and not re.search(r"![$A-Za-z0-9:,]+$", d.attr_text):          # a name for a value: VATRate = 0.2
+            return _Formula(self.sheet, "=" + d.attr_text, self.depth + 1).value()
         return book._named(ref)
 
 
@@ -1541,7 +1670,7 @@ def _f_iferror(a, b):
 
 
 def _compare_cells(a, b) -> int:
-    """Excel の順番：数 < 文字 < TRUE/FALSE"""
+    """The order of Excel: numbers < texts < TRUE/FALSE"""
     if a is None:
         a = "" if isinstance(b, str) else False if isinstance(b, bool) else 0.0
     if b is None:
@@ -1556,15 +1685,23 @@ def _compare_cells(a, b) -> int:
     return (a > b) - (a < b)
 
 
+_ORDER = {c: i for i, c in enumerate(" _,;:!?.\"()[]{}@*/\\&#%`^+<=>|~$£€0123456789")}
+
+
 def _sort_text(s: str):
-    """並べ替えの順番。ふりがなの情報は読めないので、漢字は文字コード（シフトJIS）の順にする"""
+    """The order of a sort. British and American Excel: signs, digits, letters without regard to capitals and accents; an apostrophe or a hyphen only counts between words that are otherwise equal.
+    Japanese Excel: by the reading of the characters, which the file does not tell, so they are put in the order of their Shift JIS codes"""
+    if not _japan():
+        plain = "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(c))
+        bare = [(_ORDER[c], "") if c in _ORDER else (99, c) for c in plain if c not in "'\u2019-"]
+        return bare, len(plain) - len(bare), s.lower()
     n = unicodedata.normalize("NFKC", s).lower()
     n = "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in n)
     return [tuple(c.encode("cp932", "replace").rjust(2, b"\0")) for c in n]
 
 
 def _flat(args, depth=0, cells=True):
-    """関数の引数を1つずつの値にする。セルから来たかどうかも返す"""
+    """The arguments of a function one value at a time, with the note whether it came from a cell"""
     for a in args:
         if isinstance(a, Range):
             for v in a._values(depth):
@@ -1597,20 +1734,20 @@ class _FormulaError(Exception):
         self.value = value
 
 
-def _criteria(c):
-    """「>=100」「東京*」のような条件"""
+def _criteria(c, typed: bool = False):
+    """A condition like >=100 or Smith*"""
     if isinstance(c, Range):
         c = c._first_value()
     if not isinstance(c, str):
         c = 0 if c is None else c
         if isinstance(c, bool):
             return lambda v: v is c
-        # 文字で入っている「2005」も、数の 2005 と同じに数える（Excel の COUNTIF と同じ）
+        # 2005 stored as text counts like the number 2005, as in COUNTIF
         return lambda v: v is not None and not isinstance(v, bool) and (_parse_number(v) if isinstance(v, str) else number(v)) == number(c)
     m = re.match(r"(<=|>=|<>|=|<|>)?(.*)", c, re.S)
     op, body = m[1] or "=", m[2]
     n = _parse_number(body, True)
-    if n is None and (d := _parse_date(body)) is not None:
+    if n is None and (d := _parse_date(body, typed)) is not None:
         n = serial(d)
     if n is not None:
         test = {"=": lambda x: x == n, "<>": lambda x: x != n, "<": lambda x: x < n, ">": lambda x: x > n, "<=": lambda x: x <= n, ">=": lambda x: x >= n}[op]
@@ -1636,15 +1773,15 @@ def _round_half_up(x: float, digits: int, how=ROUND_HALF_UP) -> float:
 
 
 class _Functions:
-    """WorksheetFunction と、計算式の関数"""
+    """WorksheetFunction, and the functions of formulas"""
 
     def __init__(self, strict: bool):
-        self.strict = strict        # WorksheetFunction.X はエラーで止まり、Application.X はエラー値を返す
+        self.strict = strict        # WorksheetFunction.X stops with an error, Application.X returns an error value
 
     def _go(self, name: str, args):
         r = _call_function(name.upper().replace("_", "."), [a for a in args if a is not Missing], None)
         if isinstance(r, CellError) and self.strict:
-            raise VBAError(1004, f"WorksheetFunction クラスの {name} プロパティを取得できません。")
+            raise VBAError(1004, f"Unable to get the {name} property of the WorksheetFunction class")
         return r
 
     def __getattr__(self, name: str):
@@ -1658,7 +1795,7 @@ class _Functions:
 def _call_function(name: str, args: list, formula: _Formula | None):
     f = _TABLE.get(name)
     if f is None:
-        raise NotSupported(f"関数 {name}")
+        raise NotSupported(f"the function {name}")
     depth = formula.depth if formula else 0
     try:
         return f(args, depth)
@@ -1682,7 +1819,7 @@ def _n(x, depth=0) -> float:
 
 
 def _grid(x) -> tuple[int, int, object]:
-    """(行数, 列数, 取り出す関数)。範囲でも配列でも同じに扱う"""
+    """(rows, columns, function that takes a value out), for a range and an array alike"""
     if isinstance(x, Range):
         return x._rows, x._cols, lambda r, c: x._at(r, c)
     if isinstance(x, Array_):
@@ -1751,7 +1888,7 @@ def _f_index(a, depth):
         if isinstance(a[0], Array_):
             items = [get(i, c) for i in range(1, rows + 1)] if c else [get(r, i) for i in range(1, cols + 1)]
             return Array_([(1, len(items))], None, items)
-        raise NotSupported("INDEX で行や列の全体を取り出す使い方")
+        raise NotSupported("INDEX that returns a whole row or column")
     return get(r, c)
 
 
@@ -1759,7 +1896,7 @@ def _ifs(a, depth, pairs_from: int):
     pairs = a[pairs_from:]
     grids = [(_grid(pairs[i]), _criteria(pairs[i + 1])) for i in range(0, len(pairs), 2)]
     rows, cols, _ = grids[0][0]
-    if isinstance(pairs[0], Range):     # 列全体を指定したときは、使っている所まで
+    if isinstance(pairs[0], Range):     # of whole columns only the part in use
         rows = max(min(p._rows, p._used_rows()) for p in pairs[::2] if isinstance(p, Range))
         cols = min(cols, max(p._used_cols() for p in pairs[::2] if isinstance(p, Range)))
     for r in range(1, rows + 1):
@@ -1845,6 +1982,13 @@ def _f_transpose(a, depth):
     return Array_([(1, cols), (1, rows)], None, [get(r, c) for c in range(1, cols + 1) for r in range(1, rows + 1)]) if cols > 1 or not isinstance(a[0], (Range, Array_)) else Array_([(1, rows)], None, [get(r, 1) for r in range(1, rows + 1)])
 
 
+def _f_weeknum(day, kind: int) -> float:
+    if kind == 21:
+        return float(day.isocalendar()[1])
+    first = {1: 1, 2: 2, **{10 + i: i % 7 + 1 for i in range(1, 8)}}.get(kind)
+    return CellError("#NUM!") if first is None else float(_week_of(day, first, 1))
+
+
 def _dt_of(x, depth=0):
     v = _one(x, depth)
     return v if _is_date(v) else from_serial(_n(v, depth))
@@ -1869,17 +2013,18 @@ _TABLE = {
     "INT": lambda a, d: float(math.floor(_n(a[0], d))), "TRUNC": lambda a, d: _round_half_up(_n(a[0], d), int(_n(a[1], d)) if len(a) > 1 else 0, "ROUND_DOWN"), "ABS": lambda a, d: abs(_n(a[0], d)), "MOD": lambda a, d: math.fmod(_n(a[0], d), _n(a[1], d)) if (_n(a[0], d) < 0) == (_n(a[1], d) < 0) else _n(a[0], d) - _n(a[1], d) * math.floor(_n(a[0], d) / _n(a[1], d)),
     "SQRT": lambda a, d: math.sqrt(_n(a[0], d)), "POWER": lambda a, d: _n(a[0], d) ** _n(a[1], d), "SIGN": lambda a, d: float((_n(a[0], d) > 0) - (_n(a[0], d) < 0)), "CEILING": lambda a, d: _multiple(a, d, True), "FLOOR": lambda a, d: _multiple(a, d, False),
     "VLOOKUP": _f_vlookup, "HLOOKUP": lambda a, d: _f_vlookup(a, d, True), "MATCH": _f_match, "INDEX": _f_index, "TRANSPOSE": _f_transpose,
-    "AND": lambda a, d: all(bool(_calc(v)) for v, _ in _flat(a, d) if v is not None), "OR": lambda a, d: any(bool(_calc(v)) for v, _ in _flat(a, d) if v is not None), "NOT": lambda a, d: not _n(a[0], d), "TRUE": lambda a, d: True, "FALSE": lambda a, d: False,
+    "AND": lambda a, d: all(bool(_calc(v)) for v, _ in _flat(a, d) if v is not None), "OR": lambda a, d: any(bool(_calc(v)) for v, _ in _flat(a, d) if v is not None), "IFERROR": lambda a, d: _f_iferror(_one(a[0], d), _one(a[1], d)), "IFNA": lambda a, d: _one(a[1], d) if _one(a[0], d) == "#N/A" and isinstance(_one(a[0], d), CellError) else _one(a[0], d), "NOT": lambda a, d: not _n(a[0], d), "TRUE": lambda a, d: True, "FALSE": lambda a, d: False,
     "ISERROR": lambda a, d: isinstance(_one(a[0], d), CellError), "ISNA": lambda a, d: _one(a[0], d) == "#N/A" and isinstance(_one(a[0], d), CellError), "ISBLANK": lambda a, d: _one(a[0], d) is None, "ISNUMBER": lambda a, d: _one(a[0], d) is not None and not isinstance(_one(a[0], d), (str, bool)), "ISTEXT": lambda a, d: isinstance(_one(a[0], d), str) and not isinstance(_one(a[0], d), CellError), "NA": lambda a, d: CellError("#N/A"),
     "LEN": lambda a, d: float(len(_formula_text(_one(a[0], d)))), "LEFT": lambda a, d: _formula_text(_one(a[0], d))[:int(_n(a[1], d)) if len(a) > 1 else 1], "RIGHT": lambda a, d: (lambda s, n: s[-n:] if n else "")(_formula_text(_one(a[0], d)), int(_n(a[1], d)) if len(a) > 1 else 1),
     "MID": lambda a, d: _formula_text(_one(a[0], d))[int(_n(a[1], d)) - 1:int(_n(a[1], d)) - 1 + int(_n(a[2], d))], "TRIM": lambda a, d: re.sub(r"([ \u3000])[ \u3000]+", r"\1", _formula_text(_one(a[0], d)).strip(" \u3000")), "UPPER": lambda a, d: _formula_text(_one(a[0], d)).upper(), "LOWER": lambda a, d: _formula_text(_one(a[0], d)).lower(),
-    "PROPER": lambda a, d: _formula_text(_one(a[0], d)).title(), "SUBSTITUTE": lambda a, d: _formula_text(_one(a[0], d)).replace(_formula_text(_one(a[1], d)), _formula_text(_one(a[2], d))), "CONCATENATE": lambda a, d: "".join(_formula_text(_one(x, d)) for x in a), "CONCAT": lambda a, d: "".join(_formula_text(v) for v, _ in _flat(a, d)), "REPT": lambda a, d: _formula_text(_one(a[0], d)) * int(_n(a[1], d)),
+    "PROPER": lambda a, d: _formula_text(_one(a[0], d)).title(), "SUBSTITUTE": lambda a, d: _formula_text(_one(a[0], d)).replace(_formula_text(_one(a[1], d)), _formula_text(_one(a[2], d))), "CONCATENATE": lambda a, d: "".join(_formula_text(_one(x, d)) for x in a), "CONCAT": lambda a, d: "".join(_formula_text(v) for v, _ in _flat(a, d)), "REPLACE": lambda a, d: (lambda s, i, n, new: s[:i - 1] + new + s[i - 1 + n:])(_formula_text(_one(a[0], d)), int(_n(a[1], d)), int(_n(a[2], d)), _formula_text(_one(a[3], d))), "REPT": lambda a, d: _formula_text(_one(a[0], d)) * int(_n(a[1], d)),
     "TEXT": _f_text, "VALUE": lambda a, d: _n(a[0], d), "FIND": lambda a, d: _f_find(a, d, True), "SEARCH": lambda a, d: _f_find(a, d, False), "EXACT": lambda a, d: _formula_text(_one(a[0], d)) == _formula_text(_one(a[1], d)), "CLEAN": lambda a, d: re.sub(r"[\x00-\x1f]", "", _formula_text(_one(a[0], d))),
     "ASC": lambda a, d: _narrow(_formula_text(_one(a[0], d))), "JIS": lambda a, d: _wide(_formula_text(_one(a[0], d))), "DBCS": lambda a, d: _wide(_formula_text(_one(a[0], d))),
     "TODAY": lambda a, d: app.today(), "NOW": lambda a, d: app.now(), "DATE": lambda a, d: DateSerial(_n(a[0], d), _n(a[1], d), _n(a[2], d)), "YEAR": lambda a, d: float(_dt_of(a[0], d).year), "MONTH": lambda a, d: float(_dt_of(a[0], d).month), "DAY": lambda a, d: float(_dt_of(a[0], d).day),
     "HOUR": lambda a, d: float(_dt_of(a[0], d).hour), "MINUTE": lambda a, d: float(_dt_of(a[0], d).minute), "SECOND": lambda a, d: float(_dt_of(a[0], d).second), "TIME": lambda a, d: (_n(a[0], d) * 3600 + _n(a[1], d) * 60 + _n(a[2], d)) / 86400,
     "WEEKDAY": lambda a, d: float({1: _dt_of(a[0], d).isoweekday() % 7 + 1, 2: _dt_of(a[0], d).isoweekday(), 3: _dt_of(a[0], d).weekday()}[int(_n(a[1], d)) if len(a) > 1 else 1]), "EOMONTH": lambda a, d: serial((lambda x: x.replace(day=calendar.monthrange(x.year, x.month)[1], hour=0, minute=0, second=0))(_add_months(_dt_of(a[0], d).replace(day=1), int(_n(a[1], d))))), "EDATE": lambda a, d: serial(_add_months(_dt_of(a[0], d), int(_n(a[1], d)))),
     "NETWORKDAYS": _f_networkdays, "WORKDAY": _f_workday, "DATEDIF": lambda a, d: (lambda s, e, u: float({"D": (e - s).days, "M": (e.year - s.year) * 12 + e.month - s.month - (e.day < s.day), "Y": e.year - s.year - ((e.month, e.day) < (s.month, s.day))}[u]))(_dt_of(a[0], d), _dt_of(a[1], d), str(_one(a[2], d)).upper()),
+    "WEEKNUM": lambda a, d: _f_weeknum(_dt_of(a[0], d), int(_n(a[1], d)) if len(a) > 1 else 1), "ISOWEEKNUM": lambda a, d: float(_dt_of(a[0], d).isocalendar()[1]),
     "ROW": lambda a, d: float(a[0].Row), "COLUMN": lambda a, d: float(a[0].Column), "ROWS": lambda a, d: float(a[0]._rows), "COLUMNS": lambda a, d: float(a[0]._cols), "SUBTOTAL": lambda a, d: _f_subtotal(a, d), "CHAR": lambda a, d: Chr(_n(a[0], d)), "CODE": lambda a, d: float(Asc(_one(a[0], d))), "STDEV": lambda a, d: _stdev(_numbers(a, d)),
 }
 
@@ -1905,7 +2050,7 @@ def _f_subtotal(a, depth):
     return _TABLE[name]([Array_([(1, len(cells))], None, cells)], depth)
 
 
-# ================================================================ ブック、シート、セル
+# ================================================================ workbook, sheet, cell
 ROWS, COLS = 1048576, 16384
 _REF = re.compile(r"(?P<sheet>(?:'(?:[^']|'')+'|[^\s'!,()+\-*/&=<>^:;\"]+)!)?(?P<a>\$?[A-Za-z]{1,3}\$?\d+)(?::(?P<b>\$?[A-Za-z]{1,3}\$?\d+))?(?![\w(])|(?P<cols>\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3})(?![\w(])|(?P<rows>\$?\d+:\$?\d+)")
 
@@ -1920,7 +2065,7 @@ def _join_ref(ca: bool, c: int, ra: bool, r: int) -> str:
 
 
 def _map_formula(formula: str, change) -> str:
-    """計算式の中の番地を1つずつ直す。change(シート名, 番地1, 番地2) → 新しい番地、または None（#REF!）"""
+    """Changes the addresses in a formula one by one. change(sheet, address 1, address 2) -> new address, or None (#REF!)"""
     if not isinstance(formula, str) or not formula.startswith("="):
         return formula
     out = ["="]
@@ -1935,7 +2080,7 @@ def _map_formula(formula: str, change) -> str:
 
 
 def _moved(formula: str, dr: int, dc: int) -> str:
-    """コピーしたときの計算式（$ のない番地だけが動く）"""
+    """The formula after copying (only addresses without $ move)"""
     def change(_s, a, b):
         out = []
         for ca, c, ra, r in (x for x in (a, b) if x):
@@ -1973,7 +2118,7 @@ def _from_r1c1(formula: str, row: int, col: int) -> str:
         return ("$" if fix is not None else "") + (get_column_letter(n) if column else str(n))
 
     def one(m):
-        if m[5] is not None:            # C1:C3、R[1] のような、列や行の全体
+        if m[5] is not None:            # whole columns or rows, like C1:C3 or R[1]
             column, parts = m[5][0] in "Cc", re.findall(r"[RCrc](?:\[(-?\d+)\]|(\d+))?", m[5])
             ends = [line(a or None, b or None, col if column else row, column) for a, b in parts]
             return f"{ends[0]}:{ends[-1]}"
@@ -1982,6 +2127,29 @@ def _from_r1c1(formula: str, row: int, col: int) -> str:
         return _join_ref(m[4] is not None, c, m[2] is not None, r)
     parts = re.split(r'("(?:[^"]|"")*")', formula)
     return "".join(p if i % 2 else re.sub(r"(?<![A-Za-z0-9_.])R(?:\[(-?\d+)\]|(\d+))?C(?:\[(-?\d+)\]|(\d+))?(?![A-Za-z0-9_(\[])|(?<![A-Za-z0-9_.:$])(C(?:\[-?\d+\]|\d+)?(?::C(?:\[-?\d+\]|\d+)?)?|R(?:\[-?\d+\]|\d+)?(?::R(?:\[-?\d+\]|\d+)?)?)(?![A-Za-z0-9_(\[:!])", one, p) for i, p in enumerate(parts))
+
+
+_DAY, _DAY_TIME = "mm-dd-yy", "m/d/yy h:mm"            # numbers 14 and 22 of the built-in formats: every Excel shows them in the way of its Windows
+_BUILT_IN = {_DAY: "m/d/yyyy", _DAY_TIME: "m/d/yyyy h:mm"}         # what VBA calls them
+
+
+def _typed_format(v: str, day) -> str:
+    """The format that Excel gives a cell when something like 5%, 1,200, £12.50, 9:30 or 5 Apr 2026 is entered"""
+    if day is None:
+        money = _region("currency")
+        if "%" in v:
+            return "0.00%" if "." in v else "0%"
+        if re.match(r"\s*[-+(]?[¥\\£$]", v):
+            f = f'"{money}"#,##0' + (".00" if "." in v and not _japan() else "")
+            return f'{f};[Red]"{money}"-#,##0' if _japan() else f"{f};[Red]\\-{f}"
+        return ("#,##0.00" if "." in v else "#,##0") if "," in v else "General"
+    if day.year < 1900:
+        return "[h]:mm:ss" if day.date() != _EPOCH.date() else "h:mm" + (":ss" if v.count(":") > 1 else "") + (" AM/PM" if v.strip().lower().endswith("m") else "")
+    if _japan() or ":" in v:
+        return _DAY if ":" not in v else _DAY_TIME
+    if re.search("[A-Za-z]", v):
+        return "d-mmm-yy" if re.search(r"\d+\D+\d+", v) else "mmm-yy" if re.search(r"\d{4}", v) else "d-mmm"
+    return _DAY if len(re.findall(r"\d+", v)) == 3 else "mmm-yy" if re.search(r"\d{4}", v) else "d-mmm"
 
 
 class Sheet:
@@ -2000,9 +2168,9 @@ class Sheet:
     def Tab(self) -> "Tab_":
         return Tab_(self)
 
-    # -- 中の値 -------------------------------------------------------------------------------------
+    # -- values inside -------------------------------------------------------------------------------------
     def _cell(self, r: int, c: int):
-        """セル。新しくできるセルは、列（または行、シート全体）に付けた書式を引き継ぐ"""
+        """A cell. A new one takes over the format that was given to its column, its row or the whole sheet"""
         cell = self.ws._cells.get((r, c))
         if cell is None:
             cell = self.ws.cell(r, c)
@@ -2019,7 +2187,7 @@ class Sheet:
         return None if cell is None else cell.value
 
     def _get(self, r: int, c: int, depth: int = 0):
-        """セルの値。計算式は、いまの値で計算し直す"""
+        """The value of a cell. A formula is worked out with the values of this moment"""
         cell = self.ws._cells.get((r, c))
         if cell is None or cell.value is None:
             return None
@@ -2044,7 +2212,7 @@ class Sheet:
 
     def _calculate(self, r: int, c: int, formula, depth: int):
         if not isinstance(formula, str):
-            raise NotSupported("配列数式の値を使う処理")
+            raise NotSupported("using the value of an array formula")
         key = (r, c)
         cache = self.Parent._cache.setdefault(id(self.ws), {})
         if key in cache:
@@ -2062,7 +2230,7 @@ class Sheet:
         return v
 
     def _put(self, r: int, c: int, v) -> None:
-        """セルに入れる。文字は、Excel に手で入力したときと同じに直す"""
+        """Puts a value into a cell. A text is read the way Excel reads it when it is typed in"""
         v = _v(v)
         if not (1 <= r <= ROWS and 1 <= c <= COLS):
             raise VBAError(1004)
@@ -2086,15 +2254,10 @@ class Sheet:
             else:
                 n, d = _parse_number(v, True), None
                 if n is None:
-                    d = _parse_date(v)
+                    d = _parse_date(v, True)
+                if (n is not None or d is not None) and style == "General":
+                    cell.number_format = _typed_format(v.translate(_ZEN), d)
                 if n is not None:
-                    if style == "General":
-                        if "%" in v.translate(_ZEN):
-                            cell.number_format = "0.00%" if "." in v else "0%"
-                        elif "," in v.translate(_ZEN):
-                            cell.number_format = "#,##0.00" if "." in v else "#,##0"
-                        elif re.match(r"\s*[-+]?[¥\\]", v):
-                            cell.number_format = '"¥"#,##0;[Red]"¥"-#,##0'
                     v = n
                 elif d is not None:
                     v = d
@@ -2110,14 +2273,14 @@ class Sheet:
             v = int(v)
         if isinstance(v, (_dt.datetime, _dt.date)):
             if style == "General":
-                cell.number_format = "h:mm:ss" if v.year < 1900 else "yyyy/m/d" if (v.hour, v.minute, v.second) == (0, 0, 0) else "yyyy/m/d h:mm"
+                cell.number_format = "h:mm:ss" if v.year < 1900 else _DAY if (v.hour, v.minute, v.second) == (0, 0, 0) else _DAY_TIME
             elif style == "@":
                 v = text(v)
             elif not is_date_format(style):
                 v = serial(v)
                 v = int(v) if v == int(v) else v
             if isinstance(v, _dt.datetime) and v.year < 1900:
-                v = v.time()
+                v = v.time() if v.date() == _EPOCH.date() else v - _EPOCH
         self._set(cell, r, c, v, "s" if isinstance(v, str) else None)
 
     def _set(self, cell, r: int, c: int, v, kind: str | None) -> None:
@@ -2134,7 +2297,7 @@ class Sheet:
         self.Parent._touch(self, r, c)
 
     def _bounds(self) -> tuple[int, int, int, int]:
-        """使っている範囲（値のあるセル）"""
+        """The part in use (cells with values)"""
         keys = [k for k, x in self.ws._cells.items() if x.value is not None]
         if not keys:
             return 1, 1, 1, 1
@@ -2146,7 +2309,7 @@ class Sheet:
         d = self.ws.row_dimensions
         return r in d and bool(d[r].hidden)
 
-    # -- VBA から見えるもの ------------------------------------------------------------------------------
+    # -- what VBA sees ------------------------------------------------------------------------------
     @property
     def Name(self) -> str:
         return self.ws.title
@@ -2155,10 +2318,10 @@ class Sheet:
     def Name(self, v) -> None:
         new, old = text(v), self.ws.title
         if not new or len(new) > 31 or re.search(r"[:\\/?*\[\]]", new) or any(s.title.lower() == new.lower() for s in self.Parent.wb.worksheets if s is not self.ws):
-            raise VBAError(1004, "シートの名前をシート、またはグラフ シートの名前に使用できません。")
+            raise VBAError(1004, "That name is already taken. Try a different one.")
         self.ws.title = new
         quoted = lambda n: "'" + n.replace("'", "''") + "'" if re.search(r"[^\w\u3040-\u9fff]|^\d", n) else n        # noqa: E731
-        for s in self.Parent.wb.worksheets:         # ほかのシートの計算式も、新しい名前を見る
+        for s in self.Parent.wb.worksheets:         # the formulas of the other sheets follow the new name
             for cell in list(s._cells.values()):
                 if cell.data_type == "f" and isinstance(cell.value, str) and old in cell.value:
                     cell._value = re.sub(rf"(?:'{re.escape(old)}'|(?<![\w']){re.escape(old)})!", lambda _m: quoted(new) + "!", cell.value)
@@ -2230,7 +2393,7 @@ class Sheet:
 
     @property
     def UsedRange(self) -> "Range":
-        """書式だけのセルも入る（Excel と同じ）"""
+        """Cells that only have a format belong to it too, as in Excel"""
         keys = [k for k, x in self.ws._cells.items() if x.value is not None or x.has_style]
         if not keys:
             return Range(self, [(1, 1, 1, 1)])
@@ -2238,9 +2401,9 @@ class Sheet:
 
     def Paste(self, Destination=None, Link=False) -> None:
         if app._clip is None:
-            raise VBAError(1004, "Worksheet クラスの Paste メソッドが失敗しました。")
+            raise VBAError(1004, "Paste method of Worksheet class failed")
         if Link is not Missing and truth(Link):
-            raise NotSupported("リンク貼り付け")
+            raise NotSupported("Paste Link")
         source, cut = app._clip
         to = Destination if isinstance(Destination, Range) else app.Selection if app.Selection.sheet == self else self.Range("A1")
         if cut:
@@ -2271,7 +2434,7 @@ class Sheet:
 
     def Copy(self, Before=Missing, After=Missing) -> None:
         if Before is Missing and After is Missing:
-            raise External("シートを新しいブックに写す")
+            raise External("copying a sheet to a new workbook")
         new = self.Parent.wb.copy_worksheet(self.ws)
         n, names = 2, {s.title.lower() for s in self.Parent.wb.worksheets if s is not new}
         while f"{self.ws.title} ({n})".lower() in names:
@@ -2286,7 +2449,8 @@ class Sheet:
         self.Parent._place(self.ws, Before, After)
         self.Activate()
 
-    def Protect(self, Password="", *_a, **_k) -> None:
+    def Protect(self, Password="", DrawingObjects=True, Contents=True, Scenarios=True, UserInterfaceOnly=False, AllowFormattingCells=False, AllowFormattingColumns=False, AllowFormattingRows=False, AllowInsertingColumns=False,
+                AllowInsertingRows=False, AllowInsertingHyperlinks=False, AllowDeletingColumns=False, AllowDeletingRows=False, AllowSorting=False, AllowFiltering=False, AllowUsingPivotTables=False) -> None:
         self.ws.protection.sheet = True
         if text(Password):
             self.ws.protection.password = text(Password)
@@ -2334,19 +2498,19 @@ class Sheet:
         return self._sort
 
     def PrintOut(self, *_a, **_k):
-        raise External("印刷")
+        raise External("printing")
 
     PrintPreview = PrintOut
 
     def ExportAsFixedFormat(self, *_a, **_k):
-        raise External("PDF に保存")
+        raise External("saving as PDF")
 
     def SaveAs(self, *_a, **_k):
-        raise External("名前を付けて保存")
+        raise External("saving under a name")
 
 
 class _Accept:
-    """印刷の設定など、セルの値に関係のない設定。受け取って何もしない"""
+    """Settings that change no cell, such as those for printing. They are accepted and nothing happens"""
 
     def __init__(self, name: str):
         self.__dict__["name"] = name
@@ -2357,7 +2521,7 @@ class _Accept:
     def __getattr__(self, name: str):
         if name.startswith("__"):
             raise AttributeError(name)
-        raise NotSupported(f"{self.name}.{name} を読む処理")
+        raise NotSupported(f"reading {self.name}.{name}")
 
 
 class _Paint:
@@ -2373,12 +2537,9 @@ class _Paint:
         t = self.target
         return t.sheet._cell(t.r1, t.c1)
 
-    def _touch(self) -> None:
-        self.target.sheet.Parent._paint(self.target)
-
 
 class Tab_:
-    """シートの見出し（タブ）の色"""
+    """The colour of a sheet tab"""
 
     def __init__(self, sheet):
         self.__dict__["sheet"] = sheet
@@ -2391,7 +2552,7 @@ class Tab_:
 
 
 class Validation_:
-    """入力規則"""
+    """Data validation"""
     TYPES = {1: "whole", 2: "decimal", 3: "list", 4: "date", 5: "time", 6: "textLength", 7: "custom"}
     SIGNS = {1: "between", 2: "notBetween", 3: "equal", 4: "notEqual", 5: "greaterThan", 6: "lessThan", 7: "greaterThanOrEqual", 8: "lessThanOrEqual"}
 
@@ -2441,7 +2602,6 @@ class Interior(_Paint):
     def _fill(self, color: str | None) -> None:
         for cell in self._cells():
             cell.fill = PatternFill(fill_type=None) if color is None else PatternFill("solid", start_color=color, end_color=color)
-        self._touch()
 
     def __setattr__(self, name, value) -> None:
         v = int(number(value))
@@ -2455,7 +2615,6 @@ class Interior(_Paint):
         elif name == "ThemeColor":
             for cell in self._cells():
                 cell.fill = PatternFill("solid", start_color=_Color(theme=v - 1), end_color=_Color(indexed=64))
-            self._touch()
         elif name == "TintAndShade":
             for cell in list(self._cells()):
                 c = cell.fill.start_color if cell.fill is not None and cell.fill.fill_type == "solid" else None
@@ -2487,7 +2646,7 @@ class Font_(_Paint):
     def __setattr__(self, name, value) -> None:
         if name in ("TintAndShade", "FontStyle", "Superscript", "Subscript", "ThemeFont", "OutlineFont", "Shadow"):
             if name == "FontStyle":
-                self.Bold = "太字" in text(value) or "bold" in text(value).lower()
+                self.Bold = bool({"bold", "太字"} & set(re.split(r"[ ,]", text(value).lower())))
             return
         if name not in self.NAMES:
             raise NotSupported(f"Font.{name}")
@@ -2512,7 +2671,6 @@ class Font_(_Paint):
             args = {k: getattr(f, k) for k in ("name", "sz", "b", "i", "color", "u", "strike", "vertAlign", "charset", "family")}
             args[self.NAMES[name]] = new
             cell.font = Font(**args)
-        self._touch()
 
     def _get(self, name: str):
         return getattr(self._first().font, name)
@@ -2543,7 +2701,7 @@ class Borders(_Paint):
         return Borders(self.target, int(number(which)))
 
     def _sides(self):
-        """(セル, 辺の名前)"""
+        """(cell, name of the side)"""
         for r1, c1, r2, c2 in (self.target._limited(a) for a in self.target.areas):
             for r in range(r1, r2 + 1):
                 for c in range(c1, c2 + 1):
@@ -2564,7 +2722,6 @@ class Borders(_Paint):
             old = {k: getattr(b, k) or Side() for k in ("left", "right", "top", "bottom")}
             old[side] = change(old[side])
             cell.border = Border(**old)
-        self._touch()
 
     def __setattr__(self, name, value) -> None:
         if name in ("TintAndShade", "ThemeColor"):
@@ -2590,8 +2747,19 @@ class Borders(_Paint):
 _ALIGN = {-4131: "left", -4108: "center", -4152: "right", 1: "general", -4130: "justify", -4117: "distributed", 7: "centerContinuous", 5: "fill", -4160: "top", -4107: "bottom"}
 
 
+_LISTS = [[x.lower() for x in names if x] for names in (calendar.day_abbr, calendar.day_name, calendar.month_abbr, calendar.month_name)]          # the lists of AutoFill that every Excel has
+
+
+def _month_step(days: list, kind: int) -> int:
+    """How many months from one date to the next, when AutoFill goes on by months or years; 0 = it goes on by days"""
+    if kind in (xlFillMonths, xlFillYears) and len(days) == 1:
+        return 1 if kind == xlFillMonths else 12
+    steps = {(b.year - a.year) * 12 + b.month - a.month for a, b in zip(days, days[1:])}
+    return steps.pop() if len(steps) == 1 and len({d.day for d in days}) == 1 else 0
+
+
 class Range:
-    """セルの範囲。areas は (上, 左, 下, 右) の並び"""
+    """A range of cells. areas is a list of (top, left, bottom, right)"""
 
     def __init__(self, sheet: Sheet, areas: list[tuple[int, int, int, int]], unit: str = "cell"):
         self.__dict__.update(sheet=sheet, areas=areas, unit=unit)
@@ -2626,7 +2794,7 @@ class Range:
         return max(0, self.sheet._bounds()[3] - self.c1 + 1)
 
     def _limited(self, area):
-        """列全体や行全体のときは、使っている所まで"""
+        """Of whole columns or rows only the part in use"""
         r1, c1, r2, c2 = area
         if r2 - r1 + 1 >= ROWS or c2 - c1 + 1 >= COLS:
             keys = self.sheet.ws._cells
@@ -2642,7 +2810,7 @@ class Range:
                     yield r, c
 
     def _whole(self):
-        """列全体、行全体の書式を覚えておく入れ物。あとから入るセルが引き継ぐ"""
+        """Remembers the format of whole columns and rows. Cells that are filled later take it over"""
         ws, looks = self.sheet.ws, self.sheet._looks
         new = lambda: openpyxl.cell.cell.Cell(ws, 1, 1)         # noqa: E731
         for r1, c1, r2, c2 in self.areas:
@@ -2683,7 +2851,7 @@ class Range:
     def _first_value(self, depth: int = 0):
         return self.sheet._get(self.r1, self.c1, depth)
 
-    # -- 値 ------------------------------------------------------------------------------------------------
+    # -- values ------------------------------------------------------------------------------------------------
     @property
     def Value(self):
         if self.r1 == self.r2 and self.c1 == self.c2:
@@ -2695,14 +2863,14 @@ class Range:
     @Value.setter
     def Value(self, v) -> None:
         v = _v(v)
-        if isinstance(v, str) and v.startswith("=") and self.Count > 1:          # 数式は、下や右のセルで参照がずれる
+        if isinstance(v, str) and v.startswith("=") and self.Count > 1:          # in the cells below and to the right the addresses of a formula move
             self.Formula = v
             return
         for r1, c1, r2, c2 in self.areas:
             if not isinstance(v, Array_):
                 if (r2 - r1 + 1) * (c2 - c1 + 1) > 3_000_000:
                     if v is not None and v != "":
-                        raise NotSupported("列や行の全体に値を入れる処理")
+                        raise NotSupported("putting a value into a whole column or row")
                     r1, c1, r2, c2 = self._limited((r1, c1, r2, c2))
                 for r in range(r1, r2 + 1):
                     for c in range(c1, c2 + 1):
@@ -2758,8 +2926,9 @@ class Range:
 
     @property
     def Text(self) -> str:
-        """画面に見えている文字"""
-        v, f = self.sheet._get(self.r1, self.c1), self.NumberFormat
+        """The text as it is seen on the screen"""
+        v, f = self.sheet._get(self.r1, self.c1), self.sheet._cell(self.r1, self.c1).number_format
+        f = {_DAY: _region("short date"), _DAY_TIME: _region("short date") + " hh:mm"}.get(f, f)
         if v is None:
             return ""
         if isinstance(v, (str, bool)) or f == "General":
@@ -2774,7 +2943,7 @@ class Range:
     def Validation(self) -> Validation_:
         return Validation_(self)
 
-    # -- 場所 ----------------------------------------------------------------------------------------------
+    # -- places ----------------------------------------------------------------------------------------------
     @property
     def Count(self) -> int:
         if self.unit == "row":
@@ -2789,7 +2958,7 @@ class Range:
     CountLarge = Count
 
     def __call__(self, r=None, c=None) -> "Range":
-        """rng(2, 3)、rng.Cells(2, 3)、rng.Item(5)"""
+        """rng(2, 3), rng.Cells(2, 3), rng.Item(5)"""
         if r is None:
             return self
         r = _v(r)
@@ -2834,7 +3003,7 @@ class Range:
         return Range(self.sheet, [(self.r1, self.c1 + n - 1, self.r2, self.c1 + n - 1)], "col")
 
     def Range(self, a, b=None) -> "Range":
-        """範囲の中での番地（左上が A1）"""
+        """An address inside the range (its top left cell is A1)"""
         if isinstance(a, Range):
             return self.sheet.Range(a, b)
         x = self.sheet.Range(a, b)
@@ -2849,7 +3018,7 @@ class Range:
                 yield from (Range(self.sheet, [(r1, c, r2, c)], "col") for c in range(c1, c2 + 1))
             else:
                 if (r2 - r1 + 1) * (c2 - c1 + 1) > 5_000_000:
-                    raise NotSupported("列や行の全体を1つずつ見る処理")
+                    raise NotSupported("going through a whole column or row cell by cell")
                 yield from (Range(self.sheet, [(r, c, r, c)]) for r in range(r1, r2 + 1) for c in range(c1, c2 + 1))
 
     @property
@@ -2870,14 +3039,14 @@ class Range:
         return Range(self.sheet, [(self.r1, self.c1, self.r1 + h - 1, self.c1 + w - 1)])
 
     def End(self, direction) -> "Range":
-        """Ctrl + 矢印キー"""
+        """Ctrl + arrow key"""
         d = int(number(direction))
         dr, dc = {xlUp: (-1, 0), xlDown: (1, 0), xlToLeft: (0, -1), xlToRight: (0, 1)}[d]
         r, c = self.r1, self.c1
         line = sorted(k[0] if dr else k[1] for k, x in self.sheet.ws._cells.items() if x.value is not None and (k[1] == c if dr else k[0] == r))
         at, sign, last = (r, dr, ROWS) if dr else (c, dc, COLS)
         full = set(line)
-        if at in full and at + sign in full:        # かたまりの端まで
+        if at in full and at + sign in full:        # to the end of the block
             while at + sign in full:
                 at += sign
         else:
@@ -2887,7 +3056,7 @@ class Range:
 
     @property
     def CurrentRegion(self) -> "Range":
-        """空の行と列に囲まれた、ひとかたまり"""
+        """The block that is surrounded by empty rows and columns"""
         full = {k for k, x in self.sheet.ws._cells.items() if x.value is not None}
         r1, c1, r2, c2 = self.r1, self.c1, self.r2, self.c2
         while True:
@@ -2923,15 +3092,15 @@ class Range:
                 out.append(a if a == b else f"{a}:{b}")
         return ",".join(out)
 
-    # -- 選ぶ ----------------------------------------------------------------------------------------------
+    # -- selecting ----------------------------------------------------------------------------------------------
     def Select(self) -> None:
         if self.sheet.ws is not self.sheet.Parent.wb.active:
-            raise VBAError(1004, "Range クラスの Select メソッドが失敗しました。")
+            raise VBAError(1004, "Select method of Range class failed")
         self.sheet.Parent._selection[id(self.sheet.ws)] = self
 
     Activate = Select
 
-    # -- 消す、写す ---------------------------------------------------------------------------------------------
+    # -- clearing and copying ---------------------------------------------------------------------------------------------
     def _wipe(self, value: bool, style: bool) -> None:
         cells = self.sheet.ws._cells
         for r1, c1, r2, c2 in self.areas:
@@ -2944,8 +3113,6 @@ class Range:
                     self.sheet.Parent._touch(self.sheet, r, c)
                 if style:
                     cell._style = _copy.copy(openpyxl.cell.cell.Cell(self.sheet.ws, 1, 1)._style)
-        if style:
-            self.sheet.Parent._paint(self)
 
     def ClearContents(self) -> None:
         self._wipe(True, False)
@@ -2990,7 +3157,7 @@ class Range:
         if len(self.areas) > 1:
             return self._paste_areas(dest, what)
         visible = None
-        if self.sheet._filtered and any(self.r1 <= r <= self.r2 for r in self.sheet._filtered):      # 絞り込み中は、見えている行だけを写す
+        if self.sheet._filtered and any(self.r1 <= r <= self.r2 for r in self.sheet._filtered):      # while a filter is on, only the rows that can be seen are copied
             visible = [r for r in range(self.r1, self._limited(self.areas[0])[2] + 1) if r not in self.sheet._filtered]
         snap, h, w = self._snapshot()
         if visible is not None:
@@ -3047,7 +3214,6 @@ class Range:
             cell._style = _copy.copy(style)
             if what == xlPasteAllExceptBorders:
                 cell.border = _copy.copy(border)
-            sheet.Parent._paint(Range(sheet, [(r, c, r, c)]))
         elif what == xlPasteValuesAndNumberFormats:
             cell.number_format = openpyxl.cell.cell.Cell(self.sheet.ws, 1, 1).number_format if value is None else self.sheet._cell(sr, sc).number_format
         if what in (xlPasteFormats, xlPasteColumnWidths):
@@ -3080,10 +3246,24 @@ class Range:
 
     def PasteSpecial(self, Paste=xlPasteAll, Operation=xlNone, SkipBlanks=False, Transpose=False) -> None:
         if app._clip is None:
-            raise VBAError(1004, "Range クラスの PasteSpecial メソッドが失敗しました。")
+            raise VBAError(1004, "PasteSpecial method of Range class failed")
         if Operation is not Missing and int(number(Operation)) != xlNone:
-            raise NotSupported("PasteSpecial の Operation（貼り付けながら計算）")
+            self._paste_sum(app._clip[0], int(number(Operation)))
+            return
         app._clip[0]._paste_to(self, xlPasteAll if Paste is Missing else int(number(Paste)), truth(SkipBlanks), truth(Transpose))
+
+    def _paste_sum(self, src: "Range", how: int) -> None:
+        """Paste Special with Add, Subtract, Multiply or Divide: often used to turn numbers stored as text into numbers"""
+        rows, cols = (self._rows, self._cols) if src.Count == 1 else (src._rows, src._cols)
+        if rows >= ROWS or cols >= COLS:
+            raise NotSupported("PasteSpecial with an Operation on a whole column or row")
+        for i in range(rows):
+            for j in range(cols):
+                a, b = self.sheet._get(self.r1 + i, self.c1 + j), src._at(1 if src.Count == 1 else i + 1, 1 if src.Count == 1 else j + 1)
+                a, b = (_parse_number(x) if isinstance(x, str) else number(x) for x in (a, b))
+                if a is None or b is None:          # a word stays as it is
+                    continue
+                self.sheet._put(self.r1 + i, self.c1 + j, CellError("#DIV/0!") if how == xlDivide and not b else {xlAdd: a + b, xlSubtract: a - b, xlMultiply: a * b, xlDivide: a / (b or 1)}[how])
 
     def Insert(self, Shift=Missing, CopyOrigin=Missing) -> None:
         clip = app._clip
@@ -3106,7 +3286,7 @@ class Range:
         app._clip = None
 
     def _inherit(self, r1, c1, r2, c2, down: bool) -> None:
-        """入れた行は、上の行の書式を引き継ぐ"""
+        """New rows take over the format of the row above"""
         ws = self.sheet.ws
         if (r1 if down else c1) <= 1:
             return
@@ -3124,12 +3304,12 @@ class Range:
             up = rows or not cols and (Shift is Missing and c2 - c1 >= r2 - r1 or Shift is not Missing and int(number(Shift)) == xlShiftUp)
             _shift(self.sheet, r1, c1, r2, c2, -(r2 - r1 + 1) if up else 0, 0 if up else -(c2 - c1 + 1))
 
-    # -- 並べ替え、絞り込み、検索 --------------------------------------------------------------------------------------
+    # -- sort, filter, find --------------------------------------------------------------------------------------
     def Sort(self, Key1=Missing, Order1=1, Key2=Missing, Type=Missing, Order2=1, Key3=Missing, Order3=1, Header=2, OrderCustom=1, MatchCase=False, Orientation=1, SortMethod=1, DataOption1=0, DataOption2=0, DataOption3=0) -> None:
         if Orientation is not Missing and int(number(Orientation)) == 2:
-            raise NotSupported("Sort の左右方向の並べ替え")
+            raise NotSupported("sorting from left to right")
         if OrderCustom is not Missing and int(number(OrderCustom)) > 1:
-            raise NotSupported("Sort のユーザー設定リスト")
+            raise NotSupported("sorting by a custom list")
         keys = [(k if isinstance(k, Range) else self.sheet.Range(k), 1 if o is Missing else int(number(o))) for k, o in ((Key1, Order1), (Key2, Order2), (Key3, Order3)) if k is not Missing and k is not Nothing]
         target = self.CurrentRegion if self.Count == 1 else self
         target._sort([(k.c1, o) for k, o in keys] or [(target.c1, 1)], 2 if Header is Missing else int(number(Header)), truth(MatchCase) if MatchCase is not Missing else False)
@@ -3144,13 +3324,13 @@ class Range:
         ws, rows = self.sheet.ws, []
         for r in range(r1, r2 + 1):
             if r in self.sheet._filtered:
-                raise NotSupported("絞り込み中の並べ替え")
+                raise NotSupported("sorting while a filter is on")
             cells = []
             for c in range(c1, c2 + 1):
                 x = ws._cells.get((r, c))
                 cells.append(None if x is None or x.__class__.__name__ == "MergedCell" else (x.value, x.data_type, _copy.copy(x._style), r, c))
             rows.append((r, [self.sheet._get(r, k) for k, _ in keys], cells))
-        for i in reversed(range(len(keys))):       # 後ろの鍵から順に。同じ値の行は、もとの順のまま
+        for i in reversed(range(len(keys))):       # the last key first; rows with equal values keep their order
             down = keys[i][1] == xlDescending
 
             def rank(row):
@@ -3164,9 +3344,9 @@ class Range:
                 return (1, _sort_text(v), "") if isinstance(v, str) else (0, float(number(v)))
             full, blank = [x for x in rows if x[1][i] is not None], [x for x in rows if x[1][i] is None]
             rows = sorted(full, key=rank, reverse=down) if not down else _stable_desc(full, rank)
-            rows += blank           # 空のセルは、いつも最後
+            rows += blank           # empty cells always come last
         writes, sheet_id = self.sheet.Parent.writes, id(ws)
-        written = {k: w for k, w in writes.items() if k[0] == sheet_id}          # 値を書いた行は、並べ替えても変わらない
+        written = {k: w for k, w in writes.items() if k[0] == sheet_id}          # the line that wrote a value stays the same after sorting
         for i, (old, _k, cells) in enumerate(rows):
             r = r1 + i
             for j, x in enumerate(cells):
@@ -3184,7 +3364,6 @@ class Range:
                 self.sheet._set(cell, r, c, value, x[1] if x[1] in ("f", "e", "s") else None)
                 if (sheet_id, old, c) in written:
                     writes[sheet_id, r, c] = written[sheet_id, old, c]
-        self.sheet.Parent._paint(self)
 
     def AutoFilter(self, Field=Missing, Criteria1=Missing, Operator=1, Criteria2=Missing, VisibleDropDown=True) -> None:
         s = self.sheet
@@ -3212,7 +3391,7 @@ class Range:
             b = None if Criteria2 is Missing else _filter_test(Criteria2)
             tests[CLng(Field)] = (lambda v, shown, a=a, b=b: a(v, shown)) if b is None else (lambda v, shown, a=a, b=b: a(v, shown) and b(v, shown)) if op == xlAnd else (lambda v, shown, a=a, b=b: a(v, shown) or b(v, shown))
         else:
-            raise NotSupported("AutoFilter の特別な条件（色、上位10件など）")
+            raise NotSupported("special conditions of AutoFilter (colour, top 10 ...)")
         c1, r1, c2, r2 = range_boundaries(s.ws.auto_filter.ref)
         s._show_all()
         for r in range(r1 + 1, r2 + 1):
@@ -3258,7 +3437,7 @@ class Range:
                             else:
                                 out.append((r, c, r, c))
         if not out:
-            raise VBAError(1004, "該当するセルが見つかりません。")
+            raise VBAError(1004, "No cells were found.")
         return Range(s, out)
 
     def Find(self, What, After=Missing, LookIn=xlFormulas, LookAt=2, SearchOrder=1, SearchDirection=1, MatchCase=False, MatchByte=False, SearchFormat=False):
@@ -3329,7 +3508,7 @@ class Range:
                     continue
                 self.sheet._set(self.sheet._cell(r, c), r, c, _moved(v, r - old, 0) if kind == "f" else v, kind if kind in ("f", "e", "s") else None)
 
-    # -- 形 -------------------------------------------------------------------------------------------------
+    # -- looks -------------------------------------------------------------------------------------------------
     @property
     def Interior(self) -> Interior:
         return Interior(self)
@@ -3352,12 +3531,13 @@ class Range:
 
     @property
     def NumberFormat(self) -> str:
-        return self.sheet._cell(self.r1, self.c1).number_format
+        f = self.sheet._cell(self.r1, self.c1).number_format
+        return _BUILT_IN.get(f, f)
 
     @NumberFormat.setter
     def NumberFormat(self, v) -> None:
         f = text(v)
-        f = "General" if f in ("G/標準", "General", "") else f
+        f = "General" if f in ("G/標準", "General", "") else next((k for k, name in _BUILT_IN.items() if f.lower() == name), f)
         for cell in list(self._paintable()):
             old, kind = cell.value, cell.data_type
             cell.number_format = f
@@ -3370,16 +3550,28 @@ class Range:
                 cell.value = from_serial(old) if old >= 1 else (_EPOCH + _dt.timedelta(seconds=round(old * 86400))).time() if 0 <= old < 1 else old
                 cell.number_format = f
         self.sheet.Parent._cache.clear()
-        self.sheet.Parent._paint(self)
 
     NumberFormatLocal = NumberFormat
+
+    @property
+    def Style(self) -> str:
+        raise NotSupported("reading Range.Style")
+
+    @Style.setter
+    def Style(self, v) -> None:
+        """The buttons for currency, comma and percent; only the number format of these styles matters"""
+        money = '"' + _region("currency") + '"* '
+        formats = {f"{name}{end}": f"_-{sign}#,##0{places}_-;\\-{sign}#,##0{places}_-;_-{sign}\"-\"{gap}_-;_-@_-" for name, sign in (("currency", money.replace('"', "")), ("comma", "* ")) for end, places, gap in (("", ".00", "??"), (" [0]", "", ""))} | {"percent": "0%"}
+        f = formats.get(text(v).lower())
+        if f is None or app.region != "en-GB" and text(v).lower() != "percent":
+            raise NotSupported(f"the cell style {text(v)}")
+        self.NumberFormat = f
 
     def _align(self, **change) -> None:
         for cell in self._paintable():
             a = cell.alignment
             old = {k: getattr(a, k) for k in ("horizontal", "vertical", "wrap_text", "shrink_to_fit", "indent", "text_rotation")}
             cell.alignment = Alignment(**(old | change))
-        self.sheet.Parent._paint(self)
 
     def _alignment(self, name: str, table: dict | None = None, default=None):
         v = getattr(self.sheet._cell(self.r1, self.c1).alignment, name)
@@ -3444,7 +3636,7 @@ class Range:
                 raise VBAError(1004)
 
     def AutoFit(self) -> None:
-        """列の幅を文字数に合わせる（Excel とまったく同じ幅にはならない）"""
+        """Fits the width of a column to its texts (not exactly the width that Excel takes)"""
         if self.unit == "row":
             return
         for r1, c1, r2, c2 in self.areas:
@@ -3508,12 +3700,12 @@ class Range:
             Range(self.sheet, [(self.r1, self.c1, self.r2, self.c1)])._paste_to(Range(self.sheet, [(self.r1, self.c1 + 1, self.r2, self.c2)]), xlPasteAll)
 
     def AutoFill(self, Destination, Type=0) -> None:
-        """右下のつまみを引っぱる操作。下、右、上、左のどれか一方向"""
+        """Dragging the handle at the bottom right: down, right, up or left"""
         d, kind = Destination, 0 if Type is Missing else int(number(Type))
         inside = d.r1 <= self.r1 and d.r2 >= self.r2 and d.c1 <= self.c1 and d.c2 >= self.c2
         down, up, right, left = d.r2 > self.r2, d.r1 < self.r1, d.c2 > self.c2, d.c1 < self.c1
         if not inside or down + up + right + left > 1:
-            raise VBAError(1004, "Range クラスの AutoFill メソッドが失敗しました。")
+            raise VBAError(1004, "AutoFill method of Range class failed")
         if not (down or up or right or left):
             return
         across = right or left
@@ -3535,16 +3727,34 @@ class Range:
         v = sheet._raw(*src_at)
         if isinstance(v, str) and v.startswith("="):
             sheet._put(*to, _moved(v, to[0] - src_at[0], to[1] - src_at[1]))
+        elif kind != xlFillCopy and all(_is_date(x) for x in values) and (step := _month_step(values, kind)):
+            sheet._put(*to, _add_months(values[0], step * i))
+        elif kind == xlFillWeekdays and n == 1 and _is_date(values[0]):
+            day = values[0]
+            for _ in range(abs(i)):
+                day += _dt.timedelta(days=(1 if i > 0 else -1))
+                while day.weekday() > 4:
+                    day += _dt.timedelta(days=(1 if i > 0 else -1))
+            sheet._put(*to, day)
+        elif kind != xlFillCopy and n == 1 and isinstance(values[0], str) and (names := next((x for x in _LISTS if values[0].lower() in x), None)):
+            word, one = names[(names.index(values[0].lower()) + i) % len(names)], values[0]
+            sheet._put(*to, word.upper() if one.isupper() else word if one.islower() else word.capitalize())
         elif kind != xlFillCopy and all(_is_date(x) for x in values) and (n == 1 or len({serial(b) - serial(a) for a, b in zip(values, values[1:])}) == 1):
             sheet._put(*to, values[0] + (_dt.timedelta(days=1) if n == 1 else values[1] - values[0]) * i)
         elif kind != xlFillCopy and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in values) and (n > 1 or kind == xlFillSeries):
             if len({round(b - a, 9) for a, b in zip(values, values[1:])}) > 1:
-                raise NotSupported("AutoFill の、間隔が同じでない数")
+                raise NotSupported("AutoFill of numbers with different steps")
             sheet._put(*to, values[0] + (values[1] - values[0] if n > 1 else 1) * i)
         elif kind != xlFillCopy and any(isinstance(x, str) and re.search(r"\d", x) for x in values):
             m = re.match(r"^(.*?)(\d+)(\D*)$", str(values[i % n]))
             if n > 1 or not m or int(m[2]) + i < 0:
-                raise NotSupported("AutoFill の、文字と数字が混ざった連続データ")
+                raise NotSupported("AutoFill of a series of texts with numbers in them")
+            k = int(m[2]) + i
+            if re.fullmatch(r"(?:q|qtr|quarter) ?", m[1], re.I) and not m[3] and 1 <= int(m[2]) <= 4:           # after Q4 comes Q1
+                sheet._put(*to, f"{m[1]}{(k - 1) % 4 + 1}")
+                return
+            if m[3][:2].lower() in ("st", "nd", "rd", "th") and not m[3][2:3].isalpha():
+                m = [m[0], m[1], m[2], ("th" if k % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(k % 10, "th")) + m[3][2:]]
             sheet._put(*to, f"{m[1]}{int(m[2]) + i:0{len(m[2]) if m[2][0] == '0' else 1}d}{m[3]}")
         else:
             sheet._set(cell, *to, v, src.data_type if src.data_type in ("s", "e") else None)
@@ -3555,17 +3765,57 @@ class Range:
     def Justify(self) -> None:
         raise NotSupported("Range.Justify")
 
-    def TextToColumns(self, *_a, **_k) -> None:
-        raise NotSupported("Range.TextToColumns（区切り位置）")
+    def TextToColumns(self, Destination=Missing, DataType=xlDelimited, TextQualifier=xlDoubleQuote, ConsecutiveDelimiter=False, Tab=False, Semicolon=False, Comma=False, Space=False, Other=False, OtherChar="", FieldInfo=Missing, DecimalSeparator=Missing, ThousandsSeparator=Missing, TrailingMinusNumbers=False) -> None:
+        """Splits a column of texts. FieldInfo says how each part is read; xlDMYFormat turns British dates that are texts into dates"""
+        if int(number(DataType)) != xlDelimited or self._cols != 1:
+            raise NotSupported("Range.TextToColumns with a fixed width")
+        if DecimalSeparator is not Missing and text(DecimalSeparator) != "." or ThousandsSeparator is not Missing and text(ThousandsSeparator) != ",":
+            raise NotSupported("Range.TextToColumns with other signs for decimals or thousands")
+        marks = "".join(c for on, c in ((Tab, "\t"), (Semicolon, ";"), (Comma, ","), (Space, " "), (Other, text(OtherChar)[:1])) if truth(on))
+        kinds, info = {}, None if FieldInfo is Missing else list(_v(FieldInfo))
+        for x in [] if info is None else [info] if not isinstance(info[0], Array_) else [list(x) for x in info]:
+            kinds[CLng(x[0])] = CLng(x[1])
+        to = self if Destination is Missing else Destination
+        r1, _c, r2, _d = self._limited(self.areas[0])
+        for r in range(r1, r2 + 1):
+            v = self.sheet._get(r, self.c1)
+            if v is None:
+                continue
+            parts = [text(v)] if not isinstance(v, str) else re.findall(rf'"((?:[^"]|"")*)"(?:[{re.escape(marks)}]|$)|([^{re.escape(marks)}]*)(?:[{re.escape(marks)}]|$)', v)[:-1] if marks else [v]
+            parts = [p if isinstance(p, str) else p[0].replace('""', '"') or p[1] for p in parts]
+            if truth(ConsecutiveDelimiter):
+                parts = [p for i, p in enumerate(parts) if p or i == 0]
+            c = to.c1
+            for i, p in enumerate(parts, 1):
+                kind = kinds.get(i, 1)
+                if kind == xlSkipColumn:
+                    continue
+                if truth(TrailingMinusNumbers) and kind != xlTextFormat and re.fullmatch(r"\s*[\d,.]+-\s*", p) and _parse_number(p) is not None:
+                    p = "-" + p.strip()[:-1]
+                self._field(to.sheet, to.r1 + r - r1, c, v if len(parts) == 1 and not isinstance(v, str) else p, kind)
+                c += 1
+
+    @staticmethod
+    def _field(sheet: "Sheet", r: int, c: int, p, kind: int) -> None:
+        m = re.match(r"^\s*(\d{1,4})[/.\- ](\d{1,2})[/.\- ](\d{1,4})\s*$", p) if isinstance(p, str) else None
+        if kind == xlTextFormat:
+            sheet._cell(r, c).number_format = "@"
+        elif m and kind in (xlMDYFormat, xlDMYFormat, xlYMDFormat):
+            a, b, y = m.groups() if kind == xlDMYFormat else (m[2], m[1], m[3]) if kind == xlMDYFormat else (m[3], m[2], m[1])          # day, month, year
+            a, b = (a, b) if int(b) <= 12 else (b, a)
+            p = _dt.datetime(_century(y), int(b), int(a))
+        elif m and int(m[1]) <= 12 and int(m[2]) <= 12 and m[1] != m[2]:
+            raise NotSupported(f"Range.TextToColumns: is {p} day first or month first?")
+        sheet._put(r, c, p)
 
     def AdvancedFilter(self, *_a, **_k) -> None:
-        raise NotSupported("Range.AdvancedFilter（フィルターの詳細設定）")
+        raise NotSupported("Range.AdvancedFilter")
 
     def Subtotal(self, *_a, **_k) -> None:
-        raise NotSupported("Range.Subtotal（小計）")
+        raise NotSupported("Range.Subtotal")
 
     def PrintOut(self, *_a, **_k) -> None:
-        raise External("印刷")
+        raise External("printing")
 
     ExportAsFixedFormat = PrintOut
 
@@ -3577,7 +3827,7 @@ class Range:
     def Name(self, v) -> None:
         self.sheet.Parent._define(text(v), self)
 
-    _WRITABLE = {"Value", "Value2", "Formula", "FormulaLocal", "FormulaR1C1", "FormulaR1C1Local", "NumberFormat", "NumberFormatLocal", "HorizontalAlignment", "VerticalAlignment", "WrapText", "ShrinkToFit", "IndentLevel", "Orientation", "AddIndent", "ReadingOrder", "Locked", "ColumnWidth", "RowHeight", "Hidden", "MergeCells", "Name"}
+    _WRITABLE = {"Value", "Value2", "Formula", "FormulaLocal", "FormulaR1C1", "FormulaR1C1Local", "NumberFormat", "NumberFormatLocal", "HorizontalAlignment", "VerticalAlignment", "WrapText", "ShrinkToFit", "IndentLevel", "Orientation", "AddIndent", "ReadingOrder", "Locked", "ColumnWidth", "RowHeight", "Hidden", "MergeCells", "Name", "Style"}
 
     def __setattr__(self, name, value) -> None:
         if name not in self._WRITABLE:
@@ -3603,7 +3853,7 @@ class _CommentBox:
 
 
 class _List:
-    """1から始まる並び"""
+    """A list that begins with 1"""
 
     def __init__(self, items: list):
         self.items = items
@@ -3622,7 +3872,7 @@ class _List:
 
 
 class _SheetSort:
-    """ws.Sort.SortFields.Add … .Apply（マクロの記録が作る書き方）"""
+    """ws.Sort.SortFields.Add ... .Apply (the way of the macro recorder)"""
 
     def __init__(self, sheet: Sheet):
         self.__dict__.update(sheet=sheet, keys=[], area=None, header=2)
@@ -3636,9 +3886,9 @@ class _SheetSort:
 
     def Add(self, Key, SortOn=0, Order=1, CustomOrder=Missing, DataOption=0) -> None:
         if SortOn is not Missing and int(number(SortOn)) != 0:
-            raise NotSupported("色での並べ替え")
+            raise NotSupported("sorting by colour")
         if CustomOrder is not Missing and text(CustomOrder):
-            raise NotSupported("Sort のユーザー設定リスト")
+            raise NotSupported("sorting by a custom list")
         self.keys.append((Key.c1, 1 if Order is Missing else int(number(Order))))
 
     Add2 = Add
@@ -3650,7 +3900,7 @@ class _SheetSort:
         if name == "Header":
             self.__dict__["header"] = int(number(value))
         elif name == "Orientation" and int(number(value)) == 2:
-            raise NotSupported("Sort の左右方向の並べ替え")
+            raise NotSupported("sorting from left to right")
 
     def Apply(self) -> None:
         if self.area is None or not self.keys:
@@ -3660,7 +3910,7 @@ class _SheetSort:
 
 def _stable_desc(rows: list, rank) -> list:
     out: list = []
-    for row in rows:                    # 大きい順。同じ値はもとの順
+    for row in rows:                    # largest first; equal values keep their order
         i = len(out)
         while i > 0 and rank(out[i - 1]) < rank(row):
             i -= 1
@@ -3681,15 +3931,15 @@ def _filter_test(c):
         return lambda v, shown: v is not None and shown != ""
     if not re.match(r"[<>=]", s):
         s = "=" + s
-    if s[0] == "=" and s[1] != "=" and not re.search(r"[*?]", s):      # 「= 東京」は、見えている文字と比べる
-        want, by_value = _fold(s[1:]), _criteria(s)
+    if s[0] == "=" and s[1] != "=" and not re.search(r"[*?]", s):      # "=London" is compared with the text that can be seen
+        want, by_value = _fold(s[1:]), _criteria(s, True)
         return lambda v, shown: _fold(shown) == want or by_value(v)
-    test = _criteria(s)
+    test = _criteria(s, True)
     return lambda v, shown: test(v)
 
 
 def _shift(sheet: Sheet, r1: int, c1: int, r2: int, c2: int, dr: int, dc: int) -> None:
-    """行や列を入れる、消す。計算式の番地も直す"""
+    """Inserts or deletes rows or columns, and corrects the addresses in formulas"""
     ws, book = sheet.ws, sheet.Parent
     whole_rows, whole_cols = c2 - c1 + 1 >= COLS, r2 - r1 + 1 >= ROWS
 
@@ -3791,7 +4041,7 @@ class Sheets:
     def __call__(self, key):
         key = _v(key)
         if isinstance(key, Array_):
-            raise NotSupported("シートを何枚もまとめて選ぶ処理")
+            raise NotSupported("selecting several sheets at once")
         sheets = self.book.wb.worksheets
         if isinstance(key, str):
             ws = next((s for s in sheets if s.title.lower() == key.lower()), None)
@@ -3835,8 +4085,7 @@ class Book:
         self._cache: dict[int, dict] = {}
         self._selection: dict[int, Range] = {}
         self._changed, self.Saved = False, True
-        self.writes: dict[tuple[str, int, int], tuple] = {}         # どのセルを、どの行が書いたか
-        self.paints: dict[tuple[str, int, int], tuple] = {}
+        self.writes: dict[tuple[str, int, int], tuple] = {}         # which line wrote which cell
 
     def _sheet(self, ws) -> Sheet:
         if id(ws) not in self._sheets:
@@ -3844,7 +4093,7 @@ class Book:
         return self._sheets[id(ws)]
 
     def finish(self) -> None:
-        """保存の前に、列全体の書式を列に書く。vbCrLf の CR は画面に見えず、Windows では改行が2つに増えるので取りのぞく"""
+        """Before saving: the formats of whole columns are written into the columns. The CR of vbCrLf cannot be seen and would double the line breaks in Windows, so it is taken out"""
         for ws in self.wb.worksheets:
             for cell in ws._cells.values():
                 if isinstance(cell.value, str) and "\r" in cell.value:
@@ -3861,12 +4110,6 @@ class Book:
         if app.watch is not None:
             self.writes[id(sheet.ws), r, c] = app.watch()
 
-    def _paint(self, area: Range) -> None:
-        if app.watch is not None:
-            where = app.watch()
-            for r, c in area._positions():
-                self.paints[id(area.sheet.ws), r, c] = where
-
     def _place(self, ws, before, after) -> None:
         sheets = self.wb._sheets
         sheets.remove(ws)
@@ -3878,7 +4121,7 @@ class Book:
             sheets.append(ws)
 
     def _saved_value(self, sheet: Sheet, r: int, c: int):
-        """ファイルに保存されていた計算結果"""
+        """The result of a formula as it was saved in the file"""
         if self.values is None or sheet.ws.title not in self.values.sheetnames:
             return None
         v = self.values[sheet.ws.title].cell(r, c).value
@@ -3910,16 +4153,16 @@ class Book:
         app.book = self
 
     def Save(self) -> None:
-        self.Saved = True           # 変えたブックは、最後にまとめて保存する
+        self.Saved = True           # the changed workbook is saved once, at the end
         app.log("save", self.Name)
 
     def SaveAs(self, *_a, **_k) -> None:
-        raise External("名前を付けて保存")
+        raise External("saving under a name")
 
     SaveCopyAs = ExportAsFixedFormat = PrintOut = SendMail = SaveAs
 
     def Close(self, *_a, **_k) -> None:
-        raise External("ブックを閉じる")
+        raise External("closing a workbook")
 
     def Protect(self, *_a, **_k) -> None:
         pass
@@ -3961,14 +4204,16 @@ class _Window:
 
 
 class Application:
-    """Excel そのもの。画面の更新などの設定は、受け取って何もしない"""
+    """Excel itself. Settings such as ScreenUpdating are accepted and nothing happens"""
     IGNORED = {"ScreenUpdating", "DisplayAlerts", "EnableEvents", "Calculation", "StatusBar", "Cursor", "Interactive", "AskToUpdateLinks", "DisplayStatusBar", "Visible", "WindowState", "MaxChange", "Iteration", "PrintCommunication", "EnableCancelKey", "Caption", "DisplayFormulaBar", "ReferenceStyle"}
 
     def __init__(self):
-        self.__dict__.update(book=None, main=None, watch=None, messages=[], answers=[], events=[], clock=None, ask=None, _clip=None, _find=None, settings={"Calculation": xlCalculationAutomatic, "ScreenUpdating": True, "DisplayAlerts": True, "EnableEvents": True, "StatusBar": False})
+        self.__dict__.update(book=None, main=None, watch=None, messages=[], answers=[], events=[], clock=None, ask=None, _clip=None, _find=None, region="en-GB", settings={"Calculation": xlCalculationAutomatic, "ScreenUpdating": True, "DisplayAlerts": True, "EnableEvents": True, "StatusBar": False})
 
     def reset(self) -> None:
+        region = self.region            # belongs to the program, not to one run
         self.__init__()
+        self.__dict__["region"] = region
 
     def now(self) -> _dt.datetime:
         return self.clock or _dt.datetime.now().replace(microsecond=0)
@@ -3985,6 +4230,8 @@ class Application:
             self.settings[name] = _v(value)
         elif name == "CutCopyMode":
             self.__dict__["_clip"] = None
+        elif name == "region" and value not in REGIONS:
+            raise NotSupported(f"the regional settings {value}")
         elif name in self.__dict__:
             self.__dict__[name] = value
         else:
@@ -3995,7 +4242,7 @@ class Application:
             raise AttributeError(name)
         if name in self.__dict__.get("settings", {}):
             return self.settings[name]
-        if name.upper() in _TABLE:              # Application.VLookup：エラーのときは止まらず、エラー値を返す
+        if name.upper() in _TABLE:              # Application.VLookup does not stop on an error, it returns an error value
             return getattr(_Functions(False), name)
         raise NotSupported(f"Application.{name}")
 
@@ -4015,7 +4262,7 @@ class Application:
     ActiveWindow = property(lambda s: _Window())
     Version = property(lambda s: "16.0")
     PathSeparator = property(lambda s: "\\")
-    UserName = property(lambda s: (_ for _ in ()).throw(NotSupported("Application.UserName（使う人の名前で結果が変わる）")))
+    UserName = property(lambda s: (_ for _ in ()).throw(NotSupported("Application.UserName (the result depends on who runs it)")))
 
     @property
     def Selection(self) -> Range:
@@ -4064,14 +4311,14 @@ class Application:
         return Range(first.sheet, found) if found else Nothing
 
     def code(self, name: str) -> Sheet:
-        """コードの中の名前（Sheet1 など）で、シートを見つける"""
+        """Finds a sheet by its name in the code (Sheet1 ...)"""
         for ws in self.main.wb.worksheets:
             if (ws.sheet_properties.codeName or "").lower() == name.lower():
                 return self.main._sheet(ws)
         m = re.fullmatch(r"Sheet(\d+)", name, re.I)
         if m and int(m[1]) <= len(self.main.wb.worksheets) and not any(w.sheet_properties.codeName for w in self.main.wb.worksheets):
             return self.main.Sheets(int(m[1]))
-        raise NotSupported(f"コード名 {name} のシートが見つかりません")
+        raise NotSupported(f"a sheet with the code name {name} (it was not found)")
 
     def Evaluate(self, formula):
         s = text(formula)
@@ -4100,19 +4347,19 @@ class Application:
         return float(number(v)) if Type is not Missing and int(number(Type)) == 1 else v
 
     def Quit(self) -> None:
-        raise External("Excel を終わる")
+        raise External("quitting Excel")
 
     def Run(self, *_a) -> None:
         raise NotSupported("Application.Run")
 
-    OnTime = SendKeys = GetOpenFilename = GetSaveAsFilename = FileDialog = lambda self, *_a, **_k: (_ for _ in ()).throw(External("ファイルを選ぶ画面、時刻を決めた実行、キー操作"))
+    OnTime = SendKeys = GetOpenFilename = GetSaveAsFilename = FileDialog = lambda self, *_a, **_k: (_ for _ in ()).throw(External("a file dialog, a run at a set time, or pressed keys"))
 
 
 app = Application()
 
 
 def MsgBox(Prompt="", Buttons=0, Title=Missing, *_a) -> int:
-    """メッセージを出す。返事は、試しの実行では決めておいた答え、ふだんの実行では画面から"""
+    """Shows a message. In a test run the answer was given beforehand, otherwise the person is asked"""
     kind = 0 if Buttons is Missing else int(number(Buttons))
     message = text(Prompt)
     app.messages.append({"text": message, "buttons": kind & 7})
@@ -4120,7 +4367,7 @@ def MsgBox(Prompt="", Buttons=0, Title=Missing, *_a) -> int:
         return app.ask("msgbox", message, kind)
     if kind & 7 and app.answers:
         a = app.answers.pop(0)
-        return {"はい": 6, "yes": 6, "いいえ": 7, "no": 7, "ok": 1, "キャンセル": 2, "cancel": 2}.get(str(a).strip().lower(), 1)
+        return {"yes": 6, "no": 7, "ok": 1, "cancel": 2}.get(str(a).strip().lower(), 1)
     return {0: 1, 1: 1, 3: 6, 4: 6, 5: 4, 2: 5}.get(kind & 7, 1)
 
 
@@ -4154,18 +4401,18 @@ Debug = _Debug()
 
 
 def not_converted(line: int, vba: str):
-    """自動では直せなかった行。人が書き直すまで、ここで止まる"""
-    raise NotSupported(f"{line}行目は、自動で直していません：{vba}")
+    """A line that could not be converted. The program stops here until somebody writes it by hand"""
+    raise NotSupported(f"line {line} was not converted: {vba}")
 
 
 def external(line: int, vba: str):
-    """ファイルやメールなど、ブックの外に触る行"""
-    raise External(f"{line}行目は、ブックの外に触る命令です：{vba}")
+    """A line that touches something outside of the workbook, such as files or mail"""
+    raise External(f"line {line} touches something outside of the workbook: {vba}")
 
 
-# ================================================================ 起動
+# ================================================================ start
 def open_book(path: str) -> Book:
-    """ブックを開く。計算式と、前に保存された計算結果の両方を読む"""
+    """Opens the workbook, with its formulas and with the results that were saved last"""
     from pathlib import Path
     wb = openpyxl.load_workbook(path)
     values = openpyxl.load_workbook(path, data_only=True)
@@ -4175,23 +4422,23 @@ def open_book(path: str) -> Book:
 
 
 def main(entry, argv: list[str] | None = None) -> None:
-    """python 変換したファイル.py 入力.xlsx 出力.xlsx"""
+    """python converted_file.py input.xlsx output.xlsx"""
     args = sys.argv[1:] if argv is None else argv
     if len(args) != 2:
-        print("使い方： python このファイル.py 入力.xlsx 出力.xlsx")
+        print("Usage: python this_file.py input.xlsx output.xlsx")
         raise SystemExit(2)
     if args[0] == args[1]:
-        print("もとのファイルを残すため、出力には別の名前を付けてください。")
+        print("Give the output another name, so that the original file stays as it is.")
         raise SystemExit(2)
 
     def ask(kind: str, message: str, extra):
         print(message)
         if kind == "input":
-            return input(f"入力してください（何も入れないと「{extra}」）： ") or extra
+            return input(f"Your answer (Enter for \"{extra}\"): ") or extra
         if extra & 7 in (3, 4):
-            return 6 if input("はい = y、いいえ = n ： ").strip().lower() in ("y", "yes", "はい") else 7
+            return 6 if input("Yes = y, No = n: ").strip().lower() in ("y", "yes") else 7
         if extra & 7 == 1:
-            return 1 if input("OK = y、キャンセル = n ： ").strip().lower() in ("y", "yes") else 2
+            return 1 if input("OK = y, Cancel = n: ").strip().lower() in ("y", "yes") else 2
         return 1
     app.reset()
     book = open_book(args[0])
@@ -4201,8 +4448,8 @@ def main(entry, argv: list[str] | None = None) -> None:
     except StopMacro:
         pass
     except (VBAError, NotSupported) as exc:
-        print(f"止まりました：{exc}\n出力ファイルは作っていません。")
+        print(f"Stopped: {exc}\nNo output file was written.")
         raise SystemExit(1) from exc
     book.finish()
     book.wb.save(args[1])
-    print(f"保存しました：{args[1]}")
+    print(f"Saved: {args[1]}")

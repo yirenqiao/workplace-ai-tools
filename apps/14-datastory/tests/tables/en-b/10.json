@@ -1,0 +1,201 @@
+{
+ "file": "10.xlsx",
+ "lang": "en",
+ "sheet": "Carryings",
+ "stories": [
+  {
+   "type": "one_off_spike",
+   "subject": null,
+   "other": null,
+   "measure": "Passengers",
+   "period": "2026-10-05",
+   "direction": "down",
+   "importance": 1,
+   "note": "1,656 passengers in one week, about 7,000 in the weeks around it."
+  },
+  {
+   "type": "overtake",
+   "subject": "Lunnawick",
+   "other": "Tansy Bay",
+   "measure": "Passengers",
+   "period": "2026-06-01",
+   "direction": "up",
+   "importance": 1,
+   "note": "Lunnawick behind until the week of 25 May, ahead in every week since."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Ottersholm",
+   "other": null,
+   "measure": "Sailings on time",
+   "period": "2026-07-13",
+   "direction": "down",
+   "importance": 1,
+   "note": "From 94-98% to 75-81% (63% in the week of 5 October)."
+  },
+  {
+   "type": "peak",
+   "subject": null,
+   "other": null,
+   "measure": "Passengers",
+   "period": "2026-08-03",
+   "direction": null,
+   "importance": 2,
+   "note": "Summer peak of 13,063 passengers in a week."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The boats were fullest in the week beginning 3 August, with 13,063 passengers over the four routes.",
+   "numbers": [
+    {
+     "written": "13,063",
+     "ok": true
+    }
+   ],
+   "note": "sum of the four routes"
+  },
+  {
+   "text": "For the week of 13 July we can report that 94% of Ottersholm sailings left on time.",
+   "numbers": [
+    {
+     "written": "94%",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is the week before; '94%' is wrong (period); correct: 76%"
+  },
+  {
+   "text": "Hardly anybody travelled in the week commencing 5 October: 1,656 people in all, after 7,310 in the previous one.",
+   "numbers": [
+    {
+     "written": "1,656",
+     "ok": true
+    },
+    {
+     "written": "7,310",
+     "ok": true
+    }
+   ],
+   "note": "sum of the four routes"
+  },
+  {
+   "text": "Ottersholm remains our main line, having carried 1.13m passengers between the end of March and the end of November.",
+   "numbers": [
+    {
+     "written": "1.13m",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "factor of ten; '1.13m' is wrong (unit); correct: 112,805"
+  },
+  {
+   "text": "The Ottersholm boat shipped 22,022 vehicles over the 2026 season.",
+   "numbers": [
+    {
+     "written": "22,022",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Tansy Bay; '22,022' is wrong (subject); correct: 30,688"
+  },
+  {
+   "text": "June opened with a surprise, as Lunnawick (2,147 passengers in the first week) went past Tansy Bay (1,868).",
+   "numbers": [
+    {
+     "written": "2,147",
+     "ok": true
+    },
+    {
+     "written": "1,868",
+     "ok": true
+    }
+   ],
+   "note": "week commencing 1 June"
+  },
+  {
+   "text": "Lunnawick lost 1,056 passengers from one week to the next at the start of June.",
+   "numbers": [
+    {
+     "written": "1,056",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "weeks of 25 May and 1 June; it gained them; '1,056' is wrong (direction); correct: 1,056 gained"
+  },
+  {
+   "text": "The Tansy Bay ferry took 3,943 people in the week of 3 August.",
+   "numbers": [
+    {
+     "written": "3,943",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Lunnawick; '3,943' is wrong (subject); correct: 3,222"
+  },
+  {
+   "text": "The four routes carried 227,600 passengers from 30 March to the end of November 2026.",
+   "numbers": [
+    {
+     "written": "227,600",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "whole table; '227,600' is wrong (value); correct: 277,600"
+  },
+  {
+   "text": "Tiny as it is, Little Tarrin still accounts for 5.6% of everyone we carry.",
+   "numbers": [
+    {
+     "written": "5.6%",
+     "ok": true
+    }
+   ],
+   "note": "share of Passengers, whole table"
+  },
+  {
+   "text": "Not once since the middle of July has Ottersholm got more than 81% of its sailings away on time.",
+   "numbers": [
+    {
+     "written": "81%",
+     "ok": true
+    }
+   ],
+   "note": "highest value from the week of 13 July"
+  },
+  {
+   "text": "By the week of 23 November, the last in the sheet, numbers were down to 6,735, roughly half the August peak.",
+   "numbers": [
+    {
+     "written": "6,735",
+     "ok": true
+    }
+   ],
+   "note": "sum of the four routes"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Gales kept most of the boats in harbour in early October.",
+   "reason": true
+  },
+  {
+   "text": "A worn-out engine is to blame for the late sailings to Ottersholm.",
+   "reason": true
+  },
+  {
+   "text": "Ottersholm sailings have been less punctual since the middle of July.",
+   "reason": false
+  },
+  {
+   "text": "From June onwards Lunnawick has carried more people than Tansy Bay week in, week out.",
+   "reason": false
+  }
+ ]
+}

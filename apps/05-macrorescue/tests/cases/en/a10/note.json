@@ -1,0 +1,10 @@
+{
+  "entry": "MatchReceipts",
+  "topic": "Matching bank receipts to open invoices by number, then by amount",
+  "lines": 135,
+  "today": "2026-11-23",
+  "external": false,
+  "dialogs": [{"kind": "MsgBox", "text": "5 matched on invoice number, 3 on amount, 5 left over."}],
+  "features": ["User-defined Type", "module-level arrays", "range into a Variant array", "InStr", "CCur/Currency", "several procedures", "Function that sets its own name early", "Select Case", "RGB", "WorksheetFunction.Sum", "Format(Now)"],
+  "libreoffice": "same"
+}

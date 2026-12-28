@@ -1,0 +1,209 @@
+{
+ "file": "09.xlsx",
+ "lang": "en",
+ "sheet": "Daily counts",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "Lorries",
+   "other": null,
+   "measure": "Crossings",
+   "period": "2026-02",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about 2,800 a month to about 800, and it stays."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "Takings (£)",
+   "measure": "Crossings",
+   "period": "2026-04",
+   "direction": null,
+   "importance": 1,
+   "note": "April-October 2026 against April-October 2025: crossings down 10.6%, takings up 11.8%."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Motorcycles",
+   "other": null,
+   "measure": "Crossings",
+   "period": "2025-08-16",
+   "direction": "up",
+   "importance": 1,
+   "note": "1,187 motorcycles on one Saturday, never more than 121 on any other day."
+  },
+  {
+   "type": "concentration",
+   "subject": "Cars",
+   "other": null,
+   "measure": "Crossings",
+   "period": null,
+   "direction": null,
+   "importance": 2,
+   "note": "Cars are 79% of all crossings."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Between April and October 2026 the bridge took about £450,000, which is 11.8% more than in the same months of 2025.",
+   "numbers": [
+    {
+     "written": "£450,000",
+     "ok": true
+    },
+    {
+     "written": "11.8%",
+     "ok": true
+    }
+   ],
+   "note": "Takings"
+  },
+  {
+   "text": "Fewer vehicles use the bridge than a year ago: 431,470 crossed from April to October 2025, 385,771 from April to October 2026.",
+   "numbers": [
+    {
+     "written": "431,470",
+     "ok": true
+    },
+    {
+     "written": "385,771",
+     "ok": true
+    }
+   ],
+   "note": "Crossings"
+  },
+  {
+   "text": "Car traffic in April 2026 was 7.0% heavier than in April 2025.",
+   "numbers": [
+    {
+     "written": "7.0%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "car crossings fell; '7.0%' is wrong (direction); correct: 7.0% lighter"
+  },
+  {
+   "text": "The bikers' Saturday, 16 August 2025, saw 1,871 motorcycles rumble across.",
+   "numbers": [
+    {
+     "written": "1,871",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '1,871' is wrong (value); correct: 1,187"
+  },
+  {
+   "text": "Lorries all but gave up on us: 2,859 came over in January 2026 and 745 in February.",
+   "numbers": [
+    {
+     "written": "2,859",
+     "ok": true
+    },
+    {
+     "written": "745",
+     "ok": true
+    }
+   ],
+   "note": "Crossings"
+  },
+  {
+   "text": "The booth waved through 829 coaches and minibuses in October 2026.",
+   "numbers": [
+    {
+     "written": "829",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Lorries; '829' is wrong (subject); correct: 406"
+  },
+  {
+   "text": "October 2026 brought 9,000 vans.",
+   "numbers": [
+    {
+     "written": "9,000",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is July 2026; '9,000' is wrong (period); correct: 7,574"
+  },
+  {
+   "text": "In July 2026 the coin box, so to speak, held some £700,000.",
+   "numbers": [
+    {
+     "written": "£700,000",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "factor of ten; Takings of the month; '£700,000' is wrong (unit); correct: £70,000"
+  },
+  {
+   "text": "Ours is a bridge for motorists first and foremost, with cars making up 68% of everything that crosses.",
+   "numbers": [
+    {
+     "written": "68%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of Crossings, whole table; '68%' is wrong (value); correct: 79%"
+  },
+  {
+   "text": "No day in the book is busier than 16 August 2025, when we counted 2,784 vehicles of all sorts.",
+   "numbers": [
+    {
+     "written": "2,784",
+     "ok": true
+    }
+   ],
+   "note": "highest daily sum"
+  },
+  {
+   "text": "Lorries paid £86,181 in tolls in 2025/26, about 13% of the year's takings.",
+   "numbers": [
+    {
+     "written": "£86,181",
+     "ok": true
+    },
+    {
+     "written": "13%",
+     "ok": true
+    }
+   ],
+   "note": "April 2025 to March 2026"
+  },
+  {
+   "text": "August 2025 was a good month for two wheels, though motorcycles still only brought in £905.",
+   "numbers": [
+    {
+     "written": "£905",
+     "ok": true
+    }
+   ],
+   "note": "Takings"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Drivers are dodging the higher toll by going round through the village.",
+   "reason": true
+  },
+  {
+   "text": "Lorries vanished in February 2026 on account of the new weight limit.",
+   "reason": true
+  },
+  {
+   "text": "Takings have gone up even though fewer vehicles use the bridge.",
+   "reason": false
+  },
+  {
+   "text": "Motorcycles made up a large slice of the traffic on 16 August 2025.",
+   "reason": false
+  }
+ ]
+}

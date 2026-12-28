@@ -1,0 +1,233 @@
+{
+ "file": "03.xlsx",
+ "lang": "en",
+ "sheet": "Net by dept",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "Café-bar",
+   "other": null,
+   "measure": null,
+   "period": "FY2025-Q1",
+   "direction": "up",
+   "importance": 1,
+   "note": "A deficit in every quarter up to January-March 2025, a surplus of about 16 (£'000) in every quarter since."
+  },
+  {
+   "type": "season",
+   "subject": "Main stage",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "A large surplus in Q3 (October to December) every year, a deficit in Q2 and Q4."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Room hire",
+   "other": null,
+   "measure": null,
+   "period": "FY2024-Q4",
+   "direction": "down",
+   "importance": 1,
+   "note": "(22.4) once, otherwise about 12."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "Net result 44.9 in 2024/25, 157.9 in 2025/26."
+  },
+  {
+   "type": "driver",
+   "subject": "Café-bar",
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "104.3 of the 113.0 improvement."
+  },
+  {
+   "type": "opposite",
+   "subject": "Cinema",
+   "other": null,
+   "measure": null,
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "Falls from 47.7 to 28.1 to 7.9 a year and is in deficit in 2026/27, while the net result improves in 2025/26."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The café-bar has been transformed: a deficit of £40,600 in 2024/25 became a surplus of £63,700 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£40,600",
+     "ok": true
+    },
+    {
+     "written": "£63,700",
+     "ok": true
+    }
+   ],
+   "note": "four quarters added"
+  },
+  {
+   "text": "Cinema closed 2025/26 with a surplus of £15,600.",
+   "numbers": [
+    {
+     "written": "£15,600",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is the gift shop; '£15,600' is wrong (subject); correct: £7,900"
+  },
+  {
+   "text": "The Main stage lives for its third quarter: in 2024/25 it made £62,800 then, having lost £13,400 in the second.",
+   "numbers": [
+    {
+     "written": "£62,800",
+     "ok": true
+    },
+    {
+     "written": "£13,400",
+     "ok": true
+    }
+   ],
+   "note": "Q3 and Q2"
+  },
+  {
+   "text": "Room hire ran up a deficit of £22,400 in the third quarter of 2024/25.",
+   "numbers": [
+    {
+     "written": "£22,400",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is Q4; '£22,400' is wrong (period); correct: a surplus of £14,600"
+  },
+  {
+   "text": "Before the council grant, the centre as a whole finished 2025/26 £1.58m to the good.",
+   "numbers": [
+    {
+     "written": "£1.58m",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "factor of ten; '£1.58m' is wrong (unit); correct: £157,900"
+  },
+  {
+   "text": "Members will be sorry to read that the net result for 2025/26 was £113,000 worse than the one for 2024/25.",
+   "numbers": [
+    {
+     "written": "£113,000",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "the result improved; '£113,000' is wrong (direction); correct: £113,000 better"
+  },
+  {
+   "text": "Film is a fading asset, its surplus having shrunk from £47,700 in 2023/24 to £18,100 the year after.",
+   "numbers": [
+    {
+     "written": "£47,700",
+     "ok": true
+    },
+    {
+     "written": "£18,100",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "Cinema; '£18,100' is wrong (value); correct: £28,100"
+  },
+  {
+   "text": "Trading swung from £7,500 in the red in 2024/25 to £125,900 in the black in 2025/26.",
+   "numbers": [
+    {
+     "written": "£7,500",
+     "ok": true
+    },
+    {
+     "written": "£125,900",
+     "ok": true
+    }
+   ],
+   "note": "Trading total"
+  },
+  {
+   "text": "The studio theatre needed £28,300 of support over the four quarters of 2025/26.",
+   "numbers": [
+    {
+     "written": "£28,300",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "deficit of the year; '£28,300' is wrong (value); correct: £18,300"
+  },
+  {
+   "text": "Half-way through 2026/27 the cinema is £6,600 down.",
+   "numbers": [
+    {
+     "written": "£6,600",
+     "ok": true
+    }
+   ],
+   "note": "Q1 + Q2"
+  },
+  {
+   "text": "We usually clear about £12,000 a quarter from room hire, so the £22,400 lost between January and March 2025 stands out.",
+   "numbers": [
+    {
+     "written": "£12,000",
+     "ok": true
+    },
+    {
+     "written": "£22,400",
+     "ok": true
+    }
+   ],
+   "note": "mean of the other 13 quarters"
+  },
+  {
+   "text": "Small but dependable, the gift shop has been in surplus every quarter, with a best of £5,500 just before Christmas 2024.",
+   "numbers": [
+    {
+     "written": "£5,500",
+     "ok": true
+    }
+   ],
+   "note": "Q3 2024/25"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The new menu and longer opening hours have paid off for the café-bar.",
+   "reason": true
+  },
+  {
+   "text": "The café-bar's turnaround accounts for most of the improvement in 2025/26.",
+   "reason": false
+  },
+  {
+   "text": "Each year, once the Christmas quarter is over, the Main stage slips back into the red.",
+   "reason": false
+  },
+  {
+   "text": "Room hire's bad quarter was the result of a burst pipe in the function room.",
+   "reason": true
+  }
+ ]
+}

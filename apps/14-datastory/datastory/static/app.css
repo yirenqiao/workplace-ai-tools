@@ -21,6 +21,7 @@
 .part { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 8px; } .part.off { background: var(--panel-2); } .part.off button { flex: none; }
 .part header { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .part header .row { gap: 4px; flex-wrap: nowrap; } .part header button { padding: 3px 9px; } .part header .name { font-size: .9rem; color: var(--ink-2); }
 .write textarea { field-sizing: content; min-height: 2.6em; line-height: 1.7; resize: none; } .write textarea.head { font-weight: 700; font-size: 1.05rem; } .write textarea:focus { border-color: var(--accent); }
+.state.open { border-color: var(--warn); background: var(--warn-soft); }
 .block.bad textarea { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
 .issue { display: grid; gap: 6px; justify-items: start; border-left: 4px solid var(--bad); background: var(--bad-soft); padding: 8px 12px; margin-top: 6px; border-radius: 0 6px 6px 0; font-size: .93rem; } .issue.soft { border-color: #c98a1f; background: var(--warn-soft); } .issue.plain { border-color: var(--line-strong); background: var(--panel-2); }
 .issue .row { gap: 8px; } .issue button { padding: 3px 11px; }

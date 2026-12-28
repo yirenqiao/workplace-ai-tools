@@ -69,6 +69,8 @@ def drafted(core: Core, rows: list[dict]) -> None:
 
 
 def main() -> None:
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
     what, which = sys.argv[1], sys.argv[2]
     rows = [json.loads(line) for line in (MATERIAL / f"{what}_{which}.jsonl").read_text(encoding="utf-8").splitlines()]
     first, last = map(int, sys.argv[3].split("-")) if len(sys.argv) > 3 else (1, len(rows))

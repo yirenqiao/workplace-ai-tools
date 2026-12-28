@@ -17,7 +17,7 @@ def _record(kind: int, body: bytes = b"") -> bytes:
     return struct.pack("<HI", kind, len(body)) + body
 
 
-def project(modules: list[tuple[str, str, str]], page: int = 932) -> bytes:
+def project(modules: list[tuple[str, str, str]], page: int = 1252) -> bytes:
     """modules: [(name, standard | workbook | sheet, text)]"""
     enc = f"cp{page}"
     streams: dict[str, bytes] = {}

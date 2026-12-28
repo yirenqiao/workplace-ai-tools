@@ -7,13 +7,14 @@ new program there and is listed for the person who takes over.
 from __future__ import annotations
 
 import builtins
+import datetime as dt
 import inspect
 import keyword
 import re
 from dataclasses import dataclass, field
 
 from . import vba_runtime as rt
-from .vba import Module, Node, children, source, walk
+from .vba import Module, Node, children, source, us_date, walk
 
 NUMBERS = ("int", "float")
 SCALARS = {"integer": "int", "long": "int", "longlong": "int", "longptr": "int", "byte": "int", "double": "float", "single": "float", "currency": "float", "decimal": "float", "string": "str", "boolean": "bool", "date": "date"}
@@ -86,7 +87,7 @@ def _q(s: str) -> str:
 
 def _label(s: str) -> str:
     """A name from the file inside a comment or a docstring. Quotes and line breaks could end it and start a program."""
-    return re.sub(r"[^\w .・（）()\-]", "_", s)[:80]
+    return re.sub(r"[^\w .()\-]", "_", s)[:80]
 
 
 def _wrap(x: X) -> str:
@@ -117,8 +118,9 @@ class _Scope:
 
 
 class Converter:
-    def __init__(self, modules: list[Module], sheets: dict[str, str] | None = None):
-        """sheets: code name -> name of the sheet"""
+    def __init__(self, modules: list[Module], sheets: dict[str, str] | None = None, region: str = "en-GB"):
+        """sheets: code name -> name of the sheet. region: see vba_runtime.REGIONS"""
+        self.region = region if region in rt.REGIONS else "en-GB"
         self.modules, self.sheets = modules, {k.lower(): k for k in sheets or {}}
         self.result = Result()
         self.out: list[tuple[str, tuple[str, int] | None]] = []
@@ -151,7 +153,8 @@ class Converter:
             for m in self.modules:
                 for p in m.procs:
                     self.back[p.name.lower()] = self._changed_params(p)
-        head = ['"""' + (_label(title) or "Excel マクロから作ったプログラム"), "", "MacroRescue が、決まった規則で VBA から直しました。AI は使っていません。", "行の終わりの # の数字は、もとの VBA の行番号です。", '"""', "from vba_runtime import *  # noqa: F403", ""]
+        head = ['"""' + (_label(title) or "A program made from an Excel macro"), "", "MacroRescue converted it from VBA by fixed rules, without AI.", "The number after # at the end of a line is the line of the old VBA.", '"""', "from vba_runtime import *  # noqa: F403", "",
+                f'app.region = "{self.region}"          # the regional settings of the old PC: {"year first, ¥" if self.region == "ja-JP" else "day first, £" if self.region == "en-GB" else "month first, $"}. Possible: {", ".join(rt.REGIONS)}']
         self.out = [(h, None) for h in head]
         body: list[tuple[str, tuple[str, int] | None]] = []
         self.out, saved = body, self.out
@@ -190,7 +193,7 @@ class Converter:
                     name += "_"
                 used.add(name)
                 self.procs[low], self.pynames[low] = (m, p), name
-                self.rtypes[low] = SCALARS.get(p.rtype.lower(), OBJECTS.get(p.rtype.lower(), "var"))
+                self.rtypes[low] = "Array" if p.get("rarray") else SCALARS.get(p.rtype.lower(), OBJECTS.get(p.rtype.lower(), "var"))
             for t in m.types:
                 self.types[t.name.lower()] = t
             for e in m.enums:
@@ -217,6 +220,14 @@ class Converter:
             n += "_"
         used.add(n)
         return n
+
+    def _helper(self, base: str) -> str:
+        """A name for something in between that the macro does not use itself"""
+        while True:
+            self.temp += 1
+            name = f"{base}{self.temp}"
+            if name not in {*self.s.names.values(), *self.g_names.values(), *self.pynames.values()}:
+                return name
 
     @staticmethod
     def _safe(name: str) -> str:
@@ -254,7 +265,7 @@ class Converter:
             self._line("")
             self._line("")
             self._line(f"class {self._safe(t.name)}:", t.line)
-            self._line('    """Type：いくつかの値を、ひとまとめにしたもの"""')
+            self._line('    """Type: several values kept together"""')
             self._line("    def __init__(self):")
             for f in t.fields:
                 low = f["type"].lower()
@@ -334,7 +345,7 @@ class Converter:
         self._line("")
         self._statics(p)
         self._line(f"def {self.pynames[low]}({', '.join(params)}):", p.line)
-        self._line(f'"""もとのマクロ：{_label(self.module.name)} の {_label(p.name)}（{p.line}～{p.end}行目）"""', 0, 1)
+        self._line(f'"""Old macro: {_label(p.name)} in {_label(self.module.name)}, lines {p.line}-{p.end}"""', 0, 1)
         if s.globals:
             self._line("global " + ", ".join(sorted(s.names[g] if g in s.statics else self.g_names.get(g, g) for g in s.globals)), 0, 1)
         for q in p.params:
@@ -343,7 +354,7 @@ class Converter:
                 self._line(f"{n} = Array(*{n})", p.line, 1)
         if p.what != "sub":
             t = SCALARS.get(p.rtype.lower(), "var" if OBJECTS.get(p.rtype.lower(), "var") == "var" else "")
-            self._line(f"result = {START.get(t, 'Nothing') if t else 'Nothing'}", p.line, 1)
+            self._line(f"result = {self._new_array({'type': p.rtype, 'dims': []}) if p.get('rarray') else START.get(t, 'Nothing') if t else 'Nothing'}", p.line, 1)
         for n in self._needs_start(p):
             self._line(f"{s.names[n]} = {self._start_of(n)}", 0, 1)
         before = len(self.out)
@@ -483,22 +494,27 @@ class Converter:
     def _needs_start(self, p: Node) -> list[str]:
         """Variables that can be read before they get a value. The others need no line of their own."""
         s, sure, need = self.s, set(s_params := self.s.params), []
+        skips = {"error": False, "jump": False}          # a statement that may be passed over: under On Error Resume Next, or behind a GoTo
 
         def names(x) -> list[str]:
             return [n.name.lower() for n in walk(x) if n.kind == "Name"]
 
         def visit(body: list[Node], top: bool) -> None:
             for n in body:
+                if n.kind == "OnError":
+                    skips["error"] = n.mode == "next"
+                skips["jump"] = skips["jump"] or n.kind in ("GoTo", "GoSub") or n.kind == "OnError" and n.mode == "goto"
+                certain = not any(skips.values())
                 if n.kind in ("Let", "Set") and n.target.kind == "Name":
                     use(names(n.value))
-                    if top:
+                    if top and certain:
                         sure.add(n.target.name.lower())
                     elif n.target.name.lower() not in sure:
                         pending.add(n.target.name.lower())
                 elif n.kind == "For":
                     use([*names(n.start), *names(n.stop), *(names(n.step) if n.step else [])])
                     if n.var.kind == "Name":
-                        sure.add(n.var.name.lower())
+                        (sure if certain else pending).add(n.var.name.lower())
                     visit(n.body, False)
                 elif n.kind == "ForEach":
                     use(names(n.source))
@@ -576,6 +592,7 @@ class Converter:
         labels = {n.name.lower(): i for i, n in enumerate(body) if n.kind == "Label"}
         jumps = {g.label.lower() for n in body for g in walk(n) if g.kind == "GoTo"}
         handlers = {g.label.lower() for n in body for g in walk(n) if g.kind == "OnError" and g.mode == "goto"}
+        circles = [(at, q) for j, at in labels.items() if j in jumps and (q := self._jumps_back(body, at)) and j not in handlers]
         i = 0
         while i < len(body):
             n = body[i]
@@ -583,7 +600,8 @@ class Converter:
                 i = self._guarded(body, i, labels, indent)
                 continue
             # GoTo to a label further down in this block
-            ahead = [(labels[j], j) for j in jumps if j in labels and labels[j] > i and any(g.kind == "GoTo" and g.label.lower() == j for m in body[i:labels[j]] for g in walk(m)) and j not in handlers]
+            whole = [(p, q) for p, q in circles if i <= p]          # a part that is repeated by jumping back must not be cut in two
+            ahead = [(labels[j], j) for j in jumps if j in labels and not any(p < labels[j] <= q for p, q in whole) and j in labels and labels[j] > i and any(g.kind == "GoTo" and g.label.lower() == j for m in body[i:labels[j]] for g in walk(m)) and j not in handlers]
             if ahead:
                 at, name = max(ahead)
                 if name in self._open_labels():
@@ -605,11 +623,41 @@ class Converter:
                 i = at
                 continue
             if n.kind == "Label":
+                back = self._jumps_back(body, i)
+                if back and n.name.lower() not in handlers and n.name.lower() not in self._open_labels() and not self._leaves(body[i + 1:back + 1]):
+                    self._again(n, body[i + 1:back + 1], indent)
+                    i = back + 1
+                    continue
                 self._line(f"# {n.name}:", n.line, indent)
                 i += 1
                 continue
             self._statement(n, indent)
             i += 1
+
+    @staticmethod
+    def _jumps_back(body: list[Node], at: int) -> int:
+        """The last statement behind a label that jumps back to it; 0 = there is none"""
+        return max((k for k in range(at + 1, len(body)) if any(g.kind == "GoTo" and g.label.lower() == body[at].name.lower() for g in walk(body[k]))), default=0)
+
+    def _again(self, n: Node, part: list[Node], indent: int) -> None:
+        """A label with a GoTo that jumps back to it, the loop of people who do not know loops: part is what lies between the two"""
+        name = n.name.lower()
+        inner = any(g.kind == "GoTo" and g.label.lower() == name for x in walk(part) if x.kind in ("For", "ForEach", "Do") for g in walk(x.body))
+        self._line(f"while True:  # {n.name}:", n.line, indent)
+        if inner:
+            self._line(f"with label({_q(n.name)}):", n.line, indent + 1)
+        self.loops.append({"kind": "again", "body": part})
+        self._open_labels()[name], self._label_depth()[name] = f"raise Jump({_q(n.name)})" if inner else "continue", len(self.loops)
+        self._block(part, indent + 1 + inner)
+        del self._open_labels()[name]
+        self.loops.pop()
+        if part[-1].kind != "GoTo":
+            self._line("break", part[-1].line, indent + 1 + inner)
+
+    def _leaves(self, part: list[Node]) -> bool:
+        """Does an Exit For or Exit Do in here leave a loop that stands around it?"""
+        inside = {id(x) for n in part for loop in walk(n) if loop.kind in ("For", "ForEach", "Do") for x in walk(loop.body)}
+        return bool(self.loops) and any(x.kind == "Exit" and x.what in ("for", "do") and id(x) not in inside for n in part for x in walk(n))
 
     def _open_labels(self) -> dict[str, str]:
         return self.s.__dict__.setdefault("open_labels", {})
@@ -752,13 +800,16 @@ class Converter:
         if t.kind == "Name":
             low = t.name.lower()
             if low == self.s.proc.name.lower() and self.s.proc.what != "sub":
-                self._simple(f"result = {self._cast(v, self.s.proc.rtype)}", n.line, indent)
+                self._simple(f"result = {v.code + ('.copy()' if n.value.kind == 'Name' and v.type == 'Array' else '') if self.s.proc.get('rarray') or v.type == 'Array' else self._cast(v, self.s.proc.rtype)}", n.line, indent)
                 return
             if low in self.s.names or low in self.g_names:
                 name = self.s.names.get(low) or self.g_names[low]
                 kind = self._type_of(low)
                 if kind == "Range":         # rng = 5 writes into the cell
                     self._simple(f"{name}.Value = {self._value(v)}", n.line, indent)
+                    return
+                if kind == "Array" or v.type == "Array" and n.value.kind == "Name":          # an array is handed over as it is, and = makes a copy
+                    self._simple(f"{name} = {v.code}{'.copy()' if n.value.kind == 'Name' and v.type == 'Array' else ''}", n.line, indent)
                     return
                 declared = self.s.declared.get(low, self.g_declared.get(low, ""))
                 self._simple(f"{name} = {self._cast(v, declared)}", n.line, indent)
@@ -831,8 +882,7 @@ class Converter:
         v = X(self._value(v), "var" if v.type == "Range" else v.type, v.atom)
         plain_true = n.value.kind == "Bool" and n.value.value
         if not plain_true and not re.fullmatch(r"\w+", v.code):
-            self.temp += 1
-            name = f"値{self.temp}"
+            name = self._helper("value")
             self._simple(f"{name} = {v.code}", n.line, indent)
             v = X(name, v.type)
         first = True
@@ -864,7 +914,7 @@ class Converter:
 
     def s_For(self, n: Node, indent: int) -> None:
         if n.var.kind != "Name":
-            raise Unsupported("For の変数")
+            raise Unsupported("the variable of For")
         var, low = self.x(n.var).code, n.var.name.lower()
         a, b = self.x(n.start), self.x(n.stop)
         step = self.x(n.step) if n.step is not None else X("1", "int")
@@ -879,8 +929,7 @@ class Converter:
         if changed:         # the loop changes its own counter
             if not re.fullmatch(r"-?\d+(\.\d+)?", step.code):
                 raise Unsupported("@for_step|")
-            self.temp += 1
-            end = f"終わり{self.temp}"
+            end = self._helper("last")
             self._line(f"{var} = {a.code}", n.line, indent)
             self._line(f"{end} = {b.code}", n.line, indent)
             self._line(f"while {var} {'>=' if step.code.startswith('-') else '<='} {end}:", n.line, indent)
@@ -946,7 +995,7 @@ class Converter:
 
     def s_ForEach(self, n: Node, indent: int) -> None:
         if n.var.kind != "Name":
-            raise Unsupported("For Each の変数")
+            raise Unsupported("the variable of For Each")
         src = self.x(n.source)
         outer = self._exits_through(n)
         if outer:
@@ -982,8 +1031,7 @@ class Converter:
     def s_With(self, n: Node, indent: int) -> None:
         t = self.x(n.target)
         if not re.fullmatch(r"\w+", t.code) or n.target.kind == "Name" and n.target.name.lower() in {x.lower() for x in self._targets(n.body)}:
-            self.temp += 1
-            name = f"対象{self.temp}"
+            name = self._helper("object")
             self._simple(f"{name} = {t.code}", n.line, indent)
             t = X(name, t.type)
         self.withs.append(t)
@@ -1113,10 +1161,10 @@ class Converter:
         if k == "Bool":
             return X(str(n.value), "bool")
         if k == "Date":
-            d = rt._parse_date(self._us_date(n.value))
+            d = rt._parse_date(us_date(n.value))
             if d is None:
                 raise Unsupported(f"@date|{n.value}")
-            return X(f"CDate({_q(rt.text(d))})", "date")
+            return X(f'CDate("{d:%H:%M:%S}")' if d.year < 1900 else f'CDate("{d:%Y-%m-%d}{"" if d.time() == dt.time() else f" {d:%H:%M:%S}"}")', "date")
         if k in ("Nothing", "Null"):
             return X(k, "obj")
         if k == "Empty":
@@ -1156,11 +1204,6 @@ class Converter:
         if k == "Call":
             return self._call(n, write, statement)
         raise Unsupported(k)
-
-    @staticmethod
-    def _us_date(s: str) -> str:
-        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})(.*)$", s)
-        return f"{m[3]}/{m[1]}/{m[2]}{m[4].replace(' AM', '').replace(' PM', '')}" if m else s
 
     def _binary(self, n: Node) -> X:
         if n.op == "&":
@@ -1212,7 +1255,7 @@ class Converter:
         if a.type == b.type == "str" and op == "+":
             return X(f"{_wrap(a)} + {_wrap(b)}", "str", False)
         name = "plus" if op == "+" else "minus"
-        kind = "date" if (a.type == "date") != (b.type == "date") and "var" not in (a.type, b.type) and (op == "+" or a.type == "date") else "float" if a.type == b.type == "date" and op == "-" else "var"
+        kind = "date" if op == "+" and "date" in (a.type, b.type) or op == "-" and a.type == "date" and b.type not in ("date", "var") else "float" if a.type == b.type == "date" and op == "-" else "var"
         return X(f"{name}({a.code}, {b.code})", kind)
 
     def _name(self, n: Node, write: bool = False) -> X:
@@ -1346,7 +1389,7 @@ class Converter:
     def _member(self, n: Node, args: list | None, called: bool, write: bool = False, statement: bool = False) -> X:
         if n.obj is not None and n.obj.kind == "Name" and n.obj.name.lower() in ("vba", "excel", "application") and n.obj.name.lower() not in self.s.names:
             inner = n.name.lower()
-            if inner in FUNCTIONS and inner not in GLOBAL_OBJECTS and inner not in ("round", "inputbox", "choose") or n.obj.name.lower() == "vba" and inner in FUNCTIONS:
+            if inner in FUNCTIONS and inner not in GLOBAL_OBJECTS and inner not in ("round", "inputbox", "choose", "trim", "replace", "weekday") or n.obj.name.lower() == "vba" and inner in FUNCTIONS:
                 return self._function(FUNCTIONS[inner], args or [])
         obj = self._object(n.obj)
         return self._attribute(obj, n.name, args if called else None, n, write, statement)
@@ -1368,6 +1411,8 @@ class Converter:
                 raise Unsupported(f"WorksheetFunction.{name}")
             real = next((k for k in ("VLookup", "HLookup", "CountIf", "CountIfs", "CountA", "CountBlank", "SumIf", "SumIfs", "SumProduct", "RoundUp", "RoundDown", "AverageIf", "AverageIfs", "EoMonth", "EDate", "NetworkDays", "WorkDay") if k.lower() == low), name[0].upper() + name[1:])
             return X(f"{obj.code}.{real}({self._args(args or [])})", "float" if low in _EVAL_WF else "var")
+        if obj.type == "App" and low == "names":
+            return self._attribute(X("app.ActiveWorkbook", "Book"), "Names", args, n)
         if obj.type == "App" and low == "worksheetfunction":
             return X("app.WorksheetFunction", "WF")
         cls = CLASSES.get(obj.type)
@@ -1405,7 +1450,7 @@ class Converter:
                 raise Unsupported(real, "outside")
             if real == "Copy" and cls is rt.Sheet and not args:
                 raise Unsupported("@sheet_copy|", "outside")
-            if cls is rt.Sheet and "NotSupported(" in inspect.getsource(attr) and real in ("Subtotal",) or cls is rt.Range and real in ("TextToColumns", "AdvancedFilter", "Subtotal", "Justify"):
+            if cls is rt.Sheet and "NotSupported(" in inspect.getsource(attr) and real in ("Subtotal",) or cls is rt.Range and real in ("AdvancedFilter", "Subtotal", "Justify"):
                 raise Unsupported(f"Range.{real}")
             if real == "Run":
                 raise Unsupported("Application.Run")
@@ -1470,10 +1515,10 @@ class Converter:
         return self._index(x, args, n)
 
 
-def convert(modules: list[Module], sheets: dict[str, str] | None = None, entry: str = "", title: str = "") -> Result:
+def convert(modules: list[Module], sheets: dict[str, str] | None = None, entry: str = "", title: str = "", region: str = "en-GB") -> Result:
     for m in modules:
         m.__dict__.pop("_written", None)
-    return Converter(modules, sheets).convert(entry, title)
+    return Converter(modules, sheets, region).convert(entry, title)
 
 
 __all__ = ["convert", "Result", "Problem", "Unsupported", "children"]

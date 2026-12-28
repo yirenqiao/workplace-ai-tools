@@ -24,9 +24,9 @@ from macrorescue import extract  # noqa: E402
 
 OUT = HERE.parent / "macrorescue" / "sample_data"
 SOURCE = HERE / "samples_src"
-CLOCK = dt.datetime(2026, 7, 1, 10, 0)
-CUSTOMERS = [("T001", "ひいらぎ工務店"), ("T003", "かえで建材"), ("T004", "はやぶさ運輸"), ("T007", "みなも食品"), ("T009", "あけぼの印刷"), ("T012", "しらかば家具"), ("T015", "つばめ電機"), ("T018", "ほたる薬局"), ("T021", "いちょう文具")]
-GOODS = [("コピー用紙 A4", 495), ("ボールペン 黒", 85), ("クリアファイル", 45), ("封筒 長3", 335), ("ホチキス針", 125), ("電卓", 1980), ("事務椅子", 15800), ("ラベルシール", 715)]
+CLOCK = dt.datetime(2026, 12, 1, 10, 0)
+CUSTOMERS = [("C001", "Tindlewood Stationers"), ("C003", "Pellbrook Design"), ("C004", "Quillmere Logistics"), ("C007", "Hollowbrook Café"), ("C009", "Fennick & Pask"), ("C012", "Larkwell School"), ("C015", "Northmere Packaging"), ("C018", "Wexcliffe Garden Centre"), ("C021", "Dunmere Dental Practice")]
+GOODS = [("Copier paper A4, 5 reams", 15), ("Ballpoint pens, black, 50", 6.5), ("Paper cups 8 oz, 1000", 27.5), ("Napkins, white, 2000", 18), ("Envelopes C5, 500", 11.5), ("Staples 26/6, 5000", 1.25), ("Till rolls, 20", 9.75), ("Office chair, grey", 120)]
 
 
 def book(name: str, macros: list[tuple[str, str, str]], sheets, buttons=()) -> Path:
@@ -36,7 +36,7 @@ def book(name: str, macros: list[tuple[str, str, str]], sheets, buttons=()) -> P
         project = Path(folder) / "vbaProject.bin"
         project.write_bytes(vba_writer.project([("ThisWorkbook", "workbook", ""), *((f"Sheet{i}", "sheet", "") for i in range(1, len(sheets) + 1)), *macros]))
         with xlsxwriter.Workbook(path) as wb:
-            wb.set_properties({"title": name, "comments": "架空データ（MacroRescue の見本）", "created": dt.datetime(2026, 6, 1)})
+            wb.set_properties({"title": name, "comments": "Made-up data (a sample of MacroRescue)", "created": dt.datetime(2026, 11, 2)})
             wb.set_vba_name("ThisWorkbook")
             wb.add_vba_project(str(project))
             for i, (title, fill) in enumerate(sheets, 1):
@@ -64,16 +64,16 @@ def table(wb, ws, heads: list[str], rows: list[list], widths: list[int], first: 
 
 
 def sales() -> list[list]:
-    rnd = random.Random(7)
-    day, rows, number = dt.date(2026, 5, 15), [], 4101
-    while day <= dt.date(2026, 7, 6):
+    rnd = random.Random(1395)          # with this seed the commission of two customers is an exact half (£26.50, £44.50), so the way of rounding shows
+    day, rows, number = dt.date(2026, 10, 12), [], 24101
+    while day <= dt.date(2026, 12, 1):
         for _ in range(rnd.choice([0, 1, 1, 2, 3]) if day.weekday() < 5 else 0):
             code, name = rnd.choice(CUSTOMERS)
             goods, price = rnd.choice(GOODS)
-            n = rnd.choice([1, 2, 3, 4]) if price > 5000 else rnd.choice([3, 5, 7, 9, 10, 20, 30, 50, 100, 120, 200])
-            rows.append([day, number, code, name, rnd.choice(["佐藤", "田村", "小林"]), goods, n, price])
+            n = rnd.choice([1, 2, 3, 4]) if price > 50 else rnd.choice([1, 2, 3, 4, 5, 6, 8, 10, 12, 20, 100, 120])
+            rows.append([day, number, code, name, rnd.choice(["Aisha", "Beth", "Owen"]), goods, n, price])
             if rnd.random() < .16:
-                rows.append([day, number, code, name, rows[-1][4], "送料", 1, 850])
+                rows.append([day, number, code, name, rows[-1][4], "Delivery", 1, 7.5])
             number += 1
         day += dt.timedelta(days=1)
     return rows
@@ -81,53 +81,54 @@ def sales() -> list[list]:
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    text = {n: (SOURCE / f"{n}.bas").read_text("utf-8") for n in ("月次集計", "請求書作成", "名簿整形")}
+    text = {n: (SOURCE / f"{n}.bas").read_text("utf-8") for n in ("monthly summary", "invoices", "membership list")}
 
     def summary(wb, ws) -> None:
-        ws.write("A1", "得意先別 月次集計", wb.add_format({"bold": True, "font_size": 14}))
-        ws.write("A2", "対象月")
-        ws.write_datetime("B2", dt.datetime(2026, 6, 1), wb.add_format({"num_format": "yyyy年m月", "bg_color": "#FFF9DB", "border": 1}))
-        table(wb, ws, ["コード", "得意先名", "税抜金額", "値引", "消費税", "請求額", "備考"], [], [10, 20, 13, 11, 11, 13, 12], 3)
-    first = book("月次売上集計", [("集計", "standard", text["月次集計"])], [("売上明細", lambda wb, ws: table(wb, ws, ["日付", "伝票No", "コード", "得意先名", "担当", "商品", "数量", "単価"], sales(), [12, 9, 9, 18, 8, 18, 8, 10], 0, {0: "yyyy/m/d", 7: "#,##0"})), ("月次集計", summary)],
-                 [("月次集計", "I2", "月次集計", "集計する")])
+        ws.write("A1", "Monthly sales summary by customer", wb.add_format({"bold": True, "font_size": 14}))
+        ws.write("A2", "Month")
+        ws.write_datetime("B2", dt.datetime(2026, 11, 1), wb.add_format({"num_format": "mmmm yyyy", "bg_color": "#FFF9DB", "border": 1, "align": "left"}))
+        table(wb, ws, ["Code", "Customer", "Net", "Discount", "VAT", "Total", "Commission", "Note"], [], [10, 26, 13, 11, 11, 13, 12, 14], 3)
+    first = book("Monthly sales summary", [("modSummary", "standard", text["monthly summary"])],
+                 [("Sales lines", lambda wb, ws: table(wb, ws, ["Date", "Invoice no.", "Code", "Customer", "Rep", "Product", "Qty", "Unit price"], sales(), [12, 11, 9, 26, 8, 28, 8, 11], 0, {0: "dd/mm/yyyy", 7: "£#,##0.00"})), ("Summary", summary)],
+                 [("Summary", "J2", "MonthlySummary", "Run summary")])
 
-    masters = [["T001", "ひいらぎ工務店", "hiiragi@example.com", 128700, 0], ["T004", "はやぶさ運輸", "hayabusa@example.com", 0, 0], ["T015", "つばめ電機", "tsubame@example.com", 432300, 1], ["T021", "いちょう文具", "icho@example.com", 58410, 0]]
+    customers = [["C001", "Tindlewood Stationers", "accounts@tindlewood.example", 1287.6, 0], ["C004", "Quillmere Logistics", "invoices@quillmere.example", 0, 0], ["C015", "Northmere Packaging", "ledger@northmere.example", 4323.12, 1], ["C021", "Dunmere Dental Practice", "office@dunmere-dental.example", 584.1, 0]]
 
     def form(wb, ws) -> None:
-        ws.set_column(0, 3, 16)
-        for cell, v in (("A1", "請求書"), ("C3", "発行日"), ("C10", "ご請求額"), ("C11", "お支払期限")):
+        ws.set_column(0, 3, 18)
+        for cell, v in (("A1", "INVOICE"), ("A2", "Brackenmoor Trading Ltd, 4 Tanner's Row, Ashcombe ZZ99 1AB"), ("C3", "Invoice date"), ("C10", "Amount due"), ("C11", "Please pay by")):
             ws.write(cell, v)
-        ws.protect("keiri2015")
-    book("請求書作成", [("Module1", "standard", text["請求書作成"])], [("得意先", lambda wb, ws: table(wb, ws, ["コード", "得意先名", "メール", "請求額", "支払区分"], masters, [10, 20, 26, 12, 10], 0, {3: "#,##0"})), ("雛形", form)], [("得意先", "G2", "請求書作成", "請求書を送る")])
+        ws.protect("accounts2015")
+    book("Invoices", [("Module1", "standard", text["invoices"])], [("Customers", lambda wb, ws: table(wb, ws, ["Code", "Customer", "E-mail", "Amount due", "Terms"], customers, [10, 26, 32, 13, 8], 0, {3: "£#,##0.00"})), ("Template", form)], [("Customers", "G2", "SendInvoices", "Send invoices")])
 
-    members = [["M0001", "佐々木 花", "ササキ ハナ", "03-0000-0101", dt.date(2012, 4, 1)], ["M0002", " 大野　健太", "オオノ ケンタ", "(045)000-0142", dt.date(2021, 10, 5)], ["M0003", "Lee Minho", "リー ミンホ", "０９０－００００－０１７３", dt.date(2016, 2, 29)], ["M0004", "藤井 葵 ", "フジイ アオイ", 300000188, dt.date(2024, 7, 15)], ["M0005", "村上　さくら", "ムラカミ サクラ", "06-0000-0119", dt.date(2009, 12, 25)]]
-    book("会員名簿", [("Module1", "standard", 'Attribute 名簿整形.VB_ProcData.VB_Invoke_Func = "M\\n14"\n' + text["名簿整形"])], [("名簿", lambda wb, ws: table(wb, ws, ["会員番号", "氏名", "フリガナ", "電話番号", "入会日", "年数", "区分"], members, [10, 18, 20, 18, 12, 8, 10], 0, {4: "yyyy/m/d"}))])
+    members = [["M0001", "harriet  LOWE", "zz991ab", "01632 960 101", dt.date(2012, 4, 2)], ["M0002", "Ravi Menon ", "ZZ99 2BD", "(01632) 960142", dt.date(2021, 10, 5)], ["M0003", "siobhan o'brien", "zz99 4 cd", "07700 900173", dt.date(2016, 2, 29)], ["M0004", "Gareth pugh", "ZZ988EF", 1632960188, dt.date(2024, 7, 15)], ["M0005", "  MEGAN   Ashdown", "zz98 1gh", "+44 7700 900119", dt.date(2009, 12, 23)]]
+    book("Membership list", [("Module1", "standard", 'Attribute TidyMembers.VB_ProcData.VB_Invoke_Func = "M\\n14"\n' + text["membership list"])], [("Members", lambda wb, ws: table(wb, ws, ["Member no.", "Name", "Postcode", "Phone", "Joined", "Years", "Level"], members, [11, 22, 11, 18, 12, 8, 10], 0, {4: "dd/mm/yyyy"}))])
 
     macros = extract.read(first)
-    out = OUT / "月次売上集計_実行後.xlsx"
-    done = libreoffice.run([m for m in macros.modules if m.name == "集計"], "月次集計", first, out, CLOCK)
+    out = OUT / "Monthly sales summary - after the run.xlsx"
+    done = libreoffice.run([m for m in macros.modules if m.name == "modSummary"], "MonthlySummary", first, out, CLOCK)
     print("LibreOffice:", done["status"], done.get("error"), done.get("messages"))
     wb = openpyxl.load_workbook(out)
-    for r in wb["月次集計"].iter_rows(values_only=True, max_col=7, max_row=16):
+    for r in wb["Summary"].iter_rows(values_only=True, max_col=8, max_row=16):
         print(r)
 
     rewritten(first, macros)
 
 
 def rewritten(first: Path, macros) -> None:
-    """What a person might write anew, with two mistakes on purpose: ordinary rounding, and the rule for T015 overlooked"""
+    """What a person might write anew, with two mistakes on purpose: ordinary rounding, and the rule for C015 overlooked"""
     from macrorescue import convert, run_new
-    done = convert.convert([m for m in macros.modules if m.name == "集計"], macros.sheets, "月次集計")
+    done = convert.convert([m for m in macros.modules if m.name == "modSummary"], macros.sheets, "MonthlySummary")
     code = done.code
-    for old, new in (("Round(金額 * 税率(CDate(out.Range(\"B2\").Value)), 0)", "int(金額 * 税率(CDate(out.Range(\"B2\").Value)) + 0.5)"), ('if コード == "T015":', 'if コード == "":')):
+    for old, new in (("Round(curNet * 0.025, 0)", "int(curNet * 0.025 + 0.5)"), ('if strCode == "C015":', 'if strCode == "":')):
         if code.count(old) != 1:
             raise SystemExit(f"not found: {old}\n{code}")
         code = code.replace(old, new)
     with tempfile.TemporaryDirectory() as folder:
-        out = run_new.run(code, done.lines, done.names["月次集計"], first, Path(folder), CLOCK)
+        out = run_new.run(code, done.lines, done.names["MonthlySummary"], first, Path(folder), CLOCK)
         if out["status"] != "ok":
             raise SystemExit(out["error"])
-        (OUT / "月次売上集計_書き直した版.xlsx").write_bytes(Path(out["output"]).read_bytes())
+        (OUT / "Monthly sales summary - rewritten.xlsx").write_bytes(Path(out["output"]).read_bytes())
 
 
 if __name__ == "__main__":

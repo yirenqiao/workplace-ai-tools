@@ -1,0 +1,10 @@
+{
+  "entry": "SendReminders",
+  "topic": "Reminder e-mails for overdue invoices with statutory late payment interest",
+  "lines": 129,
+  "today": "2026-12-15",
+  "external": true,
+  "dialogs": [{"kind": "MsgBox", "text": "Send the reminders for 15 December 2026 now?", "buttons": "YesNo", "answer": "Yes"}, {"kind": "MsgBox", "text": "8 reminders sent, 2 without an address."}],
+  "features": ["Outlook through CreateObject/GetObject", "On Error Resume Next", "module-level variables", "Select Case with ranges", "Currency", "WorksheetFunction.Round", "Choose", "Format Currency and Long Date", "vbCrLf", "line continuation"],
+  "libreoffice": "could not run: sends e-mail through Outlook (compiles; calculation tried without Outlook)"
+}

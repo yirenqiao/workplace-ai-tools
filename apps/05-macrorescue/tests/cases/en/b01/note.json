@@ -1,0 +1,24 @@
+{
+ "entry": "BradfordScores",
+ "topic": "sickness absence scores (Bradford factor)",
+ "lines": 59,
+ "today": "2026-11-30",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "10 employees scored since 01/12/2025"
+  }
+ ],
+ "features": [
+  "Dictionary",
+  "GoTo",
+  "Select Case",
+  "DateAdd",
+  "Range.Sort",
+  "module constants",
+  "Val",
+  "Format"
+ ],
+ "libreoffice": "same"
+}

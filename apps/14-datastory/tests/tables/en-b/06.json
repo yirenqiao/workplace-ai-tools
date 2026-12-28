@@ -1,0 +1,223 @@
+{
+ "file": "06.xlsx",
+ "lang": "en",
+ "sheet": "Output",
+ "stories": [
+  {
+   "type": "peak",
+   "subject": null,
+   "other": null,
+   "measure": "Tonnes sold",
+   "period": "FY2021",
+   "direction": null,
+   "importance": 1,
+   "note": "Tonnage climbs to 497,000 in 2021/22 and falls every year after that."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "Sales (£000)",
+   "measure": "Tonnes sold",
+   "period": "FY2025",
+   "direction": null,
+   "importance": 1,
+   "note": "From 2021/22 to 2025/26 tonnes fall by 16%, sales rise by 35%."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Armour stone",
+   "other": null,
+   "measure": "Tonnes sold",
+   "period": "FY2023",
+   "direction": "up",
+   "importance": 1,
+   "note": "34,200 tonnes, otherwise about 6,000."
+  },
+  {
+   "type": "overtake",
+   "subject": "Building sand",
+   "other": "Concrete aggregate",
+   "measure": "Tonnes sold",
+   "period": "FY2022",
+   "direction": "up",
+   "importance": 1,
+   "note": "Building sand ahead of concrete aggregate from 2022/23."
+  },
+  {
+   "type": "driver",
+   "subject": "Road stone",
+   "other": null,
+   "measure": "Tonnes sold",
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "Road stone lost 92,200 tonnes between 2021/22 and 2025/26, more than the whole fall of 81,100."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Turnover reached £8.0m in 2025/26, although the quarry shifted only 415,900 tonnes of stone and sand.",
+   "numbers": [
+    {
+     "written": "£8.0m",
+     "ok": true
+    },
+    {
+     "written": "415,900 tonnes",
+     "ok": true
+    }
+   ],
+   "note": "All products"
+  },
+  {
+   "text": "In its best year, 2021/22, the site sold 49,700 tonnes.",
+   "numbers": [
+    {
+     "written": "49,700 tonnes",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "factor of ten; '49,700 tonnes' is wrong (unit); correct: 497,000 tonnes"
+  },
+  {
+   "text": "Between 2021/22 and 2025/26 tonnage slipped by 16.3% while the value of sales went up by 34.7%.",
+   "numbers": [
+    {
+     "written": "16.3%",
+     "ok": true
+    },
+    {
+     "written": "34.7%",
+     "ok": true
+    }
+   ],
+   "note": "All products"
+  },
+  {
+   "text": "Building sand was worth £1.38m to the business in 2025/26.",
+   "numbers": [
+    {
+     "written": "£1.38m",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Concrete aggregate; '£1.38m' is wrong (subject); correct: £2.19m"
+  },
+  {
+   "text": "Customers bought 245,900 tonnes of road stone in 2022/23.",
+   "numbers": [
+    {
+     "written": "245,900 tonnes",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is 2021/22; '245,900 tonnes' is wrong (period); correct: 226,100 tonnes"
+  },
+  {
+   "text": "Armour stone, which seldom strays far from 6,000 tonnes a year, leapt to 43,200 tonnes in 2023/24.",
+   "numbers": [
+    {
+     "written": "6,000 tonnes",
+     "ok": true
+    },
+    {
+     "written": "43,200 tonnes",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; the other years lie between 5,800 and 6,100; '43,200 tonnes' is wrong (value); correct: 34,200 tonnes"
+  },
+  {
+   "text": "Railway ballast made up 19% of everything sold by weight in 2025/26.",
+   "numbers": [
+    {
+     "written": "19%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of tonnes; '19%' is wrong (value); correct: 14%"
+  },
+  {
+   "text": "The quarry sold 24,200 tonnes more concrete aggregate in 2025/26 than it had in 2017/18.",
+   "numbers": [
+    {
+     "written": "24,200 tonnes",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it sold less; '24,200 tonnes' is wrong (direction); correct: 24,200 tonnes less"
+  },
+  {
+   "text": "The year 2022/23 was the first in which building sand outsold concrete aggregate, by 82,500 tonnes to 79,500.",
+   "numbers": [
+    {
+     "written": "82,500 tonnes",
+     "ok": true
+    },
+    {
+     "written": "79,500",
+     "ok": true
+    }
+   ],
+   "note": "tonnes"
+  },
+  {
+   "text": "On average a tonne fetched £10.60 in 2017/18; eight years on, in 2025/26, buyers paid £19.25.",
+   "numbers": [
+    {
+     "written": "£10.60",
+     "ok": true
+    },
+    {
+     "written": "£19.25",
+     "ok": true
+    }
+   ],
+   "note": "sales / tonnes, All products"
+  },
+  {
+   "text": "Road stone, close to half of all tonnage in 2021/22, was down to 37% by 2025/26.",
+   "numbers": [
+    {
+     "written": "37%",
+     "ok": true
+    }
+   ],
+   "note": "share of tonnes"
+  },
+  {
+   "text": "Even the humble quarry dust earned £209,000 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£209,000",
+     "ok": true
+    }
+   ],
+   "note": "Sales (£000)"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "House-building has slowed, and that is what has pulled road stone down.",
+   "reason": true
+  },
+  {
+   "text": "Although it sells less stone, the quarry now takes more money than in its peak year.",
+   "reason": false
+  },
+  {
+   "text": "The surge in armour stone was prompted by emergency work on sea defences.",
+   "reason": true
+  },
+  {
+   "text": "The decline in total tonnage closely mirrors that of road stone.",
+   "reason": false
+  }
+ ]
+}
