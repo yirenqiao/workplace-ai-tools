@@ -74,11 +74,12 @@ def ask(hits: list[dict], question: str, lang: str, reminder: str = "") -> str:
     return f"{head}\n{context(hits)}\n\n{asked}\n{question}\n{reminder}"
 
 
-def same_language(gateway, query: str, texts: list[str]) -> str:
-    """Words to search with, in the language of the documents (English or Japanese). The translation is only used for searching and never leaves this PC."""
+def same_language(gateway, query: str, texts: list[str], always: bool = False) -> str:
+    """Words to search with, in the language of the documents (English or Japanese). The translation is only used for searching and never leaves this PC.
+    ``always``: ask the model even if the language is right, for a question whose own words are in no document ("coffee shop" / "café")."""
     sample = "\n".join(texts[:40])[:8000]
     english = words_en.is_english(sample)
-    if not sample or english and words_en.is_english(query) or not english and re.search(r"[\u3040-\u30ff]", query):
+    if not sample or not always and (english and words_en.is_english(query) or not english and re.search(r"[\u3040-\u30ff]", query)):
         return query
     if english:
         system, example = ("You turn a question into search words for English company documents. Use nouns that such documents would use, and other words for the same thing. "
