@@ -44,13 +44,14 @@ def rank_sets(question: str, items: list[dict], tables: Tables) -> list[tuple[fl
 _TALK = {
     "en": {"nothing": "says nothing about the figures", "absent": "not in this table", "metric": "Figure: {name}", "by": "Split by: {column}", "filter": "Only: {column} is {value}",
            "user": "TABLE {table}\n\nCHOICES\n{choices}\n\nQUESTION {question}\nWORDS {words}",
-           "system": ("You match words of a question to the parts of a table. For each word pick one of the CHOICES and output JSON only.\n"
-                      "- Pick a choice that means the same, that contains the thing, or that is the usual heading for it in a company. Examples: \"train tickets\" -> Only: Expense type is Travel; \"Scotland\" -> Only: Branch is Edinburgh; "
-                      "\"soft drinks\" -> Only: Product group is Beverages; \"the vet\" -> Only: Customer is Moorside Animal Clinic.\n"
-                      "- A word that says how to divide the figures is \"Split by\". Example: \"per outlet\" -> Split by: Store.\n"
-                      "- \"Figure\" is only for words that name an amount or a number.\n"
-                      "- What the table does not record is \"{absent}\". Examples: \"temperature\", \"budget\", \"car park\". A similar name is not enough.\n"
-                      "- Small talk and words of degree are \"{nothing}\". Examples: \"urgently\", \"roughly\".")},
+           "system": ("You match words of a question to the parts of a table. Output JSON only. For each word:\n"
+                      "1. \"is\": say in a few words what the word means in everyday British English, and what kind of shop, thing or cost it belongs to.\n"
+                      "2. \"choice\": the one of the CHOICES that this fits best. People use nicknames, the trade of a customer, or an example of a kind of goods or costs.\n"
+                      "   \"the vet\" is an animal doctor -> Only: Customer is Moorside Animal Clinic; \"jotters\" are small notebooks -> Only: Product is Notebooks A5 10 pack; \"train tickets\" are a cost of travelling -> Only: Expense type is Travel; "
+                      "\"Scotland\" is where Edinburgh lies -> Only: Branch is Edinburgh\n"
+                      "   A word that says how to divide the figures is \"Split by\": \"per outlet\" -> Split by: Store. \"Figure\" is only for words that name an amount or a number.\n"
+                      "   \"{absent}\" is for what no choice is about: the temperature, a budget, a car park, and events such as \"cancelled\" or \"late\".\n"
+                      "   \"{nothing}\" is for small talk and words of degree, such as \"urgently\" or \"roughly\".")},
     "ja": {"nothing": "関係しない言葉", "absent": "表にない", "metric": "数字：{name}", "by": "分け方：{column}", "filter": "条件：{column}が{value}",
            "user": "【表】{table}\n【選べるもの】\n{choices}\n\n【質問】{question}\n【意味を知りたい言葉】{words}",
            "system": ("質問の中の言葉が、表の中のどれのことかを当てる係です。【選べるもの】から1つずつ選び、JSONだけを出力します。\n"
@@ -84,13 +85,16 @@ def ask_model(gateway, question: str, words: list[str], item: dict, tables: Tabl
     lang = "en" if is_english(question) else "ja"
     talk, targets = _TALK[lang], _targets(item, tables, words, have, lang)
     choices = [*targets, talk["nothing"], talk["absent"]]
-    schema = {"type": "object", "additionalProperties": False, "required": words, "properties": {w: {"type": "string", "enum": choices} for w in words}}
+    one = {"type": "string", "enum": choices}
+    if lang == "en":        # a small model finds "the chippy" among the customers when it has written down first what a chippy is
+        one = {"type": "object", "additionalProperties": False, "required": ["is", "choice"], "properties": {"is": {"type": "string", "maxLength": 60}, "choice": one}}
+    schema = {"type": "object", "additionalProperties": False, "required": words, "properties": {w: one for w in words}}
     user = talk["user"].format(table=item["name"], choices="\n".join(f"- {c}" for c in choices), question=question, words=("; " if lang == "en" else "、").join(words))
     system = talk["system"].replace("{nothing}", talk["nothing"]).replace("{absent}", talk["absent"])
     try:
         raw, info = gateway.text([{"role": "system", "content": system}, {"role": "user", "content": user}], "ask_data", floor=item["level"],
-                                 local_only=True, max_tokens=40 + 30 * len(words), temperature=0, schema=schema)
-        data = json.loads(raw)
+                                 local_only=True, max_tokens=40 + 60 * len(words), temperature=0, schema=schema)
+        data = {w: v["choice"] if lang == "en" else v for w, v in json.loads(raw).items()}
         return {"means": {w: "nothing" if data[w] == talk["nothing"] else targets.get(data[w], "absent") for w in words}, "model": info.get("model", "")}
     except AIError as exc:
         return {"error": exc.as_dict()}
