@@ -195,7 +195,7 @@ function aiPanel(c, url, text) {
 async function written(box, url, body, title, use) {
   const item = { text: "", state: "running" };
   item.draw = () => box.replaceChildren(...[item.route && routeLine(item.route), item.error ? el(".note.warn", t("check.ai_no", { reason: errorText(item.error.code, item.error.params) })) : el("div", el("h3", t(title)), el(".clause", { style: "margin-top:6px" }, item.text || t("check.ai_reading"))),
-    item.check?.unknown_numbers.length > 0 && el(".note.bad.small", t("check.fitted_numbers", { numbers: comma(item.check.unknown_numbers.map((x) => x.number)) })), item.check?.filled.length > 0 && el(".note.warn.small", t("check.fitted_holes", { items: comma(item.check.filled) })), item.check?.strong?.length > 0 && el(".note.bad.small", t("check.strong", { words: comma(item.check.strong) })), item.check && !item.check.empty && use && el(".row", use(item.text.trim()))].filter(Boolean));
+    item.check?.unknown_numbers.length > 0 && el(".note.bad.small", t("check.fitted_numbers", { numbers: comma(item.check.unknown_numbers.map((x) => x.number)) })), item.check?.filled.length > 0 && el(".note.warn.small", t("check.fitted_holes", { items: comma(item.check.filled) })), item.check?.strong?.length > 0 && el(".note.bad.small", t("check.strong", { words: comma(item.check.strong) })), item.check && use && el(".row", use(item.text.trim()))].filter(Boolean));
   await follow(url, (confirmed) => ({ lang, confirmed, ...body }), item, undefined, { checked: (e) => { item.check = e; item.state = "done"; } });
 }
 function answerPanel(c, a, save, text) {
