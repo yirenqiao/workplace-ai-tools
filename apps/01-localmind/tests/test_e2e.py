@@ -25,7 +25,7 @@ SHOTS = os.environ.get("SHOTS")
 def browser():
     with sync.sync_playwright() as p:
         try:
-            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--lang=ja-JP"])
+            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--lang=en-GB"])
         except sync.Error as exc:
             pytest.skip(f"no browser: {exc}")
         yield b
@@ -54,8 +54,7 @@ def server(home, request, model):
 @pytest.fixture
 def page(browser, request):
     width, height = getattr(request, "param", (1280, 800))
-    context = browser.new_context(viewport={"width": width, "height": height}, locale="ja-JP")
-    context.add_init_script("try { localStorage.getItem('lang') || localStorage.setItem('lang', 'ja') } catch {}")  # these tests read the Japanese screens
+    context = browser.new_context(viewport={"width": width, "height": height}, locale="en-GB")
     p = context.new_page()
     p.set_default_timeout(10000)
     p.problems = []
@@ -85,9 +84,9 @@ def button(page, name):
 
 def setup(page, server):
     page.goto(server)
-    button(page, "合うモデルを見る").click(timeout=60000)
-    button(page, "このモデルを使う").first.click(timeout=60000)
-    button(page, "使いはじめる").click(timeout=60000)
+    button(page, "See the suggested model").click(timeout=60000)
+    button(page, "Use this model").first.click(timeout=60000)
+    page.get_by_role("button", name="Open the app", exact=True).click(timeout=60000)
     page.locator("nav.nav").wait_for()
 
 
@@ -95,73 +94,73 @@ def setup(page, server):
 def test_whole_tour(page, server):
     size = "pc" if page.viewport_size["width"] > 500 else "phone"
     page.goto(server)
-    button(page, "合うモデルを見る").wait_for(timeout=60000)
+    button(page, "See the suggested model").wait_for(timeout=60000)
     shot(page, f"{size}-01-check")
-    button(page, "合うモデルを見る").click()
-    button(page, "このモデルを使う").first.wait_for(timeout=60000)
+    button(page, "See the suggested model").click()
+    button(page, "Use this model").first.wait_for(timeout=60000)
     shot(page, f"{size}-02-recommend")
-    button(page, "このモデルを使う").first.click()
-    button(page, "使いはじめる").wait_for(timeout=60000)
+    button(page, "Use this model").first.click()
+    page.get_by_role("button", name="Open the app", exact=True).wait_for(timeout=60000)
     shot(page, f"{size}-03-ready")
-    button(page, "使いはじめる").click()
+    page.get_by_role("button", name="Open the app", exact=True).click()
 
     # question -> answer with source -> useful
-    button(page, "大阪に出張するとき").click()
-    button(page, "役に立った").click(timeout=20000)
-    page.get_by_text("5分の削減として記録しました").wait_for()
-    assert "13,000円" in page.inner_text(".a .body")
+    button(page, "How much can I spend on a hotel in London?").click()
+    button(page, "This helped").click(timeout=20000)
+    page.get_by_text("Recorded as 5 minutes saved").wait_for()
+    assert "£155" in page.inner_text(".a .body")
     page.locator("button.cite").first.click()
-    assert "上限は1泊10,000円とする" in page.inner_text(".source.on")
-    page.get_by_text("理由").click()
-    page.get_by_text("「社内だけで処理する」設定です。").wait_for()
+    assert "up to £110 a night" in page.inner_text(".source.on")
+    page.get_by_text("Why", exact=True).click()
+    page.get_by_text("The settings keep everything in-house.").wait_for()
     shot(page, f"{size}-04-answer")
-    page.locator("textarea").fill("社員食堂のメニューは？")
+    page.locator("textarea").fill("What is on the canteen menu?")
     page.keyboard.press("Enter")
-    page.get_by_text("登録した資料に答えがありません").wait_for()
+    page.get_by_text("Your documents do not contain the answer").wait_for()
     shot(page, f"{size}-05-not-found")
-    page.get_by_label("登録した資料をもとに答える").uncheck()
-    page.locator("textarea").fill("お礼のメールを書いて")
+    page.get_by_label("Answer from my documents").uncheck()
+    page.locator("textarea").fill("Write a thank-you email")
     page.keyboard.press("Enter")
-    page.get_by_text("資料を使わない答えです").wait_for()
+    page.get_by_text("This answer does not use your documents").wait_for()
 
     # documents
     page.goto(server + "#docs")
     page.locator("input[type=file]").set_input_files([
-        {"name": "駐車場.txt", "mimeType": "text/plain", "buffer": "駐車場の料金は1日500円です。".encode()},
-        {"name": "壊れた.pdf", "mimeType": "application/pdf", "buffer": b"broken"}])
-    page.get_by_text("1件追加しました").wait_for()
-    page.get_by_label("機密度: 駐車場.txt").select_option("confidential")
-    page.get_by_text("保存しました").wait_for()
-    button(page, "駐車場.txt").click()
-    page.get_by_role("dialog").get_by_text("駐車場の料金は1日500円です。").wait_for()
-    button(page, "閉じる").click()
-    row = page.get_by_role("row").filter(has_text="駐車場.txt")
-    row.get_by_role("button", name="削除").click()
-    page.get_by_role("dialog").get_by_role("button", name="削除").click()
+        {"name": "Parking.txt", "mimeType": "text/plain", "buffer": "A parking space costs £5 a day.".encode()},
+        {"name": "Broken.pdf", "mimeType": "application/pdf", "buffer": b"broken"}])
+    page.get_by_text("1 added").wait_for()
+    page.get_by_label("Sensitivity: Parking.txt").select_option("confidential")
+    page.get_by_text("Saved").wait_for()
+    button(page, "Parking.txt").click()
+    page.get_by_role("dialog").get_by_text("A parking space costs £5 a day.").wait_for()
+    button(page, "Close").click()
+    row = page.get_by_role("row").filter(has_text="Parking.txt")
+    row.get_by_role("button", name="Delete").click()
+    page.get_by_role("dialog").get_by_role("button", name="Delete").click()
     row.wait_for(state="detached")
     shot(page, f"{size}-06-docs")
 
     # night analysis -> report -> confirm
     page.goto(server + "#night")
-    button(page, "今すぐ分析する").wait_for()
-    page.get_by_label("毎日、決まった時刻に分析する").check()
-    page.get_by_text("毎日22:00に分析します").wait_for()
+    button(page, "Analyse now").wait_for()
+    page.get_by_label("Analyse every day at a fixed time").check()
+    page.get_by_text("Runs every day at 22:00").wait_for()
     shot(page, f"{size}-07-night")
-    button(page, "今すぐ分析する").click()
-    button(page, "内容を確認した").click(timeout=40000)
-    page.get_by_text("60分の削減として記録しました").wait_for()
-    assert "180の差" in page.inner_text("body") and "両方の原文で確認済み" in page.inner_text("body")
+    button(page, "Analyse now").click()
+    button(page, "I have checked this").click(timeout=40000)
+    page.get_by_text("Recorded as 60 minutes saved").wait_for()
+    assert "Off by 1,800" in page.inner_text("body") and "Both quotes verified" in page.inner_text("body")
     shot(page, f"{size}-08-report")
-    page.get_by_text("一覧に戻る").click()
-    page.get_by_text("これまでのレポート").wait_for()
+    page.get_by_text("Back to the list").click()
+    page.get_by_text("Reports").wait_for()
 
-    for name, text in (("models", "モデルの一覧"), ("savings", "今月の削減効果"), ("audit", "照合番号"), ("settings", "AIの使い方")):
+    for name, text in (("models", "Models"), ("savings", "Savings this month"), ("audit", "Check code"), ("settings", "How to use AI")):
         page.goto(server + "#" + name)
         page.get_by_text(text).first.wait_for()
         page.wait_for_timeout(500)
         shot(page, f"{size}-09-{name}")
     page.goto(server + "#savings")
-    assert "65分 ÷ 60" in page.inner_text(".page") or page.get_by_text("65分 ÷ 60").wait_for() is None
+    assert "65 min ÷ 60" in page.inner_text(".page") or page.get_by_text("65 min ÷ 60").wait_for() is None
 
     # the other two languages, same screens
     for code in ("zh", "en"):
@@ -178,62 +177,62 @@ def test_settings_and_external_api(page, server, api):
     """Splitting by sensitivity: confirm before sending, confidential stays inside, a dead API falls back."""
     setup(page, server)
     page.goto(server + "#settings")
-    page.get_by_label("機密度で使い分ける").check()
-    page.get_by_label("サービス").select_option("compatible")
-    page.get_by_label("接続先").fill(api.url + "/v1")
-    page.get_by_label("APIキー").fill("test-key-12345")
-    button(page, "一覧から選ぶ").click()
-    button(page, "このモデルにする").click()
-    page.get_by_text("機密度で使い分け", exact=True).wait_for()
-    assert page.get_by_label("モデル名").input_value() == "fake-1"
+    page.get_by_label("Split by sensitivity").check()
+    page.get_by_label("Service").select_option("compatible")
+    page.get_by_label("Address").fill(api.url + "/v1")
+    page.get_by_label("API key").fill("test-key-12345")
+    button(page, "Choose from the list").click()
+    button(page, "Use this model").click()
+    page.get_by_text("Split by sensitivity", exact=True).wait_for()
+    assert page.get_by_label("Model name").input_value() == "fake-1"
     shot(page, "pc-10-external")
 
     page.goto(server + "#ask")
-    page.get_by_label("登録した資料をもとに答える").uncheck()
-    page.locator("textarea").fill("日本の祝日を1つ教えて")
+    page.get_by_label("Answer from my documents").uncheck()
+    page.locator("textarea").fill("One bank holiday?")
     page.keyboard.press("Enter")
-    page.get_by_role("dialog").get_by_text("日本の祝日を1つ教えて").wait_for()
+    page.get_by_role("dialog").get_by_text("One bank holiday?").wait_for()
     shot(page, "pc-11-confirm")
     assert not [r for r in api.requests if r["raw"]]
-    button(page, "この内容で送る").click()
+    button(page, "Send this").click()
     page.get_by_text(api.reply).wait_for()
-    page.get_by_text("社外のAPI").first.wait_for()
-    sync.expect(button(page, "質問する")).to_be_enabled()       # a question during an answer is not sent
+    page.get_by_text("External API").first.wait_for()
+    sync.expect(page.get_by_role("button", name="Ask", exact=True)).to_be_enabled()       # a question during an answer is not sent
 
-    page.locator("textarea").fill("田中太郎さんの電話は090-1234-5678です。お礼の文を書いて")
+    page.locator("textarea").fill("Aisha Khan can be reached on 07700 900123. Write her a thank-you note")
     page.keyboard.press("Enter")
-    page.get_by_text("テストの返事です").wait_for()
-    sync.expect(button(page, "質問する")).to_be_enabled()
-    assert "090-1234" not in api.sent
+    page.get_by_text("This is a test answer").wait_for()
+    sync.expect(page.get_by_role("button", name="Ask", exact=True)).to_be_enabled()
+    assert "900123" not in api.sent
 
     # the conversation now contains a phone number, so nothing of it may go out any more
-    page.locator("textarea").fill("もう少し短くして")
+    page.locator("textarea").fill("Make it a little shorter")
     page.keyboard.press("Enter")
-    page.get_by_text("テストの返事です").nth(1).wait_for()
-    assert "090-1234" not in api.sent and "短くして" not in api.sent
+    page.get_by_text("This is a test answer").nth(1).wait_for()
+    assert "900123" not in api.sent and "a little shorter" not in api.sent
 
-    button(page, "会話を消す").click()
-    page.get_by_label("登録した資料をもとに答える").uncheck()
+    button(page, "Clear the conversation").click()
+    page.get_by_label("Answer from my documents").uncheck()
     api.status = 401
-    page.locator("textarea").fill("日本の祝日を2つ教えて")
+    page.locator("textarea").fill("Two bank holidays?")
     page.keyboard.press("Enter")
-    button(page, "この内容で送る").click()
-    page.get_by_text("APIキーが正しくないか").wait_for()
-    page.get_by_text("日本の祝日を2つ教えて").nth(1).wait_for()
-    assert page.locator(".route .tag").first.inner_text() == "社内で処理"      # the local model answered, so the label says so
+    button(page, "Send this").click()
+    page.get_by_text("The API key is wrong").wait_for()
+    page.get_by_text("Two bank holidays?").nth(1).wait_for()
+    assert page.locator(".route .tag").first.inner_text() == "Processed in-house"      # the local model answered, so the label says so
     shot(page, "pc-12-fallback")
 
 
 @pytest.mark.parametrize("server", [False], indirect=True)
 def test_without_ai(page, server):
     page.goto(server)
-    button(page, "AIなしで始める").click(timeout=60000)
-    button(page, "大阪に出張するとき").click()
-    page.get_by_text("AIを使わずに、質問に近い箇所をそのまま表示します").wait_for()
-    assert "13,000円" in page.inner_text(".source")
+    button(page, "Start without AI").click(timeout=60000)
+    button(page, "How much can I spend on a hotel in London?").click()
+    page.get_by_text("Without AI, the passages closest to your question are shown as they are").wait_for()
+    assert "£155" in page.inner_text(".source")
     shot(page, "pc-13-no-ai")
     page.goto(server + "#night")
-    button(page, "今すぐ分析する").wait_for()
+    button(page, "Analyse now").wait_for()
     late = []       # the analysis ends exactly between two questions of the page: "running" first, finished at the next look
 
     def still_running(route):
@@ -243,17 +242,17 @@ def test_without_ai(page, server):
         late.append(1)
         route.fulfill(response=answer, json={**answer.json(), "progress": {"state": "running", "report": 1, "phase": "rules", "step": 0, "total": 1}})
     page.route("**/api/night", still_running)
-    button(page, "今すぐ分析する").click()
-    page.get_by_text("AIを使わずに、計算と期限だけを確かめました").wait_for(timeout=20000)
+    button(page, "Analyse now").click()
+    page.get_by_text("Made without AI: only totals and deadlines were checked").wait_for(timeout=20000)
     assert late
-    assert "180の差" in page.inner_text("body")
+    assert "Off by 1,800" in page.inner_text("body")
     shot(page, "pc-14-report-no-ai")
 
 
 def test_the_savings_page_is_clean_before_anything_is_recorded(page, server):
     start_without_ai(page, server)
     page.goto(server + "#savings")
-    page.get_by_text("まだ記録がありません").wait_for()
+    page.get_by_text("Nothing yet.").wait_for()
     assert page.evaluate("[...document.querySelectorAll('.page .stack')].flatMap((x) => [...x.childNodes]).filter((n) => n.nodeType === 3).map((n) => n.data)") == []
 
 
@@ -261,7 +260,7 @@ def test_a_new_answer_is_not_hidden_behind_the_input_box(page, server):
     start_without_ai(page, server, delay=0)
     page.goto(server + "#ask")
     box = page.locator(".composer textarea")
-    for n, question in enumerate(("大阪のホテルは1泊いくらまで？", "出張費の締め切りは？", "パソコンをなくしたら？"), 1):
+    for n, question in enumerate(("How much is a hotel in London?", "What is the deadline for travel expenses?", "What if I lose my laptop?"), 1):
         box.fill(question)
         page.keyboard.press("Enter")
         page.locator(".thread .a").nth(n - 1).locator(".source").first.wait_for()
@@ -296,30 +295,30 @@ def test_what_is_being_typed_is_never_lost(page, server):
     """The pages that every app shares, and the time for the night: the answer to a save arrives while the next field is being filled in."""
     page.add_init_script(SLOW)
     page.goto(server)
-    button(page, "AIなしで始める").click(timeout=60000)
+    button(page, "Start without AI").click(timeout=60000)
     page.locator("nav.nav").wait_for()
     page.goto(server + "#settings")
     words = page.locator(".field textarea")
     words.wait_for()
     page.evaluate("delay = 600")
-    words.fill("社外秘の案件名")          # not saved yet
-    page.get_by_label("機密度で使い分ける").check()
-    page.get_by_label("サービス").select_option("anthropic")
-    instead(page, page.get_by_label("APIキー"), "test-key-0123456789", 60)
+    words.fill("Project Seagull")          # not saved yet
+    page.get_by_label("Split by sensitivity").check()
+    page.get_by_label("Service").select_option("anthropic")
+    instead(page, page.get_by_label("API key"), "test-key-0123456789", 60)
     page.get_by_role("group").locator("input[type=radio]:not(:checked)").click()
-    instead(page, page.get_by_label("モデル名"), "test-model", 120)
+    instead(page, page.get_by_label("Model name"), "test-model", 120)
     page.wait_for_timeout(1500)
-    assert [f.input_value() for f in (words, page.get_by_label("APIキー"), page.get_by_label("モデル名"))] == ["社外秘の案件名", "test-key-0123456789", "test-model"]
-    page.locator(".field button", has_text="保存").click()
+    assert [f.input_value() for f in (words, page.get_by_label("API key"), page.get_by_label("Model name"))] == ["Project Seagull", "test-key-0123456789", "test-model"]
+    page.locator(".field button", has_text="Save").click()
     page.wait_for_timeout(1000)
     stored = page.request.get(server + "core/settings").json()
-    assert (stored["extra_confidential"], stored["engine"], stored["provider"]) == (["社外秘の案件名"], "auto", "anthropic")
-    assert page.get_by_label("APIキー").input_value() == "test-key-0123456789"          # has a button of its own
+    assert (stored["extra_confidential"], stored["engine"], stored["provider"]) == (["Project Seagull"], "auto", "anthropic")
+    assert page.get_by_label("API key").input_value() == "test-key-0123456789"          # has a button of its own
 
     page.goto(server + "#savings")
     fields = page.locator("input[type=number]")
     fields.first.fill("3000")
-    page.locator("button.primary", has_text="保存").click()
+    page.locator("button.primary", has_text="Save").click()
     instead(page, fields.nth(1), "12345", 180)
     page.wait_for_timeout(1000)
     assert fields.nth(1).input_value() == "12345" and page.request.get(server + "core/settings").json()["hourly_wage"] == 3000
