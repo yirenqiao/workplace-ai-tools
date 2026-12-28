@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ai_core import answer, dates, periods, pii, regulation, sensitivity, textindex, verify, words_en
+from ai_core import answer, dates, files, periods, pii, regulation, sensitivity, textindex, verify, words_en
 
 TODAY = date(2026, 12, 14)          # a Monday; the business year begins in April
 
@@ -131,6 +131,12 @@ def test_periods(row):
     found, compare = periods.find(question, TODAY, 4), periods.compare_in(question)[0]
     assert (" ".join(filter(None, (found["start"], found["end"], compare))) if found else "None") == want
     assert not found or found["words"] in question
+
+
+@pytest.mark.parametrize("text,code", [("Date,Net amount\n01/11/2026,£1,284.00\n", "cp1252"), ("Hollowbrook Café – “hot cups” at £5", "cp1252"), ("Hôtel,£5", "cp1252"), ("£5 café", "utf-8"), ("日付,店,金額\n2026/11/1,東京,900", "cp932"),
+                                       ("日,店,額\n1,東,900", "cp932"), ("ﾄｳｷｮｳ,1", "cp932"), ("Date,Amount", "ascii")])
+def test_text_files_of_a_british_and_of_a_japanese_pc(text, code):
+    assert files.decode(text.encode(code)) == text
 
 
 # ---------------------------------------------------------------- regulations
