@@ -134,7 +134,7 @@
  "rules.state_valid": "still valid",
  "rules.state_old": "out of date",
  "rules.state_ask": "ask somebody",
- "rules.memo": "what you found out, whom to ask",
+ "rules.memo": "findings, who to ask",
  "rules.kind_condition": "condition",
  "rules.kind_constant": "fixed value",
  "rules.kind_number": "number in a formula",
