@@ -8,6 +8,8 @@ import re
 import unicodedata
 from datetime import date, timedelta
 
+from . import periods_en, words_en
+
 _Z = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "半": 6}
 _N = r"(\d{1,3}|[一二三四五六七八九十])"
 _COMPARE = [("prev_year", r"(?:前年|去年|昨年|前の年|(?:1|一)年前)の?(?:同じ(?:月|時期|期間|頃|ころ)|同月|同期|同時期|上期|下期|今頃|今ごろ|\d{1,2}月)?(?:相?比[較较]?|対比|と(?:比|くら)|に(?:比|くら|対し)|より|との(?:差|比較|違い))|前年(?:同月|同期)|昨対|対前年|同比|去年同期|year[- ]over[- ]year|yoy|(?:compared to|than|vs\.?) last year"),
@@ -34,7 +36,7 @@ def _count(s: str) -> int:
 def compare_in(question: str) -> tuple[str, str]:
     """("prev_year" | "previous" | "", the words)"""
     q = unicodedata.normalize("NFKC", question)
-    for kind, pattern in _COMPARE:
+    for kind, pattern in periods_en.COMPARE if words_en.is_english(q) else _COMPARE:
         m = re.search(pattern, q, re.I)
         if m:
             return kind, m.group()
@@ -42,12 +44,14 @@ def compare_in(question: str) -> tuple[str, str]:
 
 
 def find(question: str, today: date, first: int = 4) -> dict | None:
-    """{"start", "end", "words", "name"}; first = first month of the business year (April in most Japanese companies)."""
+    """{"start", "end", "words", "name"}; first = first month of the business year (April in most Japanese and many British companies)."""
     q = unicodedata.normalize("NFKC", question)
     kind, words = compare_in(q)
     if words:       # 「前年比」「去年の上期と比べて」 names what to compare with, not the period itself
         rest = q.replace(words, " " * len(words), 1)
         return find(rest, today, first)
+    if words_en.is_english(q):
+        return periods_en.find(q, today, first)
 
     def result(m, start: date, end: date) -> dict:
         return {"start": start.isoformat(), "end": end.isoformat(), "words": m.group().strip()}

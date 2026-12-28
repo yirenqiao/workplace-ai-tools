@@ -1,0 +1,326 @@
+{
+ "conflicts": [
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "5.2"
+   },
+   "b": {
+    "doc": "Health and Safety Policy",
+    "clause": "2.1"
+   },
+   "topic": "bringing a dog to work",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "7.1"
+   },
+   "b": {
+    "doc": "Training Guide",
+    "clause": "1.1"
+   },
+   "topic": "number of paid study days",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "2.2"
+   },
+   "b": {
+    "doc": "On-call Guide",
+    "clause": "1.2"
+   },
+   "topic": "who confirms a swap",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Health and Safety Policy",
+    "clause": "7.1"
+   },
+   "b": {
+    "doc": "On-call Guide",
+    "clause": "2.2"
+   },
+   "topic": "working alone at night",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Health and Safety Policy",
+    "clause": "6.1"
+   },
+   "b": {
+    "doc": "Training Guide",
+    "clause": "3.3"
+   },
+   "topic": "weight from which two people lift",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Reception Manual",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Medicines Policy",
+    "clause": "4.1"
+   },
+   "topic": "returning unopened medicines",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Reception Manual",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Client Records and Privacy Policy",
+    "clause": "3.2"
+   },
+   "topic": "copies of the medical record",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Medicines Policy",
+    "clause": "2.1"
+   },
+   "b": {
+    "doc": "On-call Guide",
+    "clause": "2.3"
+   },
+   "topic": "who holds the keys to the controlled drugs cabinet",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Medicines Policy",
+    "clause": "5.1"
+   },
+   "b": {
+    "doc": "Purchasing and Stock Policy",
+    "clause": "4.2"
+   },
+   "topic": "how often expiry dates are checked",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Travel and Car Policy",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Training Guide",
+    "clause": "2.2"
+   },
+   "topic": "hotel limit for courses",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Medicines Policy",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Reception Manual",
+    "clause": "3.1"
+   },
+   "topic": "payment and handing over",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Training Guide",
+    "clause": "1.2"
+   },
+   "topic": "notice for leave",
+   "number": true
+  }
+ ],
+ "near_misses": [
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "9.1"
+   },
+   "b": {
+    "doc": "Client Records and Privacy Policy",
+    "clause": "4.1"
+   },
+   "why": "the same rule in other words"
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "2.1"
+   },
+   "b": {
+    "doc": "Reception Manual",
+    "clause": "1.1"
+   },
+   "why": "the same opening time"
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "2.1"
+   },
+   "b": {
+    "doc": "On-call Guide",
+    "clause": "1.1"
+   },
+   "why": "opening hours and on-call hours fit together"
+  },
+  {
+   "a": {
+    "doc": "Travel and Car Policy",
+    "clause": "1.2"
+   },
+   "b": {
+    "doc": "On-call Guide",
+    "clause": "5.1"
+   },
+   "why": "the same exception for the vet on call"
+  },
+  {
+   "a": {
+    "doc": "Health and Safety Policy",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Training Guide",
+    "clause": "3.2"
+   },
+   "why": "the same rule for X-rays"
+  },
+  {
+   "a": {
+    "doc": "Medicines Policy",
+    "clause": "1.2"
+   },
+   "b": {
+    "doc": "Purchasing and Stock Policy",
+    "clause": "3.1"
+   },
+   "why": "storing vaccines and unpacking deliveries"
+  },
+  {
+   "a": {
+    "doc": "Medicines Policy",
+    "clause": "2.2"
+   },
+   "b": {
+    "doc": "Purchasing and Stock Policy",
+    "clause": "4.1"
+   },
+   "why": "weekly count of the cabinet and stocktaking"
+  },
+  {
+   "a": {
+    "doc": "Medicines Policy",
+    "clause": "6.1"
+   },
+   "b": {
+    "doc": "Client Records and Privacy Policy",
+    "clause": "5.1"
+   },
+   "why": "dispensing error and lost data"
+  },
+  {
+   "a": {
+    "doc": "Reception Manual",
+    "clause": "3.3"
+   },
+   "b": {
+    "doc": "On-call Guide",
+    "clause": "3.1"
+   },
+   "why": "deposit for a planned operation and emergency fee"
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "On-call Guide",
+    "clause": "4.2"
+   },
+   "why": "calling in sick and resting after a night"
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "8.1"
+   },
+   "b": {
+    "doc": "Travel and Car Policy",
+    "clause": "3.3"
+   },
+   "why": "gifts and meals"
+  },
+  {
+   "a": {
+    "doc": "Reception Manual",
+    "clause": "6.1"
+   },
+   "b": {
+    "doc": "Medicines Policy",
+    "clause": "6.1"
+   },
+   "why": "complaints and errors"
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "2.3"
+   },
+   "b": {
+    "doc": "On-call Guide",
+    "clause": "4.1"
+   },
+   "why": "extra hours and pay on call"
+  },
+  {
+   "a": {
+    "doc": "Purchasing and Stock Policy",
+    "clause": "5.1"
+   },
+   "b": {
+    "doc": "Travel and Car Policy",
+    "clause": "4.1"
+   },
+   "why": "invoices of suppliers and claims of staff"
+  },
+  {
+   "a": {
+    "doc": "Training Guide",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "Travel and Car Policy",
+    "clause": "2.1"
+   },
+   "why": "certificates and mileage forms"
+  },
+  {
+   "a": {
+    "doc": "Staff Handbook",
+    "clause": "10.1"
+   },
+   "b": {
+    "doc": "Training Guide",
+    "clause": "2.3"
+   },
+   "why": "notice and paying back a fee"
+  }
+ ]
+}

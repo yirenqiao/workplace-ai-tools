@@ -1,0 +1,207 @@
+{
+ "file": "12.xlsx",
+ "lang": "en",
+ "sheet": "Sites",
+ "stories": [
+  {
+   "type": "concentration",
+   "subject": "Northgate Park and Ride",
+   "other": null,
+   "measure": "Energy sold (MWh)",
+   "period": null,
+   "direction": null,
+   "importance": 1,
+   "note": "38% of all energy from one site out of 17."
+  },
+  {
+   "type": "relation",
+   "subject": null,
+   "other": "Sessions per point",
+   "measure": "In service",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "The more of the time a site is in service, the more sessions per charge point."
+  },
+  {
+   "type": "gap",
+   "subject": "Crown Street multi-storey",
+   "other": null,
+   "measure": "Sessions per point",
+   "period": null,
+   "direction": "down",
+   "importance": 2,
+   "note": "18 charge points, the second most, but the fewest sessions per point (146)."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Northgate Park and Ride sold 532.2 MWh of electricity, 37.9% of the total for all sites.",
+   "numbers": [
+    {
+     "written": "532.2 MWh",
+     "ok": true
+    },
+    {
+     "written": "37.9%",
+     "ok": true
+    }
+   ],
+   "note": "Energy sold"
+  },
+  {
+   "text": "Income at the Leisure Pool amounted to £69,400 over the twelve months.",
+   "numbers": [
+    {
+     "written": "£69,400",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Southgate Park and Ride; '£69,400' is wrong (subject); correct: £50,400"
+  },
+  {
+   "text": "Crown Street has 18 charge points, yet each of them was used only 146 times in the year.",
+   "numbers": [
+    {
+     "written": "18",
+     "ok": true
+    },
+    {
+     "written": "146",
+     "ok": true
+    }
+   ],
+   "note": "Sessions per point"
+  },
+  {
+   "text": "Drivers plugged in 58,302 times across the network.",
+   "numbers": [
+    {
+     "written": "58,302",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; sum of Sessions; '58,302' is wrong (value); correct: 53,802"
+  },
+  {
+   "text": "Officers draw attention to Cattle Market, where six charge points generated £361,000.",
+   "numbers": [
+    {
+     "written": "£361,000",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "factor of ten; '£361,000' is wrong (unit); correct: £36,100"
+  },
+  {
+   "text": "Library Yard, small but working 97% of the time, saw 589 sessions at each of its points.",
+   "numbers": [
+    {
+     "written": "97%",
+     "ok": true
+    },
+    {
+     "written": "589",
+     "ok": true
+    }
+   ],
+   "note": "In service, Sessions per point"
+  },
+  {
+   "text": "Station Approach sold 29.2 MWh more than the Leisure Pool did.",
+   "numbers": [
+    {
+     "written": "29.2 MWh",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "it sold less; '29.2 MWh' is wrong (direction); correct: 29.2 MWh less"
+  },
+  {
+   "text": "The average session at Northgate Park and Ride delivers 43 kWh.",
+   "numbers": [
+    {
+     "written": "43 kWh",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "energy / sessions; '43 kWh' is wrong (value); correct: 33 kWh"
+  },
+  {
+   "text": "At the Maltings the equipment could be used 79% of the time.",
+   "numbers": [
+    {
+     "written": "79%",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Corn Hall; '79%' is wrong (subject); correct: 72%"
+  },
+  {
+   "text": "Ferry Slip earned £25,200, nearly twice as much as Bandstand Gardens.",
+   "numbers": [
+    {
+     "written": "£25,200",
+     "ok": true
+    }
+   ],
+   "note": "Income; 25.2 against 12.8"
+  },
+  {
+   "text": "Between them the two park-and-ride sites have 34 of the 117 charge points and just over 40% of the sessions.",
+   "numbers": [
+    {
+     "written": "34",
+     "ok": true
+    },
+    {
+     "written": "117",
+     "ok": true
+    },
+    {
+     "written": "40%",
+     "ok": true
+    }
+   ],
+   "note": "Northgate and Southgate"
+  },
+  {
+   "text": "We cannot say what Harbour Arm earned, only that it handled 3,177 sessions on 6 points.",
+   "numbers": [
+    {
+     "written": "3,177",
+     "ok": true
+    },
+    {
+     "written": "6",
+     "ok": true
+    }
+   ],
+   "note": "Income is not known"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Broken chargers put people off, and that is why Crown Street is so little used.",
+   "reason": true
+  },
+  {
+   "text": "Sites that are out of service more often tend to see fewer sessions per point.",
+   "reason": false
+  },
+  {
+   "text": "Northgate does so well since it lies right beside the bypass.",
+   "reason": true
+  },
+  {
+   "text": "Crown Street comes last for sessions per point although only one site has more chargers.",
+   "reason": false
+  }
+ ]
+}

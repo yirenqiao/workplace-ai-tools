@@ -2,19 +2,17 @@
 
 **Never pay twice for the same question.** It remembers the answers of an AI, returns the remembered answer when the same question comes again, and shows how much API cost this saved in the last month, together with the calculation.
 
-The interface is in English, Japanese and Chinese. The sample documents are Japanese. The sample questions and answers are in all three languages.
-
-日本語: [README.ja.md](README.ja.md)
+The interface is in English, Japanese and Chinese. The sample documents are English. The sample questions and answers are in the language of the screen.
 
 ![API costs saved in the last month, with the formula](docs/img/en/home.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > The company, the answers and the one month of records on the screens are all fictional. The amounts are estimates.
 
 ## What matters most: never return a wrong old answer
 
-"3 days ago" and "4 days ago", or "you can use it" and "you cannot use it": the letters are almost the same, and so is the meaning as an AI measures it. If a program returns an old answer only because two questions are similar, it makes mistakes. So StrataDB uses similarity of meaning **only to find candidates**. Then program code checks one by one whether the answer may be returned.
+"3 days ago" and "4 days ago", or "you may use it" and "you may not use it": the letters are almost the same, and so is the meaning as an AI measures it. If a program returns an old answer only because two questions are similar, it makes mistakes. So StrataDB uses similarity of meaning **only to find candidates**. Then program code checks one by one whether the answer may be returned.
 
 1. Are the **numbers, dates, names of people and things, negation, kind of question and direction** (who to whom, from where to where) all the same?
 2. **"This month" and "last month"** are turned into dates, counted from the day of the question, and then compared. An answer to "the closing day of this month" from last month is not used this month.
@@ -28,32 +26,35 @@ A remembered answer always shows when it was made and what the question was. Pre
 
 ## Measured results
 
-**1. How often a wrong old answer was returned** (measured on 27 December 2026)
+**1. How often a wrong old answer was returned** (measured on 28 December 2026)
 
-Generative AI that had not seen this program wrote 450 pairs of "questions with the same meaning" and 600 pairs of "similar questions with a different answer" (in Japanese, Chinese and English). I measured **only once**, after the rules were frozen.
+For each measurement, generative AI that knew nothing about this program wrote new English questions as British staff would type them: 110 questions, 220 rewordings that ask for the same thing, and 330 look-alikes that need another answer. Each set was measured **once**, with the real search model, and is shown as it came out.
 
-| | StrataDB | Similarity of meaning only (0.95 or higher) |
-|---|---|---|
-| Returned an old answer to a question with a different answer (**error**) | **3 of 600 (0.5%)** | 332 of 600 (55%) |
-| Answered a question with the same meaning automatically | 105 of 450 (23%) | 275 of 450 (61%) |
-| Asked the person "Do you ask for the same?" for a question with the same meaning | 84 of 450 (19%) | not applicable |
+| | Set B: StrataDB | Set C: StrataDB (current rules) | Similarity of meaning only (0.95 or higher), set B / set C |
+|---|---|---|---|
+| Returned an old answer to a question that needs another one (**error**) | **1 of 330 (0.3%)** | **1 of 330 (0.3%)** | 126 of 330 (38%) / 146 of 330 (44%) |
+| Recognised a reworded question by itself | 33 of 220 (15%) | **66 of 220 (30%)** | 117 of 220 (53%) / 119 of 220 (54%) |
+| Asked the person "Are you asking the same thing?" about a reworded question | 54 of 220 (25%) | 39 of 220 (18%) | not applicable |
+| Asked the same about a look-alike | 67 of 330 (20%) | 81 of 330 (25%) | not applicable |
 
-- Errors by language: Japanese 2 of 320, Chinese 0 of 140, English 1 of 140.
-- Only one in four reworded questions is answered automatically. The rest go to the AI. This costs money, but no wrong old answer is returned. **The very same question is always found.**
-- "Do you ask for the same?" also appears for questions with a different answer: 263 of 600 (44%). The words that differ are marked in colour, but if the person decides wrongly, the old answer is shown.
-- Before this, I measured the first version of the rules with another set of questions (the same number of pairs). There were 6 errors in 600 (1.0%), and 9% were answered automatically. I looked at those 6, corrected the rules, and then measured with the third set of questions, shown above.
-- I also corrected the 3 errors above after the measurement. The current version makes 0 errors in all three sets of questions, 1,720 pairs in total. **These numbers were taken after seeing the answers, so they do not show how well it works on new questions.**
+- The rules were first written without any of these questions and tuned with a set A. After set B, its one error was repaired ("we never ordered it" and "we ordered it but never got it") and the rules were made to recognise more, with A and B as tuning material. Then the finished rules were measured with set C.
+- The one error of set C is still in the program: "Translate into French: The goods will be delivered on Tuesday." got the old answer to "... The goods were delivered on Tuesday." **Put a text that is to be translated or changed in quotation marks: then it is compared word for word.** Without them, small words such as "will" and "were" are not compared.
+- Most freely reworded questions go to the AI once more. This costs money, but no wrong old answer is returned. **The very same question is always found.**
+- When only a few words differ, the person decides. The words that differ are marked in colour, but if the person decides wrongly, the old answer is shown.
+- On all pairs written so far, 1,390 look-alikes in English, the current rules return no wrong answer except this one. **That was checked after seeing them, so it does not show how well it works on new questions.**
+- Japanese and Chinese have rules of their own. They were measured on 27 December 2026 with 460 look-alikes: 2 errors of 320 in Japanese, 0 of 140 in Chinese. Afterwards the 2 errors were repaired, and a large list of Japanese synonyms was taken out, because it hardly helped: with or without it, 60 of the 240 Japanese rewordings of that set are recognised.
 
-The questions and answers are in `tests/pairs`. You can repeat the measurement with `python apps/13-stratadb/scripts/quality.py`.
+The questions are in `tests/pairs`. You can repeat the measurement with `python apps/13-stratadb/scripts/quality.py --vectors`.
 
-**2. Speed** (a cloud PC without a GPU, 4 cores)
+**2. Speed** (GitHub's standard Linux machine: 4 threads, 15.3 GB of memory, no GPU)
 
 | | |
 |---|---|
-| Two questions with the same meaning to ShiruBase (Qwen3.5 4B). The first includes starting the AI | first 42.5 seconds, second 0.3 seconds |
-| Finding near ones among 10,000 vectors | Rust 1.2 ms, Python fallback 47 ms |
+| A new question, answered by Qwen3.5 4B from the documents (English, three runs; the first one includes starting the AI) | first 9.8 to 12.9 s, others 3.4 to 9.5 s |
+| The same question again, also reworded | 0.1 to 0.5 s |
+| Finding near ones among 10,000 vectors (measured on 27 December 2026 on a cloud PC with 4 cores) | Rust 1.2 ms, Python fallback 47 ms |
 
-**3. Money saved**: 954 yen in the sample month (362 fictional uses). One question costs around 2 yen. **For a company with a few hundred short questions a month, the saving is not large.** It helps when the AI reads long documents, and when there are many questions.
+**3. Money saved**: about £5 in the sample month (370 made-up uses). One question costs around one penny. **For a company with a few hundred short questions a month, the saving is not large.** It helps when the AI reads long documents, and when there are many questions.
 
 ## Running it
 
@@ -69,7 +70,7 @@ pip install -e packages/ai-core -e apps/13-stratadb
 python -m stratadb
 ```
 
-The browser opens `http://127.0.0.1:8777/`. Samples of a fictional company are included.
+The browser opens `http://127.0.0.1:8777/`. A sample of a fictional British company, Brackenmoor Trading, is included.
 
 To use the Rust engine ([Rust](https://rustup.rs/) 1.89 or later is needed. Without it, a fallback does the same):
 
@@ -98,13 +99,14 @@ StrataDB (Rust)
 (*) numbers, dates, negation, kind of question, direction, words
 ```
 
-- **The memory is a database of my own, written in Rust.** I took the storage part (LSM tree, write-ahead log, detection of damage and recovery, keys with an expiry time) from my earlier work [StrataDB](https://github.com/yirenqiao/1219), and added the following.
+- **Two questions are compared by rules, not by an AI.** An English question is taken apart (`stratadb/english.py`): "last month" becomes a month of the calendar, "two weeks" becomes 14 days, "How much may I spend on a hotel" becomes "limit, hotel". About 250 lines written for this program say which words mean the same in an office (`stratadb/english_words.py`). Every part has to agree. Japanese and Chinese have rules of their own (`stratadb/japanese_chinese.py`).
+- **The memory is its own database, written in Rust.** The storage part (LSM tree, write-ahead log, detection of damage and recovery, keys with an expiry time) comes from my earlier work [StrataDB](https://github.com/yirenqiao/1219). The following was added.
   - Support for Windows (the original ran only on Linux)
   - Vector search
   - An interface for calls from Python (9 C functions. `unsafe` is used only in this one file)
   - The answer, the index and the vector are written in **one atomic batch**. Even if the power fails in the middle, it never happens that only one of them remains.
 - **It also works on a PC without the engine.** It switches to a fallback that uses SQLite from the Python standard library, and says so on the screen. If you add the engine later, it takes over the remembered answers.
-- **How the saving is calculated**: (input tokens × input price + output tokens × output price) ÷ 1,000,000 × exchange rate. Only answers that a commercial API made count, each time they are used again. Answers of the in-house model count as 0 yen, and uses after which "Do not use this, ask again" was pressed are taken out. I checked the prices on the official page of each company on 27 December 2026. The exchange rate of 150 yen per dollar is only an assumption, and you can change it on the screen.
+- **How the saving is calculated**: (input tokens × input price + output tokens × output price) ÷ 1,000,000 × exchange rate. Only answers that a commercial API made count, each time they are used again. Answers of the in-house model count as 0, and uses after which "Do not use this, ask again" was pressed are taken out. The prices were checked on the official page of each company on 27 December 2026. The amounts are shown in the currency of the settings, in pounds at first. The exchange rate (£0.75 per dollar) is only an assumption, and you can change it on the screen.
 
 ### Connecting other software
 
@@ -131,7 +133,7 @@ cd apps/13-stratadb/engine && cargo test
 What they confirm:
 
 - No old answer is returned when the number, date, person, negation, direction and so on differ (3 languages).
-- The results for the 1,720 pairs of questions do not get worse than before.
+- About 3,400 pairs of look-alike questions do not get each other's answer (with the one known exception above), and the rules do not recognise fewer rewordings than before.
 - No old answer is returned after a document was edited or a new document was added.
 - A person or an app without permission gets no answer, and is not told that one exists.
 - The amounts of money follow the formula.
@@ -140,24 +142,24 @@ What they confirm:
 - The sample works as described in all three languages, whatever day you start it.
 - Every operation on the screens (PC and smartphone sizes).
 
-The 78 tests of the engine passed on Linux, and under Wine on Linux (with the build for Windows).
+The 74 tests of the engine passed on Linux on 28 December 2026. The library for Windows was built on that day, but its tests were not run again, because Wine did not start on that computer. The code before the comments and messages were translated had passed under Wine.
 
 ## What it cannot do
 
-- **Errors do not go down to 0.** For new questions, it returned an old answer to 0.5% of the questions that needed a different one. Check the source and the date before an important decision.
-- Many questions that are worded very differently are not recognised as the same. For English and Chinese, fewer words are prepared than for Japanese, so it is mainly short rewordings that work.
+- **Errors do not go down to 0.** For new English questions, it returned an old answer to 0.3% of the questions that needed a different one. Check the source and the date before an important decision.
+- Many questions that are worded very differently are not recognised as the same. It is mainly short rewordings that work.
 - The questions in the measurement were written by generative AI. **It has not been tried with the questions of a real company yet.**
 - It does not remember questions that continue a conversation ("And that one?").
 - The amount saved is an estimate. The connection to commercial APIs has not been tested with a paid key. Discounts such as prompt caching are not included in the calculation.
 - There is no login. "Ask as" is only a choice on the screen, and nobody checks who you are. It is made for use on one PC.
 - Remembered answers are not encrypted. They are saved in the folder of the PC user, with permissions that let only that user read them.
 - The Redis-compatible server of the original StrataDB is not included.
-- The Windows version was only tested under Wine on Linux. A test on a real Windows PC is still to come.
+- The Windows version was only tested under Wine on Linux, before the last changes. A test on a real Windows PC is still to come.
 - Windows has no command that forces a change of a folder to disk (fsync on a directory), so this part is left to the Windows file system.
 
 ## Sources and licence
 
-- Japanese text is split into words with [SudachiPy](https://github.com/WorksApplications/SudachiPy) and [SudachiDict](https://github.com/WorksApplications/SudachiDict) (Apache-2.0). Synonyms come from the synonym dictionary of SudachiDict (Apache-2.0. Only the nouns were taken out and processed).
+- Japanese text is split into words with [SudachiPy](https://github.com/WorksApplications/SudachiPy) and [SudachiDict](https://github.com/WorksApplications/SudachiDict) (Apache-2.0). The lists of synonyms, English and Japanese, are written for this program.
 - The model for search by meaning is EmbeddingGemma 2 (Apache-2.0). It is downloaded only when the user presses the button.
 - Sources of the prices: [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), [OpenAI](https://developers.openai.com/api/docs/pricing), [Google](https://aistudio.google.com/docs/pricing) (checked on 2026-12-27).
 - The code and texts are under Apache-2.0. This is a personal project, and much of the code was written with generative AI.

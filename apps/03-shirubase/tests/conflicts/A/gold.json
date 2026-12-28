@@ -1,0 +1,359 @@
+{
+ "conflicts": [
+  {
+   "a": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "2.2"
+   },
+   "b": {
+    "doc": "Customer Site Conduct and Complaints Procedure",
+    "clause": "2.2"
+   },
+   "topic": "time allowed to reach a building with people trapped in the lift",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Lone Working and Site Safety Policy",
+    "clause": "3.3"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "3.2"
+   },
+   "topic": "how long the control desk waits after a lone worker has not reported",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Company Vehicle Policy",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "IT and Mobile Device Policy",
+    "clause": "4.2"
+   },
+   "topic": "how long recordings from the cameras in the vans are kept",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Travel and Expenses Policy",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "Tools, Equipment and Stores Procedure",
+    "clause": "3.2"
+   },
+   "topic": "amount up to which small materials may be bought locally without asking",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "5.1"
+   },
+   "b": {
+    "doc": "Training and Apprenticeship Guide",
+    "clause": "5.2"
+   },
+   "topic": "period in which course fees are repaid after leaving",
+   "number": true
+  },
+  {
+   "a": {
+    "doc": "IT and Mobile Device Policy",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Tools, Equipment and Stores Procedure",
+    "clause": "4.1"
+   },
+   "topic": "to whom the loss of a phone or tablet is reported",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "Company Vehicle Policy",
+    "clause": "2.3"
+   },
+   "topic": "private use of company vans",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Customer Site Conduct and Complaints Procedure",
+    "clause": "2.4"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "3.4"
+   },
+   "topic": "whether the quote is signed before or after a chargeable part is fitted",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Company Vehicle Policy",
+    "clause": "5.2"
+   },
+   "b": {
+    "doc": "Travel and Expenses Policy",
+    "clause": "2.3"
+   },
+   "topic": "who pays a parking fine received during an urgent job",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "IT and Mobile Device Policy",
+    "clause": "4.1"
+   },
+   "b": {
+    "doc": "Customer Site Conduct and Complaints Procedure",
+    "clause": "3.1"
+   },
+   "topic": "whether job photos are removed from the device at once or stay on it until payment",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Lone Working and Site Safety Policy",
+    "clause": "2.3"
+   },
+   "b": {
+    "doc": "Training and Apprenticeship Guide",
+    "clause": "3.2"
+   },
+   "topic": "whether a helmet has to be worn in the machine room",
+   "number": false
+  },
+  {
+   "a": {
+    "doc": "Tools, Equipment and Stores Procedure",
+    "clause": "1.3"
+   },
+   "b": {
+    "doc": "Training and Apprenticeship Guide",
+    "clause": "2.1"
+   },
+   "topic": "who provides and owns the hand tools of apprentices",
+   "number": false
+  }
+ ],
+ "near_misses": [
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "2.2"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "4.3"
+   },
+   "why": "Extra hours are normally taken as time off, but the handbook itself names paid call-out work as the exception."
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "2.1"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "4.2"
+   },
+   "why": "8:00 is the normal start; 11:00 is the stated exception after a call-out during the night."
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "2.3"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "4.1"
+   },
+   "why": "The weekly timesheet and the sheet for a single job are two different things."
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Travel and Expenses Policy",
+    "clause": "4.3"
+   },
+   "why": "One is about presents that staff receive, the other about meals that the company pays for customers."
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Customer Site Conduct and Complaints Procedure",
+    "clause": "1.4"
+   },
+   "why": "The same rule in other words: no money, but small presents such as biscuits are all right."
+  },
+  {
+   "a": {
+    "doc": "Employee Handbook",
+    "clause": "4.3"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "1.3"
+   },
+   "why": "A drink at a company party is allowed except for those on call, which is what the guide says too."
+  },
+  {
+   "a": {
+    "doc": "Travel and Expenses Policy",
+    "clause": "1.2"
+   },
+   "b": {
+    "doc": "Training and Apprenticeship Guide",
+    "clause": "4.2"
+   },
+   "why": "A claim each half-term stays well within the limit of three months; the 5th only decides with which salary it is paid."
+  },
+  {
+   "a": {
+    "doc": "Travel and Expenses Policy",
+    "clause": "3.2"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "4.4"
+   },
+   "why": "£27 is for an evening meal when staying away overnight, £12 for a meal during a long call-out; the policy refers to the guide for this."
+  },
+  {
+   "a": {
+    "doc": "Travel and Expenses Policy",
+    "clause": "4.2"
+   },
+   "b": {
+    "doc": "Company Vehicle Policy",
+    "clause": "2.2"
+   },
+   "why": "Company credit cards are for supervisors and the office only; the card in each van is a fuel card."
+  },
+  {
+   "a": {
+    "doc": "Company Vehicle Policy",
+    "clause": "1.1"
+   },
+   "b": {
+    "doc": "Training and Apprenticeship Guide",
+    "clause": "3.4"
+   },
+   "why": "The same age limit in other words: no driving under 21, possible from 21."
+  },
+  {
+   "a": {
+    "doc": "Company Vehicle Policy",
+    "clause": "3.1"
+   },
+   "b": {
+    "doc": "Tools, Equipment and Stores Procedure",
+    "clause": "2.2"
+   },
+   "why": "Tools may stay in the steel box overnight; measuring instruments are the exception in both documents."
+  },
+  {
+   "a": {
+    "doc": "Company Vehicle Policy",
+    "clause": "2.4"
+   },
+   "b": {
+    "doc": "Customer Site Conduct and Complaints Procedure",
+    "clause": "1.3"
+   },
+   "why": "No smoking in the vans, but smoking in the customer's designated place: two different places."
+  },
+  {
+   "a": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "1.1"
+   },
+   "b": {
+    "doc": "Training and Apprenticeship Guide",
+    "clause": "3.3"
+   },
+   "why": "Apprentices are not on the rota; accompanying an engineer for two weeks is not being on the rota."
+  },
+  {
+   "a": {
+    "doc": "Lone Working and Site Safety Policy",
+    "clause": "3.4"
+   },
+   "b": {
+    "doc": "Training and Apprenticeship Guide",
+    "clause": "3.1"
+   },
+   "why": "Not alone in the first year; simple visits alone only from the second year."
+  },
+  {
+   "a": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "2.3"
+   },
+   "b": {
+    "doc": "Customer Site Conduct and Complaints Procedure",
+    "clause": "2.3"
+   },
+   "why": "Four hours is for a lift that has stopped, five working days for matters that do not stop the lift."
+  },
+  {
+   "a": {
+    "doc": "Tools, Equipment and Stores Procedure",
+    "clause": "1.1"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "3.4"
+   },
+   "why": "The counter has opening hours; the emergency cabinet for engineers on call is the stated exception."
+  },
+  {
+   "a": {
+    "doc": "Tools, Equipment and Stores Procedure",
+    "clause": "3.3"
+   },
+   "b": {
+    "doc": "Customer Site Conduct and Complaints Procedure",
+    "clause": "3.2"
+   },
+   "why": "Old parts come back to the depot unless the customer wants them, which the other document allows too."
+  },
+  {
+   "a": {
+    "doc": "IT and Mobile Device Policy",
+    "clause": "5.2"
+   },
+   "b": {
+    "doc": "Call-Out and On-Call Guide",
+    "clause": "1.3"
+   },
+   "why": "Phones may be switched off after work, except in a week on call, which is stated."
+  },
+  {
+   "a": {
+    "doc": "IT and Mobile Device Policy",
+    "clause": "4.3"
+   },
+   "b": {
+    "doc": "Customer Site Conduct and Complaints Procedure",
+    "clause": "4.4"
+   },
+   "why": "90 days is for recordings of calls to the control desk, three years for complaint files."
+  }
+ ]
+}

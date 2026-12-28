@@ -29,7 +29,7 @@ def run(code: str, lines: dict, entry: str, book: Path, folder: Path, clock: dt.
     entry: the name of the function in ``code``"""
     found = suspicious(code)
     if found:
-        return {"status": "bug", "error": {"text": f"not started: {found}", "at": None}, "writes": [], "passed": [], "messages": [], "paints": [], "events": []}
+        return {"status": "bug", "error": {"text": f"not started: {found}", "at": None}, "writes": [], "passed": [], "messages": [], "events": []}
     job, output = folder / "new_job.json", folder / "new.xlsx"
     result = folder / "new_result.json"
     for f in (output, result):
@@ -38,9 +38,9 @@ def run(code: str, lines: dict, entry: str, book: Path, folder: Path, clock: dt.
     try:
         done = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "new_worker.py"), str(job)], cwd=folder, capture_output=True, timeout=timeout, **_NO_WINDOW)
     except subprocess.TimeoutExpired:
-        return {"status": "timeout", "error": {"text": "", "at": None}, "writes": [], "passed": [], "messages": [], "paints": [], "events": []}
+        return {"status": "timeout", "error": {"text": "", "at": None}, "writes": [], "passed": [], "messages": [], "events": []}
     if not result.exists():
-        return {"status": "stopped", "error": {"text": done.stderr.decode("utf-8", "replace")[-400:], "at": None}, "writes": [], "passed": [], "messages": [], "paints": [], "events": []}
+        return {"status": "stopped", "error": {"text": done.stderr.decode("utf-8", "replace")[-400:], "at": None}, "writes": [], "passed": [], "messages": [], "events": []}
     out = json.loads(result.read_text("utf-8"))
     out["output"] = str(output)
     return out

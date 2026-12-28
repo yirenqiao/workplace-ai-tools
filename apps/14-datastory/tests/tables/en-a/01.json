@@ -1,0 +1,237 @@
+{
+ "file": "01.xlsx",
+ "lang": "en",
+ "sheet": "Daily log",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "Gym",
+   "other": null,
+   "measure": "Visits",
+   "period": "2025-09",
+   "direction": "up",
+   "importance": 1,
+   "note": "Gym visits jump by about two thirds in September 2025 and stay at the new level."
+  },
+  {
+   "type": "overtake",
+   "subject": "Gym",
+   "other": "Swimming",
+   "measure": "Visits",
+   "period": "2025-09",
+   "direction": "up",
+   "importance": 1,
+   "note": "From September 2025 the gym has more visits than the pool in every month."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Swimming",
+   "other": null,
+   "measure": "Visits",
+   "period": "2026-04",
+   "direction": "down",
+   "importance": 1,
+   "note": "No swimming visits until 24 April 2026; back to normal in May."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Visits",
+   "period": "2026",
+   "direction": "up",
+   "importance": 2,
+   "note": "January to November 2026 against the same months of 2025 (December 2026 ends on the 14th)."
+  },
+  {
+   "type": "driver",
+   "subject": "Gym",
+   "other": null,
+   "measure": "Visits",
+   "period": "2026",
+   "direction": "up",
+   "importance": 2,
+   "note": "The gym adds more visits than the whole centre does."
+  },
+  {
+   "type": "season",
+   "subject": "Soft play",
+   "other": null,
+   "measure": "Visits",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "August is the peak of soft play in both years."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Between January and November 2026 we counted 193,398 visits, 8.4% more than in the same eleven months of 2025.",
+   "numbers": [
+    {
+     "written": "193,398",
+     "ok": true
+    },
+    {
+     "written": "8.4%",
+     "ok": true
+    }
+   ],
+   "note": "sum of Visits, January to November"
+  },
+  {
+   "text": "The pool managed only 1,112 visits in April 2026, less than a fifth of what it had in April 2025.",
+   "numbers": [
+    {
+     "written": "1,112",
+     "ok": true
+    }
+   ],
+   "note": "Swimming by month"
+  },
+  {
+   "text": "Badminton was the quietest activity in August 2026, with 1,918 visits.",
+   "numbers": [
+    {
+     "written": "1,918",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Fitness classes; '1,918' is wrong (subject); correct: 1,048"
+  },
+  {
+   "text": "September 2025 was the turning point for the gym: 7,371 visits, about two thirds more than the month before.",
+   "numbers": [
+    {
+     "written": "7,371",
+     "ok": true
+    }
+   ],
+   "note": "Gym by month"
+  },
+  {
+   "text": "In November 2026 the gym took £25,623.",
+   "numbers": [
+    {
+     "written": "£25,623",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "Takings; value given is January 2026; '£25,623' is wrong (period); correct: £22,605"
+  },
+  {
+   "text": "Swimming visits were up by 10.8% in the first eleven months of 2026, compared with the same part of 2025.",
+   "numbers": [
+    {
+     "written": "10.8%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "January to November; the pool lost visits; '10.8%' is wrong (direction); correct: 10.8% down"
+  },
+  {
+   "text": "Every August the soft play area fills up - 3,058 visits in 2025, 3,069 in 2026 - and in September it is down to fewer than half of that.",
+   "numbers": [
+    {
+     "written": "3,058",
+     "ok": true
+    },
+    {
+     "written": "3,069",
+     "ok": true
+    }
+   ],
+   "note": "Soft play by month"
+  },
+  {
+   "text": "The centre's tills took £8.5m in the whole of 2025.",
+   "numbers": [
+    {
+     "written": "£8.5m",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "sum of Takings; ten times too much; '£8.5m' is wrong (unit); correct: £0.85m"
+  },
+  {
+   "text": "The gym's share of all visits has gone up by 8.5%: it was 33.1% in January to November 2025 and 41.7% in the same months of 2026.",
+   "numbers": [
+    {
+     "written": "8.5%",
+     "ok": false,
+     "error": "unit"
+    },
+    {
+     "written": "33.1%",
+     "ok": true
+    },
+    {
+     "written": "41.7%",
+     "ok": true
+    }
+   ],
+   "note": "share of Visits; per cent instead of percentage points; '8.5%' is wrong (unit); correct: 25.8% (8.5 percentage points)"
+  },
+  {
+   "text": "For all the crowds in the gym, the pool still earned more between January and November 2026: £266,653 against £249,446.",
+   "numbers": [
+    {
+     "written": "£266,653",
+     "ok": true
+    },
+    {
+     "written": "£249,446",
+     "ok": true
+    }
+   ],
+   "note": "Takings"
+  },
+  {
+   "text": "On its busiest day, 7 January 2026, the gym counted 458 visits.",
+   "numbers": [
+    {
+     "written": "458",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "largest daily figure of the gym; '458' is wrong (value); correct: 358"
+  },
+  {
+   "text": "Gym visits averaged about 4,600 a month from January to August 2025, and no full month since then has been below 6,200.",
+   "numbers": [
+    {
+     "written": "4,600",
+     "ok": true
+    },
+    {
+     "written": "6,200",
+     "ok": true
+    }
+   ],
+   "note": "monthly average, then the lowest full month (December 2025)"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The new weights room is what brought the crowds in after the summer of 2025.",
+   "reason": true
+  },
+  {
+   "text": "The jump in gym visits came in September 2025, not after the New Year.",
+   "reason": false
+  },
+  {
+   "text": "Swimming collapsed in April 2026 because the pool was being repaired.",
+   "reason": true
+  },
+  {
+   "text": "When August ends, soft play loses more than half of its visits.",
+   "reason": false
+  }
+ ]
+}

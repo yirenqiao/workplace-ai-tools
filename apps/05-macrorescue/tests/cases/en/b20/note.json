@@ -1,0 +1,28 @@
+{
+ "entry": "UpdateHires",
+ "topic": "tool hire charges and overdue list",
+ "lines": 101,
+ "today": "2026-12-11",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "Charges to date £1,775.00\n1 tool code(s) not on the Tools sheet"
+  }
+ ],
+ "features": [
+  "functions called from subs",
+  "Currency type",
+  "Mod and integer division",
+  "VLookup",
+  "CurrentRegion",
+  "AutoFilter",
+  "SpecialCells visible copy",
+  "delete rows and columns",
+  "Sort two keys",
+  "EntireRow",
+  "RGB",
+  "IIf"
+ ],
+ "libreoffice": "could not run: LibreOffice cannot copy the visible cells of a filtered range. A scratch copy written round it agrees except where Application.VLookup gives Empty instead of an error (Hires!I16, Overdue!H6)."
+}

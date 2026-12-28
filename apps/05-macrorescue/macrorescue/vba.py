@@ -194,7 +194,7 @@ class Parser:
             self._split(line, raw, toks)
 
     def _split(self, line: int, raw: str, toks: list[Tok]) -> None:
-        """「a = 1: b = 2」 are two statements. A line with 「If … Then x: y」 stays together."""
+        """"a = 1: b = 2" are two statements. A line with "If … Then x: y" stays together."""
         if len(toks) > 1 and toks[0].type == "num" and toks[1].type == "id":       # line numbers of very old code
             toks = toks[1:]
         if len(toks) >= 2 and toks[0].type == "id" and toks[1].value == ":" and not toks[1].space and toks[0].value.lower() not in ("else", "beep", "doevents", "end", "stop", "loop", "wend", "next"):
@@ -379,6 +379,7 @@ class Parser:
             node.d["rtype"] = self._typename()
             if self.take("("):
                 self.need(")")
+                node.d["rarray"] = True
         self.end()
         self.at += 1
         node.d["body"] = self._block(lambda: self.word() == "end" and self.word(1) == kind)
@@ -627,7 +628,7 @@ class Parser:
         self.at += 1
         node.d["body"] = self._block(stop)
         node.d["end"] = self.line
-        # 「Next j, i」 closes two loops
+        # "Next j, i" closes two loops
         if self._load() and self.word() == "next" and any(t.value == "," for t in self.t):
             i = next(i for i, t in enumerate(self.t) if t.value == ",")
             self.statements[self.at] = (self.line, self.text, [self.t[0], *self.t[i + 1:]])
@@ -832,7 +833,7 @@ class Parser:
                 return x
 
     def _closes_statement(self) -> bool:
-        """「Foo (x)」 and 「Foo (x), y」 give an argument; 「Cells (1, 2) = 3」 is an index."""
+        """"Foo (x)" and "Foo (x), y" give an argument; "Cells (1, 2) = 3" is an index."""
         depth = 0
         for i in range(self.p, len(self.t)):
             v = self.t[i].value if self.t[i].type == "op" else ""
@@ -932,6 +933,12 @@ def _nodes(v):
     elif isinstance(v, dict):
         for x in v.values():
             yield from _nodes(x)
+
+
+def us_date(s: str) -> str:
+    """The text of a date between # signs. VBA stores it month first in every country: 1/4/2026 -> 2026/1/4"""
+    m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})(.*)$", s)
+    return f"{m[3]}/{m[1]}/{m[2]}{m[4]}" if m else s
 
 
 def walk(node: Node | list):

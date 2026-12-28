@@ -8,14 +8,19 @@ import json
 import re
 import unicodedata
 
-from ai_core import sensitivity, verify
+from ai_core import dates, sensitivity, verify, words_en
 
 _ADDRESS = re.compile(r"[A-Za-z0-9._%+-]{1,64}@((?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,24})")
 _FIND = re.compile(r"[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,24}")
-_LIGHT = {"氏名", "メール"}          # a name or an address in a mail is ordinary; a list of them is not
+_LIGHT = {"name", "email"}          # a name or an address in a mail is ordinary; a list of them is not
 MANY = 5
-_POLITE = re.compile(r"(?:平素|日頃|日ごろ|いつも)[^。\n]{0,30}(?:ありがとうございます|申し上げます|おります)|何卒[^。\n]{0,20}お願い(?:いた|致)します|今後とも[^。\n]{0,30}(?:ます|ません)|どうぞよろしくお願い(?:いた|致)します")
-SHINGLE = 16
+# whole phrases that stand in every business letter: they say nothing about where a text was copied from
+_POLITE = re.compile(r"\bthank you(?: very much)? (?:for your (?:continued )?(?:business|custom|support|order|enquiry|e-?mail|message|patience|understanding|co-?operation|time|interest|help)|in advance)|\bplease (?:do not|don't) hesitate to (?:contact|call|e-?mail|ask) (?:me|us)|"
+                     r"\b(?:if|should) you have any (?:further )?(?:questions|queries)|\bplease (?:contact|let) (?:me|us)(?: know)?|\bwe (?:apologise|are sorry) for (?:any|the) inconvenience(?: caused| this may cause)?|\blook(?:ing)? forward to (?:hearing from|working with|seeing) you|"
+                     r"\bhope (?:this e-?mail finds you|you are|you're) well|\b(?:kind|best|warm) regards|\byours (?:sincerely|faithfully)|"
+                     r"(?:平素|日頃|日ごろ|いつも)[^。\n]{0,30}(?:ありがとうございます|申し上げます|おります)|何卒[^。\n]{0,20}お願い(?:いた|致)します|今後とも[^。\n]{0,30}(?:ます|ません)|どうぞよろしくお願い(?:いた|致)します", re.I)
+SHINGLE = 32          # Latin letters. A Japanese or Chinese sign says as much as two of them
+_NO_AMOUNT = re.compile(r"(?:19|20)\d\d$|0\d")          # a year, or the start of a telephone number
 
 
 def plain(value, names=str, depth: int = 0) -> str:
@@ -29,7 +34,7 @@ def plain(value, names=str, depth: int = 0) -> str:
     if isinstance(value, str):
         return value
     if isinstance(value, list):
-        return "\n".join(f"・{plain(v, names, depth + 1)}" for v in value) if value else "–"
+        return "\n".join(f"- {plain(v, names, depth + 1)}" for v in value) if value else "–"
     if isinstance(value, dict):
         head = [str(value[k]) for k in ("code", "id", "name") if depth and isinstance(value.get(k), (str, int)) and value[k] != ""]
         pairs = [f"{names(k)}: {plain(v, names, depth + 1)}" for k, v in value.items() if not (head and k in ("code", "id", "name"))]
@@ -79,10 +84,20 @@ def _tight(text: str) -> str:
 
 
 def marks(text: str, key: bytes) -> set[str]:
-    """Keyed fingerprints of every 16 letters, and of the figures and addresses. The secret text itself is not needed later."""
+    """Keyed fingerprints of every 32 letters (16 Japanese ones), and of the figures and addresses. The secret text itself is not needed later."""
     tight = _tight(text)
-    grams = {tight[i:i + SHINGLE] for i in range(len(tight) - SHINGLE + 1)}
-    values = {f"#{v}" for w, v in verify.numbers(text) if v >= 10000} | {f"@{a.lower()}" for a in addresses(text)}
+    ends, grams = [0], set()
+    for ch in tight:
+        ends.append(ends[-1] + (2 if ch >= "\u3040" else 1))
+    stop = 0
+    for start in range(len(tight)):
+        while stop < len(tight) and ends[stop] - ends[start] < SHINGLE:
+            stop += 1
+        if ends[stop] - ends[start] < SHINGLE:
+            break
+        grams.add(tight[start:stop])
+    # amounts: £15.90 and 18,400, but not a year, a time or a small number that stands in every mail
+    values = {f"#{v}" for w, v in verify.numbers(text) if v >= 1000 and not _NO_AMOUNT.match(w) or v % 1 and re.search(r"\.\d\d$", w)} | {f"@{a.lower()}" for a in addresses(text)}
     return {("v" if g[0] in "#@" else "g") + hmac.new(key, g.encode("utf-8", "surrogatepass"), hashlib.sha256).hexdigest()[:20] for g in grams | values}
 
 
@@ -105,9 +120,10 @@ def _said(value, words: str) -> bool:
         return False
     if value in (None, ""):
         return True
-    known = {v for _, v in verify.numbers(words)}
     if isinstance(value, (int, float)):
-        return any(v == value for v in known)
+        return value in {float(v) for _, v in verify.numbers(words)} | {float(n) for _, n, _ in words_en.number_words(words)}          # 1,200 and "two"
+    if re.fullmatch(r"\d{4}-\d\d-\d\d", str(value)) and value in map(dates.day, re.findall(dates.ANY, words)):          # 20 January 2027
+        return True
     text = _tight(str(value))
     return bool(text) and text in _tight(words)
 

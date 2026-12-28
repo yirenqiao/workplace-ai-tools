@@ -1,0 +1,17 @@
+{
+ "entry": "PrintRunSheets",
+ "topic": "printing delivery run sheets per van",
+ "lines": 21,
+ "today": "2026-10-08",
+ "external": true,
+ "dialogs": [],
+ "features": [
+  "PrintOut",
+  "AutoFilter",
+  "PageSetup",
+  "For Each over Array",
+  "CountIf",
+  "Format long date"
+ ],
+ "libreoffice": "could not run: external, the helper leaves it out"
+}

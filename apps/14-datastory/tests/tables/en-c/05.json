@@ -1,0 +1,215 @@
+{
+ "file": "05.xlsx",
+ "lang": "en",
+ "sheet": "Energy",
+ "stories": [
+  {
+   "type": "season",
+   "subject": null,
+   "other": null,
+   "measure": "Gas (kWh)",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "High from November to March, almost nothing in July and August, every year."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Sports hall",
+   "other": null,
+   "measure": "Electricity (kWh)",
+   "period": "2025-10",
+   "direction": "down",
+   "importance": 1,
+   "note": "From about 14,600 to about 6,500 kWh a month."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Science block",
+   "other": null,
+   "measure": "Electricity (kWh)",
+   "period": "2026-05",
+   "direction": "up",
+   "importance": 1,
+   "note": "25,380 kWh instead of about 9,100."
+  },
+  {
+   "type": "concentration",
+   "subject": "Main building",
+   "other": null,
+   "measure": "Gas (kWh)",
+   "period": null,
+   "direction": null,
+   "importance": 2,
+   "note": "Nearly half of all the gas."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Electricity (kWh)",
+   "period": "2026",
+   "direction": "down",
+   "importance": 2,
+   "note": "January to November 2026 against the same months of 2025: 12% less."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The sports hall used 15,310 kWh of electricity in October 2025.",
+   "numbers": [
+    {
+     "written": "15,310 kWh",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'15,310 kWh' is wrong (period); value given is September 2025; correct: 6,699 kWh"
+  },
+  {
+   "text": "In May 2026 the science block got through 25,380 kWh of electricity, nearly three times its usual amount.",
+   "numbers": [
+    {
+     "written": "25,380 kWh",
+     "ok": true
+    }
+   ],
+   "note": "one-off"
+  },
+  {
+   "text": "Gas use across the site fell from 122,478 kWh in January 2026 to 5,007 kWh in August.",
+   "numbers": [
+    {
+     "written": "122,478 kWh",
+     "ok": true
+    },
+    {
+     "written": "5,007 kWh",
+     "ok": true
+    }
+   ],
+   "note": "all buildings"
+  },
+  {
+   "text": "The main building burns almost half of our gas, 47% in the months from January to November 2026.",
+   "numbers": [
+    {
+     "written": "47%",
+     "ok": true
+    }
+   ],
+   "note": "share"
+  },
+  {
+   "text": "Energy for the nursery cost £19,808 in the first eleven months of 2026.",
+   "numbers": [
+    {
+     "written": "£19,808",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'£19,808' is wrong (subject); value given is Sixth form centre; correct: £7,128"
+  },
+  {
+   "text": "The school's energy bills for January to November 2026 were 7.9% higher than those for the same months of 2025.",
+   "numbers": [
+    {
+     "written": "7.9%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'7.9%' is wrong (direction); they were lower; correct: 7.9% lower"
+  },
+  {
+   "text": "In December 2025 all five buildings together burned about 1.2 million kWh of gas.",
+   "numbers": [
+    {
+     "written": "1.2 million kWh",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'1.2 million kWh' is wrong (unit); correct: about 0.12 million kWh (119,999 kWh)"
+  },
+  {
+   "text": "The bill for the sports hall dropped from £42,156 in January to November 2025 to £34,029 in the same months of 2026.",
+   "numbers": [
+    {
+     "written": "£42,156",
+     "ok": true
+    },
+    {
+     "written": "£34,029",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'£34,029' is wrong (value); correct: £24,029"
+  },
+  {
+   "text": "August is quiet: electricity use on the site came to 27,274 kWh in August 2026, after 42,545 kWh in July.",
+   "numbers": [
+    {
+     "written": "27,274 kWh",
+     "ok": true
+    },
+    {
+     "written": "42,545 kWh",
+     "ok": true
+    }
+   ],
+   "note": "all buildings"
+  },
+  {
+   "text": "Electricity in the main building, January to November 2026: up 2.5% on the same period of 2025.",
+   "numbers": [
+    {
+     "written": "2.5%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'2.5%' is wrong (direction); it went down; correct: 2.5% down"
+  },
+  {
+   "text": "From September to October 2025 the sports hall cut its electricity use by 56%.",
+   "numbers": [
+    {
+     "written": "56%",
+     "ok": true
+    }
+   ],
+   "note": "15,310 to 6,699 kWh"
+  },
+  {
+   "text": "The nursery costs least to run, just £797 in November 2026.",
+   "numbers": [
+    {
+     "written": "£797",
+     "ok": true
+    }
+   ],
+   "note": "Cost"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The new LED lights have cut the sports hall's electricity use by more than half.",
+   "reason": true
+  },
+  {
+   "text": "Somebody left the heaters on in the science block in May 2026, hence the enormous reading.",
+   "reason": true
+  },
+  {
+   "text": "Gas use climbs every autumn and drops away again in spring.",
+   "reason": false
+  },
+  {
+   "text": "The sports hall has used far less electricity from October 2025 onwards.",
+   "reason": false
+  }
+ ]
+}

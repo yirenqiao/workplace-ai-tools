@@ -1,0 +1,10 @@
+{
+  "entry": "SplitByBranch",
+  "topic": "Till export split into one sheet per branch, index with check totals",
+  "lines": 121,
+  "today": "2026-11-09",
+  "external": false,
+  "dialogs": [{"kind": "MsgBox", "text": "Split 27 lines into branch sheets?", "buttons": "YesNo", "answer": "Yes"}, {"kind": "MsgBox", "text": "69.90 is not on any branch sheet - look for lines without a branch"}],
+  "features": ["AutoFilter", "SpecialCells visible", "RemoveDuplicates", "Sort", "Function returning a String array", "ReDim Preserve", "Public variables", "Sheets.Add/Delete", "Application.Proper/Trim", "formulas to other sheets", "Columns.Delete", "Borders", "MsgBox YesNo"],
+  "libreoffice": "could not run: RemoveDuplicates, a function returning String() and copying visible cells in several areas are missing, and it stops after deleting the old York sheet; with stand-ins for these all cells are the same"
+}

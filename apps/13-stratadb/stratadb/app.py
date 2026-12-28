@@ -16,7 +16,7 @@ from fastapi import FastAPI, Header
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from ai_core import catalog, webapp
+from ai_core import catalog, i18n, webapp
 from ai_core.core import Core
 from ai_core.errors import AIError
 from ai_core.paths import data_dir
@@ -35,7 +35,7 @@ STATUS.update(entry_missing=404, doc_missing=404, app_unknown=404, memory_key=40
 
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
     person: str = Field(default="staff", max_length=10)
     mode: Literal["", "again", "new"] = ""
     replaces: str = Field(default="", max_length=40)
@@ -45,7 +45,7 @@ class AskIn(BaseModel):
 
 class SameIn(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
     person: str = Field(default="staff", max_length=10)
     log: str = Field(default="", max_length=40)
 
@@ -77,7 +77,7 @@ class Passage(BaseModel):
 
 class LookupIn(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
     context: str = Field(min_length=8, max_length=64, pattern=r"^[0-9a-f]+$")
     passages: list[Passage] = Field(max_length=100)
     level: Literal["public", "internal", "confidential"] = "public"
@@ -108,7 +108,7 @@ def create_app(autostart: bool = True, engine: str = "") -> FastAPI:
 
     folder = data_dir() / "stratadb"
     try:
-        memory = Memory(folder, embed, engine=engine or os.environ.get("STRATADB_ENGINE", ""), fiscal=core.settings["fiscal_start"])
+        memory = Memory(folder, embed, engine=engine or os.environ.get("STRATADB_ENGINE", ""), fiscal=core.settings["fiscal_start"], currency=lambda: core.settings["currency"])
     except StoreError as exc:
         raise SystemExit(f"StrataDB: {exc.detail or exc.code}\n{folder}") from exc
     library = Library(memory, core)
@@ -150,7 +150,7 @@ def create_app(autostart: bool = True, engine: str = "") -> FastAPI:
 
     @app.get("/api/info")
     def info():
-        return {"version": __version__, "minutes": {k: minutes(k) for k in DEFAULT_MINUTES}, "data_dir": str(folder), "people": list(PEOPLE), "readers": list(READERS), "tries": samples.DATA["tries"], "sources": costs.TABLE["sources"]}
+        return {"version": __version__, "minutes": {k: minutes(k) for k in DEFAULT_MINUTES}, "data_dir": str(folder), "people": list(PEOPLE), "readers": list(READERS), "sources": costs.TABLE["sources"]}
 
     # -- money and overview ----------------------------------------------------------------------------------------------
     @app.get("/api/overview")
@@ -159,22 +159,24 @@ def create_app(autostart: bool = True, engine: str = "") -> FastAPI:
         return {"saved": memory.saved(), "memory": memory.summary(), "held": held[:30], "search": core.embedder.available(), "sample": any(e["sample"] for e in memory.entries())}
 
     @app.get("/api/saved.csv")
-    def saved_csv():
-        s, out = memory.saved(), io.StringIO()
+    def saved_csv(lang: str = "en"):
+        s, out, texts = memory.saved(), io.StringIO(), i18n.bundle(lang, LOCALES)
         w = csv.writer(out)
-        w.writerow(["ソフト", "モデル", "回数", "入力トークン", "出力トークン", "入力単価（ドル／100万）", "出力単価（ドル／100万）", "1ドル（円）", "節約（円、試算）"])
+        w.writerow([texts[f"csv.{k}"].replace("{currency}", s["currency"]) for k in ("app", "model", "count", "in", "out", "price_in", "price_out", "rate", "saved")])
         for r in s["rows"]:
-            w.writerow([r["app"], ("'" if r["model"][:1] in "=+-@" else "") + r["model"], r["count"], r["in"], r["out"], r["price"]["in"], r["price"]["out"], s["rate"], r["yen"]])
+            w.writerow([r["app"], ("'" if r["model"][:1] in "=+-@" else "") + r["model"], r["count"], r["in"], r["out"], r["price"]["in"], r["price"]["out"], s["rate"], r["amount"]])
         return Response("\ufeff" + out.getvalue(), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": 'attachment; filename="stratadb_saved.csv"'})
 
     @app.get("/api/prices")
     def prices():
         s = memory.settings()
-        return {"table": costs.TABLE, "own": s["prices"], "rate": s["rate"], "days": s["days"], "unknown": memory.saved()["unknown"]}
+        return {"table": costs.TABLE, "own": s["prices"], "rate": memory.rate(), "currency": memory.currency(), "days": s["days"], "unknown": memory.saved()["unknown"]}
 
     @app.put("/api/prices")
     def prices_put(body: PriceIn):
-        changes: dict = {k: v for k, v in (("days", body.days), ("rate", body.rate)) if v is not None}
+        changes: dict = {"days": body.days} if body.days is not None else {}
+        if body.rate is not None:
+            changes["rates"] = memory.settings()["rates"] | {memory.currency(): body.rate}
         if body.model.strip():
             own = dict(memory.settings()["prices"])
             if body.price_in is None or body.price_out is None:
@@ -184,6 +186,10 @@ def create_app(autostart: bool = True, engine: str = "") -> FastAPI:
             changes["prices"] = own
         memory.settings(changes)
         return prices()
+
+    @app.get("/api/tries")
+    def tries(lang: str = "en"):
+        return samples.tries(memory, library, lang)
 
     # -- asking ------------------------------------------------------------------------------------------------------------
     @app.post("/api/ask")
@@ -202,7 +208,7 @@ def create_app(autostart: bool = True, engine: str = "") -> FastAPI:
     @app.post("/api/entries/{eid}/same")
     def same(eid: str, body: SameIn):
         rows = library.readable(body.person)
-        return ask.card(memory.same(eid, body.question, APP, lang=body.lang, now=rows, shown=library.search(body.question, rows, body.lang), log=body.log), memory)
+        return ask.card(memory.same(eid, body.question, APP, lang=body.lang, now=rows, shown=library.search(body.question, rows), log=body.log), memory)
 
     @app.post("/api/useful/{log}")
     def useful(log: str):
@@ -282,7 +288,7 @@ def create_app(autostart: bool = True, engine: str = "") -> FastAPI:
 
     @app.post("/memory/forget")
     def forget(body: dict, x_memory_key: str = Header(default="", max_length=100)):
-        """「聞き直す」 in another app: the answer is not given again and this use saved nothing."""
+        """"Ask again" in another app: the answer is not given again and this use saved nothing."""
         name = memory.app_of(x_memory_key)
         memory.forget(str(body.get("id", ""))[:40], name)
         memory.rejected(str(body.get("log", ""))[:40])

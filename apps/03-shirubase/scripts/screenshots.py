@@ -1,7 +1,7 @@
 """Takes the pictures of the manual from a running ShiruBase, in every language.
 
     python -m shirubase --no-browser      (with both models, the sample data and all pairs compared)
-    python scripts/screenshots.py [http://127.0.0.1:8767/] [ja zh en]
+    python scripts/screenshots.py [http://127.0.0.1:8767/] [en ja zh]
 """
 import json
 import os
@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 ONLY = os.environ.get("ONLY", "").split()      # for example ONLY="answer checks" takes just these again
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8767/"
 HERE = Path(__file__).resolve().parents[1]
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
+LOCALES = {"en": "en-GB", "ja": "ja-JP", "zh": "zh-CN"}
 
 
 def texts(lang: str) -> dict:
@@ -43,19 +43,19 @@ with sync_playwright() as p:
             page.screenshot(path=str(out / f"{name}.png"), full_page=True, clip={"x": 0, "y": top, "width": 1180, "height": height})
 
         if not ONLY or "answer" in ONLY:
-            visit("営業部", "ask")
+            visit("Sales", "ask")
             page.get_by_role("button", name=t["ask.example_1"]).click()
             page.locator(".a .note.ok").wait_for()
             end = page.locator(".a").bounding_box()
             shot("answer", 0, end["y"] + end["height"] + 20)
         if not ONLY or "checks" in ONLY:
-            visit("総務部", "checks")
+            visit("Finance", "checks")
             page.locator(".finding").nth(3).wait_for()
             end = page.locator(".finding").nth(2).bounding_box()
             shot("checks", 0, end["y"] + end["height"] + 14)
         if not ONLY or "revision" in ONLY:
-            visit("総務部", "docs")
-            page.get_by_role("link", name="出張旅費規程").first.click()
+            visit("Finance", "docs")
+            page.get_by_role("link", name="Travel and Expenses Policy").first.click()
             page.locator("ins").first.wait_for()
             box = page.locator("section.panel", has=page.locator("ins")).bounding_box()
             impact = page.get_by_role("heading", name=t["doc.impact"]).locator("..").bounding_box()

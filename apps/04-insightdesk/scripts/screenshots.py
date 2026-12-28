@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 ONLY = os.environ.get("ONLY", "").split()      # for example ONLY="result report" takes just these again
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8768/"
 HERE = Path(__file__).resolve().parents[1]
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
+LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-GB"}
 
 
 def texts(lang: str) -> dict:

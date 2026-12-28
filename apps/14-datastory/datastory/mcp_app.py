@@ -30,7 +30,7 @@ def create(desk: Desk) -> MCPServer:
         r = desk.row(story)
         _q, judge, _w = desk.tools(r)
         got = judge.check(sentence[:2000])
-        return {"numbers": [{"number": n["text"], "agrees": n["status"] == "ok", "reason": "" if n["status"] in ("ok", "skip") else why(n, words("en")), "should_be": n.get("right", "")} for n in got["numbers"] if n["status"] != "skip"], "claims_a_cause": bool(got["causes"])}
+        return {"numbers": [{"number": n["text"], "agrees": n["status"] == "ok", "could_not_be_checked": n["status"] == "unsure", "reason": "" if n["status"] in ("ok", "skip") else why(n, words("en")), "should_be": n.get("right", "")} for n in got["numbers"] if n["status"] != "skip"], "claims_a_cause": bool(got["causes"])}
 
     return server
 

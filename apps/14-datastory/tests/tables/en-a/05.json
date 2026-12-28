@@ -1,0 +1,249 @@
+{
+ "file": "05.xlsx",
+ "lang": "en",
+ "sheet": "Routes",
+ "stories": [
+  {
+   "type": "sudden_change",
+   "subject": "X9 Express",
+   "other": null,
+   "measure": "Journeys",
+   "period": "FY2025-Q1",
+   "direction": "down",
+   "importance": 1,
+   "note": "The X9 loses about half its journeys from April 2025 and does not recover."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "7 Riverside",
+   "other": null,
+   "measure": "Journeys",
+   "period": "FY2024-Q3",
+   "direction": "down",
+   "importance": 1,
+   "note": "Less than half the usual journeys in one quarter."
+  },
+  {
+   "type": "measures_apart",
+   "subject": null,
+   "other": "Journeys",
+   "measure": "On time",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "Punctuality improves while the number of journeys falls."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Journeys",
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "Journeys are 6.5% lower than two years before."
+  },
+  {
+   "type": "driver",
+   "subject": "X9 Express",
+   "other": null,
+   "measure": "Journeys",
+   "period": "FY2025",
+   "direction": "down",
+   "importance": 2,
+   "note": "The X9 lost more journeys than the network as a whole."
+  },
+  {
+   "type": "opposite",
+   "subject": "4 Hospital",
+   "other": null,
+   "measure": "Journeys",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "The hospital route grows by 16% in two years."
+  },
+  {
+   "type": "overtake",
+   "subject": "4 Hospital",
+   "other": "X9 Express",
+   "measure": "Journeys",
+   "period": "FY2025-Q1",
+   "direction": "up",
+   "importance": 2,
+   "note": "The hospital route becomes the second busiest."
+  },
+  {
+   "type": "concentration",
+   "subject": "1 Town Circular",
+   "other": null,
+   "measure": "Journeys",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "About a third of all journeys on one of six routes."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "All in all, passengers made 21.4 million journeys on our six routes in 2025/26.",
+   "numbers": [
+    {
+     "written": "21.4 million",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "sum of Journeys; ten times too much; '21.4 million' is wrong (unit); correct: 2.14 million"
+  },
+  {
+   "text": "The X9 Express lost almost half its passengers at a stroke, going from 112,820 journeys in the last quarter of 2024/25 to 57,440 in the first quarter of 2025/26.",
+   "numbers": [
+    {
+     "written": "112,820",
+     "ok": true
+    },
+    {
+     "written": "57,440",
+     "ok": true
+    }
+   ],
+   "note": "Journeys by quarter"
+  },
+  {
+   "text": "Between October and December 2024 only 70,210 journeys were made on the 7 Riverside.",
+   "numbers": [
+    {
+     "written": "70,210",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is January to March 2025; '70,210' is wrong (period); correct: 29,910"
+  },
+  {
+   "text": "Demand on the 4 Hospital keeps building; journeys there were 16% higher in 2025/26 than in 2023/24.",
+   "numbers": [
+    {
+     "written": "16%",
+     "ok": true
+    }
+   ],
+   "note": "Journeys by financial year"
+  },
+  {
+   "text": "The 12 Station brought in fares of £892,215 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£892,215",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is 4 Hospital; '£892,215' is wrong (subject); correct: £674,407"
+  },
+  {
+   "text": "Punctuality on the 1 Town Circular slipped by 13.5 percentage points between the first quarter of 2023/24 and the last quarter of 2025/26.",
+   "numbers": [
+    {
+     "written": "13.5 percentage points",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "On time, 80.5% to 94.0%; '13.5 percentage points' is wrong (direction); correct: 13.5 percentage points up"
+  },
+  {
+   "text": "Fare income fell from £4.79m in 2024/25 to £4.45m in 2025/26, and the X9 Express lost more than that on its own.",
+   "numbers": [
+    {
+     "written": "£4.79m",
+     "ok": true
+    },
+    {
+     "written": "£4.45m",
+     "ok": true
+    }
+   ],
+   "note": "sum of fare income"
+  },
+  {
+   "text": "About one journey in three is made on the 1 Town Circular, which carried 736,600 passengers in 2025/26.",
+   "numbers": [
+    {
+     "written": "736,600",
+     "ok": true
+    }
+   ],
+   "note": "Journeys"
+  },
+  {
+   "text": "Our smallest route, the 15 Villages, had 79,800 journeys in 2025/26.",
+   "numbers": [
+    {
+     "written": "79,800",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '79,800' is wrong (value); correct: 97,800"
+  },
+  {
+   "text": "From January to March 2026 the 12 Station ran on time in 92.1% of cases, the X9 Express in 85.9%.",
+   "numbers": [
+    {
+     "written": "92.1%",
+     "ok": true
+    },
+    {
+     "written": "85.9%",
+     "ok": true
+    }
+   ],
+   "note": "On time, last quarter"
+  },
+  {
+   "text": "Passenger numbers across the network dropped by 5.7% in 2025/26, having already slipped by 3.9% the year before.",
+   "numbers": [
+    {
+     "written": "5.7%",
+     "ok": true
+    },
+    {
+     "written": "3.9%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "sum of Journeys by financial year; '3.9%' is wrong (value); correct: 0.9%"
+  },
+  {
+   "text": "With 444,680 journeys in 2025/26 the 4 Hospital is now our second busiest route, a place the X9 Express held in both years before.",
+   "numbers": [
+    {
+     "written": "444,680",
+     "ok": true
+    }
+   ],
+   "note": "Journeys by financial year"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The X9 has been hit hard by the new railway timetable.",
+   "reason": true
+  },
+  {
+   "text": "The 7 Riverside lost more than half its passengers at the end of 2024 and had them back a quarter later.",
+   "reason": false
+  },
+  {
+   "text": "Buses keep to time better than they did, yet fewer people travel on them.",
+   "reason": false
+  },
+  {
+   "text": "A closed bridge cost the 7 Riverside most of its autumn trade.",
+   "reason": true
+  }
+ ]
+}

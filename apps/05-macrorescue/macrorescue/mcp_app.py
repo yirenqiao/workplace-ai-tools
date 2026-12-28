@@ -28,7 +28,7 @@ def create(shelf: Shelf, work: Work) -> MCPServer:
 
     @server.tool()
     def explain_macro(macro_id: int, procedure: str = "") -> dict:
-        """What a macro does, line by line, in Japanese (written by rules, not by a model), and the business rules buried in it."""
+        """What a macro does, line by line, in English (written by rules, not by a model), and the business rules buried in it."""
         if macro_id not in {m["id"] for m in allowed()}:
             return {"error": "not found"}
         r = work.report(macro_id)

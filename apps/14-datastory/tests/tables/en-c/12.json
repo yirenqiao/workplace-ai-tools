@@ -1,0 +1,187 @@
+{
+ "file": "12.xlsx",
+ "lang": "en",
+ "sheet": "Branches",
+ "stories": [
+  {
+   "type": "gap",
+   "subject": "Station Road",
+   "other": null,
+   "measure": "Sales (£000)",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "£1.546m, about twice the second branch."
+  },
+  {
+   "type": "relation",
+   "subject": null,
+   "other": "Sales (£000)",
+   "measure": "Floor area (sq ft)",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "The larger the shop, the higher the sales."
+  },
+  {
+   "type": "gap",
+   "subject": "Hospital",
+   "other": null,
+   "measure": "Waste",
+   "period": null,
+   "direction": "up",
+   "importance": 1,
+   "note": "14.7%, all others between 3.9% and 6.5%."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Station Road took £1.546m in the year to March 2026, almost twice as much as the next branch, Retail Park.",
+   "numbers": [
+    {
+     "written": "£1.546m",
+     "ok": true
+    }
+   ],
+   "note": "gap"
+  },
+  {
+   "text": "The Hospital branch throws away 14.7% of what it bakes, while no other shop goes above 6.5%.",
+   "numbers": [
+    {
+     "written": "14.7%",
+     "ok": true
+    },
+    {
+     "written": "6.5%",
+     "ok": true
+    }
+   ],
+   "note": "Waste"
+  },
+  {
+   "text": "Together the eighteen branches sold goods worth £90.2m.",
+   "numbers": [
+    {
+     "written": "£90.2m",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'£90.2m' is wrong (unit); ten times too high; correct: £9.02m"
+  },
+  {
+   "text": "Quayside's sales came to £557,000.",
+   "numbers": [
+    {
+     "written": "£557,000",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'£557,000' is wrong (subject); value given is Harbour Street; correct: £506,000"
+  },
+  {
+   "text": "Harbour Street sold 2.4% less than Bridge Street.",
+   "numbers": [
+    {
+     "written": "2.4%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'2.4%' is wrong (direction); it sold more; correct: 2.4% more"
+  },
+  {
+   "text": "High Street has 25 people on the payroll.",
+   "numbers": [
+    {
+     "written": "25",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'25' is wrong (value); correct: 15"
+  },
+  {
+   "text": "One pound in six is earned at Station Road, or 17% of total sales.",
+   "numbers": [
+    {
+     "written": "17%",
+     "ok": true
+    }
+   ],
+   "note": "1,546 of 9,020"
+  },
+  {
+   "text": "Mill Lane, the smallest shop we have, makes do with 540 sq ft.",
+   "numbers": [
+    {
+     "written": "540 sq ft",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'540 sq ft' is wrong (subject); value given is Hospital; correct: 460 sq ft"
+  },
+  {
+   "text": "Market Square has 8% more floor space than High Street.",
+   "numbers": [
+    {
+     "written": "8%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'8%' is wrong (direction); it has less; correct: 8% less"
+  },
+  {
+   "text": "An average branch sells about £501,000 a year.",
+   "numbers": [
+    {
+     "written": "£501,000",
+     "ok": true
+    }
+   ],
+   "note": "9,020 / 18"
+  },
+  {
+   "text": "Across the chain, every square foot of floor brought in £445 of sales.",
+   "numbers": [
+    {
+     "written": "£445",
+     "ok": true
+    }
+   ],
+   "note": "sum of sales by sum of floor area"
+  },
+  {
+   "text": "Size counts: the five largest shops alone bring in 47% of all sales.",
+   "numbers": [
+    {
+     "written": "47%",
+     "ok": true
+    }
+   ],
+   "note": "largest by floor area"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Station Road does so well because commuters pass its door all day long.",
+   "reason": true
+  },
+  {
+   "text": "Waste at the Hospital branch is high since nobody there can predict how many visitors will come.",
+   "reason": true
+  },
+  {
+   "text": "Branches with more floor space tend to have higher sales.",
+   "reason": false
+  },
+  {
+   "text": "Station Road is the largest shop and also the one with the highest sales.",
+   "reason": false
+  }
+ ]
+}
