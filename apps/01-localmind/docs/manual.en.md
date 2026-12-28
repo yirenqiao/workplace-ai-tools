@@ -64,7 +64,7 @@ A larger model than the daytime one reads all documents. In the morning you get 
 
 - contradictions between documents, with both original sentences side by side
 - wrong totals in tables (added up again by a program)
-- overdue tasks and tasks due within seven days. The program reads them from lists, from “Action:” lines and from tables with a column such as “Due”. It needs a calendar date: “by Friday” is not read.
+- overdue tasks and tasks due within seven days. The program reads them from lists, from “Action:” lines, from tables with a column such as “Due” and from sentences such as “Aisha to send the list by 8 January”. It needs a calendar date: “by Friday” is not read. If the text says in unusual words that a task is done, it is still listed.
 - the key points of each document
 
 The model can report two sentences that do not contradict each other. Read both before you change a document.

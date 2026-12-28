@@ -4,7 +4,7 @@
     python scripts/quality.py search A               the same questions without a model: is the right document among the passages?
     python scripts/quality.py company A [model]      the night analysis of a small company; with "model" also the contradictions
 
-Set A was used while the rules were written, set B only once at the end. The model is the one of the settings, or MODEL=id.
+Set A was used while the rules were written, set B only once at the end. Then the rule for tasks was extended, and set C (company C1 and C2) was run once. The model is the one of the settings, or MODEL=id.
 """
 import json
 import os
