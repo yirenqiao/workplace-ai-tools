@@ -4,7 +4,7 @@
     python scripts/quality.py questions a [1-14]     questions about the sample manuals: is the right thing in the answer?
     python scripts/quality.py drafts own [1-4]       manuals and replies that the model drafts from the sample, to be read by a person
 
-Sets a and b were written by somebody who did not know the program. Set a was used to tune the rules and the prompts, set b only once, for the numbers in the README.
+Sets a and b were written by somebody who did not know the program. Set a was used to tune the rules and the prompts, set b only for the numbers in the README.
 Set own was written together with the rules. MODEL=qwen3.5-4b takes this model instead of the one in the settings. Without a model only the rules are measured.
 """
 import json
