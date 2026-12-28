@@ -10,7 +10,7 @@ node_modules/
 # models, videos and release files never go into the git history (they are attached to Releases)
 *.gguf
 *.onnx
-apps/06-kamizero/kamizero/reading/
+apps/06-paperzero/paperzero/reading/
 *.part
 *.mp4
 *.wav
