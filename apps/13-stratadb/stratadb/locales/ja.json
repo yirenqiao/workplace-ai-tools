@@ -51,6 +51,7 @@
  "csv.saved": "節約（{currency}、試算）",
  "home.hits": "覚えた答えで済んだ",
  "home.times": "{n}回",
+ "home.times_one": "1回",
  "home.of": "質問 {n}回のうち {p}％",
  "home.waited": "待たずに済んだ時間",
  "home.seconds": "{n}秒",

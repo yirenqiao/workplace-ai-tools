@@ -51,6 +51,7 @@
  "csv.saved": "节省（{currency}，估算）",
  "home.hits": "用记住的回答解决",
  "home.times": "{n}次",
+ "home.times_one": "1次",
  "home.of": "共 {n} 次提问，占 {p}%",
  "home.waited": "省下的等待时间",
  "home.seconds": "{n}秒",
