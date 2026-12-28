@@ -1,6 +1,6 @@
 """Does the language model help? Gives it the same outages as quality.py, exactly as the program would, and counts what comes back.
 
-    python scripts/quality_ai.py tests/records/b.json [answers.json] [en|ja|zh]      (a model has to be set up in the program; takes about half a minute per outage)
+    python scripts/quality_ai.py tests/records/b.json [answers.json] [en|ja|zh] [1-5: which companies]      (a model has to be set up in the program; takes about 20 seconds per outage)
 """
 from __future__ import annotations
 
@@ -16,10 +16,11 @@ from pulsewatch.desk import when_ts
 from quality import past_of
 
 LANG = sys.argv[3] if len(sys.argv) > 3 else "en"
+first, last = (int(x) for x in (sys.argv[4] if len(sys.argv) > 4 else "1-99").split("-"))
 core = Core("pulsewatch")
 core.runtime.start(core.settings["fast_model"], has_gpu=False)
 total, log = Counter(), []
-for company in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["companies"]:
+for company in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["companies"][first - 1:last]:
     depends, past = {s["name"]: s["depends_on"] for s in company["services"]}, past_of(company)
     for o in company["outages"]:
         failure = {"service": o["service"], "started_at": o["started_at"], "symptom": o["symptom"], "text": o["error_text"]}
