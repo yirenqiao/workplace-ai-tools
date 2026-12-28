@@ -235,7 +235,7 @@
  "settings.engine_auto": "按机密程度分开处理",
  "settings.engine_auto_text": "机密用本机模型，其余用商用API，每次都会显示用了哪一个。",
  "settings.engine_none": "不使用AI",
- "settings.engine_none_text": "搜索、合计验算、期限检查不用AI也能使用。",
+ "settings.engine_none_text": "没有 AI 也能用，只是少了由 AI 书写、阅读或建议的部分。",
  "settings.guard": "防止外泄的设置",
  "settings.lock": "一律不发送到外部",
  "settings.lock_text": "供管理员使用。开启后任何情况下都不会使用商用API。",

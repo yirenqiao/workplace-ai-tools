@@ -23,7 +23,7 @@ HOWS = ("sum", "count", "avg", "max", "min")
 _NAME = (*tokens.DAY, *tokens.FILE)
 # kind, default, needed, and what the kind needs besides
 SPEC: dict[str, dict[str, tuple]] = {
-    "find": {"folder": ("folder", ""), "names": ("pattern", "*"), "deep": ("bool", False), "older": ("int", None, 1, 3650), "newer": ("int", None, 1, 3650), "unit": ("choice", "day", UNITS)},
+    "find": {"folder": ("folder", ""), "names": ("pattern", "*"), "deep": ("bool", False), "older": ("int", None, 1, 3650), "newer": ("int", None, 1, 3650), "unit": ("choice", "day", UNITS), "bigger": ("int", None, 1, 100000)},
     "move": {"to": ("place", "", True), "name": ("name", ""), "clash": ("choice", "number", CLASH)},
     "copy": {"to": ("place", "", True), "name": ("name", ""), "clash": ("choice", "number", CLASH)},
     "rename": {"name": ("name", "", True), "clash": ("choice", "number", CLASH)},
@@ -33,8 +33,8 @@ SPEC: dict[str, dict[str, tuple]] = {
     "keep": {"column": ("column", "", True), "op": ("choice", "=", OPS), "value": ("value", "")},
     "dedupe": {"columns": ("columns", [])},
     "sort": {"column": ("column", "", True), "down": ("bool", False), "top": ("int", None, 1, 100000)},
-    "sum": {"by": ("columns", []), "how": ("choice", "sum", HOWS), "columns": ("columns", []), "label": ("line", ""), "total": ("bool", False), "odd": ("choice", "stop", ("stop", "skip"))},
-    "save": {"name": ("name", "", True), "split": ("column", ""), "clash": ("choice", "number", CLASH)},
+    "sum": {"by": ("columns", []), "how": ("choice", "sum", HOWS), "columns": ("columns", []), "label": ("line", ""), "count": ("bool", False), "total": ("bool", False), "odd": ("choice", "stop", ("stop", "skip"))},
+    "save": {"name": ("name", "", True), "columns": ("columns", []), "split": ("column", ""), "total": ("bool", False), "clash": ("choice", "number", CLASH)},
     "check": {"what": ("choice", "files", ("files", "rows", "total")), "column": ("column", ""), "op": ("choice", ">=", (">=", "<=")), "n": ("number", 1)},
     "note": {"text": ("text", "", True), "name": ("name", "")},
     "mail": {"to": ("line", ""), "subject": ("line", "", True), "text": ("text", ""), "name": ("name", "", True), "attach": ("bool", False)},

@@ -1,7 +1,7 @@
 KamiZero checks an invoice before it is paid, so that nobody pays a wrong sum, pays twice, or pays into a fraudster's account. It reads invoices, credit notes, orders, delivery notes and receipts in English from any country, checks them by calculation, and shows a person **only the places that need a look**. Pictures and figures stay on the PC.
 
 - Extract `KamiZero-windows.zip` and double-click `Start_KamiZero.bat`. Nothing else has to be installed.
-- User guide: `KamiZero_manual_en.pdf`. The screen is in English, Japanese and Chinese. The documents that it reads are in English.
+- User guide: `KamiZero_manual_en.pdf`. The interface is in English, Japanese and Chinese. The documents that it reads are in English.
 - The parts that read characters are inside, so it works without the internet.
 - **If you used the version before:** your files stay and are read again with the new rules. What was finished or corrected before is not taken over. Export it first if you still need it.
 - It gives no tax advice. Whether a tax can be claimed back is a question for your accountant.

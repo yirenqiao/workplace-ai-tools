@@ -27,7 +27,7 @@ def _words(lang: str) -> dict:
     return {"base": some("base", 3), "places": some("place", 3), "things": some("thing", 4), "heads": some("head", 3)} | {k: say(f"made_up.{k}") for k in ("other", "text", "odd")}
 
 
-def _needs(flow: dict, find: dict, lang: str = "ja") -> dict | None:
+def _needs(flow: dict, find: dict, lang: str = "en") -> dict | None:
     """What a table has to contain so that the steps after this one can work on it. None: nobody reads it."""
     below = [s for s in flow["steps"] if find in flows.above(flow, s["id"])]
     if not any(s["do"] == "read" for s in below):
@@ -46,7 +46,7 @@ def _needs(flow: dict, find: dict, lang: str = "ja") -> dict | None:
             continue
         v = s["set"]
         if s["do"] == "keep":
-            number = _is_number(v["value"])
+            number = table.is_number(v["value"])
             other = re.fullmatch(r"\[(.+)\]", v["value"].strip())
             want(v["column"], "date" if v["op"] == "month" or table.date(tokens.fill(v["value"], tokens.of_day(dt.date(2026, 1, 1)))) else "number" if number or other or v["op"] in (">=", "<=", ">", "<") else "word")
             if other:
@@ -65,6 +65,8 @@ def _needs(flow: dict, find: dict, lang: str = "ja") -> dict | None:
                 want(c, "word")
         elif s["do"] == "save":
             want(v["split"], "place")
+            for c in v["columns"]:
+                want(c, "word")
         elif s["do"] == "check":
             want(v["column"], "number")
         elif s["do"] in ("note", "mail"):
@@ -72,13 +74,6 @@ def _needs(flow: dict, find: dict, lang: str = "ja") -> dict | None:
                 if word == "sum":
                     want(arg, "number")
     return {"kinds": kinds, "keep": keep}
-
-
-def _is_number(text: str) -> bool:
-    try:
-        return table.number(text) is not None
-    except ValueError:
-        return False
 
 
 def _made_up(need: dict, like: list[str], lang: str, now: dt.datetime, nth: int) -> table.Table:
@@ -90,7 +85,7 @@ def _made_up(need: dict, like: list[str], lang: str, now: dt.datetime, nth: int)
     kind_of = {}
     for i, h in enumerate(heads):
         known = next((k for x, k in kinds.items() if table.same(x) == table.same(h)), None)
-        kind_of[h] = known or ("date" if re.search(r"(?i)日付|年月日|日期|date|(?<!祝)日$", h) else "number" if re.search(r"(?i)数|額|金|円|価|点|量|qty|quantity|amount|price|total|stock|金额", h) else "word")
+        kind_of[h] = known or ("date" if re.search(r"(?i)\bdate|\bdue\b|\bday\b|日付|年月日|日期|(?<!祝)日$", h) else "number" if re.search(r"(?i)qty|quantity|amount|price|cost|total|stock|level|hours|overtime|days|left\b|taken|£|数|額|金|円|価|点|量|金额", h) else "word")
     rows = []
     for r in range(4):
         row = []
@@ -107,7 +102,7 @@ def _made_up(need: dict, like: list[str], lang: str, now: dt.datetime, nth: int)
         beside = next((i for i, h in enumerate(heads) if other and table.same(h) == table.same(other[1])), None)
         for r in range(4):
             yes, now_value = r < 2, rows[r][beside] if beside is not None else value
-            if v["op"] in (">=", "<=", ">", "<") and _is_number(now_value):
+            if v["op"] in (">=", "<=", ">", "<") and table.is_number(now_value):
                 size, up = abs(table.number(now_value)) or Decimal(1), v["op"] in (">=", ">")
                 limit = table.number(now_value)
                 step = max(Decimal(1), (size * (r + 1) / 5).to_integral_value())
@@ -128,14 +123,15 @@ def _made_up(need: dict, like: list[str], lang: str, now: dt.datetime, nth: int)
 
 
 def _name(pattern: str, word: str, suffix: str) -> str:
-    """A name that fits the pattern."""
-    parts = re.sub(r"\.\*$", "", pattern).split("*")
-    text = word.join(parts) if len(parts) > 1 else pattern
+    """A name that fits the pattern: Sales_* -> Sales_Sample A.xlsx, *invoice* -> Sample A invoice.pdf"""
+    first, star, rest = re.sub(r"\.\*$", "", pattern).partition("*")
+    gap = lambda a, b: " " if re.match(r"[A-Za-z0-9]{2}", a[-1:] + b[:1]) else ""          # noqa: E731
+    text = f"{first}{gap(first, word)}{word}{gap(word, rest)}{rest.replace('*', '')}" if star else pattern
     text = re.sub(r"[?\[\]]", "1", text)
-    return text if re.search(r"\.[a-z0-9]{1,5}$", text) else f"{text}{suffix}"
+    return text if re.search(r"\.[A-Za-z0-9]{1,5}$", text) else f"{text}{suffix}"
 
 
-def scene(flow: dict, root: Path, now: dt.datetime, lang: str = "ja", like: dict[str, list[str]] | None = None) -> None:
+def scene(flow: dict, root: Path, now: dt.datetime, lang: str = "en", like: dict[str, list[str]] | None = None, mb: int = 0) -> None:
     """Fills an empty folder: files that the flow is meant for, and beside them some that it has to leave alone."""
     say, day = _words(lang), tokens.of_day(now.date())
     for f in (s for s in flow["steps"] if s["do"] == "find"):
@@ -143,32 +139,38 @@ def scene(flow: dict, root: Path, now: dt.datetime, lang: str = "ja", like: dict
         folder = root / clean(v["folder"], empty=True)
         folder.mkdir(parents=True, exist_ok=True)
         need = _needs(flow, f, lang)
-        wanted = engine.patterns(v["names"], day)
+        every = engine.patterns(v["names"], day)
+        wanted, unwanted = [p for p in every if p[0] != "!"], [p[1:] for p in every if p[0] == "!"]
         limit = engine.back(now, v["older"] or v["newer"] or 0, v["unit"])
-        old, young = limit - dt.timedelta(days=12), limit + dt.timedelta(days=min(2, max(0, (now - limit).days) / 2))
+        old = limit - dt.timedelta(days=12)
         right, wrong = (old, now - dt.timedelta(days=0 if (now - limit).days < 2 else 1)) if v["older"] else (now - dt.timedelta(hours=5), old) if v["newer"] else (None, None)
-        suffixes = [m[0] for p in wanted if (m := re.search(r"\.[a-z0-9]{1,5}$", p))]
-        first = next((x for x in suffixes if x[1:] in TABLES), ".xlsx") if need is not None else (suffixes or [".pdf"])[0]
+        suffixes = [m[0] for p in wanted if (m := re.search(r"\.[A-Za-z0-9]{1,5}$", p))]
+        length = v["bigger"] * mb + 100 if v["bigger"] else 0
+        first = next((x for x in suffixes if x[1:].lower() in TABLES), ".xlsx") if need is not None else (suffixes or [".pdf"])[0]
         for i, word in enumerate(say["base"]):
             pattern = wanted[i % len(wanted)]
             stamp = right or now - dt.timedelta(days=6 + i * 24)
-            suffix = (re.search(r"\.[a-z0-9]{1,5}$", pattern) or [first])[0]
-            if need is not None and suffix[1:] not in TABLES:
+            suffix = (re.search(r"\.[A-Za-z0-9]{1,5}$", pattern) or [first])[0]
+            if need is not None and suffix[1:].lower() not in TABLES:
                 suffix = first
             name = _name(pattern, word, suffix)
             place = folder / name
             if place.exists():          # the pattern has no room for a second one
                 continue
-            _put(place, _made_up(need, (like or {}).get(f["id"], []), lang, now, i) if need is not None else None, say, now, stamp - dt.timedelta(hours=i))
-            if wrong and i == 0:
-                _put(folder / _name(pattern, say["base"][0] + "2", suffix), _made_up(need, (like or {}).get(f["id"], []), lang, now, 5) if need is not None else None, say, now, wrong)
-        if not any(engine.fits(f"{say['other']}.docx", [p]) for p in wanted):
+            _put(place, _made_up(need, (like or {}).get(f["id"], []), lang, now, i) if need is not None else None, say, now, stamp - dt.timedelta(hours=i), length)
+            if (wrong or length) and i == 0:          # too old, too new or too small
+                _put(folder / _name(pattern, say["base"][0] + "2", suffix), _made_up(need, (like or {}).get(f["id"], []), lang, now, 5) if need is not None else None, say, now, wrong or stamp)
+        for p in unwanted:
+            _put(folder / _name(p, say["base"][0], first), None, say, now, right or now - dt.timedelta(days=6), length)
+        if not engine.fits(f"{say['other']}.docx", wanted):
             _put(folder / f"{say['other']}.docx", None, say, now, now - dt.timedelta(days=20))
 
 
-def _put(path: Path, t: table.Table | None, say: dict, now: dt.datetime, stamp: dt.datetime) -> None:
+def _put(path: Path, t: table.Table | None, say: dict, now: dt.datetime, stamp: dt.datetime, length: int = 0) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(table.to_bytes(t, path.suffix[1:].lower(), now) if t else (say["text"] + "\n").encode())
+    if not t and length:
+        os.truncate(path, length)
     os.utime(path, (stamp.timestamp(),) * 2)
 
 
@@ -180,15 +182,17 @@ def _state(root: Path) -> dict:
     return {n: (apply.sha(root / n), (root / n).stat().st_mtime_ns) for n in tree(root)}
 
 
-def rehearse(flow: dict, base: Path, now: dt.datetime, lang: str = "ja", like: dict[str, list[str]] | None = None) -> dict:
+def rehearse(flow: dict, base: Path, now: dt.datetime, lang: str = "en", like: dict[str, list[str]] | None = None) -> dict:
     base.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="r", dir=base))
     try:
         root = work / "files"
         root.mkdir()
-        scene(flow, root, now, lang, like)
+        # "larger than 10 MB" is tried with 1 KB: a rehearsal shall not fill the disk. A made-up table cannot be padded, so there any size will do
+        mb = 0 if any(s["set"].get("bigger") and _needs(flow, s, lang) is not None for s in flow["steps"]) else 100
+        scene(flow, root, now, lang, like, mb)
         before = _state(root)
-        result = engine.Run(flow, Space(root), now, lang).work()
+        result = engine.Run(flow, Space(root), now, lang, mb).work()
         out = {"result": result.public(), "before": sorted(before, key=key), "after": sorted(before, key=key), "undone": None, "days": [], "ok": False}
         if result.state == "error":
             return out
@@ -198,19 +202,19 @@ def rehearse(flow: dict, base: Path, now: dt.datetime, lang: str = "ja", like: d
         left = apply.take_back(root, apply.Journal(work / "journal"))
         out["undone"] = not left and _state(root) == before
         out["ok"] = bool(out["undone"])
-        out["days"] = _other_days(flow, root, work, now, lang, result)
+        out["days"] = _other_days(flow, root, work, now, lang, result, mb)
         return out
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def _other_days(flow: dict, root: Path, work: Path, now: dt.datetime, lang: str, usual: engine.Result) -> list[dict]:
+def _other_days(flow: dict, root: Path, work: Path, now: dt.datetime, lang: str, usual: engine.Result, mb: int) -> list[dict]:
     def day(code: str, change, source: Path = root, when: dt.datetime = now) -> None:
         place = work / code
         shutil.copytree(source, place)
         if change(place) is False:
             return
-        r = engine.Run(flow, Space(place), when, lang).work()
+        r = engine.Run(flow, Space(place), when, lang, mb).work()
         own = [n for s in finds for n in r.steps[s["id"]].get("files", []) if n in made]
         other = any(s["state"] != usual.steps[i]["state"] and "skipped" in (s["state"], usual.steps[i]["state"]) for i, s in r.steps.items())
         days.append({"code": code, "state": "other_way" if other and r.state == "ready" else r.state, "deeds": len(r.deeds), "notes": len(r.notes), "error": r.error, "names": [d["to"] for d in r.deeds if d["to"]][:3], "own": own[:3]})

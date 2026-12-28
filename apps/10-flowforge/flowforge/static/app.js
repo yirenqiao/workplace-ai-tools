@@ -9,7 +9,8 @@ const put = (path, body) => api(path, { method: "PUT", body });
 const post = (path, body = {}) => api(path, { method: "POST", body });
 const del = (path) => api(path, { method: "DELETE" });
 const comma = (list) => list.join(t("common.comma"));
-const plural = (n) => num(n);
+/** "1 notice", "2 notices": a text may have a second form for one. */
+const counted = (key, n, more = {}) => t(n === 1 && has(`${key}.1`) ? `${key}.1` : key, { n: num(n), ...more });
 const get = (path) => { const a = el("a", { href: path, download: "", hidden: true }); document.body.append(a); a.click(); a.remove(); };
 const size = (n) => n >= 1e6 ? `${num(n / 1e6, 1)} MB` : n >= 1000 ? `${num(n / 1000)} KB` : `${num(n)} B`;
 const base = (p) => p.split("/").pop();
@@ -24,25 +25,26 @@ const sentence = (x) => pretty(plainSentence(x));
 /** What a step does, in one line, from its settings. */
 function plainSentence(x) {
   const v = x.set, q = (k) => v[k] || "?";
-  if (x.do === "find") return t("say.find", { folder: top_(v.folder), names: v.names || "*" }) + (v.older ? t("say.older", { n: num(v.older), unit: t(`choice.unit.${v.unit}`) }) : v.newer ? t("say.newer", { n: num(v.newer), unit: t(`choice.unit.${v.unit}`) }) : "") + (v.deep ? t("say.deep") : "");
+  if (x.do === "find") return t("say.find", { folder: top_(v.folder), names: v.names || "*" }) + (v.older ? t("say.older", { n: num(v.older), unit: t(`choice.unit.${v.unit}`) }) : v.newer ? t("say.newer", { n: num(v.newer), unit: t(`choice.unit.${v.unit}`) }) : "") + (v.bigger ? t("say.bigger", { n: num(v.bigger) }) : "") + (v.deep ? t("say.deep") : "");
   if (["move", "copy"].includes(x.do)) return t(`say.${x.do}`, { to: q("to") }) + (v.name ? t("say.as", { name: v.name }) : "");
   if (x.do === "zip") return t("say.zip", { name: q("name") }) + (v.remove ? t("say.zip_remove") : "");
   if (x.do === "keep") { const op = t(`choice.op.${v.op}`).replace(/\s*[（(].*[）)]$/, ""); return ["empty", "not_empty"].includes(v.op) ? t("say.keep_blank", { column: q("column"), op }) : t("say.keep", { column: q("column"), op, value: q("value") }); }
   if (x.do === "dedupe") return v.columns.length ? t("say.dedupe_by", { columns: comma(v.columns) }) : t("say.dedupe");
   if (x.do === "sort") return t(v.down ? "say.sort_down" : "say.sort_up", { column: q("column") }) + (v.top ? t("say.sort_top", { n: num(v.top) }) : "");
   if (x.do === "sum") return t(v.how === "count" ? "say.sum_count" : v.by.length ? "say.sum" : "say.sum_all", { by: comma(v.by) || "?", columns: comma(v.columns) || "?", how: t(`choice.how.${v.how}`) });
-  if (x.do === "save") return t(v.split ? "say.save_split" : "say.save", { name: q("name"), split: v.split });
+  if (x.do === "save") return t(v.split ? "say.save_split" : "say.save", { name: q("name"), split: v.split }) + (v.columns.length ? t("say.save_columns", { columns: comma(v.columns) }) : "") + (v.total ? t("say.save_total") : "");
   if (x.do === "check") return t("say.check", { what: v.what === "total" ? t("say.check_total", { column: q("column") }) : t(`choice.what.${v.what}`), op: t(`choice.op.${v.op}`), n: num(v.n) });
   if (x.do === "note") return (v.text || "?").split("\n")[0];
   if (x.do === "mail") return t("say.mail", { subject: q("subject") });
   return t(`say.${x.do}`, v);
 }
+const monthDay = (d) => d === 32 ? t("flow.day_last") : t("flow.day_n", { n: num(d) });
 function scheduleText(w) {
   if (w.every === "none") return t("when.none");
   if (w.every === "other") return w.cron;
-  return t(`when.${w.every}`, { time: w.time, day: num(w.day), days: comma(w.days.map((d) => t(`day.${d}`))) });
+  return t(`when.${w.every}`, { time: comma([w.time, ...w.more]), day: [w.day, ...w.also].map(monthDay).join(t("when.and")), days: comma(w.days.map((d) => t(`day.${d}`))) });
 }
-const countText = (c, notes) => comma([...["move", "copy", "write", "zip", "trash"].filter((k) => c[k]).map((k) => t(`count.${k}`, { n: plural(c[k]) })), notes && t("count.note", { n: plural(notes) })].filter(Boolean)) || t("count.none");
+const countText = (c, notes) => comma([...["move", "copy", "write", "zip", "trash"].filter((k) => c[k]).map((k) => t(`count.${k}`, { n: num(c[k]) })), notes && counted("count.note", notes)].filter(Boolean)) || t("count.none");
 function params(p) {
   const out = { ...p };
   for (const k of ["have", "missing", "extra", "left", "steps"]) if (Array.isArray(out[k])) out[k] = out[k].length ? out[k].map((x) => t("common.quote", { text: x })).join(t("common.comma")) : t("common.nothing");
@@ -166,7 +168,7 @@ async function flowPage(arg) {
     else if (["int", "number"].includes(spec.kind)) node = el("input", { ...aria, type: "number", value: v ?? "", min: spec.kind === "int" ? 1 : undefined, step: spec.kind === "int" ? 1 : "any", onchange: (e) => set(e.target.value === "" ? (spec.kind === "int" ? null : 0) : Number(e.target.value)) });
     else if (spec.kind === "columns") node = el("input", { ...aria, type: "text", value: comma(v), list: "heads", maxLength: 300, onchange: (e) => set(e.target.value.split(/[、,，;；]/).map((c) => c.trim()).filter(Boolean)) });
     else node = el("input", { ...aria, type: "text", value: v, maxLength: 300, list: ["folder", "place"].includes(spec.kind) ? "folders" : spec.kind === "column" ? "heads" : null, onchange: (e) => set(e.target.value) });
-    const words = { name: ["rename", "move", "copy"].includes(x.do) ? ["{today}", "{yyyymmdd}", "{name}", "{n}", "{file_date}"] : ["{today}", "{yyyymmdd}", "{last_yyyymm}"], place: ["{file_month}", "{file_year}", "{today}", "{ext}"], text: x.do === "mail" || x.do === "note" ? ["{count}", "{table}", "{list}", "{made}"] : [] }[spec.kind] || [];
+    const words = { name: ["rename", "move", "copy"].includes(x.do) ? ["{today}", "{yyyymmdd}", "{name}", "{n}", "{file_date}"] : ["{today}", "{yyyymmdd}", "{last_yyyymm}", "{last_month_name}"], place: ["{file_month}", "{file_month_name}", "{file_year}", "{today}", "{ext}"], text: x.do === "mail" || x.do === "note" ? ["{count}", "{table}", "{list}", "{made}"] : [] }[spec.kind] || [];
     const chips = words.length > 0 && el(".tokens", words.map((w) => el("button.token", { type: "button", title: w, onclick: () => { const at = node.selectionStart ?? node.value.length; node.setRangeText(w, at, node.selectionEnd ?? at, "end"); node.dispatchEvent(new Event("change")); node.focus(); } }, t(`token.${w.slice(1, -1)}`))));
     return el("label.field", el("span", label), node, has(`hint.${x.do}.${name}`) && el("span.small.muted", t(`hint.${x.do}.${name}`)), chips);
   }
@@ -214,8 +216,8 @@ async function flowPage(arg) {
     active.disabled = !flow.schedule || !f.rehearsed;
     active.checked = f.active;
     plan.textContent = f.active && f.next ? t("flows.next", { when: when(f.next) }) : !flow.schedule ? "" : f.rehearsed ? t("flow.off") : t("flow.rehearse_first");
-    notes.replaceChildren(...[wrong > 0 && el(".note.bad", el("b", t("flow.wrong", { n: num(wrong) })), el("ul", f.problems.map((p) => el("li", p.step ? el("button.quiet.small", { type: "button", onclick: () => pick(p.step) }, `${t(`do.${byId(p.step)?.do || "find"}`)}${t("common.colon")}${t(`problem.${p.code}`, params({ ...p, field: p.field ? field(byId(p.step)?.do, p.field) : "" }))}`) : t(`problem.${p.code}`))))),
-      remarks && el(`.note${remarks.guessed.length || remarks.cannot.length || remarks.open.length ? ".warn" : ".ok"}.draft`, el("b", t("draft.title", { model: remarks.model })), el("ul", el("li", t(remarks.guessed.length ? "draft.guessed" : "draft.all_quoted", { n: num(remarks.guessed.length) })), remarks.cannot.map((c) => el("li", t("draft.cannot", { text: c }))), remarks.open.map((c) => el("li", t("draft.open", { text: c }))), remarks.odd.length > 0 && el("li", t("draft.odd"))))].filter(Boolean));
+    notes.replaceChildren(...[wrong > 0 && el(".note.bad", el("b", counted("flow.wrong", wrong)), el("ul", f.problems.map((p) => el("li", p.step ? el("button.quiet.small", { type: "button", onclick: () => pick(p.step) }, `${t(`do.${byId(p.step)?.do || "find"}`)}${t("common.colon")}${t(`problem.${p.code}`, params({ ...p, field: p.field ? field(byId(p.step)?.do, p.field) : "" }))}`) : t(`problem.${p.code}`))))),
+      remarks && el(`.note${remarks.guessed.length || remarks.cannot.length || remarks.open.length ? ".warn" : ".ok"}.draft`, el("b", t("draft.title", { model: remarks.model })), el("ul", el("li", remarks.guessed.length ? counted("draft.guessed", remarks.guessed.length) : t("draft.all_quoted")), remarks.cannot.map((c) => el("li", t("draft.cannot", { text: c }))), remarks.open.map((c) => el("li", t("draft.open", { text: c }))), remarks.odd.length > 0 && el("li", t("draft.odd"))))].filter(Boolean));
   }
   const fix = async (x) => { Object.assign(flow, mend(flow, x)); chosen = x.step; drawPicture(); drawEditor(); await save(); rehearsal = await post(`/api/flows/${f.id}/rehearse`); f = { ...await api(`/api/flows/${f.id}`), flow }; drawGates(); drawRehearsal(); toast(t("flow.mended")); };
   function drawRehearsal() {
@@ -239,13 +241,15 @@ async function flowPage(arg) {
   const folder = folderSelect(folders, f.folder);
   folder.addEventListener("change", act(async () => { await save({ folder: Number(folder.value) }); reload(); }));
   const w = { ...f.when }, active = el("input", { type: "checkbox", onchange: act(async () => { try { await save({ active: active.checked }); } finally { drawGates(); } }) });
-  const every = el("select", { "aria-label": t("flow.when") }, ["none", "day", "weekday", "week", "month", "month_end", ...(w.every === "other" ? ["other"] : [])].map((e) => el("option", { value: e, selected: e === w.every }, t(`every.${e}`)))), rest = el("span.row");
+  const every = el("select", { "aria-label": t("flow.when") }, ["none", "day", "weekday", "week", "month", "month_end", "month_work", ...(w.every === "other" ? ["other"] : [])].map((e) => el("option", { value: e, selected: e === w.every }, t(`every.${e}`)))), rest = el("span.row");
   const setTime = act(async () => { const s = await post("/api/schedule", w); flow.schedule = s.cron; await save(); });
   function drawTime() {
     const time = el("input", { type: "time", value: w.time, max: "23:59", "aria-label": t("flow.time") });
     onDate(time, (v) => { if (v) { w.time = v; setTime(); } });
+    const again = w.more.map((m, i) => { const x = el("input", { type: "time", value: m, max: "23:59", "aria-label": t("flow.time_more") }); onDate(x, (v) => { w.more = w.more.map((y, j) => j === i ? v : y).filter(Boolean); drawTime(); setTime(); }); return x; });
+    const later = () => { const [h, m] = [w.time, ...w.more].sort().at(-1).split(":"); w.more = [...w.more, `${String((Number(h) + 4) % 24).padStart(2, "0")}:${m}`]; drawTime(); setTime(); };
     rest.replaceChildren(...[w.every === "week" && el(".days-pick", [1, 2, 3, 4, 5, 6, 0].map((d) => el("button.small", { type: "button", "aria-pressed": String(w.days.includes(d)), "aria-label": t(`day.${d}`), onclick: () => { const days = w.days.includes(d) ? w.days.filter((x) => x !== d) : [...w.days, d]; if (days.length) { w.days = days; drawTime(); setTime(); } } }, t(`day.${d}`)))),
-      w.every === "month" && el("select", { "aria-label": t("flow.day"), onchange: (e) => { w.day = Number(e.target.value); setTime(); } }, Array.from({ length: 31 }, (_, i) => el("option", { value: i + 1, selected: w.day === i + 1 }, t("flow.day_n", { n: num(i + 1) })))), !["none", "other"].includes(w.every) && time].filter(Boolean));
+      ...(w.every === "month" ? [w.day, ...w.also].map((d, i) => el("select", { "aria-label": t("flow.day"), onchange: (e) => { const all = [w.day, ...w.also]; all[i] = Number(e.target.value); [w.day, ...w.also] = [...new Set(all)].sort((a, b) => a - b); drawTime(); setTime(); } }, Array.from({ length: 32 }, (_, k) => el("option", { value: k + 1, selected: d === k + 1 }, monthDay(k + 1))))) : []), ...(["none", "other"].includes(w.every) ? [] : [time, ...again, w.more.length < 5 && el("button.quiet.small", { type: "button", onclick: later }, t("flow.time_add"))])].filter(Boolean));
   }
   every.addEventListener("change", () => { w.every = every.value; drawTime(); setTime(); });
   const minutes = el("input", { type: "number", min: 0, max: 1440, value: f.minutes ?? info.minutes.flow_run, "aria-label": t("flow.minutes"), style: "width:6em", onchange: act(async () => { await save({ minutes: Number(minutes.value) || 0 }); toast(t("common.saved")); }) });
@@ -255,7 +259,7 @@ async function flowPage(arg) {
     notes, el(".bench", el("section.panel", el("h2", t("flow.picture")), picture), editor), gates, result, el("details.panel", el("summary.small", t("flow.minutes")), el(".row", minutes, el("span.small.muted", t("flow.minutes_text")))));
 }
 function tableView(x) {
-  return el("div", el(".scroll", el("table.mini", el("thead", el("tr", x.heads.map((h) => el("th", h)))), el("tbody", x.rows.map((r) => el("tr", r.map((c) => el(`td${/^-?[\d,.]+$/.test(c) ? ".num" : ""}`, /^-?\d{4,}(\.\d+)?$/.test(c) && !c.startsWith("0") ? num(Number(c), 2) : c))))))), el("p.small.muted", t(x.count > x.rows.length ? "table.first" : "table.rows", { n: num(x.count), shown: num(x.rows.length) })));
+  return el("div", el(".scroll", el("table.mini", el("thead", el("tr", x.heads.map((h) => el("th", h)))), el("tbody", x.rows.map((r) => el("tr", r.map((c) => el(`td${/^-?[\d,.]+$/.test(c) ? ".num" : ""}`, /^-?\d{4,}(\.\d+)?$/.test(c) && !c.startsWith("0") ? c.replace(/^-?\d+/, (n) => num(Number(n))) : c))))))), el("p.small.muted", x.count > x.rows.length ? t("table.first", { n: num(x.count), shown: num(x.rows.length) }) : counted("table.rows", x.count)));
 }
 
 // ---------------------------------------------------------------- what would move, and what has moved
@@ -273,7 +277,7 @@ async function runPage(arg) {
   const fix = async (x) => { const f = await api(`/api/flows/${r.flow_id}`); await put(`/api/flows/${r.flow_id}`, { flow: mend(f.flow, x) }); const reh = await post(`/api/flows/${r.flow_id}/rehearse`); if (!reh.ok) { location.hash = `#flow/${r.flow_id}`; return; } toast(t("flow.mended")); await again(); };
   const row = (d) => {
     const more = d.table ? tableView(d.table) : d.inside ? el("ul.files", d.inside.slice(0, 100).map((i) => el("li", i[1]))) : d.text !== undefined ? el("pre.text", d.mail?.to ? `${d.mail.to}\n${d.text}` : d.text) : null;
-    return el("tr", el("td", el(`span.tag.${d.do === "trash" ? "bad" : d.over ? "warn" : "plain"}`, t(d.over ? "deed.replace" : `deed.${d.do}`))), el("td.path", d.from ? [el("span", d.from), el("span.small.muted", ` ${size(d.size)}`)] : d.inside ? t("run.from_files", { n: num(d.inside.length) }) : t(d.mail ? "run.new_mail" : d.table ? "run.new_table" : "run.new_text")), el("td.arrow", d.to ? "→" : ""), el("td.path", d.to ? el("b", d.to) : el("span.muted", t("deed.away")), more && el("details", { open: r.result.deeds.length < 6 && (!!d.table || !!d.mail) }, el("summary.small", t("run.contents")), more)));
+    return el("tr", el("td", el(`span.tag.${d.do === "trash" ? "bad" : d.over ? "warn" : "plain"}`, t(d.over ? "deed.replace" : `deed.${d.do}`))), el("td.path", d.from ? [el("span", d.from), el("span.small.muted", ` ${size(d.size)}`)] : d.inside ? counted("run.from_files", d.inside.length) : t(d.mail ? "run.new_mail" : d.table ? "run.new_table" : "run.new_text")), el("td.arrow", d.to ? "→" : ""), el("td.path", d.to ? el("b", d.to) : el("span.muted", t("deed.away")), more && el("details", { open: r.result.deeds.length < 6 && (!!d.table || !!d.mail) }, el("summary.small", t("run.contents")), more)));
   };
   function draw() {
     const steps = r.flow.steps, deeds = r.result.deeds, still = steps.filter((x) => x.do === "find").map((x) => r.result.steps[x.id]).filter((s) => s?.left);
@@ -297,7 +301,7 @@ async function runPage(arg) {
   function seen(x, s) {
     if (!["done", "idle"].includes(s.state)) return sentence(x);
     if (x.do === "find") return t("seen.find", { n: num(s.n), of: num(s.of) });
-    if (x.do === "read") return t("seen.read", { n: num(s.n), rows: num(s.rows || 0) }) + (s.notes || []).map(([, p]) => t("seen.totals", { n: num(p.n) })).join("");
+    if (x.do === "read") return counted("seen.read", s.n, { rows: num(s.rows || 0) }) + (s.notes || []).map(([, p]) => counted("seen.totals", p.n)).join("");
     if (["keep", "dedupe", "sort", "sum"].includes(x.do)) return t("seen.rows", { n: num(s.n), of: num(s.of || 0) });
     if (x.do === "check") return t(s.holds ? "seen.holds" : "seen.not", { n: num(Number(s.n)), limit: num(Number(s.limit)), op: t(`choice.op.${s.op}`) });
     return t("seen.n", { n: num(s.n || 0) });
@@ -316,7 +320,7 @@ async function foldersPage() {
   const all = await api(`/api/folders?lang=${lang}`), path = el("input", { type: "text", maxLength: 500, "aria-label": t("folders.path"), placeholder: info.windows ? "C:\\Users\\...\\Documents\\..." : "/home/.../documents", style: "flex:1 1 20em" });
   const add = async (p) => { await post("/api/folders", { path: p }); toast(t("folders.added")); reload(); };
   return el(".stack", { style: "gap:18px" }, el("p.lead", { style: "margin:0" }, t("folders.lead")),
-    el("section.panel", all.length ? all.map((f) => el(".line", el("div", el(".row", el("b", f.name), sampleTag(f), !f.there && el("span.tag.bad", t("folders.not_there")), el("span.small.muted", t("folders.flows", { n: num(f.flows) }))), el("p.small.muted.path", f.path)), !f.sample && el("button.quiet.danger", { type: "button", "aria-label": `${f.name} ${t("folders.remove")}`, onclick: act(async () => { await del(`/api/folders/${f.id}`); reload(); }) }, t("folders.remove")))) : el("p.empty", t("folders.none"))),
+    el("section.panel", all.length ? all.map((f) => el(".line", el("div", el(".row", el("b", f.name), sampleTag(f), !f.there && el("span.tag.bad", t("folders.not_there")), el("span.small.muted", counted("folders.flows", f.flows))), el("p.small.muted.path", f.path)), !f.sample && el("button.quiet.danger", { type: "button", "aria-label": `${f.name} ${t("folders.remove")}`, onclick: act(async () => { await del(`/api/folders/${f.id}`); reload(); }) }, t("folders.remove")))) : el("p.empty", t("folders.none"))),
     el("section.panel", el("h2", t("folders.add")), el(".row", el("button", { type: "button", onclick: act(async () => { const p = await browse(); if (p) await add(p); }) }, t("folders.browse")), path, el("button", { type: "button", onclick: act(async () => { if (path.value.trim()) await add(path.value); else path.focus(); }) }, t("folders.add_do"))), el("p.small.muted", { style: "margin-top:10px" }, t("folders.rules"))));
 }
 /** Choose a folder by clicking. The browser itself does not tell a page where a folder is. */
