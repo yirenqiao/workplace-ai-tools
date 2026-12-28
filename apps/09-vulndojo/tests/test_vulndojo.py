@@ -520,7 +520,7 @@ def test_the_sample_is_a_report_about_the_shop_of_today(ground):
     seen = 0
     for c in zap.read(desk_module.gzip.decompress((SAMPLES / "sample_shop.json.gz").read_bytes()))[1]:
         path = c.uri.removeprefix("http://127.0.0.1:41000") or "/"
-        if c.method == "GET" and c.status in (200, 302, 404) and range_module._PATH.fullmatch(path) and "#" not in path and not path.startswith("/go"):          # there ZAP goes on to the next page
+        if c.method == "GET" and c.status in (200, 302, 404) and c.plugin != "40026" and range_module._PATH.fullmatch(path) and not path.startswith("/go"):          # 40026 ran in a browser; after /go ZAP kept the next page
             a = ground.send("GET", path)
             assert (a.status, a.body) == (c.status, c.body), path
             seen += 1

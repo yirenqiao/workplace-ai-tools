@@ -29,6 +29,8 @@ ask("api/dojo/sqli/repair", {"on": True}, "POST")
 ask("api/dojo/sqli/attack", {}, "POST")
 for code in ("traversal", "leftover", "password", "access", "xss"):
     ask(f"api/dojo/{code}/attack", {}, "POST")
+while any(x["logged"] and x["through"] and not x["sight"] for x in ask("api/dojo")["lessons"]):          # what the monitoring says changes the order of the report
+    time.sleep(1)
 
 with sync_playwright() as p:
     for lang in sys.argv[2:] or LOCALES:
