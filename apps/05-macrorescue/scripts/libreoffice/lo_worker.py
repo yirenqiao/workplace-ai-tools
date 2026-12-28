@@ -16,6 +16,11 @@ def main(job_file):
         p = PropertyValue()
         p.Name, p.Value = name, value
         return p
+    # the regional settings of the PC: Format, CDate and typed dates follow them
+    os.makedirs(os.path.join(job["profile"], "user"), exist_ok=True)
+    with open(os.path.join(job["profile"], "user", "registrymodifications.xcu"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+                '<item oor:path="/org.openoffice.Setup/L10N"><prop oor:name="ooSetupSystemLocale" oor:op="fuse"><value>' + job["locale"] + '</value></prop></item></oor:items>\n')
     pipe = "mr" + str(os.getpid())
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     office = subprocess.Popen([job["soffice"], "--headless", "--norestore", "--nologo", "--nodefault", "--nolockcheck", "-env:UserInstallation=" + uno.systemPathToFileUrl(job["profile"]), "--accept=pipe,name=" + pipe + ";urp;"],

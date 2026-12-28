@@ -1,0 +1,10 @@
+{
+  "entry": "NewPrices",
+  "topic": "Price list with mark-up by product group and VAT",
+  "lines": 20,
+  "today": "2027-01-04",
+  "external": false,
+  "dialogs": [],
+  "features": ["no declarations", "IsNumeric with empty cells", "Select Case on text (case-sensitive)", "Round (half to even)", "one-line If Else", "default property", "Date"],
+  "libreoffice": "same"
+}

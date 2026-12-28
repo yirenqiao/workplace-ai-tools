@@ -1,0 +1,10 @@
+{
+  "entry": "MonthEndStatements",
+  "topic": "Statements of account as PDF files, printed for customers without e-mail",
+  "lines": 53,
+  "today": "2026-10-31",
+  "external": true,
+  "dialogs": [{"kind": "MsgBox", "text": "4 statements are in <folder of the workbook>\\Statements Oct 26"}],
+  "features": ["ExportAsFixedFormat", "PrintOut", "Dir/MkDir", "nested For loops", "running balance", "ClearContents", "Format mmm yy"],
+  "libreoffice": "could not run: makes folders and PDFs and prints (compiles)"
+}

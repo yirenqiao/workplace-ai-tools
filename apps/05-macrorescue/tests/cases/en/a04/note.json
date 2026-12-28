@@ -1,0 +1,10 @@
+{
+  "entry": "CommissionByRep",
+  "topic": "Sales commission per rep with bands",
+  "lines": 65,
+  "today": "2026-12-01",
+  "external": false,
+  "dialogs": [],
+  "features": ["Dictionary", "CompareMode", "For Each over Keys", "Function called from Sub", "Select Case", "Round", "Sort descending", "Formula", "Clear", "NumberFormat", "Format"],
+  "libreoffice": "same"
+}

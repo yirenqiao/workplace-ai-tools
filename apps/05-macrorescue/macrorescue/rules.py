@@ -16,7 +16,10 @@ _DATES = {"dateserial", "dateadd", "datediff", "weekday"}
 _TECHNICAL = re.compile(r"\.(count|row|column|index|type)$|^(ubound|lbound|err|len\(dir|dir|msgbox|vartype|typename)\b", re.I)
 
 
-_LAYOUT = re.compile(r"行|列|シート|row|col|sheet", re.I)         # where something stands is no rule of the company
+def _layout(name: str) -> bool:
+    """FIRST_ROW, lngLastCol, 開始行: where something stands is no rule of the company"""
+    words = [w.lower() for w in re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", name)]
+    return any(w in ("row", "rows", "col", "cols", "column", "columns", "sheet", "sheets") for w in words) or name.lower().endswith(("row", "col", "sheet")) or bool(re.search("行|列|シート", name))
 
 
 def _meaning(n: Node, loops: set[str]) -> bool:
@@ -62,16 +65,17 @@ def find(teller: Teller) -> list[dict]:
         start = next((p.line for p in module.procs if p.name == proc and p.what == "function"), 0)
         return next((c for c in (module.comments.get(line, ""), above(line), above(start) if start and line > start else "") if re.search(r"\w", c)), "")
 
-    def add(kind: str, module, proc: str, line: int, text: str, then: list[str] = (), code: str = "") -> None:
+    def add(kind: str, module, proc: str, line: int, text: str, then: list[str] = (), core: str = "", asks: list = ()) -> None:
+        """core: the words of the expression alone, to see whether a condition already says them. asks: (sheet, column, value) that the condition looks for"""
         for o in out:
             if o["kind"] == kind and o["text"] == text and o["then"] == list(then):
                 o["lines"].append({"module": module.name, "line": line})
                 return
-        out.append({"kind": kind, "text": text, "then": list(then), "module": module.name, "proc": proc, "line": line, "lines": [{"module": module.name, "line": line}], "comment": comment(module, line, proc), "code": mask(code or module.lines[line - 1].strip())})
+        out.append({"kind": kind, "text": text, "then": list(then), "module": module.name, "proc": proc, "line": line, "lines": [{"module": module.name, "line": line}], "comment": comment(module, line, proc), "code": mask(module.lines[line - 1].strip()), "core": core or text, "asks": list(asks)})
 
     for m in macros.modules:
         for c in m.consts:
-            if c.value.kind in ("Num", "Str", "Date", "Un", "Bin") and not NAME.search(c.name) and not _LAYOUT.search(c.name) and not (c.value.kind == "Str" and c.value.value in teller.macros.sheets.values()):
+            if c.value.kind in ("Num", "Str", "Date", "Un", "Bin") and not NAME.search(c.name) and not _layout(c.name) and not (c.value.kind == "Str" and c.value.value in teller.macros.sheets.values()):
                 used = [n.line for p in m.procs for s in walk(p.body) if s.kind not in ("Name",) for n in [s] if _uses(s, c.name)]
                 add("constant", m, "", c.line, t("rule.constant", a=c.name, b=teller.secret(c.name, c.value)), [t("rule.used_in", a=", ".join(str(u) for u in sorted(set(used))[:8]))] if used else [t("rule.unused")])
         for p in m.procs:
@@ -83,24 +87,24 @@ def find(teller: Teller) -> list[dict]:
             for s in walk(p.body):
                 if s.kind == "Const" and s.value.kind in ("Num", "Str"):
                     add("constant", m, p.name, s.line, t("rule.constant", a=s.name, b=teller.secret(s.name, s.value)))
-                elif s.kind == "Let" and s.target.kind == "Name" and s.target.name.lower() in singles and s.target.name.lower() not in loops and not _LAYOUT.search(s.target.name):
+                elif s.kind == "Let" and s.target.kind == "Name" and s.target.name.lower() in singles and s.target.name.lower() not in loops and not _layout(s.target.name):
                     v = s.value
                     if v.kind == "Num" and (isinstance(v.value, float) or v.value >= 3) or v.kind == "Str" and len(v.value) > 1:
                         add("constant", m, p.name, s.line, t("rule.constant", a=s.target.name, b=teller.secret(s.target.name, v)))
                 if s.kind == "If":
                     for cond, _, line in s.branches:
                         if any(_meaning(x, loops) for x in _parts(cond)):
-                            add("condition", m, p.name, line, _step_text(told, line), _after(told, line))
+                            add("condition", m, p.name, line, _step_text(told, line), _after(told, line), asks=_values(teller, cond))
                 elif s.kind == "Select":
                     for _, _, line in s.cases:
                         tests = [x for ts, _, ln in s.cases if ln == line for tst in ts for x in tst if isinstance(x, Node)]
                         if any(x.kind in ("Str", "Num", "Date") for x in tests) or s.value.kind == "Bool" and any(_meaning(y, loops) for x in tests for y in _parts(x)):
                             text = _step_text(told, line)
-                            add("condition", m, p.name, line, text if s.value.kind == "Bool" else t("rule.case", a=teller.x(s.value), b=text), _after(told, line))
+                            add("condition", m, p.name, line, text if s.value.kind == "Bool" else t("rule.case", a=teller._named(s.value), b=text), _after(told, line))
                 elif s.kind == "Bin" and s.op in ("*", "/", "+", "-") and id(s) not in skip and id(s) not in in_rounding:
                     for z in (s.a, s.b):
                         if z.kind == "Num" and z.value not in UNITS and (isinstance(z.value, float) or z.value >= 3) and not (s.op == "/" and z.value in (100, 1000)):
-                            add("number", m, p.name, s.line, t("rule.number", a=f"{z.value:g}", b=teller.x(s)))
+                            add("number", m, p.name, s.line, t("rule.number", a=f"{z.value:g}", b=teller.x(s)), core=teller.x(s))
                 elif s.kind == "Call" and s.func.kind in ("Name", "Member") and id(s) not in skip:
                     low = s.func.name.lower()
                     if low in _ROUND and s.args and low not in teller.procs:
@@ -110,11 +114,17 @@ def find(teller: Teller) -> list[dict]:
                     elif low == "array" and len([1 for _, a in s.args if a.kind == "Str"]) >= 3 and not _is_heading(p.body, s):
                         add("list", m, p.name, s.line, teller.x(s))
     told = [x for r in out if r["kind"] == "condition" for x in [r["text"], *r["then"]]]          # the condition already says it
-    out = [r for r in out if r["kind"] not in ("rounding", "number", "date") or not any(r["text"].split("：")[-1] in x for x in told)]
+    out = [r for r in out if r["kind"] not in ("rounding", "number", "date") or not any(r["core"] in x for x in told)]
     out.sort(key=lambda r: ([x.name for x in macros.modules].index(r["module"]), r["line"]))
     for i, r in enumerate(out, 1):
         r["n"] = i
+        del r["core"]
     return out
+
+
+def _values(teller: Teller, cond: Node) -> list[tuple[str, int, str]]:
+    """The texts that a condition compares with a column: [(“Sales lines”, 3, “C015”)]"""
+    return [(sheet, col, b.value) for x in _parts(cond) if x.kind == "Bin" and x.op == "=" for a, b in ((x.a, x.b), (x.b, x.a)) if b.kind == "Str" and b.value and (where := teller.source_of(a))[1] for sheet, col, _ in [where]]
 
 
 def _uses(s: Node, name: str) -> bool:

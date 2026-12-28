@@ -1,0 +1,18 @@
+{
+ "entry": "Fire_Register",
+ "topic": "fire register from the visitors book, everybody once",
+ "lines": 25,
+ "today": "2026-11-23",
+ "external": false,
+ "dialogs": [],
+ "features": [
+  "Select/Selection",
+  "PasteSpecial values",
+  "RemoveDuplicates",
+  "Sort two keys",
+  "StrConv proper case",
+  "Replace",
+  "ThemeColor"
+ ],
+ "libreoffice": "could not run: Application.Trim of an empty cell and RemoveDuplicates are missing in LibreOffice. A scratch copy written round these agrees except for Anne-marie (LibreOffice starts a new word after a hyphen, vbProperCase does not)."
+}
