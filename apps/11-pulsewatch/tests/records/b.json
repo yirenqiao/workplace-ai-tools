@@ -1,0 +1,2875 @@
+{
+ "companies": [
+  {
+   "name": "Wexcombe Farrant Solicitors",
+   "services": [
+    {
+     "name": "Case management",
+     "depends_on": [
+      "LAW-SQL"
+     ]
+    },
+    {
+     "name": "LAW-SQL",
+     "depends_on": []
+    },
+    {
+     "name": "Document store",
+     "depends_on": [
+      "DC2"
+     ]
+    },
+    {
+     "name": "Client portal",
+     "depends_on": [
+      "Document store",
+      "Case management"
+     ]
+    },
+    {
+     "name": "Remote desktop",
+     "depends_on": [
+      "DC2"
+     ]
+    },
+    {
+     "name": "DC2",
+     "depends_on": []
+    },
+    {
+     "name": "Dictation import",
+     "depends_on": [
+      "Document store"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Remote desktop",
+     "started_at": "2026-05-07T08:55:00",
+     "minutes": 140,
+     "symptom": "connect_failed",
+     "error_text": "no Remote Desktop License Servers available",
+     "cause_kind": "other",
+     "cause": "The trial period of the session licences was over, the real ones had never been entered.",
+     "fix": "Licences bought and entered."
+    },
+    {
+     "id": "P2",
+     "service": "Document store",
+     "started_at": "2026-05-20T11:30:00",
+     "minutes": 210,
+     "symptom": "slow",
+     "error_text": "search 40 s",
+     "cause_kind": "job",
+     "cause": "After an import of 60,000 old files the search index was rebuilt in the middle of the day.",
+     "fix": "Paused and carried on at night."
+    },
+    {
+     "id": "P3",
+     "service": "Client portal",
+     "started_at": "2026-06-10T14:05:00",
+     "minutes": 55,
+     "symptom": "http_4xx",
+     "error_text": "403 Forbidden /matters",
+     "cause_kind": "access",
+     "cause": "While the folder rights were being tidied the group that the portal reads with was removed.",
+     "fix": "Group put back on the client folders."
+    },
+    {
+     "id": "P4",
+     "service": "Document store",
+     "started_at": "2026-06-24T09:12:00",
+     "minutes": 80,
+     "symptom": "timeout",
+     "error_text": "LDAP 192.0.2.10 timed out",
+     "cause_kind": "network",
+     "cause": "The old domain controller had been given another address, the document store still had the old one in its settings.",
+     "fix": "Name entered instead of the number."
+    },
+    {
+     "id": "P5",
+     "service": "Case management",
+     "started_at": "2026-07-15T16:20:00",
+     "minutes": 45,
+     "symptom": "http_5xx",
+     "error_text": "500 MissingMethodException",
+     "cause_kind": "deploy",
+     "cause": "The vendor had sent a hotfix that was meant for a newer release.",
+     "fix": "Hotfix taken out again."
+    },
+    {
+     "id": "P6",
+     "service": "Dictation import",
+     "started_at": "2026-08-05T19:00:00",
+     "minutes": 600,
+     "symptom": "beat_missing",
+     "error_text": "path not found",
+     "cause_kind": "config",
+     "cause": "New recorder software put its files into another folder.",
+     "fix": "Folder in the import changed."
+    },
+    {
+     "id": "P7",
+     "service": "LAW-SQL",
+     "started_at": "2026-08-26T15:10:00",
+     "minutes": 25,
+     "symptom": "timeout",
+     "error_text": "",
+     "cause_kind": "os",
+     "cause": "Windows had installed updates and restarted in the middle of the afternoon.",
+     "fix": "Restart only at night from now on."
+    },
+    {
+     "id": "P8",
+     "service": "Client portal",
+     "started_at": "2026-09-16T10:00:00",
+     "minutes": 70,
+     "symptom": "tls_error",
+     "error_text": "ERR_CERT_COMMON_NAME_INVALID",
+     "cause_kind": "cert",
+     "cause": "The new certificate had been ordered without the name of the portal.",
+     "fix": "Issued again with both names."
+    }
+   ],
+   "outages": [
+    {
+     "id": "A01",
+     "service": "Remote desktop",
+     "started_at": "2026-10-06T08:20:00",
+     "symptom": "timeout",
+     "error_text": "RADIUS server 192.0.2.11: no response after 3 tries",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-01T09:40:00",
+       "kind": "os",
+       "target": "Remote desktop",
+       "text": "2 session hosts patched, 2 to go"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-01T18:15:00",
+       "kind": "network",
+       "target": "DC2",
+       "text": "Renumbered to .21, keeps .11 as a second address until Monday evening"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-02T12:30:00",
+       "kind": "access",
+       "target": "Remote desktop",
+       "text": "Trainee solicitor added to the remote group, she has tried it from home and it works"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-05T17:00:00",
+       "kind": "job",
+       "target": "Document store",
+       "text": "Archive run, 3 closed matters moved"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-06T07:55:00",
+       "kind": "deploy",
+       "target": "",
+       "text": "The portal has a picture of the refurbished reception now, the partners picked it"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "On Monday evening the old address was taken off DC2 and the remote desktop still asks exactly that one; the patched hosts had been in use since Thursday.",
+     "similar_past": [
+      "P4"
+     ]
+    },
+    {
+     "id": "A02",
+     "service": "Client portal",
+     "started_at": "2026-10-15T12:05:00",
+     "symptom": "tls_error",
+     "error_text": "certificate is valid for wexcombefarrant.example, www.wexcombefarrant.example",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-09T16:00:00",
+       "kind": "deploy",
+       "target": "Client portal",
+       "text": "v2.9 is on, clients get a second step by SMS when they log in, tested with three of them"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-12T13:10:00",
+       "kind": "config",
+       "target": "DC2",
+       "text": "Screen lock after 10 min for everyone"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-14T08:00:00",
+       "kind": "cert",
+       "target": "",
+       "text": "Reminder from the monitoring tool: 3 certificates expire within the next 21 days"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-15T11:50:00",
+       "kind": "cert",
+       "target": "",
+       "text": "One certificate for everything from now on, installed on all three"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The common certificate does not contain the name of the portal; the reminder leaves three weeks and the login change is no matter of encryption.",
+     "similar_past": [
+      "P8"
+     ]
+    },
+    {
+     "id": "A03",
+     "service": "Document store",
+     "started_at": "2026-10-22T09:45:00",
+     "symptom": "slow",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-16T17:20:00",
+       "kind": "os",
+       "target": "Document store",
+       "text": "October patches on the file side, restarted after hours, opened a few files, all quick"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-21T19:30:00",
+       "kind": "job",
+       "target": "Document store",
+       "text": "OCR of the old deeds started, approx. 410k pages"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-21T20:40:00",
+       "kind": "config",
+       "target": "Case management",
+       "text": "New matter type 'lease extension' with its own list of deadlines, Property asked for it"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-22T08:30:00",
+       "kind": "access",
+       "target": "Document store",
+       "text": "Secretaries on the first floor may now see the Probate folder, asked for by the head of department"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The text recognition was still working through its pages when the office came in; a read right and a matter type cost no time.",
+     "similar_past": [
+      "P2"
+     ]
+    },
+    {
+     "id": "A04",
+     "service": "Dictation import",
+     "started_at": "2026-10-29T18:30:00",
+     "symptom": "beat_missing",
+     "error_text": "last ok 28 Oct 18:04. dock 1: device not responding",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-23T10:00:00",
+       "kind": "other",
+       "target": "",
+       "text": "Clocks go back this weekend, please check the phones in the meeting rooms"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-26T14:50:00",
+       "kind": "deploy",
+       "target": "Dictation import",
+       "text": "Speech model UK-Legal 4.1 has gone in, the typists say there are far fewer howlers than before"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-27T12:00:00",
+       "kind": "access",
+       "target": "Dictation import",
+       "text": "2 more recorders handed out to Conveyancing, serial numbers are in the inventory"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-28T20:00:00",
+       "kind": "job",
+       "target": "LAW-SQL",
+       "text": "Log backup OK"
+      }
+     ],
+     "answer": [],
+     "why": "The dock for the recorders had broken; with the new speech model and after the clock change the import had still run on three evenings.",
+     "similar_past": []
+    },
+    {
+     "id": "A05",
+     "service": "Case management",
+     "started_at": "2026-11-04T09:10:00",
+     "symptom": "http_5xx",
+     "error_text": "500 Login failed for user 'cmsapp'. The account is currently locked out.",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-30T15:30:00",
+       "kind": "config",
+       "target": "LAW-SQL",
+       "text": "Lockout after 5 wrong attempts, SQL logins too (audit point 14)"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-02T09:00:00",
+       "kind": "deploy",
+       "target": "Case management",
+       "text": "12 new letters in the precedent bank, all with the new address in the header"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-03T17:45:00",
+       "kind": "access",
+       "target": "LAW-SQL",
+       "text": "New password for cmsapp, also changed in case management. Tell Accounts, their spreadsheet has it"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-03T21:00:00",
+       "kind": "job",
+       "target": "LAW-SQL",
+       "text": "Full backup 38 min, OK"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c3"
+     ],
+     "why": "The spreadsheet went on trying the old password and the new lockout rule then closed the login for everybody; without either of the two nothing would have happened.",
+     "similar_past": []
+    },
+    {
+     "id": "A06",
+     "service": "Case management",
+     "started_at": "2026-11-12T10:30:00",
+     "symptom": "slow",
+     "error_text": "saving a time entry: 9 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-09T08:00:00",
+       "kind": "disk",
+       "target": "LAW-SQL",
+       "text": "D: 57 % / L: 22 %"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-10T18:00:00",
+       "kind": "deploy",
+       "target": "Case management",
+       "text": "8.2 SP1 went in without a hitch, tried time recording, billing and the diary afterwards"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-11T12:15:00",
+       "kind": "access",
+       "target": "",
+       "text": "Partner's new laptop joined to the domain and the old one wiped, he now has two docks"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-12T09:50:00",
+       "kind": "config",
+       "target": "LAW-SQL",
+       "text": "Capped SQL at 4 GB"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "With so little memory the database has to read everything from disk; the service pack had already carried a full normal day.",
+     "similar_past": []
+    },
+    {
+     "id": "A07",
+     "service": "Document store",
+     "started_at": "2026-11-19T08:45:00",
+     "symptom": "http_4xx",
+     "error_text": "403 Access is denied /conveyancing",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-13T16:30:00",
+       "kind": "deploy",
+       "target": "Document store",
+       "text": "Preview now works for saved emails too, no need to open Outlook any more"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-16T13:00:00",
+       "kind": "network",
+       "target": "",
+       "text": "Patch panel 2nd floor relabelled"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-18T17:20:00",
+       "kind": "access",
+       "target": "DC2",
+       "text": "Took the old department groups out of the directory"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-18T19:00:00",
+       "kind": "os",
+       "target": "DC2",
+       "text": "Updates and restart, took 12 min, replication fine, no errors in the log"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The rights on the folders hang on the department groups and were gone at the next login; the restart went through cleanly and does not take rights away.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "A08",
+     "service": "LAW-SQL",
+     "started_at": "2026-11-27T15:20:00",
+     "symptom": "timeout",
+     "error_text": "The semaphore timeout period has expired (121)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-23T12:00:00",
+       "kind": "access",
+       "target": "LAW-SQL",
+       "text": "Read only login for the auditors, goes off by itself at the end of January"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-24T18:30:00",
+       "kind": "job",
+       "target": "LAW-SQL",
+       "text": "Index run moved from Tuesday to Sunday night so that it's out of the way of the backup"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-25T09:00:00",
+       "kind": "cert",
+       "target": "Client portal",
+       "text": "322 days left"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-26T16:45:00",
+       "kind": "deploy",
+       "target": "Client portal",
+       "text": "Closing days in the footer"
+      }
+     ],
+     "answer": [],
+     "why": "The network card of the server was failing, which is what the message is about; on a Friday afternoon the moved index run was not even due.",
+     "similar_past": []
+    },
+    {
+     "id": "A09",
+     "service": "Remote desktop",
+     "started_at": "2026-12-04T07:30:00",
+     "symptom": "connect_failed",
+     "error_text": "disconnected: error in the licensing protocol",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-30T11:00:00",
+       "kind": "other",
+       "target": "Remote desktop",
+       "text": "New farm: session licences still not ordered. Trial says 4 days"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-01T17:30:00",
+       "kind": "os",
+       "target": "Remote desktop",
+       "text": "Hosts 3+4 patched and back in the farm, so all four are on the same level now"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-02T10:00:00",
+       "kind": "access",
+       "target": "DC2",
+       "text": "5 accounts for the work experience week"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-03T18:00:00",
+       "kind": "network",
+       "target": "",
+       "text": "Firewall subscription renewed for three years, rules unchanged, no restart needed"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The trial ended after four days and no session is allowed without a licence; the patched hosts had worked for two days.",
+     "similar_past": [
+      "P1"
+     ]
+    },
+    {
+     "id": "A10",
+     "service": "Client portal",
+     "started_at": "2026-12-14T06:40:00",
+     "symptom": "dns_failed",
+     "error_text": "portal.wexcombefarrant.example: NXDOMAIN",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-08T14:00:00",
+       "kind": "depend",
+       "target": "",
+       "text": "Domain is moving to the new registrar, done within 5 days"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-09T16:20:00",
+       "kind": "deploy",
+       "target": "Client portal",
+       "text": "Christmas message from the partners on the start page, comes off again on 4 January"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-10T08:00:00",
+       "kind": "cert",
+       "target": "Client portal",
+       "text": "307 days left"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-11T13:30:00",
+       "kind": "config",
+       "target": "Client portal",
+       "text": "Clients can now upload files up to 50 MB, a surveyor couldn't get his plans in"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-12T22:00:00",
+       "kind": "os",
+       "target": "DC2",
+       "text": "Dec updates"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "After the move the new registrar only knew website and email, the entry for the portal was not carried over; the other changes do not touch the name.",
+     "similar_past": []
+    }
+   ]
+  },
+  {
+   "name": "Nettlecroft Garden Centres",
+   "services": [
+    {
+     "name": "Online shop",
+     "depends_on": [
+      "Stock system",
+      "Payment page"
+     ]
+    },
+    {
+     "name": "Stock system",
+     "depends_on": []
+    },
+    {
+     "name": "Payment page",
+     "depends_on": []
+    },
+    {
+     "name": "Tills",
+     "depends_on": [
+      "Stock system",
+      "Site links"
+     ]
+    },
+    {
+     "name": "Site links",
+     "depends_on": []
+    },
+    {
+     "name": "Loyalty cards",
+     "depends_on": [
+      "Stock system"
+     ]
+    },
+    {
+     "name": "Shelf labels",
+     "depends_on": [
+      "Stock system",
+      "Site links"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Online shop",
+     "started_at": "2026-05-09T20:15:00",
+     "minutes": 70,
+     "symptom": "slow",
+     "error_text": "home 17 s",
+     "cause_kind": "traffic",
+     "cause": "A gardening programme on television had shown our raised beds.",
+     "fix": "Second web server, pages kept in the cache."
+    },
+    {
+     "id": "P2",
+     "service": "Stock system",
+     "started_at": "2026-05-27T08:40:00",
+     "minutes": 40,
+     "symptom": "connect_failed",
+     "error_text": "password authentication failed for user \"stock\"",
+     "cause_kind": "access",
+     "cause": "The shared password had been changed and the service was not told.",
+     "fix": "New password entered in the service."
+    },
+    {
+     "id": "P3",
+     "service": "Shelf labels",
+     "started_at": "2026-06-12T05:15:00",
+     "minutes": 180,
+     "symptom": "beat_missing",
+     "error_text": "prices not ready",
+     "cause_kind": "job",
+     "cause": "The label run began before the nightly price run was through.",
+     "fix": "Label run started later."
+    },
+    {
+     "id": "P4",
+     "service": "Payment page",
+     "started_at": "2026-07-01T00:20:00",
+     "minutes": 480,
+     "symptom": "http_4xx",
+     "error_text": "403 api version not supported",
+     "cause_kind": "depend",
+     "cause": "The payment provider had switched off an old interface, as announced.",
+     "fix": "Changed over to the new one."
+    },
+    {
+     "id": "P5",
+     "service": "Site links",
+     "started_at": "2026-07-21T10:10:00",
+     "minutes": 130,
+     "symptom": "timeout",
+     "error_text": "41 % loss",
+     "cause_kind": "traffic",
+     "cause": "The photo archive was copied from one centre to head office and filled the line.",
+     "fix": "Copy limited to the night."
+    },
+    {
+     "id": "P6",
+     "service": "Online shop",
+     "started_at": "2026-08-07T17:30:00",
+     "minutes": 35,
+     "symptom": "http_5xx",
+     "error_text": "500 Internal Server Error",
+     "cause_kind": "deploy",
+     "cause": "A theme update did not get on with the basket.",
+     "fix": "Went back to the old theme version."
+    },
+    {
+     "id": "P7",
+     "service": "Tills",
+     "started_at": "2026-08-28T14:45:00",
+     "minutes": 160,
+     "symptom": "connect_failed",
+     "error_text": "",
+     "cause_kind": "other",
+     "cause": "A storm had taken the power at one of the centres.",
+     "fix": "Waited for the electricity company, tills started again."
+    },
+    {
+     "id": "P8",
+     "service": "Stock system",
+     "started_at": "2026-09-18T09:05:00",
+     "minutes": 75,
+     "symptom": "slow",
+     "error_text": "waiting for lock on items",
+     "cause_kind": "deploy",
+     "cause": "A new report locked the article table each time somebody opened it.",
+     "fix": "Report taken off the menu."
+    }
+   ],
+   "outages": [
+    {
+     "id": "B01",
+     "service": "Tills",
+     "started_at": "2026-10-03T08:50:00",
+     "symptom": "connect_failed",
+     "error_text": "T3, T5, T6 Thornlow: no lease offered",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-09-28T14:00:00",
+       "kind": "deploy",
+       "target": "Tills",
+       "text": "autumn bulbs on the quick keys"
+      },
+      {
+       "id": "c2",
+       "at": "2026-09-30T11:20:00",
+       "kind": "network",
+       "target": "Site links",
+       "text": "thornlow: dhcp cut to .200-.214, cameras get the rest"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-01T17:45:00",
+       "kind": "access",
+       "target": "Tills",
+       "text": "made cards for the 4 new weekend staff, they can sell but not do refunds"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-02T20:30:00",
+       "kind": "os",
+       "target": "Tills",
+       "text": "till software update done at all 6 centres after closing, every single one restarted and printed a receipt"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "On Saturday all the tills at Thornlow are on and there are fewer addresses than devices; the update went to all centres and only this one is affected.",
+     "similar_past": []
+    },
+    {
+     "id": "B02",
+     "service": "Online shop",
+     "started_at": "2026-10-10T10:35:00",
+     "symptom": "http_5xx",
+     "error_text": "PHP Fatal error: Uncaught TypeError in /plugins/delivery-slots/calc.php",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-06T09:30:00",
+       "kind": "config",
+       "target": "Online shop",
+       "text": "we don't deliver to the islands any more, too expensive, took the postcodes out of the list"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-08T15:00:00",
+       "kind": "cert",
+       "target": "Online shop",
+       "text": "ssl fine, 44 days"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-10T09:55:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "clicked update on 7 plugins"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-10T10:15:00",
+       "kind": "deploy",
+       "target": "",
+       "text": "autumn banner is on, pumpkins instead of asters, link goes to the squash page"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The error sits in one of the plugins that had just been updated; the postcodes had been out for four days and a banner calculates nothing.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "B03",
+     "service": "Payment page",
+     "started_at": "2026-10-17T00:05:00",
+     "symptom": "http_4xx",
+     "error_text": "POST /v1/payments 410 Gone",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-12T08:45:00",
+       "kind": "depend",
+       "target": "Payment page",
+       "text": "mail from the card people again, \"v1 sunset 17 Oct\", filed it"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-13T13:00:00",
+       "kind": "config",
+       "target": "Payment page",
+       "text": "our logo in the new green"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-15T16:30:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "shop 12.4.1 went on after closing, bought a trowel to test it and paid by card, fine"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-16T18:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "our bookkeeper has her own login and can see the payouts now, so no more emailing lists"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-16T22:30:00",
+       "kind": "job",
+       "target": "Stock system",
+       "text": "stock take file imported, 8,114 lines"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The provider switched off the old interface on the announced day, which is just what the code says; with the new shop version payments had gone through for a day.",
+     "similar_past": [
+      "P4"
+     ]
+    },
+    {
+     "id": "B04",
+     "service": "Shelf labels",
+     "started_at": "2026-10-28T05:15:00",
+     "symptom": "beat_missing",
+     "error_text": "last ok 27 Oct 05:06",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-22T10:00:00",
+       "kind": "config",
+       "target": "Shelf labels",
+       "text": "offers in red, not black"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-24T19:00:00",
+       "kind": "network",
+       "target": "Site links",
+       "text": "restarted the router at Marl Pits after the manager rang, it was sluggish, better now"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-26T09:20:00",
+       "kind": "access",
+       "target": "Stock system",
+       "text": "one of the buyers has moved from pets to plants, changed what she can order"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-27T08:00:00",
+       "kind": "disk",
+       "target": "",
+       "text": "data 61 %"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-27T16:40:00",
+       "kind": "job",
+       "target": "Stock system",
+       "text": "price run now at quarter to 5, backup gets the 3 am slot"
+      }
+     ],
+     "answer": [
+      "c5"
+     ],
+     "why": "The labels are sent at five and the prices were not ready by then; the other changes had already seen a good run.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "B05",
+     "service": "Stock system",
+     "started_at": "2026-11-06T14:30:00",
+     "symptom": "timeout",
+     "error_text": "canceling statement due to statement timeout",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-02T17:10:00",
+       "kind": "config",
+       "target": "Stock system",
+       "text": "minimum order for compost is 20 bags now instead of 10, the supplier insists"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-03T12:00:00",
+       "kind": "os",
+       "target": "Stock system",
+       "text": "put the vendor's hotfix on and restarted during lunch, tills were on paper for 5 minutes"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-05T15:30:00",
+       "kind": "deploy",
+       "target": "Loyalty cards",
+       "text": "text of the birthday voucher"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-06T09:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "login for the student who helps on Saturdays"
+      },
+      {
+       "id": "c5",
+       "at": "2026-11-06T14:31:00",
+       "kind": "traffic",
+       "target": "Stock system",
+       "text": "22 users, usual"
+      }
+     ],
+     "answer": [],
+     "why": "The table with the movements of ten years had grown until the evaluation no longer finished in time; since the hotfix three days had passed without trouble.",
+     "similar_past": []
+    },
+    {
+     "id": "B06",
+     "service": "Online shop",
+     "started_at": "2026-11-14T10:20:00",
+     "symptom": "slow",
+     "error_text": "home 21 s, /trees 38 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-10T14:30:00",
+       "kind": "config",
+       "target": "Online shop",
+       "text": "page cache off while I'm working on it"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-11T11:00:00",
+       "kind": "cert",
+       "target": "Online shop",
+       "text": "ssl 10 days left, renews itself"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-12T17:00:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "tree finder is live, you can pick needles, height and price and it shows what we've got"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-14T10:00:00",
+       "kind": "traffic",
+       "target": "Online shop",
+       "text": "mailshot \"the trees are here\" to 31,000 card holders"
+      },
+      {
+       "id": "c5",
+       "at": "2026-11-14T10:12:00",
+       "kind": "access",
+       "target": "Loyalty cards",
+       "text": "reset the pin for 3 customers"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "Without the cache every page is built afresh, which was only too much when the whole mailing list came at once; the finder had run well for two days.",
+     "similar_past": [
+      "P1"
+     ]
+    },
+    {
+     "id": "B07",
+     "service": "Loyalty cards",
+     "started_at": "2026-11-21T09:05:00",
+     "symptom": "connect_failed",
+     "error_text": "FATAL: password authentication failed for user \"loyalty\"",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-16T10:30:00",
+       "kind": "deploy",
+       "target": "Loyalty cards",
+       "text": "double points on wild bird food till Sunday, it says so on the posters too"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-18T12:00:00",
+       "kind": "config",
+       "target": "Stock system",
+       "text": "40 new articles for the Christmas market put in, mostly candles and those wooden reindeer"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-19T09:00:00",
+       "kind": "cert",
+       "target": "Loyalty cards",
+       "text": "ok, 201 days"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-20T18:10:00",
+       "kind": "access",
+       "target": "",
+       "text": "office manager's last day, changed all the passwords on the list in the safe"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "Among the changed passwords was the one with which the loyalty cards log on to the stock system; double points had been running since Monday.",
+     "similar_past": [
+      "P2"
+     ]
+    },
+    {
+     "id": "B08",
+     "service": "Site links",
+     "started_at": "2026-11-28T11:40:00",
+     "symptom": "timeout",
+     "error_text": "Thornlow 198.51.100.34: 34 % loss, 900 ms",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-23T13:00:00",
+       "kind": "depend",
+       "target": "Site links",
+       "text": "new contract with the line people signed, three more years, same line, just cheaper"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-26T16:00:00",
+       "kind": "traffic",
+       "target": "Site links",
+       "text": "cameras at thornlow now record here in head office, full HD"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-27T10:30:00",
+       "kind": "config",
+       "target": "Tills",
+       "text": "gift cards can be split"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-27T19:00:00",
+       "kind": "os",
+       "target": "Stock system",
+       "text": "server had its updates and was restarted at 7 pm, looked in on it from home, all green"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "On a busy Saturday the pictures of all cameras go over the thin line and nothing else gets through; only this centre is affected and the line itself stayed the same.",
+     "similar_past": [
+      "P5"
+     ]
+    },
+    {
+     "id": "B09",
+     "service": "Online shop",
+     "started_at": "2026-12-05T00:03:00",
+     "symptom": "keyword_missing",
+     "error_text": "'Add to basket' not found on /trees/nordmann",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-01T09:15:00",
+       "kind": "config",
+       "target": "Stock system",
+       "text": "trees: end date 4 Dec for the whole range"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-02T14:00:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "added a size guide for the tree stands under each tree because people keep buying the wrong one"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-03T17:30:00",
+       "kind": "access",
+       "target": "Online shop",
+       "text": "switched off the login of the agency, their contract is over, they've handed everything back"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-04T16:00:00",
+       "kind": "cert",
+       "target": "Online shop",
+       "text": "certificate ok, 76 days"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "With the end of the fourth all trees count as no longer available and the button goes; the size guide had been next to it for two days.",
+     "similar_past": []
+    },
+    {
+     "id": "B10",
+     "service": "Online shop",
+     "started_at": "2026-12-19T16:10:00",
+     "symptom": "http_5xx",
+     "error_text": "Error establishing a database connection",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-14T11:00:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "last posting dates for Christmas are on the front page and in the basket"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-15T13:00:00",
+       "kind": "config",
+       "target": "Online shop",
+       "text": "gift vouchers now come as a pdf in the email, bought one for a tenner to try it"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-17T09:00:00",
+       "kind": "disk",
+       "target": "",
+       "text": "webspace 8.2 of 25 GB"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-18T18:00:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "invoice plugin 3.3.1, test order ok, about 60 real ones since"
+      }
+     ],
+     "answer": [],
+     "why": "The database server at the web host had failed and there was no notice; after the last update orders had come in for almost a day.",
+     "similar_past": []
+    }
+   ]
+  },
+  {
+   "name": "Harrowfen College",
+   "services": [
+    {
+     "name": "Student portal",
+     "depends_on": [
+      "Login server",
+      "Student records"
+     ]
+    },
+    {
+     "name": "Student records",
+     "depends_on": []
+    },
+    {
+     "name": "Learning platform",
+     "depends_on": [
+      "Login server"
+     ]
+    },
+    {
+     "name": "Login server",
+     "depends_on": []
+    },
+    {
+     "name": "Campus Wi-Fi",
+     "depends_on": [
+      "Login server"
+     ]
+    },
+    {
+     "name": "Timetable screens",
+     "depends_on": [
+      "Student records",
+      "Campus Wi-Fi"
+     ]
+    },
+    {
+     "name": "Attendance sync",
+     "depends_on": [
+      "Student records"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Learning platform",
+     "started_at": "2026-05-05T09:20:00",
+     "minutes": 60,
+     "symptom": "slow",
+     "error_text": "quiz page 25 s",
+     "cause_kind": "traffic",
+     "cause": "600 students had started the same mock exam in the same minute.",
+     "fix": "Start times spread over half an hour."
+    },
+    {
+     "id": "P2",
+     "service": "Login server",
+     "started_at": "2026-05-22T08:10:00",
+     "minutes": 110,
+     "symptom": "connect_failed",
+     "error_text": "LDAPS 636: handshake failed",
+     "cause_kind": "cert",
+     "cause": "The renewed certificate came from an authority that the devices did not know.",
+     "fix": "Old certificate back, authority handed out to all devices."
+    },
+    {
+     "id": "P3",
+     "service": "Attendance sync",
+     "started_at": "2026-06-15T06:45:00",
+     "minutes": 1500,
+     "symptom": "beat_missing",
+     "error_text": "column reg_mark not found",
+     "cause_kind": "deploy",
+     "cause": "An update of the student records had changed a field that the import writes to.",
+     "fix": "Field list of the import adapted."
+    },
+    {
+     "id": "P4",
+     "service": "Timetable screens",
+     "started_at": "2026-07-09T07:45:00",
+     "minutes": 90,
+     "symptom": "keyword_missing",
+     "error_text": "'Room' not found",
+     "cause_kind": "config",
+     "cause": "The summer list had been chosen as the display and it has no rooms.",
+     "fix": "Normal list chosen again."
+    },
+    {
+     "id": "P5",
+     "service": "Campus Wi-Fi",
+     "started_at": "2026-07-27T10:00:00",
+     "minutes": 200,
+     "symptom": "timeout",
+     "error_text": "",
+     "cause_kind": "other",
+     "cause": "The licence of the Wi-Fi controller had run out.",
+     "fix": "Renewed for three years."
+    },
+    {
+     "id": "P6",
+     "service": "Student portal",
+     "started_at": "2026-08-19T13:30:00",
+     "minutes": 45,
+     "symptom": "http_4xx",
+     "error_text": "403 Forbidden",
+     "cause_kind": "access",
+     "cause": "The newly enrolled were not in the group that may use the portal.",
+     "fix": "Group filled by script."
+    },
+    {
+     "id": "P7",
+     "service": "Learning platform",
+     "started_at": "2026-09-07T11:05:00",
+     "minutes": 120,
+     "symptom": "http_5xx",
+     "error_text": "error writing to disk",
+     "cause_kind": "disk",
+     "cause": "Recorded lessons had filled the disk in the first week of term.",
+     "fix": "Recordings moved to other storage."
+    },
+    {
+     "id": "P8",
+     "service": "Student records",
+     "started_at": "2026-09-21T14:00:00",
+     "minutes": 85,
+     "symptom": "slow",
+     "error_text": "",
+     "cause_kind": "os",
+     "cause": "After an update the virus scanner looked at every file of the database.",
+     "fix": "Exception for the database folder."
+    }
+   ],
+   "outages": [
+    {
+     "id": "C01",
+     "service": "Learning platform",
+     "started_at": "2026-10-05T10:15:00",
+     "symptom": "http_5xx",
+     "error_text": "session_start(): write failed: No space left on device (28)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-09-29T09:00:00",
+       "kind": "deploy",
+       "target": "Learning platform",
+       "text": "New colours for the start of term"
+      },
+      {
+       "id": "c2",
+       "at": "2026-09-30T15:10:00",
+       "kind": "job",
+       "target": "Learning platform",
+       "text": "Course backups: keep 30 instead of 5"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-01T12:00:00",
+       "kind": "access",
+       "target": "Learning platform",
+       "text": "14 cover lecturers enrolled as teachers, end date is Christmas, list is with HR"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-02T16:00:00",
+       "kind": "config",
+       "target": "Learning platform",
+       "text": "Students may now upload up to 100 MB per file, media studies couldn't hand in their videos"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-05T06:30:00",
+       "kind": "job",
+       "target": "Attendance sync",
+       "text": "2,212 marks, 0 errors"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "Every night another full set of backups stayed on the disk until it was full; the higher limit came on a Friday afternoon and hardly anyone had handed anything in.",
+     "similar_past": [
+      "P7"
+     ]
+    },
+    {
+     "id": "C02",
+     "service": "Campus Wi-Fi",
+     "started_at": "2026-10-14T07:25:00",
+     "symptom": "connect_failed",
+     "error_text": "EAP-TLS: alert unknown CA, 312 rejects",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-08T14:00:00",
+       "kind": "cert",
+       "target": "Login server",
+       "text": "New server certificate imported, from our own CA this time"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-09T17:30:00",
+       "kind": "config",
+       "target": "Campus Wi-Fi",
+       "text": "Set up a hidden network for the exam laptops, separate password, nothing else can see it"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-12T13:00:00",
+       "kind": "deploy",
+       "target": "Student portal",
+       "text": "new tile on the start page where students can apply for their bus passes"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-13T19:00:00",
+       "kind": "os",
+       "target": "Login server",
+       "text": "patch + reboot (was up 140 days)"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-14T06:30:00",
+       "kind": "job",
+       "target": "",
+       "text": "sync 1,987 marks, 0 errors"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "Since the reboot the login service has been using the new certificate, whose issuer the devices do not know; until then it had kept the old one in memory.",
+     "similar_past": [
+      "P2"
+     ]
+    },
+    {
+     "id": "C03",
+     "service": "Student portal",
+     "started_at": "2026-10-22T09:30:00",
+     "symptom": "http_4xx",
+     "error_text": "HTTP 400 Bad Request - Request header too long",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-19T11:00:00",
+       "kind": "deploy",
+       "target": "Student portal",
+       "text": "6.1 is live, comes with a dark mode and bigger letters, the student council is delighted"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-21T16:20:00",
+       "kind": "access",
+       "target": "Login server",
+       "text": "Script has put all students in their course, unit and tutor groups"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-21T18:00:00",
+       "kind": "cert",
+       "target": "Student portal",
+       "text": "renewed automatically"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-22T08:15:00",
+       "kind": "other",
+       "target": "",
+       "text": "UPS battery in comms room B swapped by the electrician, no interruption, old one is recycled"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "With so many groups the login ticket became bigger than the web server accepts; the new portal version had run for three days.",
+     "similar_past": []
+    },
+    {
+     "id": "C04",
+     "service": "Attendance sync",
+     "started_at": "2026-11-03T06:45:00",
+     "symptom": "beat_missing",
+     "error_text": "import rejected: campus_code must not be empty",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-28T10:00:00",
+       "kind": "config",
+       "target": "Timetable screens",
+       "text": "half term notice"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-29T18:00:00",
+       "kind": "os",
+       "target": "Login server",
+       "text": "october updates"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-30T12:00:00",
+       "kind": "access",
+       "target": "Student records",
+       "text": "exams officer can now print certificates herself and no longer has to ask the office"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-02T17:00:00",
+       "kind": "deploy",
+       "target": "Student records",
+       "text": "Release 24.2, campus is a compulsory field now"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The records have refused every line without a campus since the release, and the import does not send one; the other changes do not concern the table.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "C05",
+     "service": "Learning platform",
+     "started_at": "2026-11-10T09:17:00",
+     "symptom": "slow",
+     "error_text": "quiz/attempt.php 31 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-04T13:30:00",
+       "kind": "traffic",
+       "target": "Learning platform",
+       "text": "Maths + English mocks Tuesday 10th 9:15, online this time, 540 entries"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-05T17:45:00",
+       "kind": "os",
+       "target": "Learning platform",
+       "text": "went from PHP 8.2 to 8.3 in the evening, clicked through a course and did a test quiz"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-09T12:00:00",
+       "kind": "deploy",
+       "target": "Learning platform",
+       "text": "help page for the mocks"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-10T08:00:00",
+       "kind": "disk",
+       "target": "Learning platform",
+       "text": "58 %"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "All 540 began at a quarter past nine and two minutes later the platform crawled; with the new PHP it had been quick on two teaching days.",
+     "similar_past": [
+      "P1"
+     ]
+    },
+    {
+     "id": "C06",
+     "service": "Timetable screens",
+     "started_at": "2026-11-17T07:40:00",
+     "symptom": "timeout",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-12T15:00:00",
+       "kind": "deploy",
+       "target": "Timetable screens",
+       "text": "'Open evening' slide now shows in between the rooms, 10 seconds, until the 26th"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-13T09:10:00",
+       "kind": "config",
+       "target": "Student records",
+       "text": "room codes for the new block entered, they all start with N, estates have the list"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-16T14:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "2 agency staff, expire at Christmas"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-16T17:30:00",
+       "kind": "network",
+       "target": "",
+       "text": "Port security on for the corridor switches"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The screens hang behind small switches with other devices, so their ports closed when they came on in the morning; slide and room codes had been shown for days.",
+     "similar_past": []
+    },
+    {
+     "id": "C07",
+     "service": "Login server",
+     "started_at": "2026-11-24T07:15:00",
+     "symptom": "dns_failed",
+     "error_text": "login.harrowfen.example: no response from name server 192.0.2.5",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-18T12:00:00",
+       "kind": "config",
+       "target": "Login server",
+       "text": "staff can now reset their own password by text message, saves the helpdesk a lot of calls"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-20T16:00:00",
+       "kind": "cert",
+       "target": "Login server",
+       "text": "322 days"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-23T18:20:00",
+       "kind": "os",
+       "target": "",
+       "text": "Switched off the old DC for good, had no roles since the summer"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-23T20:00:00",
+       "kind": "network",
+       "target": "Campus Wi-Fi",
+       "text": "3 more access points in the sports hall, tested during badminton, good signal everywhere"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The devices still ask the old machine for names and it is no longer there; access points and a password function answer no name queries.",
+     "similar_past": []
+    },
+    {
+     "id": "C08",
+     "service": "Student records",
+     "started_at": "2026-12-01T11:00:00",
+     "symptom": "slow",
+     "error_text": "saving a mark: 12 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-25T14:00:00",
+       "kind": "access",
+       "target": "Student records",
+       "text": "apprenticeship team, read only"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-26T19:00:00",
+       "kind": "os",
+       "target": "",
+       "text": "November patches on the records server and a reboot, first login afterwards took a moment, then normal"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-30T08:00:00",
+       "kind": "disk",
+       "target": "Student records",
+       "text": "71 %"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-01T06:30:00",
+       "kind": "job",
+       "target": "Attendance sync",
+       "text": "2,054 marks, 0 errors, took 9 min (5 in September)"
+      }
+     ],
+     "answer": [],
+     "why": "The history table had grown without an index for years and became slower every week, as the length of the sync shows; none of the changes is a turning point.",
+     "similar_past": []
+    },
+    {
+     "id": "C09",
+     "service": "Student portal",
+     "started_at": "2026-12-08T17:25:00",
+     "symptom": "http_5xx",
+     "error_text": "500 SoapFault: unexpected element 'learnerRefV2'",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-03T10:30:00",
+       "kind": "deploy",
+       "target": "Student portal",
+       "text": "put the carol service on the front page with a link for the free tickets"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-04T13:00:00",
+       "kind": "config",
+       "target": "Login server",
+       "text": "staff stay logged in for 8 hours now so they don't have to sign in again after lunch"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-07T09:00:00",
+       "kind": "traffic",
+       "target": "Student portal",
+       "text": "820 logins in the first hour, as every Monday"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-08T16:50:00",
+       "kind": "deploy",
+       "target": "Student records",
+       "text": "hot fix SR-1182, only 2 min downtime"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The hot fix gives the portal a field that it does not know; logging in works and the front page was only given a text.",
+     "similar_past": []
+    },
+    {
+     "id": "C10",
+     "service": "Learning platform",
+     "started_at": "2026-12-15T13:20:00",
+     "symptom": "http_4xx",
+     "error_text": "GET content.learnpack.example/unit7 403 Forbidden",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-09T15:00:00",
+       "kind": "deploy",
+       "target": "Learning platform",
+       "text": "End of term quiz"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-10T12:30:00",
+       "kind": "access",
+       "target": "Learning platform",
+       "text": "leavers of the short course taken out of the units, 37 people, tutors have checked the list"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-11T17:00:00",
+       "kind": "config",
+       "target": "Campus Wi-Fi",
+       "text": "the library gets more bandwidth in the evenings, they had been asking since September"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-14T10:00:00",
+       "kind": "cert",
+       "target": "",
+       "text": "platform certificate ok, 70 days"
+      }
+     ],
+     "answer": [],
+     "why": "The supplier of the course material had locked out all its customers by mistake; the refusal comes from the supplier's address and hits everybody, not only leavers.",
+     "similar_past": []
+    }
+   ]
+  },
+  {
+   "name": "Marram Bay Hotels",
+   "services": [
+    {
+     "name": "Booking site",
+     "depends_on": [
+      "Reservation system"
+     ]
+    },
+    {
+     "name": "Reservation system",
+     "depends_on": []
+    },
+    {
+     "name": "Channel feed",
+     "depends_on": [
+      "Reservation system"
+     ]
+    },
+    {
+     "name": "Door card system",
+     "depends_on": [
+      "Reservation system"
+     ]
+    },
+    {
+     "name": "Guest Wi-Fi",
+     "depends_on": []
+    },
+    {
+     "name": "Switchboard",
+     "depends_on": []
+    },
+    {
+     "name": "Restaurant tills",
+     "depends_on": [
+      "Reservation system"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Guest Wi-Fi",
+     "started_at": "2026-05-16T21:00:00",
+     "minutes": 120,
+     "symptom": "slow",
+     "error_text": "0.4 Mbit/s per device",
+     "cause_kind": "traffic",
+     "cause": "A wedding with 180 guests who all sent their films home.",
+     "fix": "Second line for events."
+    },
+    {
+     "id": "P2",
+     "service": "Channel feed",
+     "started_at": "2026-06-01T04:10:00",
+     "minutes": 540,
+     "symptom": "beat_missing",
+     "error_text": "unknown rate code BB-SUM",
+     "cause_kind": "config",
+     "cause": "A rate had been given a new name in the reservation system and the travel portals still had the old one.",
+     "fix": "New name entered at the portals."
+    },
+    {
+     "id": "P3",
+     "service": "Reservation system",
+     "started_at": "2026-06-20T13:15:00",
+     "minutes": 65,
+     "symptom": "connect_failed",
+     "error_text": "",
+     "cause_kind": "network",
+     "cause": "The wrong cable was pulled while the cabinet was being tidied.",
+     "fix": "Plugged in again and labelled."
+    },
+    {
+     "id": "P4",
+     "service": "Booking site",
+     "started_at": "2026-07-06T08:00:00",
+     "minutes": 150,
+     "symptom": "tls_error",
+     "error_text": "certificate has expired",
+     "cause_kind": "cert",
+     "cause": "The reminder about the certificate had gone to somebody who no longer works here.",
+     "fix": "Renewed by hand."
+    },
+    {
+     "id": "P5",
+     "service": "Switchboard",
+     "started_at": "2026-07-24T09:40:00",
+     "minutes": 330,
+     "symptom": "connect_failed",
+     "error_text": "SIP 403 Forbidden",
+     "cause_kind": "other",
+     "cause": "The telephone company had blocked us because an invoice was not paid.",
+     "fix": "Paid by phone, unblocked in the afternoon."
+    },
+    {
+     "id": "P6",
+     "service": "Door card system",
+     "started_at": "2026-08-12T06:50:00",
+     "minutes": 95,
+     "symptom": "timeout",
+     "error_text": "no answer on port 5100",
+     "cause_kind": "os",
+     "cause": "A big Windows update had put the firewall of the PC back to standard.",
+     "fix": "Port opened again."
+    },
+    {
+     "id": "P7",
+     "service": "Booking site",
+     "started_at": "2026-08-31T20:05:00",
+     "minutes": 50,
+     "symptom": "http_5xx",
+     "error_text": "503",
+     "cause_kind": "traffic",
+     "cause": "The bank holiday offer was passed on by a large travel page.",
+     "fix": "More server processes, offer page made lighter."
+    },
+    {
+     "id": "P8",
+     "service": "Restaurant tills",
+     "started_at": "2026-09-19T19:30:00",
+     "minutes": 40,
+     "symptom": "http_4xx",
+     "error_text": "403 posting not allowed",
+     "cause_kind": "access",
+     "cause": "The user of the tills had lost the right to charge to rooms.",
+     "fix": "Right given back."
+    }
+   ],
+   "outages": [
+    {
+     "id": "D01",
+     "service": "Switchboard",
+     "started_at": "2026-10-09T07:55:00",
+     "symptom": "connect_failed",
+     "error_text": "trunk 1 REGISTER: 403 Forbidden",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-05T10:15:00",
+       "kind": "config",
+       "target": "Switchboard",
+       "text": "Night bell now goes to the duty manager's mobile from 11 pm, tested twice, he wasn't amused"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-05T15:30:00",
+       "kind": "other",
+       "target": "",
+       "text": "Old business account closes on Wednesday. Big suppliers have the new bank details, rest to follow"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-07T12:00:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "Afternoon tea voucher"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-08T18:20:00",
+       "kind": "network",
+       "target": "Switchboard",
+       "text": "2 phones moved from room 14 to the spa, same numbers, both ring and can dial out"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The direct debit of the telephone company bounced and it blocked the line; the refusal comes from outside, moved phones and a night bell are inside matters.",
+     "similar_past": [
+      "P5"
+     ]
+    },
+    {
+     "id": "D02",
+     "service": "Guest Wi-Fi",
+     "started_at": "2026-10-17T20:30:00",
+     "symptom": "slow",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-12T09:00:00",
+       "kind": "config",
+       "target": "Guest Wi-Fi",
+       "text": "new welcome picture on the login page of the wifi, sunset over the pier instead of the car park"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-15T17:10:00",
+       "kind": "network",
+       "target": "Guest Wi-Fi",
+       "text": "Took out the speed limit per device"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-16T11:00:00",
+       "kind": "access",
+       "target": "Restaurant tills",
+       "text": "card for the new barman"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-17T09:30:00",
+       "kind": "job",
+       "target": "Reservation system",
+       "text": "Day close ok"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "Without the limit a few guests can take the whole line on a Saturday evening; a picture on the login page does not.",
+     "similar_past": []
+    },
+    {
+     "id": "D03",
+     "service": "Channel feed",
+     "started_at": "2026-10-26T04:10:00",
+     "symptom": "beat_missing",
+     "error_text": "3 rates rejected, run aborted",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-20T13:30:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "Half term offers are on the site, kids eat free, runs till the 1st"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-22T09:00:00",
+       "kind": "cert",
+       "target": "Booking site",
+       "text": "expires in 10 days"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-24T18:00:00",
+       "kind": "os",
+       "target": "Reservation system",
+       "text": "Restarted the server at 6 as it was at 94 % memory, reception had no trouble logging in again"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-25T19:40:00",
+       "kind": "config",
+       "target": "Reservation system",
+       "text": "Tidied the rate list, WNT-RO is Winter Saver now"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The portals only know the old name and refuse the rate; after the restart there had been a good run in the night to Sunday.",
+     "similar_past": [
+      "P2"
+     ]
+    },
+    {
+     "id": "D04",
+     "service": "Booking site",
+     "started_at": "2026-11-01T00:02:00",
+     "symptom": "tls_error",
+     "error_text": "certificate has expired",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-27T08:00:00",
+       "kind": "cert",
+       "target": "Booking site",
+       "text": "expires in 5 days, notice sent to web@oldagency.example"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-28T16:00:00",
+       "kind": "access",
+       "target": "Booking site",
+       "text": "The new agency has its login now, they'll have a look round and send us ideas for the spring"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-29T14:20:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "Bonfire night menu"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-31T22:00:00",
+       "kind": "config",
+       "target": "Reservation system",
+       "text": "Winter prices switched on for all four houses, tried two dates in January, amounts are right"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The five days were over at midnight and the notice had gone to the former agency; a login, a menu and prices do not touch the certificate.",
+     "similar_past": [
+      "P4"
+     ]
+    },
+    {
+     "id": "D05",
+     "service": "Reservation system",
+     "started_at": "2026-11-10T06:20:00",
+     "symptom": "timeout",
+     "error_text": "no answer on port 8400 within 20 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-04T10:00:00",
+       "kind": "deploy",
+       "target": "Restaurant tills",
+       "text": "Winter menu"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-09T15:45:00",
+       "kind": "access",
+       "target": "Reservation system",
+       "text": "Trainee at reception, no refunds"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-10T03:10:00",
+       "kind": "os",
+       "target": "Reservation system",
+       "text": "Feature update through at last, took from 1 till 3"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-10T05:30:00",
+       "kind": "network",
+       "target": "",
+       "text": "automatic nightly restart of the access points in all houses, all 38 came back"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The big update closed the port of the program in the Windows firewall, at the server itself everything works; the access points only serve the guests.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "D06",
+     "service": "Restaurant tills",
+     "started_at": "2026-11-17T12:40:00",
+     "symptom": "http_4xx",
+     "error_text": "422 outlet BAR2 not defined",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-12T11:30:00",
+       "kind": "config",
+       "target": "Reservation system",
+       "text": "'strict outlet check' ticked, counts from the next day close"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-13T16:00:00",
+       "kind": "deploy",
+       "target": "Restaurant tills",
+       "text": "Button for mulled wine, with and without the shot, all three bars have it"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-16T10:00:00",
+       "kind": "access",
+       "target": "Restaurant tills",
+       "text": "2 agency waiters, staff cards"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-17T11:50:00",
+       "kind": "job",
+       "target": "Reservation system",
+       "text": "Day close was stuck since Thursday, support pushed it through"
+      },
+      {
+       "id": "c5",
+       "at": "2026-11-17T12:20:00",
+       "kind": "config",
+       "target": "Restaurant tills",
+       "text": "New table plan for the Christmas parties, long tables by the window, goes back to normal on the 27th"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "The strict check waited for a day close and only came into force when support had pushed it through; the table plan knows no outlets.",
+     "similar_past": []
+    },
+    {
+     "id": "D07",
+     "service": "Booking site",
+     "started_at": "2026-11-26T20:06:00",
+     "symptom": "http_5xx",
+     "error_text": "503 Service Temporarily Unavailable",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-23T14:00:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "Gift card page in the design of the new agency, first cards sold over the weekend"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-24T09:00:00",
+       "kind": "cert",
+       "target": "",
+       "text": "booking site 342 days"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-25T18:30:00",
+       "kind": "os",
+       "target": "Reservation system",
+       "text": "Updates and a restart, took 25 min, reception wrote the arrivals down on paper meanwhile"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-26T20:00:00",
+       "kind": "traffic",
+       "target": "Booking site",
+       "text": "Black Friday is on, ads on all channels"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The rush began at eight with the advertising and six minutes later the site gave up; the server had been running quietly since the evening before.",
+     "similar_past": [
+      "P7"
+     ]
+    },
+    {
+     "id": "D08",
+     "service": "Door card system",
+     "started_at": "2026-12-02T15:10:00",
+     "symptom": "connect_failed",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-27T11:00:00",
+       "kind": "config",
+       "target": "Door card system",
+       "text": "cards now run till 10:30 instead of 11 on the day of departure"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-30T17:00:00",
+       "kind": "access",
+       "target": "Door card system",
+       "text": "housekeeping lost a master card, blocked it and made a new one, tried it on three floors"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-01T13:45:00",
+       "kind": "network",
+       "target": "Guest Wi-Fi",
+       "text": "access point 3rd floor replaced"
+      }
+     ],
+     "answer": [],
+     "why": "The board in the control box of the door cards had burnt out; since the new master card two days of guests had checked in without trouble.",
+     "similar_past": []
+    },
+    {
+     "id": "D09",
+     "service": "Booking site",
+     "started_at": "2026-12-09T09:20:00",
+     "symptom": "keyword_missing",
+     "error_text": "'from £' not found on the start page",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-03T10:00:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "NYE gala dinner"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-07T12:00:00",
+       "kind": "config",
+       "target": "",
+       "text": "carols as hold music"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-08T17:40:00",
+       "kind": "other",
+       "target": "Reservation system",
+       "text": "2027 prices on hold until the owners have signed them. This year we're full"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-09T08:30:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "new header photo at last, our beach in the snow! the summer one looked silly in december"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The start page shows the lowest price it can find and there is none left to be found; the photo is only the picture above it.",
+     "similar_past": []
+    },
+    {
+     "id": "D10",
+     "service": "Reservation system",
+     "started_at": "2026-12-18T16:45:00",
+     "symptom": "slow",
+     "error_text": "check-in screen 15 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-13T22:00:00",
+       "kind": "os",
+       "target": "Reservation system",
+       "text": "December patches and a restart late in the evening, checked in a test guest, normal speed"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-14T09:00:00",
+       "kind": "disk",
+       "target": "Reservation system",
+       "text": "69 %"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-15T14:30:00",
+       "kind": "access",
+       "target": "",
+       "text": "Night porter may open the daily list"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-16T11:10:00",
+       "kind": "config",
+       "target": "Restaurant tills",
+       "text": "Christmas Day set menu, 3 prices"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-18T03:00:00",
+       "kind": "job",
+       "target": "Reservation system",
+       "text": "Backup finished"
+      }
+     ],
+     "answer": [],
+     "why": "A fan had failed and the server slowed itself down more and more because of the heat; the patches had been in for five normal days.",
+     "similar_past": []
+    }
+   ]
+  },
+  {
+   "name": "Corvane Gearworks",
+   "services": [
+    {
+     "name": "ERP",
+     "depends_on": [
+      "ERP database"
+     ]
+    },
+    {
+     "name": "ERP database",
+     "depends_on": []
+    },
+    {
+     "name": "Machine gateway",
+     "depends_on": [
+      "Shop floor network",
+      "ERP"
+     ]
+    },
+    {
+     "name": "Shop floor network",
+     "depends_on": []
+    },
+    {
+     "name": "CAD store",
+     "depends_on": []
+    },
+    {
+     "name": "Time clocks",
+     "depends_on": [
+      "ERP"
+     ]
+    },
+    {
+     "name": "Supplier portal",
+     "depends_on": [
+      "ERP"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "ERP",
+     "started_at": "2026-05-14T14:00:00",
+     "minutes": 95,
+     "symptom": "slow",
+     "error_text": "",
+     "cause_kind": "job",
+     "cause": "Somebody had started the recalculation of all parts in the afternoon.",
+     "fix": "Stopped, runs at night now."
+    },
+    {
+     "id": "P2",
+     "service": "Shop floor network",
+     "started_at": "2026-06-03T10:25:00",
+     "minutes": 50,
+     "symptom": "connect_failed",
+     "error_text": "topology change on port 7",
+     "cause_kind": "network",
+     "cause": "A patch cable had both ends in the same switch and made a loop.",
+     "fix": "Cable removed, loop protection on."
+    },
+    {
+     "id": "P3",
+     "service": "Supplier portal",
+     "started_at": "2026-06-22T07:50:00",
+     "minutes": 65,
+     "symptom": "http_5xx",
+     "error_text": "500 class not found",
+     "cause_kind": "os",
+     "cause": "An old Java had been removed from the server although the portal still needed it.",
+     "fix": "Installed again."
+    },
+    {
+     "id": "P4",
+     "service": "CAD store",
+     "started_at": "2026-07-13T13:10:00",
+     "minutes": 75,
+     "symptom": "timeout",
+     "error_text": "",
+     "cause_kind": "network",
+     "cause": "A faulty fibre module made the connection drop all the time.",
+     "fix": "Module replaced."
+    },
+    {
+     "id": "P5",
+     "service": "Time clocks",
+     "started_at": "2026-07-29T06:05:00",
+     "minutes": 240,
+     "symptom": "beat_missing",
+     "error_text": "booking lies in the future",
+     "cause_kind": "config",
+     "cause": "The terminals had lost their time server and ran seven minutes ahead.",
+     "fix": "Time server entered again."
+    },
+    {
+     "id": "P6",
+     "service": "ERP database",
+     "started_at": "2026-08-17T03:30:00",
+     "minutes": 150,
+     "symptom": "connect_failed",
+     "error_text": "ORA-00257: archiver error",
+     "cause_kind": "disk",
+     "cause": "The disk for the archive logs was full.",
+     "fix": "Logs moved away, second disk."
+    },
+    {
+     "id": "P7",
+     "service": "Machine gateway",
+     "started_at": "2026-09-08T12:00:00",
+     "minutes": 180,
+     "symptom": "tls_error",
+     "error_text": "unknown CA",
+     "cause_kind": "depend",
+     "cause": "The machine maker had changed the certificate of its cloud and our gateway did not know the issuer.",
+     "fix": "Issuer imported."
+    },
+    {
+     "id": "P8",
+     "service": "Supplier portal",
+     "started_at": "2026-09-28T08:15:00",
+     "minutes": 400,
+     "symptom": "dns_failed",
+     "error_text": "NXDOMAIN",
+     "cause_kind": "other",
+     "cause": "The domain had not been renewed because the stored credit card was out of date.",
+     "fix": "Paid, back after some hours."
+    }
+   ],
+   "outages": [
+    {
+     "id": "E01",
+     "service": "Shop floor network",
+     "started_at": "2026-10-07T13:35:00",
+     "symptom": "connect_failed",
+     "error_text": "sw-hall2-a, sw-hall2-b unreachable",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-01T15:00:00",
+       "kind": "config",
+       "target": "Shop floor network",
+       "text": "coffee machine, TV and the like are in a separate VLAN now, away from the machines"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-05T12:00:00",
+       "kind": "deploy",
+       "target": "Time clocks",
+       "text": "shift model nights B"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-06T16:30:00",
+       "kind": "access",
+       "target": "",
+       "text": "10 new cards for the visitors' badge reader"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-07T07:00:00",
+       "kind": "other",
+       "target": "",
+       "text": "electricians in hall 2 till Fri, new sub board for the five-axis"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "Both switches of hall 2 were off at the same time because the electricians had taken the power away; the VLAN had been in use for six days.",
+     "similar_past": []
+    },
+    {
+     "id": "E02",
+     "service": "ERP database",
+     "started_at": "2026-10-19T02:50:00",
+     "symptom": "connect_failed",
+     "error_text": "ORA-00257: archiver error. Connect internal only, until freed",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-14T10:00:00",
+       "kind": "deploy",
+       "target": "ERP",
+       "text": "customs code is printed on the delivery note now, the forwarder had complained again"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-16T17:00:00",
+       "kind": "disk",
+       "target": "ERP database",
+       "text": "/arch 87 % (Wed: 74)"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-17T09:30:00",
+       "kind": "os",
+       "target": "ERP database",
+       "text": "kernel update and reboot on Saturday morning when nobody was in, database came up by itself"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-18T20:00:00",
+       "kind": "job",
+       "target": "ERP database",
+       "text": "weekly backup ok"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "At more than six per cent a day the archive disk was full in the night to Monday, as the message says; after the reboot the database had been up for almost two days.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "E03",
+     "service": "Machine gateway",
+     "started_at": "2026-10-27T01:05:00",
+     "symptom": "tls_error",
+     "error_text": "x509: certificate signed by unknown authority",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-21T08:30:00",
+       "kind": "depend",
+       "target": "Machine gateway",
+       "text": "machine maker: cloud gets new certificates on the 27th, \"no action needed\""
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-22T14:00:00",
+       "kind": "config",
+       "target": "Machine gateway",
+       "text": "we now collect the spindle load every 5 s instead of 30, production wants nicer curves"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-23T17:15:00",
+       "kind": "cert",
+       "target": "Machine gateway",
+       "text": "own certificate 212 days left"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-26T19:00:00",
+       "kind": "network",
+       "target": "Shop floor network",
+       "text": "contractor measured the fibre to hall 3, all values ok, report is in the folder"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The maker changed its certificates that night and our gateway does not know the issuer; our own certificate is still good for months.",
+     "similar_past": [
+      "P7"
+     ]
+    },
+    {
+     "id": "E04",
+     "service": "CAD store",
+     "started_at": "2026-11-05T09:40:00",
+     "symptom": "slow",
+     "error_text": "check out GBX-4410: 3 min 50",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-30T11:00:00",
+       "kind": "access",
+       "target": "CAD store",
+       "text": "account for the working student in design, may look at drawings but not change them"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-02T08:00:00",
+       "kind": "disk",
+       "target": "",
+       "text": "cad 66 %"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-04T18:30:00",
+       "kind": "deploy",
+       "target": "CAD store",
+       "text": "2027 version on all 22 workstations, converts older drawings on opening"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-05T08:20:00",
+       "kind": "config",
+       "target": "ERP",
+       "text": "cost centre 4711 added"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "On the first morning every drawing is converted on opening and 22 people do that at once; the rest is small stuff.",
+     "similar_past": []
+    },
+    {
+     "id": "E05",
+     "service": "Time clocks",
+     "started_at": "2026-11-11T06:10:00",
+     "symptom": "beat_missing",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-06T13:00:00",
+       "kind": "config",
+       "target": "Time clocks",
+       "text": "Christmas shutdown entered as holiday"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-09T17:30:00",
+       "kind": "os",
+       "target": "ERP",
+       "text": "updates and restart at half past five, the bookings of the evening shift came in afterwards"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-10T14:00:00",
+       "kind": "network",
+       "target": "Shop floor network",
+       "text": "connected the new printer for inspection to port 14 in hall 1, prints labels as well"
+      }
+     ],
+     "answer": [],
+     "why": "The main terminal had got wet when the hall was cleaned and was dead; after the restart of the ERP bookings had come in for a whole day.",
+     "similar_past": []
+    },
+    {
+     "id": "E06",
+     "service": "Supplier portal",
+     "started_at": "2026-11-19T18:10:00",
+     "symptom": "dns_failed",
+     "error_text": "portal.corvane.example: SERVFAIL, ns1 timed out",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-16T11:15:00",
+       "kind": "network",
+       "target": "",
+       "text": "ns2 taken out of service"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-17T16:00:00",
+       "kind": "deploy",
+       "target": "Supplier portal",
+       "text": "suppliers can now download the drawings as STEP too, saves us sending them by email"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-18T09:00:00",
+       "kind": "cert",
+       "target": "Supplier portal",
+       "text": "55 days"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-19T18:00:00",
+       "kind": "os",
+       "target": "",
+       "text": "rack B off for the move (ns1, fax, test box), back on tonight"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "Since Monday there had been only one name server and that was switched off with the rack; with the second one nobody would have noticed.",
+     "similar_past": []
+    },
+    {
+     "id": "E07",
+     "service": "ERP",
+     "started_at": "2026-11-26T10:50:00",
+     "symptom": "timeout",
+     "error_text": "session no longer exists, client waiting for server",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-20T14:00:00",
+       "kind": "config",
+       "target": "ERP",
+       "text": "client: keepalive off, was writing the log full"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-23T12:00:00",
+       "kind": "deploy",
+       "target": "ERP",
+       "text": "list of complaints now has colours, red is older than two weeks, quality wanted that"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-25T17:30:00",
+       "kind": "network",
+       "target": "",
+       "text": "firewall office/server room: idle connections cut after 5 min now"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-26T09:00:00",
+       "kind": "access",
+       "target": "ERP",
+       "text": "purchasing trainee"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c3"
+     ],
+     "why": "Without a sign of life from the client the firewall now cuts every session in a short pause; each of the two settings alone would have done no harm.",
+     "similar_past": []
+    },
+    {
+     "id": "E08",
+     "service": "Supplier portal",
+     "started_at": "2026-12-03T09:15:00",
+     "symptom": "http_5xx",
+     "error_text": "502 Bad Gateway (libssl.so.1.1: cannot open shared object file)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-27T10:00:00",
+       "kind": "config",
+       "target": "Supplier portal",
+       "text": "reminder to suppliers after 3 days, not 5"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-01T15:30:00",
+       "kind": "deploy",
+       "target": "Supplier portal",
+       "text": "3.7 is on, suppliers can now upload their test certificates themselves, two have done it already"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-02T08:00:00",
+       "kind": "disk",
+       "target": "Supplier portal",
+       "text": "/ 83 %"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-03T08:50:00",
+       "kind": "os",
+       "target": "Supplier portal",
+       "text": "old kernels and unused packages removed, restarted"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "A library that the portal still needed went with the clean-up; version 3.7 had been running for almost two days.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "E09",
+     "service": "ERP",
+     "started_at": "2026-12-10T16:20:00",
+     "symptom": "keyword_missing",
+     "error_text": "'Open orders' not on the start page",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-04T17:00:00",
+       "kind": "os",
+       "target": "",
+       "text": "erp app server patched"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-07T13:00:00",
+       "kind": "deploy",
+       "target": "ERP",
+       "text": "22.4.1 with small corrections on the start page, the columns are no longer cut off"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-09T10:00:00",
+       "kind": "config",
+       "target": "Time clocks",
+       "text": "overtime cap for December"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-10T15:45:00",
+       "kind": "access",
+       "target": "ERP",
+       "text": "took everyone who isn't in Sales out of the Sales role"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The check looks at the start page with a technical account, which no longer sees the sales tile; after 22.4.1 the word had been there for three days.",
+     "similar_past": []
+    },
+    {
+     "id": "E10",
+     "service": "CAD store",
+     "started_at": "2026-12-21T11:15:00",
+     "symptom": "timeout",
+     "error_text": "nfs: server not responding, still trying",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-15T18:00:00",
+       "kind": "deploy",
+       "target": "CAD store",
+       "text": "title block with the new logo is the default for new drawings, old ones stay as they are"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-16T09:00:00",
+       "kind": "disk",
+       "target": "CAD store",
+       "text": "68 %"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-17T14:20:00",
+       "kind": "access",
+       "target": "CAD store",
+       "text": "external designer, only folder GBX"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-18T16:00:00",
+       "kind": "network",
+       "target": "",
+       "text": "labels on the switch in hall 2"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-20T22:00:00",
+       "kind": "job",
+       "target": "CAD store",
+       "text": "backup ok, 5h02"
+      }
+     ],
+     "answer": [],
+     "why": "The controller of the storage had broken down; there was enough space, the backup of the night was good and the rest is paper and rights.",
+     "similar_past": []
+    }
+   ]
+  }
+ ]
+}

@@ -251,7 +251,7 @@ def word(kind: str, text: str, i: dict, back: dict, lang: str = "en") -> bytes:
     w = Word(FACE[lang], title(kind, lang), writer)
     w.heading(title(kind, lang), 0)
     if kind == "inner":
-        w.paragraph(t("made", day=f"{today.day} {_MONTHS[today.month - 1]} {today.year}" if lang == "en" else f"{today:%Y年%m月%d日}") + (f"  {writer}" if writer else ""))
+        w.paragraph(t("made", day=f"{today.day} {_MONTHS[today.month - 1]} {today.year}" if lang == "en" else f"{today:%Y年%m月%d日}") + (t("by", name=writer) if writer else ""))
     if i["sample"] or i.get("demo"):
         w.paragraph(t("sample"))
     heads = set(headings(text))

@@ -322,6 +322,7 @@
  "rep.title_notice": "お客様へのお知らせ",
  "rep.blank": "（書いてください）",
  "rep.made": "作成：{day}",
+ "rep.by": "　{name}",
  "rep.sample": "架空データ：実在の会社やシステムではありません。",
  "rep.item": "・{text}",
  "rep.h_summary": "■ 概要",
