@@ -185,10 +185,10 @@
  "story.rank.bottom": "At the other end was {last}, with {v}. {who} had {times} the figure for {last}.",
  "story.rank.bottom.points": "At the other end was {last}, at {v}. The gap between {who} and {last} was {gap}.",
  "story.rank.few": "The top {n}, {names}, together made up {share} of {what} {in}.",
- "story.relation.head.up": "The higher the {other}, the higher the {what}",
- "story.relation.head.down": "The higher the {other}, the lower the {what}",
- "story.relation.short.up": "the higher the {other}, the higher the {what}",
- "story.relation.short.down": "the higher the {other}, the lower the {what}",
+ "story.relation.head.up": "The {more}, the {then}",
+ "story.relation.head.down": "The {more}, the {then}",
+ "story.relation.short.up": "the {more}, the {then}",
+ "story.relation.short.down": "the {more}, the {then}",
  "story.relation.top": "{who} came first for {what}, with {v}. For {other}, its figure is {x}.",
  "story.relation.r": "Each dot is one {one}. The dots lie close to a line: the correlation is {r}.",
  "story.relation.care": "This does not show that one leads to the other. Something else may move both.",
@@ -535,9 +535,11 @@
  "read.fix.section": "The table has parts that cannot be added up, such as income and spending. Only “{example}” is used.",
  "page.fixed.section": "only one part of the table used",
  "story.spike.after.far": "One step later, {on_next}, the figure was {v}.",
- "check.claim": "\\b(?:highest|lowest|best|worst|biggest|largest|smallest|strongest|weakest|busiest|quietest|fewest|record|unprecedented|for the first time|first ever|ever|never|always|every (?:year|month|quarter|week|day)|only|sole|alone|nobody|none|all (?:other|the other)|steady|steadily|continuous(?:ly)?|consistently|most of)\\b",
+ "check.claim": "\\b(?:highest|lowest|best|worst|biggest|largest|smallest|strongest|weakest|busiest|quietest|fewest|(?:a|the|new|all-time) record|record (?:high|low|year|month|figure|level)|unprecedented|for the first time|first ever|ever|never|always|every (?:year|month|quarter|week|day)|only|sole|alone|nobody|none|all (?:other|the other)|steady|steadily|continuous(?:ly)?|consistently|most of)\\b",
  "drop.claim": "It claims more than the program found (\"{text}\").",
  "story.quote": "“{text}”",
  "why.top": " is not right: in the table it is {whose}.",
- "read.fix.date_year": "The dates have no year ({example}). It was taken from the title, or else the latest possible year was assumed. Please check."
+ "read.fix.date_year": "The dates have no year ({example}). It was taken from the title, or else the latest possible year was assumed. Please check.",
+ "drop.stranger": "It brought in \"{name}\", which this passage is not about.",
+ "drop.time": "It speaks of another time than the sentence of the program."
 }

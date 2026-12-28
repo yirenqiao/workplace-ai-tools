@@ -31,18 +31,18 @@ _TOKEN = re.compile(rf"""(?P<sign>(?<![A-Za-z\d])[+\-−▲△])?(?P<cur>[£$€
 _COUNTS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
 _PART = {"third": 100 / 3, "quarter": 25, "fifth": 20, "sixth": 100 / 6, "eighth": 12.5, "tenth": 10}
 _WORDY = re.compile(r"(?P<half>半分|半数|半減|一半|(?<!first )(?<!second )(?<!latter )\bhalf\b(?!-|\s(?:the |a )?years?|\sterm)|halved)|(?P<two>倍増|翻倍|翻了一番|\bdoubled?\b|\btwice\b)|(?P<three>\b(?:tripled?|trebled?|threefold)\b)|(?P<four>\b(?:quadrupled?|fourfold)\b)|(?P<k>[一二三四五六七八九十两]{1,2})(?P<ku>割|倍|位|成|(?:か|カ|ヶ|个)月)|(?P<ord>second|third|fourth|fifth)[- ](?=largest|highest|biggest|busiest|most|smallest|lowest)"
-                    r"|\b(?P<many>a|one|two|three|four|nine)[- ](?P<part>third|quarter|fifth|sixth|eighth|tenth)s?\b(?=\s(?:of\b|more|less|fewer|higher|lower|smaller|larger|up|down|on|to|in|over|between|since|compared|drop|fall|rise|increase|cut)|[,.;:)]|$)|\b(?P<word>two|three|four|five|six|seven|eight|nine|ten) times\b", re.I)
+                    r"|\b(?P<many>a|one|two|three|four|nine)[- ](?P<part>third|quarter|fifth|sixth|eighth|tenth)s?\b(?=\s(?:of\b|more|less|fewer|higher|lower|smaller|larger|up|down|on|to|in|over|between|since|compared|drop|fall|rise|increase|cut)|[,.;:)]|$)|\b(?P<word>two|three|four|five|six|seven|eight|nine|ten) times\b|\b(?P<of>one|two|three|four|five|six|seven|eight|nine)(?: [a-z]+)? (?:in|out of)(?: every)? (?P<all>two|three|four|five|six|seven|eight|nine|ten)\b", re.I)
 _BASE = [(re.compile(r"^(百万)"), 1e6), (re.compile(r"^(千|thousand\s?)"), 1e3), (re.compile(r"^(十億|billion\s?)"), 1e9), (re.compile(r"^(億|亿)"), 1e8), (re.compile(r"^(万)"), 1e4), (re.compile(r"^(million\s?)"), 1e6)]
 _SAME = {"pound": "£", "euro": "€", "dollar": "$", "ドル": "$", "円": "yen", "人": "people", "名": "people", "人次": "people", "person": "people", "member": "people", "visitor": "people", "passenger": "people", "patient": "people", "件": "record", "箱": "crate", "percent": "%", "per cent": "%", "％": "%", "分": "minute", "min": "minute",
          "个": "個", "册": "冊", "次": "回", "キロ": "kg", "立方米": "m3", "吨": "t", "トン": "t", "tonne": "t", "ton": "t", "l": "litre", "℃": "°c"}
-_QUALIFIER = r"(?:about|around|roughly|nearly|almost|approximately|approx\.?|just|only|some|well|over|under|more than|less than|fewer than|no less than|as much as|as many as|up to|at least|above|below|slightly|a little|exactly|another|(?:a |by )?further|an (?:extra|additional)|by|of|a|an|the|to|full)"
+_QUALIFIER = r"(?:about|around|roughly|nearly|almost|approximately|approx\.?|just|only|some|well|over|under|no more than|more than|less than|fewer than|no less than|as much as|as many as|up to|at least|above|below|slightly|a little|exactly|another|(?:a |by )?further|an (?:extra|additional)|by|of|a|an|the|to|full)"
 _JOIN = re.compile(r"^(?:産|分|期|度)?\s*(?:から|より|〜|~|-|–|—|至|到|to|through|until|and)\s*(?:the\s)?$", re.I)
 _END = re.compile(r"[。！？\n\u3000]|;\s|(?<=[a-z\d%)’'”\"])(?<!approx)(?<!\bvs)(?<!\bst)(?<!\bno)[.!?](?=\s|$)", re.I)
 # English: what stands in front of a period or a group that another is compared with
 _THAN = re.compile(r"(?:\bthan(?: (?:it|they) (?:was|were|had been)| that| those)?(?: (?:in|on|at|during|for|of|from))?|\b(?:compared|comparison) (?:with|to)(?: (?:in|that of|those of|the figure for))?|\bagainst(?: (?:in|that of))?|\bversus|\bvs\.?|\bsince|\b(?:up|down|higher|lower|rise|fall|increase|decrease|drop|growth|improvement|%|per cent) (?:from|on)|\bahead of|\bbehind|\bovertook|\bovertaking|\bovertaken|\bpass(?:ed|ing)|\bbeat(?:ing)?|\bunlike|\bnot|\brather than)(?: (?:the|its|their|in|a))*\s$", re.I)
 _YEAR_BACK = r"(?:a year (?:earlier|before|ago)|one year earlier|(?:twelve|12) months (?:earlier|before)|the (?:previous|prior|preceding) (?:financial )?year|the year before|last year)"
-_OVER = re.compile(r"\b(?:a good|(?<!turned )(?<!turning )over|more than|above|at least|exceed(?:ed|ing|s)?|upwards of|in excess of|past|topped|passed)\s(?:the )?$", re.I)
-_UNDER = re.compile(r"\b(?:under|less than|fewer than|below|almost|nearly|not quite|up to|at most|short of)\s$", re.I)
+_OVER = re.compile(r"\b(?:a good|(?<!turned )(?<!turning )over|(?<!no )more than|no (?:less|fewer) than|above|at least|exceed(?:ed|ing|s)?|upwards of|in excess of|past|topped|passed)\s(?:the )?$", re.I)
+_UNDER = re.compile(r"\b(?:under|(?<!no )less than|(?<!no )fewer than|no more than|below|almost|nearly|not quite|up to|at most|short of)\s$", re.I)
 _SIZE = {(a, b): n for a, row in {"day": {"day": 1}, "week": {"day": 7, "week": 1}, "month": {"month": 1}, "quarter": {"month": 3, "quarter": 1}, "half-year": {"month": 6, "quarter": 2, "half": 1}, "year": {"month": 12, "quarter": 4, "half": 2, "year": 1, "fiscal": 1}}.items() for b, n in row.items()}
 
 
@@ -83,7 +83,7 @@ def base_unit(unit: str) -> tuple[str, float]:
     return u, factor
 
 
-_TOP = re.compile(r"(?P<no>\b(?:second|third|fourth|fifth|\d+(?:st|nd|rd|th)|one of (?:the|our|its|their)|among (?:the|our|its|their)|next|joint)[ -])?\b(?:(?P<hi>highest|largest|biggest|busiest)|lowest|smallest|fewest|quietest)\b(?P<tail>(?:\s[a-z-]+){0,5})", re.I)
+_TOP = re.compile(r"(?P<no>\b(?:second|third|fourth|fifth|\d+(?:st|nd|rd|th)|one of (?:the|our|its|their)|among (?:the|our|its|their)|next|joint)[ -])?\b(?P<word>(?P<hi>highest|largest|biggest|busiest)|lowest|smallest|fewest|quietest)\b(?P<tail>(?:\s[a-z-]+){0,5})", re.I)
 _TOP_OTHER = re.compile(r"\b(?:shares?|rises?|falls?|increases?|drops?|jumps?|changes?|gaps?|loss(?:es)?|growth|gains?|since|swings?|leaps?|differences?|deficits?|averag\w+|combined|together|remaining)\b", re.I)
 _TOP_TIME = re.compile(r"\s(?:[a-z]+\s)?(?:day|week|month|quarter|half-year|year|figure|point|level|total|number|value|reading)s?\b|\s(?:for|in|of) (?:the|all|any|all the)(?: \w+)? (?:days?|weeks?|months?|quarters?|years?|period|table)\b|\s(?:since|on) record", re.I)
 _KIN_STEMS = [{stem(x) for x in k} for k in _KIN]
@@ -111,7 +111,7 @@ def _nicknames(q: Cube, names: list, own: list) -> list[tuple]:
         if len(w) > 2 and " and " not in n and all(every[y] == 1 for y in w[:-1]):
             out.append((" ".join(w[:-1]), k, False))
         short = " ".join(w[:-1]) if every[w[-1]] > 1 else w[-1]          # what the others have too is left out
-        if any(p.search(x) for p in own for x in [short]):          # Larkmoss Rise is no rise
+        if any(p.search(short) for p in own):          # Larkmoss Rise is no rise
             continue
         if len(short) >= 4 and re.search(r"[a-z]{3}", short) and short not in taken and all(every[x] == 1 or len(x) < 4 for x in re.findall(r"[a-z\d]+", short)) and when.period(short) is None:
             out.append((short, k, True))
@@ -471,6 +471,9 @@ class Checker:
             elif m["part"]:
                 v = _PART[m["part"].lower()] * _COUNTS.get(m["many"].lower(), 1)
                 out.append({**base, "v": v, "step": max(3, min(10, v * .24)), "kind": "percent"})
+            elif m["of"]:          # one in four, three pounds in every ten
+                v = _COUNTS[m["of"].lower()] / _COUNTS[m["all"].lower()] * 100
+                out.append({**base, "v": v, "step": max(4, min(10, v * .24)), "kind": "percent"})
             elif m["word"]:
                 out.append({**base, "v": _COUNTS[m["word"].lower()], "step": 1, "kind": "times"})
             elif m["ord"]:
@@ -499,9 +502,11 @@ class Checker:
                 start = end
         for n in out:
             n["text"] = text[n["a"]:n["b"]]
+            if n.get("right") == n["text"]:          # the number is right, but not as it is said
+                del n["right"]
             if n.get("right") and (word := re.search(r"(?<=\d) (?!million|billion|thousand|per ?cent|percentage)[a-z]+$", n["text"])) and n["right"][-1:].isdigit():          # "17,861 visitors" becomes "7,814 visitors"
                 n["right"] += word.group()
-        causes = [m for m in self.re["cause"].finditer(low)]
+        causes = [m for m in self.re["cause"].finditer(low) if self.w.lang != "en" or not re.search(r"\b(?:not|never|cannot)\b[^.;]{0,40}$|n['’]t\b[^.;]{0,40}$", low[:m.start()], re.I)]          # "this does not prove that one causes the other"
         if self.w.lang == "en" and causes:          # "driven by Wexcliffe": a branch of the table is no reason, only a part of the sum
             named = self.groups_in(low)
             causes = [m for m in causes if not any(g[0] >= m.end() and re.fullmatch(r"\s(?:the )?" if re.search(r"\b(?:to|of|by)$", m.group(), re.I) else r"\sby (?:the )?", low[m.end():g[0]], re.I) for g in named)]
@@ -571,7 +576,7 @@ class Checker:
                 firsts.append(None if mine is None or not values or mine == pick(v for v, _i in values) else pick(values)[1])
             if all(x is not None for x in firsts):
                 out.append((m, q.dims[d]["groups"][firsts[0]]))
-        return [{"a": (a := m.start("hi") if m["hi"] else m.end() - len(m["tail"]) - len(re.sub(r".*\s", "", s[m.start():m.end() - len(m["tail"])]))), "b": m.end() - len(m["tail"]), "text": s[a:m.end() - len(m["tail"])], "status": "top", "whose": whose} for m, whose in out]
+        return [{"a": m.start("word"), "b": m.end("word"), "text": m["word"], "status": "top", "whose": whose} for m, whose in out]
 
     def _clause(self, s: str, n: dict) -> tuple[int, int]:
         cut = [m.end() for m in re.finditer(r"[、;；]|,(?!\d{3})" if self.w.lang != "en" else r";|:\s| [–—-] |,? (?=while |whereas |although |though )|, (?=and |but |with |up |down |against |or |making |more |less |compared |followed )", s, re.I)]
@@ -652,7 +657,7 @@ class Checker:
     def _subjects(self, ctx: dict, n: dict, a: int, b: int) -> dict:
         """The groups a number may belong to: the one that governs it, not simply any that is mentioned."""
         s, groups = ctx["s"], ctx["groups"]
-        total = [m.start() for m in self.re["total"].finditer(s)]
+        total = [m.start() for m in self.re["total"].finditer(s) if not (self.w.lang == "en" and groups and self._own_total(s, m, groups))]
         sets: list[dict | None] = []
         if not groups:
             carried = ctx["carry"]["groups"]
@@ -704,6 +709,12 @@ class Checker:
         if self.w.lang == "en":
             sets = self._unions(s, groups, k, n, ctx, sets)
         return {"sets": sets, "all": [k for _a, _b, k in groups], "pairs": [k for _a, _b, k in groups], "lead": k}
+
+    @staticmethod
+    def _own_total(s: str, m: re.Match, groups: list) -> bool:
+        """"Total visitors at the aquarium", "Dunmere sold £140,000 in total", "Dunmere's sales totalled …" are not the total of all."""
+        return bool(re.match(r"totall?ed", m.group(), re.I) or re.search(r"\b(?:in|a)\s$", s[:m.start()], re.I)) and any(g[1] <= m.start() or g[0] >= m.end() for g in groups) \
+            or any(g[0] >= m.end() and re.fullmatch(r"(?:\s[a-z-]+){0,3}\s(?:at|for|in|of|from)\s(?:the\s)?", s[m.end():g[0]], re.I) for g in groups)
 
     def _unions(self, s: str, groups: list, lead: tuple, n: dict, ctx: dict, sets: list) -> list:
         """"gas and electricity took 57%" speaks of both together; "without Dunmere, sales fell" of all the others."""
@@ -1052,7 +1063,7 @@ class Checker:
     def _turned_en(self, n: dict, x: dict, ctx: dict) -> bool:
         """"Ashcombe sold three times as much as Dunmere": Ashcombe / Dunmere, "in August 1.6 times as many as in January": August / January."""
         s, top, low = ctx["s"], leaves(x["a"])[0], leaves(x["b"])[0]
-        first = lambda all_: next((k for k in [*(g for g in all_ if g[1] <= n["a"] and not _THAN.search(s[:g[0]])), *(g for g in all_ if g[0] >= n["b"])]), None)          # noqa: E731
+        first = lambda all_: next((k for k in [*reversed([g for g in all_ if g[1] <= n["a"] and not _THAN.search(s[:g[0]])]), *(g for g in all_ if g[0] >= n["b"])]), None)          # noqa: E731
         if top.get("d") and low.get("d") and top["d"] != low["d"]:
             d = next(iter(top["d"]))
             mine = first([g for g in ctx["groups"] if str(g[2][0]) == d])
@@ -1111,7 +1122,7 @@ class Checker:
             many = next((d for d in named if len(next(iter(d.values()))) > 1), None)
             if many and len(ctx["groups"]) > 1 and sorted({g for _a, _b, (d, g) in ctx["groups"] if str(d) in many}) != sorted(next(iter(many.values()))):
                 continue          # "the top 2, A and B" with other names than those of the calculation
-            if any(d not in spoken and not (len(next(iter(d.values()))) > 1) for d in named) or not named and None not in subjects["sets"] and op in ("val", "per"):
+            if any(d not in spoken and not (len(next(iter(d.values()))) > 1) for d in named) or not named and None not in subjects["sets"]:
                 continue
             if named and op in ("val", "per", "pct") and parts[0]["d"] not in sets:
                 continue

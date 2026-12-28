@@ -12,6 +12,7 @@ import re
 from ai_core.answer import said
 from ai_core.errors import AIError
 
+from .check import _COUNTS, flat as _flat
 from .desk import Desk, put
 from .words import Words
 
@@ -51,8 +52,10 @@ class Ask:
         model = ""
         for i, c in enumerate(chapters):
             yield {"type": "progress", "at": i, "of": len(chapters), "chapter": c["id"]}
-            facts = "\n".join(f"[{k + 1}] {s['text']}" for k, s in enumerate(c["steps"]))
-            schema = {"type": "object", "properties": {"head": {"type": "string"}, **{f"s{k + 1}": {"type": "string"} for k in range(len(c["steps"]))}}, "required": ["head", *(f"s{k + 1}" for k in range(len(c["steps"])))]}
+            open_ = [k for k, s in enumerate(c["steps"]) if not s.get("fixed")]
+            facts = "\n".join(f"[{n}] {c['steps'][k]['text']}" for n, k in enumerate(open_, 1))
+            names = ["head", *(f"s{n}" for n in range(1, len(open_) + 1))]
+            schema = {"type": "object", "properties": {n: {"type": "string"} for n in names}, "required": names}
             reply, info = self.core.gateway.text([{"role": "system", "content": said(_WRITE, w.lang).replace("{lang}", LANG.get(w.lang, w("language.name")))}, {"role": "user", "content": said(_FACTS, w.lang).replace("{head}", c["head"]).replace("{facts}", facts)}],
                                                  "write_story", floor=level, confirmed=confirmed, max_tokens=700, schema=schema, temperature=.3)
             model = info.get("model", "") or model
@@ -65,7 +68,7 @@ class Ask:
             now = next((x for x in d["chapters"] if x["id"] == c["id"]), None)
             if now is None:
                 continue
-            for key, old, new in [(f"{c['id']}.head", c["head"], told.get("head")), *((f"{c['id']}.{k}", s["text"], told.get(f"s{k + 1}")) for k, s in enumerate(c["steps"]))]:
+            for key, old, new in [(f"{c['id']}.head", c["head"], told.get("head")), *((f"{c['id']}.{k}", c["steps"][k]["text"], told.get(f"s{n}")) for n, k in enumerate(open_, 1))]:
                 part = key.split(".")[1]
                 current = now["head"] if part == "head" else now["steps"][int(part)]["text"]
                 new = " ".join(str(new or "").split())
@@ -107,22 +110,26 @@ class Ask:
             return ui("drop.claim", text=claim.group())
         had = judge.check(old, c["facts"], c["subject"], "" if head else c["head"])["numbers"]
         if not head:
-            have = {round(n["v"], 6) for n in judge.numbers_in(_flat(new), [])}
+            have = {round(n["v"], 6) for n in judge.numbers_in(_flat(new), [])} | ({_COUNTS[x] for x in re.findall(r"[a-z]+", new.lower()) if x in _COUNTS} if w.lang == "en" else set())          # "six months" for "6 months"
             lost = [n["text"] for n in had if n["status"] == "ok" and not any(round(x["v"], 6) in have for x in judge.numbers_in(_flat(n["text"]), []))]
             if lost:
                 return ui("drop.lost", n=lost[0])
-        named = {k for _a, _b, k in judge.groups_in(_flat(old))} - {k for _a, _b, k in judge.groups_in(_flat(new))}
-        if named and not head:          # "There were 9,123 visitors" is right only for him who still remembers the heading
+        there, here = ({k for _a, _b, k in judge.groups_in(_flat(x))} for x in (old, new))
+        around = " ".join([old] if head else [c["head"], *(s["text"] for s in c["steps"])])          # what the sentence may speak of
+        strange = here - {k for _a, _b, k in judge.groups_in(_flat(around))}
+        if strange:
+            d, g = next(iter(strange))
+            return ui("drop.stranger", name=judge.q.dims[d]["groups"][g])
+        times = [{p["key"] for p in judge.periods_in(_flat(x)) if p["key"]} for x in (around, new)]
+        if times[1] - times[0]:
+            return ui("drop.time")
+        named = there - here
+        if named and (not head or not here):          # "There were 9,123 visitors" is right only for him who still remembers the heading
             d, g = next(iter(named))
             return ui("drop.name", name=judge.q.dims[d]["groups"][g])
         if turned(judge, old, new):
             return ui("drop.turned")
         return ""
-
-
-def _flat(text: str) -> str:
-    from .check import flat
-    return flat(text)
 
 
 def turned(judge, old: str, new: str) -> bool:

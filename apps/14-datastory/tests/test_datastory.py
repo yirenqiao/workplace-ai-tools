@@ -50,7 +50,7 @@ SHOPS_JA = "年度,店,売上（万円）,客数（人）\n" + "\n".join(f"{y}�
     ("Nov-26", "2026-11"), ("Nov 26", "2026-11"), ("Nov '26", "2026-11"), ("November 2026", "2026-11"), ("11/2026", "2026-11"), ("Q3 2026", "2026-Q3"), ("Q3 2025/26", "FY2025-Q3"), ("2025/26 Q3", "FY2025-Q3"), ("FY26 Q3", "FY2026-Q3"), ("2025/26", "FY2025"), ("2025-26", "FY2025"),
     ("FY2025/26", "FY2025"), ("25/26", "FY2025"), ("FY26", "FY2026"), ("H1 2025/26", "FY2025-H1"), ("w/c 14 Dec 2026", "W2026-12-14"), ("week commencing 14 December 2026", "W2026-12-14"), ("w/e 20/12/2026", "W2026-12-14"), ("14/12/2026", "2026-12-14"), ("14/12/26", "2026-12-14"),
     ("14-Dec-26", "2026-12-14"), ("Mon 14 December 2026", "2026-12-14"), ("December 14, 2026", "2026-12-14"), ("14 Dec", "D12-14"), ("2025/26 Jan", "2026-01"), ("Q1", "N1"), ("Dec", "M12"), ("year ended 31 March 2026", "FY2025"), ("2026 (provisional)", "2026"), ("Q1 (Apr-Jun)", "N1"),
-    ("2025/12", "2025-12"), ("Ashcombe", None), ("12,000", None), ("1234", None), ("£2,026", None), ("3 people", None), (2024, "2024"),
+    ("Apr-Jun 2025", "2025-Q2"), ("2025/26 Apr-Jun", "FY2025-Q1"), ("Y/E Mar-26", "FY2025"), ("Apr-Jul 2025", None), ("2025/12", "2025-12"), ("Ashcombe", None), ("12,000", None), ("1234", None), ("£2,026", None), ("3 people", None), (2024, "2024"),
     ("2024年4月", "2024-04"), ("令和6年度", "FY2024"), ("令和元年度", "FY2019"), ("H30年度", "FY2018"), ("2024/04", "2024-04"), ("2024-04-01", "2024-04-01"), ("2024年度第1四半期", "FY2024-Q1"), ("2023年度1月", "2024-01"), ("4月", "M04"), ("202404", "2024-04"), ("２０２４年度", "FY2024"), ("東京", None)])
 def test_periods(text, key):
     assert when.period(text) == key
@@ -206,6 +206,15 @@ def test_a_table_that_says_fy2026_gets_an_article_that_says_fy2026():
     assert "FY2026" in s["lead"] and "2026/27" not in json.dumps(s)
 
 
+def test_quarters_that_are_called_by_their_months():
+    names = ("Apr-Jun 2024", "Jul-Sep 2024", "Oct-Dec 2024", "Jan-Mar 2025", "Apr-Jun 2025", "Jul-Sep 2025", "Oct-Dec 2025", "Jan-Mar 2026")
+    q = cube("Quarter,Branch,Orders\n" + "\n".join(f"{t},{b},{100 + i * 9 - (60 if b == 'Dunmere' and i > 4 else 0)}" for i, t in enumerate(names) for b in ("Ashcombe", "Dunmere", "Wexcliffe")))
+    s, judge = write.compose(q, words("en")), Checker(q, words("en"))
+    assert "July–September 2025" in json.dumps(s, ensure_ascii=False) and "Q3" not in json.dumps(s)
+    assert [n["status"] for n in judge.check("From July to September 2025 Dunmere had 85 orders, against 136 at Ashcombe.")["numbers"]] == ["ok", "period"]
+    assert all(n["status"] == "ok" for c in s["chapters"] for x in c["steps"] for n in judge.check(x["text"], c["facts"], c["subject"], c["head"])["numbers"])
+
+
 def test_a_record_at_the_end():
     q = cube("Year,Loans\n" + "\n".join(f"{2015 + i}/{16 + i},{100 + i * 9 + i % 2 * 3}" for i in range(10)))
     assert "a peak since records in this table began" in json.dumps(write.compose(q, words("en")))
@@ -221,6 +230,8 @@ Wexcliffe grew by three quarters between 2022/23 and 2025/26.
 Total sales stood at £910k in 2025/26.
 The three branches together sold £910,000 in 2025/26.
 Nearly half of all sales in 2025/26 came from Ashcombe.
+About four in ten pounds came from Wexcliffe in 2025/26.
+Wexcliffe sold no less than £350,000 worth in 2025/26.
 Wexcliffe's share rose from 22% in 2022/23 to 38% in 2025/26.
 Wexcliffe's share of sales rose by 16 percentage points between 2022/23 and 2025/26.
 Dunmere sold £160,000 less in 2024/25 than in 2023/24.
@@ -249,6 +260,7 @@ unit|Dunmere's sales came to £14,000 in 2025/26.
 direction|Wexcliffe's sales fell by 21% in 2025/26.
 direction|Dunmere rose by more than 50% in 2024/25.
 unit|Wexcliffe's share of sales rose by 16% between 2022/23 and 2025/26.
+subject|Dunmere sales totalled £910,000 in 2025/26.
 subject|Wexcliffe overtook Dunmere in 2024/25, with £150,000 against £290,000.
 value|Total sales stood at £980k in 2025/26.
 subject|Nearly half of all sales in 2025/26 came from Dunmere.
@@ -305,13 +317,23 @@ def test_people_shorten_names():
     assert status("The market welcomed 133,149 people in 2025/26, and about 595,000 came to all five attractions.")[:2] == ["ok", "ok"]
 
 
+def test_a_number_of_the_total_is_not_given_to_one_place():
+    """Two sentences that the real model wrote: the number is right, but it belongs to all five attractions."""
+    _q, s, judge = sample("visitors")
+    chapter = lambda kind: next(c for c in s["chapters"] if c["kind"] == kind)          # noqa: E731
+    status = lambda c, text: [n["status"] for n in judge.check(text, c["facts"], c["subject"], c["head"])["numbers"]]          # noqa: E731
+    assert status(chapter("driver"), "Total visitors at Wexcliffe Aquarium dropped by 39,994 between 2023/24 and 2025/26.") == ["subject"]
+    assert status(chapter("apart"), "Visitors at the market fell by 6.3% from 2023/24 to 2025/26.") != ["ok"]
+    assert status(chapter("driver"), "Total visitors dropped by 39,994 between 2023/24 and 2025/26.") == ["ok"]
+
+
 def test_the_right_number_is_offered(shops):
     n = shops.check("Ashcombe's sales came to £140,000 in 2025/26.")["numbers"][0]
     assert n["whose"] == "Dunmere" and n["right"] == "£420,000" and n["text"] == "£140,000"
 
 
 @pytest.mark.parametrize("text, cause", [("Sales rose because of the weather.", True), ("Dunmere fell due to roadworks.", True), ("The rise is down to the new catalogue.", True), ("Thanks to the new round, Wexcliffe grew.", True), ("Customers left once the car park closed, hence the slump.", True), ("The new website pushed up orders.", True),
-                                         ("Dunmere was down to £140,000 in 2025/26.", False), ("Dunmere fell while Wexcliffe rose.", False), ("Sales have been falling since 2023/24.", False), ("Dunmere fell behind Wexcliffe.", False)])
+                                         ("Dunmere was down to £140,000 in 2025/26.", False), ("Dunmere fell while Wexcliffe rose.", False), ("Sales have been falling since 2023/24.", False), ("Dunmere fell behind Wexcliffe.", False), ("The growth was driven by Wexcliffe.", False), ("This does not prove that one causes the other.", False)])
 def test_causes_are_marked(shops, text, cause):
     assert bool(shops.check(text)["causes"]) == cause
     judge = Checker(cube(SHOPS_JA, lang="ja"), words("ja"))
@@ -357,7 +379,7 @@ def test_every_language_has_the_same_keys():
         assert set(t) - {"time.span.year"} == set(texts["ja"]) - {"time.span.year"}, (lang, set(t) ^ set(texts["ja"]))
         for k, v in t.items():
             if not k.startswith("check."):
-                assert set(re.findall(r"\{(\w+)\}", v)) <= set(re.findall(r"\{(\w+)\}", texts["ja"][k])) | {"mon", "mmm", "yy", "y", "m", "d", "next", "first", "b", "th", "what", "who", "whose", "whos", "t", "A", "B", "on_t", "on_A", "on_B", "on_hi", "on_lo", "on_base", "on_next", "on_first", "on_last", "each", "base", "more", "noun", "change", "total", "dims", "one", "names", "v", "a", "n"}, (lang, k)
+                assert set(re.findall(r"\{(\w+)\}", v)) <= set(re.findall(r"\{(\w+)\}", texts["ja"][k])) | {"mon", "mmm", "yy", "y", "m", "d", "next", "first", "b", "th", "what", "who", "whose", "whos", "t", "A", "B", "on_t", "on_A", "on_B", "on_hi", "on_lo", "on_base", "on_next", "on_first", "on_last", "each", "base", "more", "noun", "change", "then", "total", "dims", "one", "names", "v", "a", "n"}, (lang, k)
             else:
                 re.compile(v)
 
@@ -555,7 +577,7 @@ def test_ai_never_touches_what_a_person_wrote(client, monkeypatch):
     (lambda n, x: "Over the years, the visitors came and went as they liked." if n == 1 else x, "It lost the number"),
     (lambda n, x: re.sub(r"\bfell\b", "rose", x), "direction"),
     (lambda n, x: x.rstrip(".") + ", the biggest change ever.", "claims more than the program found"),
-    (lambda n, x: x + " 数字です。", "another language")])
+    (lambda n, x: x + " 数字です。", "another language"), (lambda n, x: x.replace("2025/26", "2024/25"), "another time"), (lambda n, x: x.rstrip(".") + ", also at Town Museum.", "which this passage is not about"), (lambda n, x: x.replace("visitors totalled", "visitors at Harbour Market totalled").replace("Visitors totalled", "Visitors at Harbour Market totalled"), "The table gives")])
 def test_what_the_ai_may_not_do(client, monkeypatch, make, why):
     story = start(client)
     answer(client, monkeypatch, make)

@@ -36,7 +36,7 @@ def short(x: float) -> str:
 
 class Words:
     def __init__(self, lang: str):
-        self.lang, self.texts = lang, i18n.bundle(lang, LOCALES)
+        self.lang, self.texts, self.suited = lang, i18n.bundle(lang, LOCALES), False
         self.scales = [(float(a), b) for a, b in (p.split("=") for p in self.texts["num.scales"].split("|"))]
 
     def __call__(self, key: str, **params) -> str:
@@ -55,12 +55,16 @@ class Words:
     # -- periods ---------------------------------------------------------------------------------------------------------------
     def like(self, table: dict) -> Words:
         """A table that says FY2026 gets an article that says FY2026, not 2026/27: which year is meant is known only to those who wrote it."""
-        said = [str(t) for t in [*list(table["raw"].values())[:3000], *(c["name"] for c in table["columns"])] if re.search(r"FY ?\d", str(t), re.I)]
-        if self.lang != "en" or not said or any(re.search(r"\d ?[/-] ?\d", t) for t in said):
+        said = [str(t) for t in [*list(table["raw"].values())[:3000], *(c["name"] for c in table["columns"])]]
+        if self.lang != "en" or self.suited:
             return self
+        texts, own = {}, [t for t in said if re.search(r"\bFY ?\d", t, re.I)]
+        if own and not any(re.search(r"\d ?[/-] ?\d", t) for t in own):
+            texts = {f"time.{k}": self.texts[f"time.{k}"].replace("{y}/{next}", "FY{y}").replace("{yy}/{next}", "FY{yy}") for k in ("fiscal", "fiscal.short", "quarter.fy", "quarter.fy.short", "half.fy", "half.fy.short")}
+        if any(re.fullmatch(r"[A-Z][a-z]{2,8}\.? ?(?:-|–|to) ?[A-Z][a-z]{2,8}\.? \d{4}", t.strip()) for t in said):          # "Apr-Jun 2025" is no "Q2": in a financial year it is the first quarter
+            texts |= {"time.quarter": "{first}–{last} {y}", "time.quarter.short": "{fff}–{lll} {yy}"}
         other = object.__new__(Words)
-        other.lang, other.scales = self.lang, self.scales
-        other.texts = {**self.texts, **{f"time.{k}": self.texts[f"time.{k}"].replace("{y}/{next}", "FY{y}").replace("{yy}/{next}", "FY{yy}") for k in ("fiscal", "fiscal.short", "quarter.fy", "quarter.fy.short", "half.fy", "half.fy.short")}}
+        other.lang, other.scales, other.texts, other.suited = self.lang, self.scales, {**self.texts, **texts}, True
         return other
 
     def period(self, key: str, short: bool = False) -> str:
@@ -119,12 +123,20 @@ class Words:
         name = self.low(name)
         if self.lang != "en" or re.search(r"(?<!s)s$", name):
             return name
+        if m := re.match(r"(\w+)( (?:of|in|per) .+)", name):          # types of item
+            return self.plural(m[1]) + m[2]
         return re.sub(r"(?<=[^aeiou])y$", "ie", name) + ("es" if re.search(r"(?:s|x|ch|sh)$", name) else "s")
 
     def singular(self, name: str) -> str:
         if self.lang != "en" or not re.search(r"(?<!s)s$", name):
             return name
         return re.sub(r"ies$", "y", name) if name.endswith("ies") else re.sub(r"(?<=ch|sh|ss)es$|(?<=x)es$|(?<=\bbus)es$|s$", "", name, count=1)
+
+    def degree(self, name: str, unit: str, up: bool) -> str:
+        """The {more staff}, the {higher the sales}"""
+        if self.lang == "en" and not unit and re.search(r"(?<!s)s$|\bstaff$", name):
+            return f"{'more' if up else 'fewer'} {name}"
+        return f"{'higher' if up else 'lower'} the {name}"
 
     def listing(self, names: list[str]) -> str:
         return self("story.and").join(names) if self.lang != "en" or len(names) < 3 else ", ".join(names[:-1]) + self("story.and") + names[-1]
