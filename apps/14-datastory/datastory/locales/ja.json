@@ -544,5 +544,7 @@
  "drop.time": "もとの文とは違う時期を書いていました。",
  "time.unit.step": "期",
  "time.each.step": "",
- "base.prev.step": "前の期"
+ "base.prev.step": "前の期",
+ "drop.times": "「{text}」は、二通りに読めます。",
+ "drop.thing": "何の数かを書いていました（「{text}」）が、もとの文にはありません。"
 }

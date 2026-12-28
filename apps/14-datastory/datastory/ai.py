@@ -17,8 +17,8 @@ from .desk import Desk, put
 from .words import Words
 
 _WRITE = {"en": """You write for an article about data. Rewrite the sentences under FACTS so that they read well.
-1. Copy numbers, units, periods and names exactly as they stand in the fact. Do not calculate, do not round, do not add a number.
-2. Every sentence says whose number it is and from when (for example "visitors at Harbour Market in June 2025"), even if the sentence before said so. Never turn a rise into a fall.
+1. Copy numbers, units, periods and names exactly as they stand in the fact. Do not calculate, do not round, do not add a number. Write "2.4 times as high", never "2.4 times higher".
+2. Every sentence says whose number it is and from when, with the name and the period that stand in the fact, even if the sentence before said so. Never turn a rise into a fall.
 3. Give no reason, no opinion and no forecast: they are not in the data. Write "highest", "record", "only" and the like only where the fact has it.
 4. Write one or two sentences for each numbered fact. Keep the numbering: do not add a fact and do not leave one out.
 5. Use plain words and do not exaggerate. Do not repeat the same phrase.
@@ -36,6 +36,9 @@ _FACTS = {"en": "HEADING: {head}\nFACTS:\n{facts}", "ja": "【見出し】{head}
 LANG = {"en": "British English", "ja": "日本語（だ・である調）", "zh": "Simplified Chinese (中文简体)"}
 # letters that exist only in simplified Chinese: small models slip into it in the middle of a Japanese sentence
 _SLIP = re.compile("[从这们为进对应时务发现过还说话给让议设证访问闻题业东车见观规视觉级红约纪细终经结绕统继续维网罗钥银铁错间闭闲远违连迟邮释钟险际陆阳阴阵隐难韩页顶项顺须预领频额风飞饭饮馆驱验鱼鸟龙减]")
+
+# "590 orders" where the table counts barrels: a noun behind a number that no sentence of the chapter has
+_THINGS = re.compile(r"\d(?:[ -](?:million|thousand))? ((?:unit|order|item|customer|visitor|visit|people|person|passenger|member|user|client|call|job|ticket|patient|pupil|student|book|loan|case|booking|appointment|transaction|sale|product|copie|copy|barrel|bottle|parcel|deliverie|delivery|trip|journey|event|incident|piece|pound|hour|minute|day|week|month|mile|kilometre|litre|tonne)s?)\b", re.I)
 
 
 class Ask:
@@ -108,6 +111,9 @@ class Ask:
         claim = next((m for m in judge.re["claim"].finditer(_flat(new)) if m.group().lower() not in _flat(old).lower()), None)
         if claim:
             return ui("drop.claim", text=claim.group())
+        sloppy = w.lang == "en" and re.search(r"[\d.]+ times (?:higher|more|larger|greater|bigger|lower|less|fewer|smaller)", new)
+        if sloppy:          # "5.6 times higher" can be read as 6.6 times as high
+            return ui("drop.times", text=sloppy.group())
         had = judge.check(old, c["facts"], c["subject"], "" if head else c["head"])["numbers"]
         if not head:
             have = {round(n["v"], 6) for n in judge.numbers_in(_flat(new), [])} | ({_COUNTS[x] for x in re.findall(r"[a-z]+", new.lower()) if x in _COUNTS} if w.lang == "en" else set())          # "six months" for "6 months"
@@ -120,7 +126,10 @@ class Ask:
         if strange:
             d, g = next(iter(strange))
             return ui("drop.stranger", name=judge.q.dims[d]["groups"][g])
-        times = [{p["key"] for p in judge.periods_in(_flat(x)) if p["key"]} for x in (around, new)]
+        thing = next((m for m in _THINGS.finditer(_flat(new)) if not re.search(rf"\b{m[1]}\b", _flat(around), re.I)), None) if w.lang == "en" else None
+        if thing:
+            return ui("drop.thing", text=thing[1])
+        times = [{str(p["t"] or p["key"]) for p in judge.periods_in(_flat(x)) if p["key"]} for x in (around, new)]
         if times[1] - times[0]:
             return ui("drop.time")
         named = there - here

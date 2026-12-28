@@ -1,6 +1,6 @@
 """Lets the real model rewrite articles and writes down every passage: what it became, what was not used, and why.
 
-    python scripts/rewriting.py out.json visitors sales en-a/04.csv …          (a sample, or a file in tests/tables)
+    python scripts/rewriting.py out.json visitors sales en-a/04 …          (a sample, or a table in tests/tables)
 
 Whether a passage that was used is right has to be read by a person: this program only counts.
 """
@@ -32,7 +32,7 @@ def main() -> None:
             desk = Desk(Path(folder) / "measure.db")
             ask = Ask(core, desk)
             for name in tables:
-                file = HERE / "tests/tables" / name
+                file = next((f for f in sorted((HERE / "tests/tables").glob(f"{name}*")) if f.suffix in (".xlsx", ".csv")), None)
                 story = desk.create(desk.sample(name) if name in samples.NAMES else desk.add(file.name, file.read_bytes()), 0, None, "en")
                 before, start = desk.texts(desk.row(story)["data"]), time.time()
                 for event in ask.draft(story, words("en")):

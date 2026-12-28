@@ -544,5 +544,7 @@
  "drop.time": "It speaks of another time than the sentence of the program.",
  "time.unit.step": "periods",
  "time.each.step": "a period",
- "base.prev.step": "in the period before"
+ "base.prev.step": "in the period before",
+ "drop.times": "\"{text}\" can be read in two ways.",
+ "drop.thing": "It says what was counted (\"{text}\"), but the sentences of the program do not."
 }

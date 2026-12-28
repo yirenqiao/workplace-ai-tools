@@ -314,8 +314,8 @@ class Checker:
             if not x["t"]:
                 continue
             head, i, j = text[:x["a"]], x["t"][0], x["t"][1]
-            if m := re.search(number + r"[ -](days?|weeks?|months?|quarters?|years?|half-years) (up to|to|ending|ended|from)(?: and including| the end of)? (?:the )?$", head, re.I):
-                n, start = size(m[1], m[2]), m[3].lower() == "from"
+            if m := re.search(number + r"[ -](days?|weeks?|months?|quarters?|years?|half-years) (up to|to|ending|ended|from|beginning|starting)(?: and including| the end of| in| with)? (?:the )?$", head, re.I):
+                n, start = size(m[1], m[2]), m[3].lower() in ("from", "beginning", "starting")
                 if n:
                     x["inner"] = True
                     found.append((m.start(), x["b"], [i, i + n - 1] if start else [j - n + 1, j], n))
@@ -1100,6 +1100,8 @@ class Checker:
         sets = [{str(k): sorted(v) for k, v in (g or {}).items()} for g in subjects["sets"]]
         spoken = [{str(d): [g]} for d, g in subjects["all"]] + sets
         periods = [p["t"] for p in ctx["periods"] if p["t"]]
+        told = [p for p in ctx["periods"] if p.get("base")]
+        step = None if self.w.lang != "en" or told else (lambda t: self.q.cycle or 1) if self.re["yoy"].search(ctx["s"]) else (lambda t: t[1] - t[0] + 1) if self.re["prev"].search(ctx["s"]) else None
         lone = {p["t"][0] % self.q.cycle for p in ctx["periods"] if p["t"] and self.q.cycle} if self.q.n else set()
         for x in ctx["facts"]:
             m = x["m"] if "m" in x else leaves(x)[0]["m"]
@@ -1136,6 +1138,8 @@ class Checker:
                 continue
             if not periods and times and ctx["carry"].get("spoken") and not any(t in ctx["carry"]["periods"] for t in times):
                 continue          # the sentence before named another period
+            if step and op in ("pct", "diff", "times") and len(times) == 2 and times[0] != times[1] and times[0][0] - times[1][0] != step(times[0]):
+                continue          # "43% more than the year before" is not 43% more than two years before
             if any(p.get("ts") for p in parts) and lone and not any(p["ts"][0] % self.q.cycle in lone for p in parts if p.get("ts")):
                 continue
             if op in ("val", "per") and times and not ranges["implied"] and times[0] not in ranges["focus"]:
