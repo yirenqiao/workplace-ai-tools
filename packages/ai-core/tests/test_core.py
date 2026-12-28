@@ -156,6 +156,17 @@ def test_measured_speed_replaces_the_estimate():
     assert slow["best"]["id"] == "qwen3.5-2b"
 
 
+def test_a_broken_off_speed_test_leaves_nothing_behind(tmp_path):
+    import os
+    from ai_core import hardware
+    old, running = tmp_path / ".speedtest-1", tmp_path / ".speedtest-2"
+    old.write_bytes(b"x")
+    running.write_bytes(b"x")          # of another program of this collection that is testing right now
+    os.utime(old, (time.time() - 3600,) * 2)
+    assert hardware.disk_speed(tmp_path, 2)["write_mbps"]
+    assert [p.name for p in tmp_path.iterdir()] == [".speedtest-2"]
+
+
 def test_catalogue_is_complete():
     for m in catalog.models():
         assert m["license"] == m["license_base"] == "apache-2.0" and len(m["revision"]) == 40
