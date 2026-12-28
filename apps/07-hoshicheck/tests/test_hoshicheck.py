@@ -203,6 +203,12 @@ def test_what_a_question_is_about(question, topic):
     assert asked.understand(question)["topic"] == topic
 
 
+def test_ordinary_questions_are_understood():
+    """Short questions as they stand in many questionnaires, each with the topic it belongs to."""
+    rows = list(csv.DictReader((HERE / "questions.csv").open(encoding="utf-8", newline="")))
+    assert len(rows) == 87 and not [r for r in rows if asked.understand(r["question"])["topic"] != r["topic"]]
+
+
 def test_the_answer_is_held_against_what_the_customer_asks_for():
     m = company(Procedure="# Security Incident Procedure\nVersion: 1.2\nEffective from: 1 October 2025\n\n3.2 Customers whose data is affected are told within 72 hours.\n", Visitors="# Handbook\nVersion: 2\n\n10.1 In Ashcombe visitors sign in at reception and are accompanied.\n")
     assert ask_("Will you inform us within 72 hours if our data is affected by an incident?", m)["status"] == "met"
@@ -356,21 +362,21 @@ def test_a_new_customer_from_start_to_end(client):
     client.put(f"/api/projects/{pid}", json={"base": "2026-12-14", "hours": 6})
     for name, text in (("Accounts Policy.md", "# Accounts Policy\nVersion: 1.0\nApproved by: A. Bell, Director\nEffective from: 1 May 2026\n\n1.1 Everybody has a user account of their own. Accounts must not be shared.\n1.2 The director is responsible for security.\n"), ("Backup report.csv", "Date,Backup of,Result\n2026-12-13,Files,successful\n")):
         assert client.post(f"/api/projects/{pid}/papers", files={"file": (name, text.encode())}).status_code == 200
-    raw = _book([["No.", "Question", "Answer", "Evidence"], [1, "Does everybody have a personal account?", None, None], [2, "Do you make backups?", None, None], [3, "Do you use DMARC for your email?", None, None]])
+    raw = _book([["No.", "Question", "Answer", "Evidence"], [1, "Does everybody have a personal account?", None, None], [2, "Do you make backups?", None, None], [3, "Do you use DMARC for your email?", None, None], [4, "Are critical updates installed within 14 days?", None, None]])
     r = client.post(f"/api/projects/{pid}/forms", files={"file": ("customer.xlsx", raw)}).json()
     fid = r["id"]
-    assert r["questions"] == 3
+    assert r["questions"] == 4
     f = client.get(f"/api/forms/{fid}").json()
     assert f["count"]["none"] >= 1 and f["count"]["done"] == 0 and f["items"][2]["status"] == "none"
     ready = [x["n"] for x in f["items"] if x["group"] == "ready"]
-    assert client.post(f"/api/forms/{fid}/confirm", json={"items": [0, 1, 2]}).json()["confirmed"] == len(ready) >= 1          # what needs a look cannot be confirmed in one go
+    assert client.post(f"/api/forms/{fid}/confirm", json={"items": [0, 1, 2, 3]}).json()["confirmed"] == len(ready) >= 1          # what needs a look cannot be confirmed in one go
     client.put(f"/api/forms/{fid}/items/2", json={"state": "no", "text": "Not yet. We plan it for spring 2027.", "owner": "A. Bell", "due": "2027-03-01"})
     book = openpyxl.load_workbook(io.BytesIO(client.get(f"/api/forms/{fid}/filled").content)).active
     assert book["C4"].value.startswith("No") and "spring 2027" in book["C4"].value and book[f"C{ready[0] + 2}"].value and "Source: " in book[f"D{ready[0] + 2}"].value
     for lang in LANGS:
         for name in ("plan", "clauses"):
             text = read_file("x.docx", client.get(f"/api/forms/{fid}/{name}.docx?lang={lang}").content)
-            assert len(text) > 60 and not re.search(r"\b(?:plan|clause|why|need|product|state|file)\.[a-z_]+|\{\w+\}", text), (lang, name)
+            assert len(text) > 100 and not re.search(r"\b(?:plan|clause|why|need|product|state|file)\.[a-z_]+|\{\w+\}", text), (lang, name)
         over = openpyxl.load_workbook(io.BytesIO(client.get(f"/api/forms/{fid}/overview.xlsx?lang={lang}").content))
         cells = [str(c) for s in over for row in s.iter_rows(values_only=True) for c in row if c]
         assert any(re.fullmatch(r"[0-9a-f]{64}", c) for c in cells) and not [c for c in cells if re.search(r"\b(?:why|need|state|file|overview)\.[a-z_]+|\{\w+\}", c)], lang
