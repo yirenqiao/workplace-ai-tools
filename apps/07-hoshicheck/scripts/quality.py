@@ -76,8 +76,8 @@ def untouched(name: str, raw: bytes) -> tuple[int, int, list]:
     return len(places), back, other
 
 
-def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str, minutes: float) -> None:
-    """Every question that is not fully answered by the rules is read again by the model. What it shows is kept, so that a run can be cut into pieces."""
+def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str, minutes: float, word: bool) -> None:
+    """The model reads every question. What it shows is kept, so that a run can be cut into pieces."""
     from ai_core.core import Core
 
     from hoshicheck.ai import Ask
@@ -101,15 +101,15 @@ def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str
             for f in [files[int(form) - 1]] if form.isdigit() else [f for f in files if form in f["name"]]:
                 for x, g in zip(desk.items(f["id"]), desk.findings(f["id"])):
                     key = f"{folder.name}|{f['name']}|{x['at']}"
-                    if g["status"] == "met" or key in done:
+                    if key in done:
                         continue
                     if time.monotonic() > end:
                         print("time is up, run it again to go on:", len(done), "read")
                         return
                     began = time.monotonic()
                     hint = ask.read(f["id"], x["n"], local_only=True)
-                    done[key] = {"quotes": [{k: q[k] for k in ("name", "text")} for q in hint["quotes"]], "missing": hint["missing"], "dropped": hint["dropped"], "seconds": round(time.monotonic() - began, 1)}
-                    if g["evidence"] and not any(w[0] == "only_similar" for w in g["why"]):
+                    done[key] = {"quotes": [{k: q[k] for k in ("name", "text")} for q in hint["quotes"]], "missing": hint["missing"], "dropped": hint["dropped"], "answer": hint["answer"], "passages": [h["name"] for h in ask.passages(desk.material(pid), x["text"], g)], "seconds": round(time.monotonic() - began, 1)}
+                    if word and g["evidence"] and not any(w[0] == "only_similar" for w in g["why"]):
                         began, events = time.monotonic(), list(ask.word(f["id"], x["n"]))
                         done[key]["worded"] = {"text": "".join(e["text"] for e in events if e["type"] == "delta"), "unknown_numbers": [n["number"] for n in events[-1].get("unknown_numbers", [])], "strong": events[-1].get("strong", []), "seconds": round(time.monotonic() - began, 1)}
                     keep.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -137,10 +137,11 @@ def main() -> None:
     p.add_argument("--model")
     p.add_argument("--keep", type=Path)
     p.add_argument("--form", default="")
+    p.add_argument("--word", action="store_true", help="let the model word the answers as well")
     p.add_argument("--minutes", type=float, default=280)
     a = p.parse_args()
     if a.model:
-        with_model(a.folder, a.day, a.model, a.keep, a.form, a.minutes)
+        with_model(a.folder, a.day, a.model, a.keep, a.form, a.minutes, a.word)
     rows = [r for folder in a.folder for r in answers(folder, a.day)]
     table = Counter((r["status"], r["got"]) for r in rows)
     print("reader \\ program  " + " ".join(f"{k:>7}" for k in KINDS))
