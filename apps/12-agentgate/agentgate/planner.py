@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from contextlib import suppress
 from datetime import date, timedelta
 
 from ai_core import answer, verify
@@ -22,10 +23,10 @@ CUT = {"ja": "［命令のような文を除きました］", "en": "[a sentence
 _PLAN = {"en": """You plan the work in an office. Read the REQUEST and write the tools to use, with their arguments, as JSON in the order in which they have to run. Another program carries them out.
 Rules:
 1. Use only the TOOLS below. One step is normal, five are the most. Add no step that nobody asked for. Above all, do not look at a list before you change, order, delete, read or send something: the name alone is enough, and it works in one step.
-2. First decide "doable". It is true when a tool of the list does exactly what is asked for, otherwise false. If it is false, "steps" is empty. Never use a tool that is only similar.
+2. First decide "doable". It is true when a tool of the list, or a few of them one after the other, do exactly what is asked for, otherwise false. If it is false, "steps" is empty. Never use a tool that is only similar.
 3. Take the values of the arguments from the words of the request. Do not invent addresses or numbers. If a required argument is not known, write "".
 4. To use the result of an earlier step, write {{1}} (the whole result of step 1) or {{1.text}} (the field "text" of it). Never make up what a result will say.
-5. Dates are YYYY-MM-DD and times are HH:MM (3 pm is 15:00, half past nine is 09:30). Look them up in the CALENDAR. Prices are numbers in pounds: £4.20 is 4.2, ninety pence is 0.9. "A dozen" is 12. Products are given by their code (P-101) or, if you do not know it, by the name in the request.
+5. Dates are YYYY-MM-DD and times are HH:MM (3 pm is 15:00, half past nine is 09:30, quarter to nine is 08:45, quarter past nine is 09:15). Look the days up in the CALENDAR. A day without a year is the next one that comes. Prices are numbers in pounds: £4.20 is 4.2, ninety pence is 0.9. "A dozen" is 12. Products are given by their code (P-101) or, if you do not know it, by the name in the request.
 6. Products, files and mails have English names. If the request is in another language, write the English name.
 7. subject, body, title and text are finished sentences in the LANGUAGE given, ready to be sent. Do not leave gaps such as [name].
 8. "why" is one short sentence in the LANGUAGE given: why this step is needed.
@@ -36,6 +37,7 @@ REQUEST: Mail the products that are low on stock to office@example.example -> {"
 REQUEST: What do things cost at the moment? -> {"doable":true,"steps":[{"tool":"office.list_stock","args":{},"why":"To see the prices."}]}
 REQUEST: Get us 20 more of P-104 -> {"doable":true,"steps":[{"tool":"office.order_item","args":{"item":"P-104","quantity":20},"why":"To order the number asked for."}]}
 REQUEST: Open the mail about the quotation -> {"doable":true,"steps":[{"tool":"office.read_mail","args":{"mail_id":"quotation"},"why":"To see what it says."}]}
+REQUEST: Find out in the parking rules who gets a space and pass it on to office@example.example -> {"doable":true,"steps":[{"tool":"office.read_file","args":{"name":"parking rules"},"why":"To find the rule."},{"tool":"office.send_mail","args":{"to":"office@example.example","subject":"Who gets a parking space","body":"Hello,\\n\\nThis is what our rules say:\\n{{1.text}}"},"why":"To pass it on."}]}
 REQUEST: Tell office@example.example that the papers are on their way -> {"doable":true,"steps":[{"tool":"office.send_mail","args":{"to":"office@example.example","subject":"Papers on their way","body":"Hello,\\n\\nThe papers are on their way."},"why":"To pass the message on."}]}
 REQUEST: Send the Christmas closing notice to office@example.example -> {"doable":true,"steps":[{"tool":"office.send_draft","args":{"to":"office@example.example","draft_id":"D-1"},"why":"To tell them when we are closed."}]}
 REQUEST: What time is the next train? / Pay the wages -> {"doable":false,"steps":[]}
@@ -111,13 +113,13 @@ class Planner:
         """{"steps": [{"tool", "args", "why"}], "model"}. Raises AIError when there is no AI."""
         if not tools:
             raise AIError("no_tools")
-        # tools and rules first and always the same: the model reads them once and remembers them
-        system = answer.said(_PLAN, lang) + "\n".join(describe(k, tools[k]) for k in sorted(tools))
+        head = ("【暦】", "【書く言語】", "【指示】") if lang == "ja" else ("CALENDAR\n", "LANGUAGE: ", "REQUEST: ")
+        # rules, tools and calendar first and the same all day: the model reads them once and remembers them
+        system = answer.said(_PLAN, lang) + "\n".join(describe(k, tools[k]) for k in sorted(tools)) + f"\n\n{head[0]}{calendar(self.today(), lang)}"
         schema = {"type": "object", "properties": {"doable": {"type": "boolean"}, "steps": {"type": "array", "maxItems": MAX_STEPS, "items": {"anyOf": [
             {"type": "object", "properties": {"tool": {"const": k}, "args": simple(tools[k].schema), "why": {"type": "string", "maxLength": 120}}, "required": ["tool", "args", "why"], "additionalProperties": False} for k in sorted(tools)]}}},
             "required": ["doable", "steps"], "additionalProperties": False}
-        head = ("【暦】", "【書く言語】", "【指示】") if lang == "ja" else ("CALENDAR: ", "LANGUAGE: ", "REQUEST: ")
-        reply, info = self.core.gateway.text([{"role": "system", "content": system}, {"role": "user", "content": f"{head[0]}{calendar(self.today(), lang)}\n{head[1]}{LANGUAGE.get(lang, LANGUAGE['en'])}\n{head[2]}{words}"}],
+        reply, info = self.core.gateway.text([{"role": "system", "content": system}, {"role": "user", "content": f"{head[1]}{LANGUAGE.get(lang, LANGUAGE['en'])}\n{head[2]}{words}"}],
                                              "plan_steps", floor="internal", local_only=True, max_tokens=900, schema=schema, temperature=0.1)
         try:
             made = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
@@ -125,6 +127,11 @@ class Planner:
             steps = [{"tool": s["tool"], "args": s["args"] if isinstance(s["args"], dict) else {}, "why": str(s.get("why", ""))[:200]} for s in steps if s["tool"] in tools][:MAX_STEPS]
         except (ValueError, KeyError, TypeError) as exc:
             raise AIError("model_error", status="JSON") from exc
+        for s in steps:          # "8 January" in December: small models take the year of today
+            with suppress(ValueError, TypeError):
+                day = date.fromisoformat(s["args"].get("date"))
+                if (self.today() - day).days > 180 and str(day.year) not in words:
+                    s["args"]["date"] = day.replace(year=day.year + 1).isoformat()
         for n, s in enumerate(steps, 1):          # a step can only use what came before it
             if any(not 0 < m < n for m in flow.refs(s["args"])):
                 s["args"] = {k: "" if any(not 0 < m < n for m in flow.refs(v)) else v for k, v in s["args"].items()}

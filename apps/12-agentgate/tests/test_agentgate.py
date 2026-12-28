@@ -10,8 +10,10 @@ import threading
 import time
 import zipfile
 from contextlib import closing
+from datetime import date
 from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -27,7 +29,7 @@ from agentgate.app import LOCALES, create_app
 from agentgate.gate import Gate
 from agentgate.ledger import Ledger, sha
 from agentgate.office import DOMAIN, FILES, MAILS, Office, _date, _time
-from agentgate.planner import calendar, simple
+from agentgate.planner import Planner, calendar, simple
 from agentgate.toolbox import Tool, Toolbox, clean, local
 
 ME = "Owen Price"
@@ -733,8 +735,31 @@ def test_wrong_kinds_of_arguments():
             clean(tool, bad)
 
 
+def plan_of(steps, words, seen=None):
+    """What becomes of a list of steps that the model has written, on Monday 14 December 2026."""
+    def text(messages, *_, **__):
+        if seen is not None:
+            seen.extend(m["content"] for m in messages)
+        return json.dumps({"doable": True, "steps": steps}), {"model": "m"}
+    tools = {f"office.{n}": Tool("office", n, "", {"properties": {"date": {"type": "string"}, "text": {"type": "string"}}}, {}) for n in ("add_schedule", "read_mail", "edit_draft")}
+    return Planner(SimpleNamespace(gateway=SimpleNamespace(text=text)), lambda: date(2026, 12, 14)).make(words, tools, "en")["steps"]
+
+
+def test_what_the_model_gets_wrong_is_put_right_by_code():
+    day = lambda d, words: plan_of([{"tool": "office.add_schedule", "args": {"date": d}, "why": ""}], words)[0]["args"]["date"]          # noqa: E731
+    assert day("2026-01-08", "Van service on the 8th of January") == "2027-01-08"          # a small model takes the year of today
+    assert day("2026-01-08", "Van service on 8 January 2026") == "2026-01-08" and day("2026-12-03", "on 3 December") == "2026-12-03" and day("soon", "soon") == "soon"
+    steps = plan_of([{"tool": "office.read_mail", "args": {}, "why": ""}, {"tool": "office.edit_draft", "args": {"text": "{{3}}"}, "why": ""}, {"tool": "office.no_such", "args": {}, "why": ""}], "x")
+    assert [s["args"] for s in steps] == [{}, {"text": ""}]          # a step cannot use what comes after it, and a tool that does not exist is left out
+
+
+def test_the_model_reads_rules_tools_and_calendar_once():
+    a, b = [], []
+    plan_of([], "Open the first email", a), plan_of([], "What is in stock?", b)
+    assert a[0] == b[0] and "CALENDAR\n2026-12-14" in a[0] and a[1] == "LANGUAGE: British English\nREQUEST: Open the first email" and not re.search(r"[\u3040-\u9fff]", a[0])
+
+
 def test_the_calendar_for_the_model():
-    from datetime import date
     text = calendar(date(2026, 12, 14))
     assert text.startswith("2026-12-14 (this Monday, today), 2026-12-15 (this Tuesday, tomorrow)") and "2026-12-25 (next Friday)" in text and text.endswith("2026-12-28 (Monday, two weeks today)")
     assert "2026-12-15（火・明日）" in calendar(date(2026, 12, 14), "ja") and "2026-12-23（水・来週）" in calendar(date(2026, 12, 14), "ja")

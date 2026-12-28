@@ -27,7 +27,10 @@ parser.add_argument("--out", type=Path)
 parser.add_argument("--skip", type=int, default=0)
 parser.add_argument("--limit", type=int, default=1000)
 a = parser.parse_args()
-os.environ["GENBA_AI_HOME"] = tempfile.mkdtemp(prefix="agentgate-quality-")
+given, folder = Path(os.environ.get("GENBA_AI_HOME") or "-"), Path(tempfile.mkdtemp(prefix="agentgate-quality-"))
+if (given / "runtime").exists():          # llama.cpp of the home that was given; everything else is new
+    (folder / "runtime").symlink_to((given / "runtime").resolve())
+os.environ["GENBA_AI_HOME"] = str(folder)
 
 from ai_core.core import Core  # noqa: E402
 from ai_core.errors import AIError  # noqa: E402
@@ -38,7 +41,7 @@ from agentgate.planner import Planner, describe  # noqa: E402
 from agentgate.toolbox import Toolbox  # noqa: E402
 
 TODAY = date(2026, 12, 14)
-rows, folder = [], Path(os.environ["GENBA_AI_HOME"])
+rows = []
 
 
 def load(name, only=lambda t: True):
