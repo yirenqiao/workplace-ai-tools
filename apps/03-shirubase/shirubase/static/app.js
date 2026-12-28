@@ -136,8 +136,8 @@ async function docsPage(id) {
   const filter = el("input", { type: "text", placeholder: t("docs.search"), "aria-label": t("docs.search") }), old = el("input", { type: "checkbox" }), body = el("tbody");
   const draw = () => {
     const q = filter.value.trim().toLowerCase();
-    body.replaceChildren(...docs.filter((d) => (old.checked || ["current", "coming"].includes(d.state)) && (!q || `${d.number} ${d.title}`.toLowerCase().includes(q))).map((d) => el("tr", el("td", d.number || "–"), el("td", el("a", { href: `#docs/${d.id}` }, d.title), d.level === "confidential" ? [" ", levelTag(d.level)] : null),
-      el("td", d.version || "–"), el("td", stateTag(d.state)), el("td.small", span(d)), el("td", d.owner || "–"), el("td.small", scopeText(d.scope)))));
+    body.replaceChildren(...docs.filter((d) => (old.checked || ["current", "coming"].includes(d.state)) && (!q || `${d.number} ${d.title}`.toLowerCase().includes(q))).map((d) => el("tr", el("td", { style: "white-space:nowrap" }, d.number || "–"), el("td", el("a", { href: `#docs/${d.id}` }, d.title), d.level === "confidential" ? [" ", levelTag(d.level)] : null),
+      el("td", d.version || "–"), el("td", stateTag(d.state)), el("td.small", { style: "white-space:nowrap" }, span(d)), el("td", d.owner || "–"), el("td.small", scopeText(d.scope)))));
   };
   filter.addEventListener("input", draw); old.addEventListener("change", draw); draw();
   return el(".stack", { style: "gap:16px" }, el("p.lead", { style: "margin:0" }, t("docs.lead")),
