@@ -1,0 +1,32 @@
+NORE NETWORKS
+Site report for Rathcoyle Freight & Customs Ltd
+Visit: 8 April 2025          Engineer: Cormac Tynan          Our ref: NN-25-0417
+
+1. WHAT WE DID
+Yearly check of the firewall at Coyle Business Park and a scan of your public addresses from outside (203.0.113.40 to 203.0.113.46). Kilbarron Quay was not part of the order. You have a standard router from the line provider there.
+
+2. FIREWALL (FortiGate 60F, Rathcoyle)
+- Everything from outside is blocked unless there is a rule for it. 14 rules, 3 of them no longer needed (old fax server, old camera system, test). Removed with Declan on the day.
+- Administration only from the inside and with a second factor. Factory account is disabled.
+- Firmware updated to 7.2.11.
+- The log memory of the box holds about 7 days. There is no separate log server. We recommend one, or the cloud log for approx. EUR 240 a year.
+
+3. SCAN FROM OUTSIDE
+ address          open          remark
+ 203.0.113.41     443           VPN, OK
+ 203.0.113.42     25, 443       old mail server?? please switch off
+ 203.0.113.44     3389          remote desktop open to the internet - HIGH. Closed on the day.
+ the others       nothing
+E-mail domain: SPF and DKIM are there, DMARC only on "none". Please tighten.
+
+4. WI-FI (Rathcoyle)
+Three networks: Office (certificate from Intune), Scanners (warehouse handhelds, own VLAN, reaches only Harbourline), Guests (own VLAN, internet only). Looks good.
+
+5. NEXT STEPS
+a) Switch off 203.0.113.42                    Rathcoyle
+b) DMARC to quarantine                        Rathcoyle
+c) Decide about log storage                   Rathcoyle
+d) Next check: April 2026                     please order in good time
+
+Thank you for the tea and the biscuits.
+Cormac Tynan, 01632 960588
