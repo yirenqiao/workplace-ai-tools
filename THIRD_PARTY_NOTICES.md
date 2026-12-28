@@ -1,6 +1,6 @@
 # Software, models and materials used
 
-The author's own work in this repository is under Apache-2.0. The lists below were made by opening each LICENSE file one by one (checked on 2026-12-22; for KamiZero on 2026-12-24).
+Everything that was made for this repository is under Apache-2.0. The lists below were made, with the help of generative AI, from the LICENSE file of each item (checked on 2026-12-22; for KamiZero on 2026-12-24).
 There is no code under the GPL or AGPL and no code without a licence statement.
 
 ## From earlier work of the author
@@ -24,13 +24,13 @@ There is no code under the GPL or AGPL and no code without a licence statement.
 |---|---|---|
 | `apps/07-hoshicheck/hoshicheck/official/SCS-410AP-self-assess-sheet-v1.0.1.xlsx` (unchanged; the screens quote its text as it is) | Information-technology Promotion Agency, Japan (IPA), 「SCS-410 ★3・★4 自己評価等ガイド 別紙 アセスメントシート」 v1.0.1 https://www.ipa.go.jp/security/scs/ | The copyright belongs to the IPA. **It is not covered by the Apache-2.0 licence of this repository.** It is used under the IPA's terms for its web site (quotation and reprint with the source) and Q5-1 of the FAQ of the SCS scheme (name the source, keep the text, mark changes). Checked on 2026-12-24 |
 
-The end-of-support dates in `apps/07-hoshicheck/hoshicheck/lifecycle.csv` were checked one by one on the product lifecycle pages of Microsoft Learn and put into a table by the author (checked on 2026-12-24).
+The end-of-support dates in `apps/07-hoshicheck/hoshicheck/lifecycle.csv` come from the product lifecycle pages of Microsoft Learn and were put into a table for this project (checked on 2026-12-24).
 
 ## Public information that was used as a source of facts
 
 | Used in | Source | How |
 |---|---|---|
-| Emergency advice in `apps/02-helpdesk` | National Cyber Security Centre, GOV.UK, Health and Safety Executive, legislation.gov.uk (Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ ) | Only facts were taken. The text is the author's own. The pages are listed in the README of the application |
+| Emergency advice in `apps/02-helpdesk` | National Cyber Security Centre, GOV.UK, Health and Safety Executive, legislation.gov.uk (Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ ) | Only facts were taken. The text was written for this project. The pages are listed in the README of the application |
 
 ## Used only for measuring (neither in the repository nor in the packages)
 
@@ -43,7 +43,7 @@ Used to measure the judgements of LogSentinel AI. No text or line from them was 
 
 ## Run with Docker (neither in the repository nor in the packages)
 
-Docker fetches these only when you start a scan in VulnDojo, and runs them in a separate network without a way outside. Each LICENSE was opened and checked before use (2026-12-27).
+Docker fetches these only when you start a scan in VulnDojo, and runs them in a separate network without a way outside. The LICENSE of each was checked before use (2026-12-27).
 
 | Name | Purpose | Licence | Source |
 |---|---|---|---|
