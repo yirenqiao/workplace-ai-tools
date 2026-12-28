@@ -1,9 +1,9 @@
-"""Makes a clean page look like a scan, a photo taken with a phone or a fax. Used for the samples only."""
+"""Makes a clean page look like a scan, a photo taken with a phone or a coarse black and white copy. Used for the samples only."""
 import io
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-FONT = "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"
+FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 _L = {"light": 0, "normal": 1, "hard": 2}
 
 
@@ -64,7 +64,7 @@ def photo(img, seed=0, level="normal"):
     return _jpeg(_noise(out, rng, [3, 6, 10][k]), [90, 78, 60][k])
 
 
-def fax(img, seed=0):
+def copy(img, seed=0):
     rng = np.random.default_rng(seed)
     g = img.convert("L").rotate(float(rng.uniform(-.8, .8)), resample=Image.BICUBIC, fillcolor=255).resize((1728, int(img.height * 1728 / img.width * .5)), Image.LANCZOS)
     a = np.asarray(g).astype(np.float32) + rng.normal(0, 14, (g.height, g.width)); a = np.where(a > 150, 255, 0).astype(np.uint8)
@@ -72,15 +72,17 @@ def fax(img, seed=0):
     return Image.fromarray(a).resize((1728, int(img.height * 1728 / img.width)), Image.NEAREST)
 
 
-def stamp(img, at, text, size=160, kind="square", seed=0):
-    """A red seal that covers what is printed below it, as in real life."""
-    rng = np.random.default_rng(seed); s = Image.new("L", (size, size), 0); d = ImageDraw.Draw(s)
-    (d.rectangle if kind == "square" else d.ellipse)((3, 3, size - 4, size - 4), outline=255, width=max(3, size // 30))
-    n = max(1, int(np.ceil(len(text) ** .5))); f = ImageFont.truetype(FONT, int(size * .8 / n))
-    for i, ch in enumerate(text):
-        d.text((size * .9 - (i // n + 1) * size * .8 / n, size * .08 + (i % n) * size * .8 / n), ch, font=f, fill=255)
-    a = np.asarray(s.rotate(float(rng.uniform(-6, 6)), resample=Image.BICUBIC)).astype(np.float32) / 255 * (rng.random((size, size)) * .35 + .6)
+def stamp(img, at, rows, size=30, seed=0, colour=(.86, .15, .15)):
+    """A rubber stamp (RECEIVED, the day) that covers what is printed below it, as in real life."""
+    rng = np.random.default_rng(seed); f = ImageFont.truetype(FONT, size)
+    w, h = int(max(f.getlength(r) for r in rows) + size * 1.2), int(size * (1.25 * len(rows) + .7))
+    s = Image.new("L", (w + size, h + size), 0); d = ImageDraw.Draw(s)
+    d.rounded_rectangle((size // 2, size // 2, size // 2 + w, size // 2 + h), size // 4, outline=255, width=max(3, size // 9))
+    for n, r in enumerate(rows):
+        d.text((size // 2 + (w - f.getlength(r)) / 2, size * (.8 + 1.25 * n)), r, font=f, fill=255)
+    a = np.asarray(s.rotate(float(rng.uniform(-6, 6)), resample=Image.BICUBIC, expand=True)).astype(np.float32) / 255
+    a = a * (rng.random(a.shape) * .35 + .6)
     out = np.asarray(img.convert("RGB")).astype(np.float32).copy(); x, y = int(at[0]), int(at[1])
-    part = out[y:y + size, x:x + size]; a = a[:part.shape[0], :part.shape[1], None]
-    out[y:y + size, x:x + size] = part * (1 - a) + part * np.array([.86, .15, .15]) * a
+    part = out[y:y + a.shape[0], x:x + a.shape[1]]; a = a[:part.shape[0], :part.shape[1], None]
+    out[y:y + a.shape[0], x:x + a.shape[1]] = part * (1 - a) + part * np.array(colour) * a
     return Image.fromarray(out.clip(0, 255).astype(np.uint8))

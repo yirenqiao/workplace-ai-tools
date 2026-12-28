@@ -16,7 +16,7 @@ from PIL import Image, ImageOps
 
 from ai_core.errors import AIError
 
-from .ocr import Char, Line, Reader, _hull, _spots
+from .ocr import HEIGHT, Char, Line, Reader, _hull, _spots
 
 DPI = 200
 MAX_PAGES = 60
@@ -47,7 +47,7 @@ def _pdf_lines(page, height: float, scale: float) -> list[Line]:
             chars.append((c, left * scale, (height - top) * scale, right * scale, (height - bottom) * scale))
     text.close()
     rows: list[list] = []
-    for c in sorted(chars, key=lambda c: (c[2] + c[4]) / 2):
+    for c in sorted(_apart(chars), key=lambda c: (c[2] + c[4]) / 2):
         mid = (c[2] + c[4]) / 2
         near = next((r for r in reversed(rows[-6:]) if abs(mid - r[0]) < .3 * min(c[4] - c[2], r[1])), None)
         if near:
@@ -69,10 +69,38 @@ def _pdf_lines(page, height: float, scale: float) -> list[Line]:
     return out
 
 
+def _apart(chars: list) -> list:
+    """Some fonts have one sign for tt, ti or ff (Calibri and Carlito do). Both letters come with the same box then: each of them gets its part of it."""
+    out, n, usual = [], 0, {}
+    for a, c, b in zip([None, *chars], chars, [*chars[1:], None]):          # how wide a letter is that stands alone
+        if (a is None or a[1:] != c[1:]) and (b is None or b[1:] != c[1:]):
+            usual.setdefault(c[0], (c[3] - c[1]) / (c[4] - c[2]))
+    while n < len(chars):
+        m = n + 1
+        while m < len(chars) and chars[m][1:] == chars[n][1:]:
+            m += 1
+        run, (_, x0, y0, x1, y1) = chars[n:m], chars[n]
+        if len(run) > 1 and len({c[0] for c in run}) == 1 and (x1 - x0) / (y1 - y0) < 1.4 * usual.get(run[0][0], .3):          # the same letter twice, no wider than one: it is only printed twice, to look bold
+            run = run[:1]
+        step = (x1 - x0) / len(run)
+        out += [(c[0], x0 + k * step, y0, x0 + (k + 1) * step, y1) for k, c in enumerate(run)]
+        n = m
+    return out
+
+
 def _from_chars(part: list) -> Line:
+    """The spaces are put in by the gaps between the letters: some programs write none, others write them somewhere else. In letters that are
+    set wide apart ("I N V O I C E") only a gap that is wider than the usual one is a space."""
     left, right = part[0][1], part[-1][3]
     box = (left, min(c[2] for c in part), right, max(c[4] for c in part))
-    return Line("".join(c[0] for c in part), 1., box, [Char(c[0], 1., [], ((c[1] + c[3]) / 2 - left) / max(1, right - left)) for c in part])
+    size, gaps = box[3] - box[1], [b[1] - a[3] for a, b in zip(part, part[1:])]
+    space = max(0., sorted(gaps)[len(gaps) // 2] if len(gaps) > 2 else 0.) + .13 * size
+    chars = []
+    for n, c in enumerate(part):
+        if n and gaps[n - 1] > space:
+            chars.append(Char(" ", 1., [], ((part[n - 1][3] + c[1]) / 2 - left) / max(1, right - left)))
+        chars.append(Char(c[0], 1., [], ((c[1] + c[3]) / 2 - left) / max(1, right - left)))
+    return Line("".join(c.text for c in chars), 1., box, chars)
 
 
 def _is_scan(page) -> bool:
@@ -134,14 +162,14 @@ def _flatten(img: Image.Image, corners: list) -> Image.Image:
 
 
 def _without_seal(img: Image.Image) -> tuple[Image.Image | None, np.ndarray | None]:
-    """A red seal over black letters disappears when only the red light is looked at: black stays dark there, red becomes as bright as
-    the paper. Returns that picture and where the red is."""
+    """A red stamp (RECEIVED, PAID) over black letters disappears when only the red light is looked at: black stays dark there, red becomes as
+    bright as the paper. Returns that picture and where the red is."""
     a = np.asarray(img, np.int16)
     more = a[..., 0] - np.maximum(a[..., 1], a[..., 2])
     red = (more > 35) & (a[..., 0] > 110)
     if red.mean() < .0004:
         return None, None
-    light = a[..., 0] + np.where(more > 12, .8 * more, 0)          # the faint shadow that is left of the seal goes up to the paper
+    light = a[..., 0] + np.where(more > 12, .8 * more, 0)          # the faint shadow that is left of the stamp goes up to the paper
     grey = Image.fromarray(np.minimum(light, max(200., float(np.percentile(a[::8, ::8, 0], 70)))).astype(np.uint8)).convert("RGB")
     return grey, red
 
@@ -185,7 +213,7 @@ def read_picture(img: Image.Image, reader: Reader) -> Page:
                 dark = np.asarray(grey.crop((x0, y0, x1, y1)).convert("L"), float)
                 if (dark < np.percentile(dark, 85) - 70).mean() > .035:          # there are black letters as well
                     source = grey
-        pieces.append(_upended(source, s) if _is_vertical(s, middle) else reader.cut(source, s))
+        pieces.append(_turned(source, s) if _is_vertical(s, middle) else reader.cut(source, s))
     lines = []
     for s, (text, sure, chars) in zip(spots, reader.read(pieces)):
         if text.strip():
@@ -205,31 +233,10 @@ def _is_vertical(s: tuple, middle: float) -> bool:
     return s[3] > 3.2 * s[2] and s[3] > 2.6 * middle
 
 
-def _upended(img: Image.Image, s: tuple) -> Image.Image:
-    """A line that runs downwards: its letters are cut apart and put next to each other, then it can be read like any other line."""
-    x0, y0, x1, y1 = _around(s, img.size)
-    strip = img.crop((x0, y0, x1, y1))
-    grey = np.asarray(strip.convert("L"), float)
-    ink = (grey < np.percentile(grey, 85) - 50).sum(1) > 0
-    size, cells, start = strip.width * .92, [], None
-    runs = []
-    for y, on in enumerate([*ink, False]):
-        if on and start is None:
-            start = y
-        elif not on and start is not None:
-            runs.append([start, y])
-            start = None
-    for a, b in runs:          # 二 consists of two runs: they are joined until a letter is about as high as it is wide
-        if cells and b - cells[-1][0] < 1.08 * size and a - cells[-1][1] < .35 * size:
-            cells[-1][1] = b
-        else:
-            cells.append([a, b])
-    side = 48
-    out = Image.new("RGB", (max(8, side * max(1, len(cells))), side), tuple(int(v) for v in np.percentile(np.asarray(strip).reshape(-1, 3), 85, 0)))
-    for n, (a, b) in enumerate(cells):
-        mid, half = (a + b) / 2, max(b - a, strip.width) / 2
-        out.paste(strip.crop((0, max(0, int(mid - half)), strip.width, min(strip.height, int(mid + half) + 1))).resize((side - 4, side - 4), Image.BICUBIC), (n * side + 2, 2))
-    return out
+def _turned(img: Image.Image, s: tuple) -> Image.Image:
+    """Small print that runs up the margin."""
+    strip = img.crop(_around(s, img.size)).rotate(-90, expand=True)
+    return strip.resize((max(8, round(strip.width * HEIGHT / strip.height)), HEIGHT), Image.BICUBIC)
 
 
 def _around(s: tuple, size: tuple) -> tuple[int, int, int, int]:

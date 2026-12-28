@@ -1,7 +1,7 @@
-"""Takes the pictures of the manual from a running KamiZero, in every language.
+"""Takes the pictures of the manual from the running program, in every language.
 
     python -m kamizero --no-browser      (with the sample, every paper read)
-    python scripts/screenshots.py [http://127.0.0.1:8770/] [ja zh en]
+    python scripts/screenshots.py [http://127.0.0.1:8770/] [en ja zh]
 """
 import json
 import os
@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8770/"
 OUT = Path(__file__).resolve().parents[1] / "docs/img"
-LOCALES = {"ja": "ja-JP", "zh": "zh-CN", "en": "en-US"}
+LOCALES = {"en": "en-GB", "ja": "ja-JP", "zh": "zh-CN"}
 papers = {p["name"]: p["id"] for p in json.load(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(BASE + "api/papers"))["papers"]}
 
 with sync_playwright() as p:
@@ -35,9 +35,10 @@ with sync_playwright() as p:
             box = last(page).bounding_box()
             page.screenshot(path=str(OUT / lang / f"{name}.png"), full_page=True, clip={"x": left, "y": 0, "width": 1280 - left, "height": height or box["y"] + box["height"] + 14})
 
-        shot("papers", "papers", "table.papers tbody tr", lambda g: g.locator("table.papers tbody tr").nth(7), 0)
+        shot("papers", "papers", "table.papers tbody tr", lambda g: g.locator("table.papers tbody tr").nth(9), 0)
         shot("look", "todo", ".shot img", lambda g: g.locator("form.look"))
-        shot("repaired", f"paper/{papers['scan_003.jpg']}", ".sheet img", lambda g: g.locator(".sheet"), height=1105)
-        shot("account", f"paper/{papers['ひばり運輸_12月分.pdf']}", ".sheet img", lambda g: g.locator(".finding").first, height=780)
-        shot("out", "out", ".files", lambda g: g.locator(".files"))
+        shot("repaired", f"paper/{papers['scan_003.jpg']}", ".sheet img", lambda g: g.locator("table.taxes"))
+        shot("account", f"paper/{papers['Quillmere_2026-12.pdf']}", ".stop", lambda g: g.locator(".stop"), height=780)
+        shot("compared", f"paper/{papers['Northmere_NP-30418.pdf']}", ".match", lambda g: g.locator(".match"))
+        shot("out", "out", ".files", lambda g: g.locator(".files").last)
         browser.close()

@@ -359,3 +359,9 @@ def test_no_two_buttons_of_the_first_start_can_be_mixed_up():
     texts = json.loads((Path(words_en.__file__).parent / "locales" / "en.json").read_text(encoding="utf-8"))
     buttons = [texts[k].lower() for k in ("setup.see_recommend", "setup.use_installed", "setup.open_app", "setup.background", "setup.without_ai", "setup.use_api") if k in texts]
     assert not [(a, b) for a in buttons for b in buttons if a != b and a in b]
+
+
+def test_the_usage_log_speaks_of_documents_and_suppliers():
+    """The words on the screens of the invoice reader: document, supplier, expense category."""
+    texts = json.loads((Path(answer.__file__).parent / "locales/en.json").read_text(encoding="utf-8"))
+    assert [k for k, v in texts.items() if k.startswith("feature.") and re.search(r"\bpapers?\b|\bvendors?\b|account title", v, re.I)] == []
