@@ -501,5 +501,6 @@
  "need.wiped": "wiping or destroying",
  "columns.first_row": "First row",
  "product.proof": "Test or certificate by somebody outside",
- "product.staff": "New colleagues: checks and confidentiality"
+ "product.staff": "New colleagues: checks and confidentiality",
+ "check.strong": "These words go further than your papers: {words}. Please check them."
 }

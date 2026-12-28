@@ -271,7 +271,7 @@
  "source.csf": "並びと番号：",
  "source.ncsc": "技術の基本で参考にした資料（文章は独自）：{title} {url}",
  "state.yes": "はい",
- "state.right": "答えは正しい",
+ "state.right": "正しい",
  "state.partly": "一部",
  "state.no": "いいえ",
  "found.no": "「ない」と記載",
@@ -501,5 +501,6 @@
  "need.wiped": "消去か破壊",
  "columns.first_row": "最初の行",
  "product.proof": "外部による検査や認証",
- "product.staff": "新しい人：確認と守秘義務"
+ "product.staff": "新しい人：確認と守秘義務",
+ "check.strong": "資料より強い言い方があります：{words}。確かめてください。"
 }

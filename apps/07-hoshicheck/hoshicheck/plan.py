@@ -13,6 +13,10 @@ from . import topics
 AFTER = {"mfa": ("cloud",), "settings": ("devices", "passwords"), "support": ("devices",), "updates": ("devices",), "malware": ("devices",), "rules": ("firewall",), "admin": ("accounts",), "apps": ("devices",), "tidy": ("accounts",), "recovery": ("backup",), "training": ("incident",)}
 
 
+# "Are you certified?" and "Did something happen?" are answered, not worked on
+FACTS = ("certificate", "breach-history", "development", "cards", "data-centre")
+
+
 def is_open(state: str, found: dict) -> bool:
     """What a person has decided counts. Without a decision, what is missing in the papers counts."""
     if state in ("yes", "out"):
@@ -30,7 +34,7 @@ def tasks(items: list[dict], findings: list[dict], answers: dict[str, dict], sta
     groups: dict[str, dict] = {}
     for x, found in zip(items, findings):
         a = answers.get(x["key"]) or {}
-        if not found["topic"] or not is_open(a.get("state", ""), found):          # a question about the address or the turnover is no work on security
+        if not found["topic"] or found["topic"] in FACTS or not is_open(a.get("state", ""), found):          # a question about the address or the turnover is no work on security
             continue
         about = topics.about(found["topic"])
         g = groups.setdefault(about["product"], {"product": about["product"], "items": [], "topics": [], "hours": 0.0, "owner": "", "due": "", "drafts": 0})

@@ -17,8 +17,8 @@ def reply(user: str, schema: dict, mode: str, body: dict) -> str | None:
             return json.dumps({"quotes": [{"n": 1, "text": "All 99 employees passed the examination of the security agency."}], "missing": []})
         return json.dumps({"quotes": [{"n": best[1], "text": best[2]}] if best and best[0] else [], "missing": ["who checks it"]})
     if user.startswith("FACTS\n"):
-        facts = [x[2:] for x in user.split("\n\nQUESTION\n")[0].split("\n")[1:] if x.startswith("- ")]
-        return "We can confirm this. " + " ".join(facts[:2]) + (" It was checked 99 times." if mode == "wrong" else "")
+        facts = [re.sub(r"^- \(\w+\) ", "", x) for x in user.split("\n\nFINDING\n")[0].split("\n")[1:] if x.startswith("- ")]
+        return "We can confirm this. " + " ".join(facts[:2]) + (" It was checked 99 times on every computer." if mode == "wrong" else "")
     if user.startswith("TEMPLATE\n"):
         text = user.removeprefix("TEMPLATE\n").split("\n\nOUR RULES\n")[0]
         return re.sub(r"\[role\]", "the IT Manager", text) + (" This applies to 99 devices." if mode == "wrong" else "")

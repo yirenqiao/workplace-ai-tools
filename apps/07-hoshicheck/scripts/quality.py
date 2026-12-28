@@ -110,7 +110,7 @@ def with_model(folders: list[Path], day: date, model: str, keep: Path, form: str
                     done[key] = {"quotes": [{k: q[k] for k in ("name", "text")} for q in hint["quotes"]], "missing": hint["missing"], "dropped": hint["dropped"], "seconds": round(time.monotonic() - began, 1)}
                     if hint["quotes"] or g["evidence"]:
                         began, events = time.monotonic(), list(ask.word(f["id"], x["n"]))
-                        done[key]["worded"] = {"text": "".join(e["text"] for e in events if e["type"] == "delta"), "unknown_numbers": [n["number"] for n in events[-1].get("unknown_numbers", [])], "seconds": round(time.monotonic() - began, 1)}
+                        done[key]["worded"] = {"text": "".join(e["text"] for e in events if e["type"] == "delta"), "unknown_numbers": [n["number"] for n in events[-1].get("unknown_numbers", [])], "strong": events[-1].get("strong", []), "empty": events[-1].get("empty", False), "seconds": round(time.monotonic() - began, 1)}
                     keep.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
         print("all read:", len(done))
     finally:
@@ -125,7 +125,7 @@ def report_model(rows: list[dict], done: dict) -> None:
     print(f"  with evidence in the papers: {len(proof)}, right file by the rules {sum(r['right_file'] for r, _ in proof)}, by the model {sum(shown)}, by one of them {sum(s or r['right_file'] for (r, _), s in zip(proof, shown))}")
     print(f"  without evidence in the papers: {len(empty)}, and the model still shows a sentence for {sum(bool(d['quotes']) for _, d in empty)}")
     if worded := [d["worded"] for _, d in part if "worded" in d]:
-        print(f"answers worded by the model: {len(worded)}, {sum(w['seconds'] for w in worded) / len(worded):.0f} s each; with a number that stands in no source (pointed out on the screen): {sum(bool(w['unknown_numbers']) for w in worded)}")
+        print(f"answers worded by the model: {len(worded)}, {sum(w['seconds'] for w in worded) / len(worded):.0f} s each; no answer in the papers {sum(w['empty'] for w in worded)}; pointed out on the screen: a number that stands in no source {sum(bool(w['unknown_numbers']) for w in worded)}, words that go further than the papers {sum(bool(w['strong']) for w in worded)}")
 
 
 def main() -> None:
