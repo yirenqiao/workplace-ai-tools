@@ -11,7 +11,7 @@ from . import triage
 from .desk import SECURITY, Desk
 
 NEAR = 0.45      # below this share of the words a manual is not called "close"
-WEAK = 0.08
+WEAK = 0.08      # a find that only the model gets to read
 ROLE = {"en": "the person at the IT help desk of this company", "ja": "社内の問い合わせ窓口の担当者"}
 STEPS = {"en": "choose the source whose \"When to use this\" is closest to the problem and give its steps so that the person can carry them out as they stand. Do not repeat the symptoms. Write one step per line, numbered like \"1. \", 5 at most. "
                "Put the source number at the end of every line. No introduction. If the question asks for one fact only, answer with that fact in one sentence.",

@@ -39,7 +39,7 @@ def server(home, request, model):
     env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), PYTHONIOENCODING="utf-8")
     proc = subprocess.Popen([sys.executable, "-m", "helpdesk", "--no-browser", "--port", str(port)], env=env)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for _ in range(100):
+    for _ in range(max(100, WAIT // 200)):
         try:
             opener.open(f"http://127.0.0.1:{port}/", timeout=1)
             break
@@ -115,7 +115,7 @@ def test_whole_tour(page, server):
     page.get_by_text("Call recorded").wait_for()
     write(page, "can't find my USB stick")
     button(page, "It is not an emergency").click()
-    button(page, "Send to the help desk").last.wait_for()
+    button(page, re.compile("end (?:it )?to the help desk")).last.wait_for()
 
     # a question that no manual covers -> the help desk
     button(page, "Clear the screen").click()
@@ -181,7 +181,7 @@ def test_whole_tour(page, server):
 
     # overview and the cards
     page.goto(server + "#insight")
-    page.get_by_text("Questions that keep coming").wait_for()
+    page.get_by_text("Questions that keep coming without a manual").wait_for()
     page.locator(".plot .col").last.hover()
     page.locator(".tip").get_by_text("Solved with a manual").wait_for()
     shot(page, f"{size}-12-insight")
@@ -211,7 +211,7 @@ def test_whole_tour(page, server):
 def test_ask_in_japanese_and_chinese(page, server):
     """Screens, questions and emergencies in the other two languages. The manuals stay English."""
     start(page, server)
-    for code, question, solved, lost, no_ai in (("ja", "家からVPNにつながりません", "解決した", "会社のスマホを、電車に置き忘れました", "AIは答えません"), ("zh", "在家连不上VPN", "解决了", "我把公司手机忘在电车上了", "AI 不回答")):
+    for code, question, solved, lost, no_ai in (("ja", "家からVPNにつながりません", "解決した", "会社のスマホを、電車に置き忘れました", "AIは答えません"), ("zh", "在家连不上VPN", "已解决", "把公司的手机忘在电车上了", "AI不回答")):
         page.goto(server + "#ask")
         page.get_by_label(re.compile("表示する言語|显示语言|Language")).first.select_option(code)
         write(page, question)

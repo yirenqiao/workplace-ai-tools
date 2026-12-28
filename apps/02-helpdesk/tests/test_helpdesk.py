@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from ai_core import i18n, keys
+from ai_core import i18n, keys, sensitivity
 from ai_core.core import Core
 from ai_core.errors import AIError
 from helpdesk import drafts, insight, triage, urgent
@@ -297,6 +297,23 @@ def test_names_never_get_into_a_manual(core, desk, model):
     m = drafts.make(core, desk, [t["id"]])
     everything = json.dumps(m, ensure_ascii=False)
     assert "Baker" not in everything and "900123" not in everything and m["info"]["masked"] >= 3
+
+
+def test_a_password_in_a_question_stays_inside_and_out_of_the_manuals(core, desk, model):
+    """People do write such things. One of the sample questions has a password in it."""
+    ready(core, model())
+    t = next(t for t in desk.tickets("answered") if "Forklift-77" in t["text"])
+    assert sensitivity.classify(t["text"])["level"] == "confidential"
+    m = drafts.make(core, desk, [t["id"]])
+    assert "Forklift-77" not in json.dumps(m) and m["info"]["masked"] == 1
+
+
+@pytest.mark.parametrize("text,lang", [("The printer eats paper", "en"), ("印刷すると紙が詰まります", "ja"), ("打印机一直卡纸", "zh")])
+def test_the_draft_of_a_reply_is_in_the_language_of_the_question(core, desk, monkeypatch, text, lang):
+    asked = []
+    monkeypatch.setattr("ai_core.answer.stream", lambda *a, **k: asked.append(k["lang"]) or iter(()))
+    list(reply(core, desk, desk.create(text, None, "device")["id"]))
+    assert asked == [lang]
 
 
 def test_draft_without_ai(core, desk):
