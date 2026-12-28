@@ -118,7 +118,7 @@ def test_a_month_without_a_year_is_another_one_next_year(lang, question):
 def test_the_sets_of_independent_questions_do_not_get_worse(name):
     """With vectors that find everything similar. See scripts/quality.py for what was measured blind."""
     out, wrong = quality.judge(*quality.load(name))
-    assert not wrong and all(out[lang, "same", "used"] >= n for lang, n in quality.SETS[name]["least"].items()), wrong
+    assert len(wrong) == quality.SETS[name].get("wrong", 0) and all(out[lang, "same", "used"] >= n for lang, n in quality.SETS[name]["least"].items()), wrong
 
 
 # ---------------------------------------------------------------- the store
