@@ -198,6 +198,7 @@ def test_the_wrong_total_of_the_sample_is_found():
     ("| No. | Item | Cost | Growth % |\n|---|---|---|---|\n| 1 | A | 10 | 3 |\n| 2 | B | – | 4 |\n| | **Total** | **10** | 5 |", [True]),       # a dash is nothing, rates are not added up
     ("| Item | Cost |\n|---|---|\n| Hire | 300 |\n| Food | 200 |\n| Less deposit | 100 |\n| Total to pay | 400 |", [True]),
     ("| Item | Cost |\n|---|---|\n| Hire | 300 |\n| Food | tbc |\n| Total | 300 |", []), ("| Firm | Cost |\n|---|---|\n| A | 1 |\n| B | 2 |\n| Total Fitness Ltd | 5 |", []),
+    ("| Income | £ |\n|---|---|\n| A | 10 |\n| B | 20 |\n| Total income | 30 |\n| Costs | |\n| C | 5 |\n| D | 6 |\n| TOTAL COSTS | 12 |", [True, False]),
     ("| 部門 | 額 |\n|---|---|\n| A | 10 |\n| 小計 | 10 |\n| B | 5 |\n| 合計 | 15 |", [True])])
 def test_totals_as_people_write_them(rows, want):
     assert [t["ok"] for t in rules.check_totals(rows)] == want
@@ -215,9 +216,14 @@ ACTIONS = """Minutes of 14 December 2026
 - Report due 10 December, extended to 7 January - not done yet|2027-01-07 open
 - Liam to renew the licence. Deadline: 31/01/2027 – completed|2027-01-31 done
 - Tom to count the stock by the end of January|2027-01-31 open
+- Hollowbrook have until 31 January to decide|2027-01-31 open
 - Tom to tidy the store by Friday|None
+- Helen signed off the budget on 10 December|None
+- Owen will ring Quillmere on 23 December|2026-12-23 soon
 ## Other points
 Action: Liam to fix the printer by 18 December|2026-12-18 overdue
+ACTION - Tom to test the alarm by 5 January|2027-01-05 open
+**Action:** Priya to pay the deposit by 19 December. Paid 18/12.|2026-12-19 done
 - The training was run by Aisha on 14 December|None
 - Expenses are sent in by 5 January every year|None
 Tom will be back by 18 December.|None"""
