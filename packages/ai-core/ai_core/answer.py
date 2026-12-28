@@ -18,6 +18,8 @@ _SAYS_NOTHING = re.compile(
     r"見つかりません|(?:資料|文書|情報|記載|記述|書かれて)[^。]{0,20}(?:ありません|いません|ません)|没有(?:找到|提及|记载|说明|相关|写)|"
     r"not (?:found|mentioned|stated|specified|given|covered|in the)|sources? (?:do|does)(?: not|n.t) |(?:do|does) not (?:contain|mention|say|specify)|no information", re.I)
 _NOTHING = {re.sub(r"\s", "", x).lower() for x in NOT_FOUND.values()}      # the agreed words; some models put a source number behind them
+# "It does not say how to get a new pass. Not found": some models explain first and end with the agreed words
+_ENDS_WITH_NOTHING = re.compile(rf"(?:[.!?。！？\]］]|\n)\s*(?:{'|'.join(NOT_FOUND.values())})[.。]?\s*$", re.I)
 _REMINDER = {
     "ja": "（すべての文の終わりに資料の番号を付けてください。使える番号は {numbers} だけです。例：上限は5,000円です[1]。）",
     "zh": "（请用简体中文回答，每句话末尾都要标出资料编号，只能使用 {numbers}。例：上限是5,000日元[1]。）",
@@ -134,7 +136,7 @@ def stream(gateway, hits: list[dict], question: str, feature: str, *, lang: str 
         if event["type"] == "confirm":
             return
     plain = re.sub(r"\s|[\[［【]\d{1,2}[\]］】]|[。.]", "", text).lower()
-    if plain in _NOTHING or len(text) < 160 and _SAYS_NOTHING.search(text) and (not verify.check_citations(text, 99)["used"] or len(re.findall(r"[。.!?！？]", text)) <= 1):
+    if plain in _NOTHING or _ENDS_WITH_NOTHING.search(text) or len(text) < 160 and _SAYS_NOTHING.search(text) and (not verify.check_citations(text, 99)["used"] or len(re.findall(r"[。.!?！？]", text)) <= 1):
         yield {"type": "not_found", "read": len(hits)}
         return
     check = verify.check_answer(text, [f"{h['doc']} {h['heading']}\n{h['text']}" for h in hits], question)
