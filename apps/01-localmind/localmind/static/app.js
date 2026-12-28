@@ -163,6 +163,8 @@ function nightProgress() {
   return box;
 }
 
+const daysLeft = (n) => n ? t(`night.due_${n < 0 ? "overdue" : "left"}${Math.abs(n) === 1 ? "_one" : ""}`, { n: Math.abs(n) }) : t("night.due_today");
+
 async function reportPage(id) {
   const r = await api(`/api/night/${id}`);
   const c = r.counts;
@@ -183,7 +185,7 @@ async function reportPage(id) {
       r.rejected.length ? el("details", { style: "margin-top:12px" }, el("summary", t("night.rejected", { n: r.rejected.length })), el("p.small.muted", t("night.rejected_text")), r.rejected.map((x) => el("article.conflict", el("h3", tidy(x.topic)), el(".two", quote(x.a), quote(x.b))))) : null),
     el("section.panel", el("h2", t("night.fig_totals")), r.totals.length ? el(".scroll", el("table", el("thead", el("tr", ["doc", "column", "written", "computed", "judge"].map((k) => el(`th${["written", "computed"].includes(k) ? ".num" : ""}`, t(`night.${k}`))))),
       el("tbody", [...bad, ...r.totals.filter((x) => x.ok)].map((x) => el("tr", el("td", x.doc), el("td", x.column), el("td.num", num(x.written, 4)), el("td.num", num(x.computed, 4)), el("td", x.ok ? el("span.tag.ok", t("night.match")) : el("span.tag.bad", t("night.mismatch", { n: num(Math.abs(x.difference), 4) })))))))) : el("p.muted", t("night.no_tables")), el("p.small.muted", { style: "margin-top:8px" }, t("night.by_code"))),
-    el("section.panel", el("h2", t("night.todo")), due.length ? el(".scroll", el("table", el("thead", el("tr", ["due", "line", "doc"].map((k) => el("th", t(`night.${k}`))))), el("tbody", due.map((x) => el("tr", el("td.date", day(x.due), el("br"), el(`span.tag.${{ overdue: "bad", soon: "warn", open: "plain" }[x.state]}`, t(`night.due_${x.state}`, { n: Math.abs(x.days) }))), el("td", x.line), el("td", x.doc)))))) : el("p.muted", t("night.no_todo"))),
+    el("section.panel", el("h2", t("night.todo")), due.length ? el(".scroll", el("table", el("thead", el("tr", ["due", "line", "doc"].map((k) => el("th", t(`night.${k}`))))), el("tbody", due.map((x) => el("tr", el("td.date", day(x.due), el("br"), el(`span.tag.${{ overdue: "bad", soon: "warn", open: "plain" }[x.state]}`, daysLeft(x.days))), el("td", x.line), el("td", x.doc)))))) : el("p.muted", t("night.no_todo"))),
     r.summaries.length ? el("section.panel", el("h2", t("night.summaries")), r.summaries.map((s) => el(".source", el("b", s.doc), s.cut ? el("span.tag.warn", { style: "margin-left:8px" }, t("night.cut")) : null, el("p", answerBody(s.summary, s.unknown_numbers)), s.check ? el("p.small", el("b", `${t("night.check_point")}: `), answerBody(s.check, s.unknown_numbers)) : null))) : null);
 }
 
