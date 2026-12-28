@@ -32,7 +32,24 @@ Your browser opens `http://127.0.0.1:8766/`. Eight weeks of questions at the mad
 
 ## Measured results
 
-The measurement with English messages is under way.
+Measured on 28 December 2026 with Qwen3.5 4B (2.7 GB) on GitHub's standard Linux machine without a GPU (4 threads, 15.3 GB of memory). All test messages are made up and were written by generative AI, by a writer that saw only a description of the task and the eight sample manuals, not the program. It wrote two sets. Set A, and 287 messages of our own, were used to adjust the rules and the instructions for the model. Set B was run once, at the end, and nothing was changed afterwards. Results in a real workplace will differ.
+
+Recognising emergencies, set B (45 emergencies of nine kinds and 45 ordinary messages):
+
+| Method | Emergencies found | With the right card | Ordinary messages wrongly called an emergency |
+|---|---|---|---|
+| Rules only (no AI) | 23 of 45 | 20 of 45 | 1 of 45 |
+| Rules and model | 41 of 45 | 37 of 45 | 2 of 45 |
+
+The set is hard on purpose. By the writer's own count, 2 of 5 messages of each kind play the danger down or do not notice it ("The new standing desk … gives you a little tickle in the fingers when you touch the frame"), and at least 18 ordinary messages sound like an emergency. The four that were missed all play it down. The two false alarms were a tablet that had turned up again and a sandwich order sent to the wrong Steve.
+
+Before anything was adjusted, the rules alone found 35 of 45 emergencies in set A and wrongly called 3 of 45 ordinary messages an emergency. After the adjustment they found all 45, with no false alarm. The much lower result in set B shows how far such rules carry over to wordings that nobody has seen before.
+
+Sorting into 6 categories was right for 42 of the 45 ordinary messages of set B.
+
+Of 14 questions in set B (10 that a sample manual answers, 4 that none answers), 11 gave the expected result. Two went to the help desk although the answer is in a manual, and one was shown as an emergency ("her broadband is off"). In set A it was 13 of 14. An answer took 6 to 39 seconds. While you wait, the app shows the closest manual as it is, when one is close enough.
+
+Not measured: messages in Japanese and Chinese with the new instructions, and the quality of drafts (they were only read by eye).
 
 ## How it works
 
@@ -76,8 +93,8 @@ The tests check that:
 
 ## What it cannot do
 
-- It does not recognise every emergency, above all when the writer does not notice the danger. Without AI, it misses more of them (see the table). In an urgent case, call first. The screen always shows the phone number.
-- The rules know the plain wordings of British English. The rules for Japanese and Chinese are older and simpler, and they were not measured again.
+- It does not recognise every emergency, above all when the writer does not notice the danger. Without AI, it misses about half of them (see the table). In an urgent case, call first. The screen always shows the phone number.
+- The rules know the plain wordings of British English. The rules for Japanese and Chinese are simpler, and they were not measured with this version.
 - There is no sign-in or permission management. This version is for trying it on one PC. For use in a company, it needs employee sign-in and permissions for each department.
 - The help desk is told on the screen only. The app does not send mail or chat messages.
 - The check only tells whether the words and numbers are in the manual. It does not notice a wrong meaning, and it does not notice when a manual is out of date.
