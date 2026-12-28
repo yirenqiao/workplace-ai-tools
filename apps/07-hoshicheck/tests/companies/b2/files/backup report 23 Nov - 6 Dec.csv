@@ -1,0 +1,29 @@
+Job,Machine,Started,Ended,Result,GB sent,Restore points kept
+nightly-azure,HRS-SRV1,23/11/2026 22:02,23/11/2026 22:41,Completed,6.9,30
+nightly-azure,HRS-SRV2,23/11/2026 23:01,23/11/2026 23:41,Completed,3.4,30
+nightly-azure,HRS-SRV1,24/11/2026 22:04,24/11/2026 22:39,Completed,6.2,30
+nightly-azure,HRS-SRV2,24/11/2026 23:04,24/11/2026 23:28,Completed,4.2,30
+nightly-azure,HRS-SRV1,25/11/2026 22:02,25/11/2026 22:46,Completed,7.0,30
+nightly-azure,HRS-SRV2,25/11/2026 23:02,25/11/2026 23:42,Completed,3.8,30
+nightly-azure,HRS-SRV1,26/11/2026 22:01,26/11/2026 22:36,Completed,6.9,30
+nightly-azure,HRS-SRV2,26/11/2026 23:04,26/11/2026 23:45,Completed,4.2,30
+nightly-azure,HRS-SRV1,27/11/2026 22:02,27/11/2026 22:46,Completed,6.3,30
+nightly-azure,HRS-SRV2,27/11/2026 23:01,27/11/2026 23:50,Completed,3.6,30
+nightly-azure,HRS-SRV1,28/11/2026 22:03,28/11/2026 22:50,Completed,6.9,30
+nightly-azure,HRS-SRV2,28/11/2026 23:01,28/11/2026 23:03,Failed: agent not reachable,0,30
+nightly-azure,HRS-SRV1,29/11/2026 22:04,29/11/2026 22:43,Completed,6.5,30
+nightly-azure,HRS-SRV2,29/11/2026 23:00,29/11/2026 23:02,Failed: agent not reachable,0,30
+nightly-azure,HRS-SRV1,30/11/2026 22:00,30/11/2026 22:49,Completed,6.4,30
+nightly-azure,HRS-SRV2,30/11/2026 23:02,30/11/2026 23:04,Failed: agent not reachable,0,30
+nightly-azure,HRS-SRV1,01/12/2026 22:01,01/12/2026 22:47,Completed,6.7,30
+nightly-azure,HRS-SRV2,01/12/2026 23:02,01/12/2026 23:04,Failed: agent not reachable,0,30
+nightly-azure,HRS-SRV1,02/12/2026 22:03,02/12/2026 22:52,Completed,7.0,30
+nightly-azure,HRS-SRV2,02/12/2026 23:02,02/12/2026 23:04,Failed: agent not reachable,0,30
+nightly-azure,HRS-SRV1,03/12/2026 22:02,03/12/2026 22:28,Completed,6.3,30
+nightly-azure,HRS-SRV2,03/12/2026 23:01,03/12/2026 23:03,Failed: agent not reachable,0,30
+nightly-azure,HRS-SRV1,04/12/2026 22:03,04/12/2026 22:33,Completed,6.4,30
+nightly-azure,HRS-SRV2,04/12/2026 23:03,04/12/2026 23:05,Failed: agent not reachable,0,30
+nightly-azure,HRS-SRV1,05/12/2026 22:04,05/12/2026 22:47,Completed,6.9,30
+nightly-azure,HRS-SRV2,05/12/2026 23:03,05/12/2026 23:05,Failed: agent not reachable,0,30
+nightly-azure,HRS-SRV1,06/12/2026 22:02,06/12/2026 22:51,Completed,6.7,30
+nightly-azure,HRS-SRV2,06/12/2026 23:00,06/12/2026 23:02,Failed: agent not reachable,0,30

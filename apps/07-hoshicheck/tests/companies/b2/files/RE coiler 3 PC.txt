@@ -1,0 +1,29 @@
+From: Gwen Tranter
+To: Malachy Firth
+Cc: Cormac Rudge; Raj Thandi
+Sent: 14 September 2026 11:02
+Subject: RE: RE: coiler 3 PC
+
+Malachy,
+
+yes, it's still allowed to run, no, it's still not allowed back on the network.
+
+For Raj, who asked: the PC in coiler 3 is Windows 7, the machine maker went bust in 2019 and the control program doesn't run on anything newer. I pulled the network cable in August last year and blanked off the socket, the wifi card is out of it and in my drawer. Jobs go over on the yellow USB stick. Only on the yellow one, please, it gets scanned on my PC first.
+
+The rule for the rest of the works is the same: when the maker stops looking after something, it's replaced, and if it can't be replaced, it comes off the network. That's what we did with the four Windows 10 machines in the toolroom last October too.
+
+New control for coiler 3 is €23,800 plus fitting. Cormac has the quote.
+
+Gwen
+
+-----Original Message-----
+From: Malachy Firth
+Sent: 14 September 2026 10:40
+To: Gwen Tranter
+Subject: RE: coiler 3 PC
+
+Gwen, would save the setters twenty walks a day if coiler 3 could get its jobs off the server like 1 and 2. Can't you just plug it back in for the nights?
+
+Also the light over the coil store is flickering again, is that you or Raj?
+
+M.
