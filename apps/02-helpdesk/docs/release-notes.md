@@ -1,7 +1,7 @@
 The first version of HelpDesk AI, an internal help desk where every answer means fewer questions.
 
 - Extract `HelpDeskAI-windows.zip` and double-click `Start_HelpDeskAI.bat`. Nothing else has to be installed.
-- User guide: `HelpDeskAI_manual_en.pdf` (Japanese: `_ja`, Chinese: `_zh`). The screen is in English, Japanese and Chinese.
+- User guide: `HelpDeskAI_manual_en.pdf`. The interface is in English, Japanese and Chinese.
 - A model installed with LocalMind is used as it is.
 - The emergency contacts are invented numbers. Replace them before you use it.
 - The sample manuals and questions are in Japanese.

@@ -1,6 +1,6 @@
 """<app>/docs/manual.<lang>.md -> dist/manual/<App>_manual_<lang>.pdf
 
-    python scripts/build_manual.py localmind [ja zh en]       (needs: pip install markdown playwright)
+    python scripts/build_manual.py localmind [en]       (needs: pip install markdown playwright)
 """
 import json
 import os
@@ -33,7 +33,7 @@ blockquote { margin: 8pt 0; padding: 4pt 11pt; border-left: 3pt solid #c98a1f; b
 OUT.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
-    for lang in sys.argv[2:] or FONT:
+    for lang in sys.argv[2:] or [x for x in FONT if (HERE / "docs" / f"manual.{x}.md").exists()]:
         source = HERE / "docs" / f"manual.{lang}.md"
         body = markdown.markdown(source.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "sane_lists"])
         page_file = source.with_suffix(".tmp.html")
