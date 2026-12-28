@@ -271,7 +271,7 @@
  "source.csf": "顺序和编号：",
  "source.ncsc": "技术基础部分参考（文字为自行编写）：{title} {url}",
  "state.yes": "是",
- "state.right": "回答正确",
+ "state.right": "正确",
  "state.partly": "部分",
  "state.no": "否",
  "found.no": "资料称没有",
@@ -501,5 +501,6 @@
  "need.wiped": "清除或销毁",
  "columns.first_row": "首行",
  "product.proof": "外部测试或认证",
- "product.staff": "新员工：审查与保密"
+ "product.staff": "新员工：审查与保密",
+ "check.strong": "这些说法超出了资料内容：{words}。请核对。"
 }

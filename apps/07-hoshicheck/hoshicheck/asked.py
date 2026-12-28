@@ -97,7 +97,7 @@ _WORDS: dict[str, list[tuple[int, str]]] = {
     "email-guard": [(12, r"\b(?:DMARC|SPF|DKIM|spam|e-?mail (?:filter\w*|gateway|security)|spoof\w*)\b")],
     "changes": [(10, r"\bchange (?:management|control)\b|\bchanges to (?:systems?|software|IT)\b")],
     "breach-history": [(13, r"\b(?:breach\w*|incidents?|cyber events?|wrong party|data loss|attack\w*)\b.*\b(?:last|past|previous|since|in the)\b.*\b(?:\d+ (?:months|years)|(?:two|three|five|twelve|24) (?:months|years)|20\d\d|years?)\b|\bsince \w+ 20\d\d\b.*\b(?:wrong party|breach|incident)\b|\bdetails of any (?:data )?(?:breach|incident)\b|\bany cyber event\b")],
-    "tell-customers": [(15, r"\b(?:inform|notify|tell|alert|warn)\b (?:us|our|your (?:customers?|clients?|partners?)|customers?|clients?|the (?:customers?|clients?|people|persons))\b(?=.*\b(?:incidents?|breach\w*|attack\w*|affected|loss|lost|leak\w*)\b)|\b(?:customers?|clients?|we|people|persons)\b(?: \w+){0,4} (?:be )?(?:informed|notified|told)\b(?=.*\b(?:incidents?|breach\w*|attack\w*|affected|loss|lost|leak\w*)\b)|\bincidents?\b.*\b(?:customers?|clients?)\b.*\b(?:informed|notified|told)\b")],
+    "tell-customers": [(15, r"\b(?:informs?|notif(?:y|ies)|tells?|alerts?|warns?)\b (?:us|our|(?:(?:your|its|their|the|affected) )*(?:customers?|clients?|partners?|people|persons))\b(?=.*\b(?:incidents?|breach\w*|attack\w*|affected|loss|lost|leak\w*)\b)|\b(?:customers?|clients?|we|people|persons)\b(?: \w+){0,4} (?:be )?(?:informed|notified|told)\b(?=.*\b(?:incidents?|breach\w*|attack\w*|affected|loss|lost|leak\w*)\b)|\bincidents?\b.*\b(?:customers?|clients?)\b.*\b(?:informed|notified|told)\b")],
     "least-access": [(8, r"\b(?:need[- ]to[- ]know|least privilege|limited to the people|access to (?:client|customer|our|personal) (?:files|data|information)\b.*\b(?:limited|restrict\w*|only)|only .* have access)\b"), (5, r"\baccess\b.*\b(?:restrict\w*|limited)\b")],
     "clear-desk": [(12, r"\b(?:clear|clean)[- ](?:desk|screen)\b")],
     "development": [(13, r"\b(?:software development|secure (?:programming|coding|development|software)|develop\w* software|SDLC|source code|code review)\b")],
@@ -258,7 +258,7 @@ def fit(text: str, about: dict, found: dict, m: Material, whole: bool = True) ->
         times = [float(x[1]) * _UNIT[x[2].lower()] for e in found["evidence"] for x in re.finditer(_SPAN, _digits(norm(e["quote"])), _I)]
         if times and min(times) > want["within"]:
             return _worse(found, "slower", days=round(min(times), 1), limit=round(want["within"], 1))
-        if not times and not any(re.search(r"\b(?:at once|immediately|straight away|same day)\b", norm(e["quote"]), _I) for e in found["evidence"]):
+        if not times and not any(re.search(r"\b(?:at once|immediately|straight away|same (?:day|morning|afternoon|evening))\b", norm(e["quote"]), _I) for e in found["evidence"]):
             return _worse(found, "not_said", what="long")
     if (place := re.search(r"\b(?:all|every|each)\b(?: of)?(?: your| the)? (?:offices?|sites?|branch(?:es)?|locations?|premises)\b", norm(text), _I)) and not any(re.search(r"\b(?:all|every|each|both)\b[^.]{0,24}\b(?:offices?|sites?|branch(?:es)?|locations?|premises)\b", norm(e["quote"]), _I) or e["need"] == "concern" for e in found["evidence"]):
         return _worse(found, "asks_more", words=[place[0]])          # one office is not all of them

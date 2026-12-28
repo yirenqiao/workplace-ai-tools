@@ -1265,6 +1265,13 @@ def _denies(u, s: str) -> bool:
     return negated(s) or bool(re.search(r"\b(?:none of (?:our|its|their) own|we have none|no such|not restricted|never had)\b", norm(s), re.I)) or bool(u.rows) and any(re.match(r"(?:no|none|not|never)\b", v.split(": ", 1)[-1], re.I) for v in norm(s).split(" / "))
 
 
+def _tells(m: Material) -> dict:
+    """Are customers told when their data is affected? "The client was told the price" stands in papers about something else."""
+    near = r"\b(?:customers?|clients?|people|persons)\b[^.]*\b(?:inform\w*|told|notif\w+|let know|rung|contacted)\b|\b(?:inform\w*|tell\w*|notif\w+|ring\w*|contact\w*)\b[^.]*\b(?:customers?|clients?|(?:people|persons) (?:concerned|affected))\b"
+    about = r"\b(?:incidents?|breach\w*|attack\w*|affected|leak\w*|wrong (?:address|person|client|customer)|data loss|goes wrong|emergency)\b"
+    return _plain(near)(replace(m, papers=[replace(p, units=[u for u in p.units if re.search(about, norm(f"{p.title} {u.label} {u.text}"), re.I)]) for p in m.papers]))
+
+
 _ON_WORDS = r"\b(?:on|enabled|active|automatic\w*|itself|themselves|by themselves|on their own|overnight|switched on|turned on|yes)\b"
 _RULES_IN = r"\b(?:(?:firewall|router|inbound|port|incoming)(?:\W+\w+){0,2}? (?:rules?|openings?|forward\w*)|port forward\w*|ports?|openings?|firewall rules|rules on the (?:firewall|router))\b"
 _PLACE = r"\b(?:doors?|locks?|locked|keys?|key ?(?:card|fob|code)s?|fobs?|badges?|alarms?|CCTV|visitors?|reception|server (?:room|cupboard|cabinet)|entrance|sign(?:ed)? in|escort\w*)\b"
@@ -1352,7 +1359,7 @@ SPECS: dict[str, Judge] = {
 }
 # customers ask about these as well; they are no part of the self-check
 MORE: dict[str, Judge] = {
-    "insurance": _plain(r"\bcyber\b[^.]*(?:£|\bcover)|\b(?:cyber|liability|indemnity) (?:\w+ ){0,3}(?:insurance|cover|policy)\b|\binsur(?:ed|ance)\b[^.]*\bcyber\b", dated_=True),
+    "insurance": first(_plain(r"(?:^|: )cyber(?: (?:insurance|cover|policy|liability))* / [^.]*(?:£|\d)", dated_=True), _plain(r"\bcyber\b[^.]*(?:£|\bcover|\binsur|\bpolicy\b)|\binsur(?:ed|ance)\b[^.]*\bcyber\b", dated_=True)),
     "certificate": _certified,
     "pentest": _plain(r"\b(?:penetration test\w*|pen-?test\w*|vulnerability (?:scan\w*|assessment|test\w*)|(?:external|independent|security) (?:audit|assessment|scan|test)\w*)\b", rule_ok=False, dated_=True),
     "visitors": _plain(r"\b(?:visitors?|guests?|callers?)\b(?!'? (?:wi-?fi|network|account))"),
@@ -1371,7 +1378,7 @@ MORE: dict[str, Judge] = {
     "email-guard": _plain(r"\b(?:SPF|DKIM|DMARC|spam filter\w*|(?:e-?mail|mail) (?:filter\w*|security|gateway|protection)|safe (?:links|attachments)|phishing (?:filter|button))\b"),
     "changes": _plain(r"\b(?:change (?:control|management|request|log|process)|changes? (?:to (?:the )?(?:systems?|server|network))[^.]*\b(?:approv\w+|test\w+|record\w*))\b"),
     "breach-history": _history,
-    "tell-customers": _plain(r"\b(?:customers?|clients?|partners?|people|persons)\b[^.]*\b(?:inform\w*|told|notif\w+|let know|rung|contacted)\b|\b(?:inform\w*|tell\w*|notif\w+|ring\w*|calls?|contact\w*|lets?)\b[^.]*\b(?:customers?|clients?|partners?|(?:people|persons) (?:concerned|affected))\b", skip=r"\b(?:sales|order|deliver\w*|quote|invoice|new customer|appointment|marketing)\b"),
+    "tell-customers": _tells,
     "least-access": _plain(r"\b(?:need[- ]to[- ]know|least privilege|only (?:the )?(?:access|rights|permissions)\b[^.]*\bneed\w*|who may see it: |access (?:is |to [^.]{0,40} is )?(?:limited|restricted)|only [^.]{0,40}\b(?:has|have) access|permissions? (?:are|is) (?:set|given))\b"),
     "clear-desk": _plain(r"\b(?:clear|clean) (?:desks?|screens?)\b|\b(?:papers?|documents?) (?:must|are to|should) [^.]{0,40}\b(?:locked|put away)\b"),
     "development": _plain(r"\b(?:software development|develop\w* (?:our own |any )?software|source code|code review|own software|write (?:our own )?(?:software|code))\b"),
@@ -1402,7 +1409,7 @@ def _nothing_there(key: str, m: Material, out: dict) -> dict:
             if k == RULE and not re.search(r"\b(?:there (?:is|are|was|has been)|we|have|has) ", line, re.I) or not re.search(rf"{_NOT_THERE}{thing}\b|\b{thing}{_GONE}|n't (?:been |be )?{thing}\b", line, re.I) or re.search(r"\?|\b(?:problems?|failures?|errors?|no longer|not only|must|may|should)\b", line, re.I):
                 continue
             if out["status"] == NONE or all(e["quote"] == quote(s) for e in out["evidence"]):
-                r = Result(["there"])
+                r = Result(["told"])
                 r.against(u, s, "says_no", day=u.day)
                 return r.close()
     return out

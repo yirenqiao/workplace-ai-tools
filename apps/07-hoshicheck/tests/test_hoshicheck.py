@@ -22,7 +22,7 @@ from ai_core.core import Core
 from ai_core.errors import AIError
 from ai_core.files import read_file
 from hoshicheck import asked, connect, draft, export, forms, judge, lifecycle, pcs, plan, reading, review, specs, topics
-from hoshicheck.ai import Ask, _as_written, _reply
+from hoshicheck.ai import Ask, _as_written, _reply, _strong
 from hoshicheck.app import LOCALES, create_app
 from hoshicheck.desk import SAMPLES, Desk
 
@@ -445,6 +445,8 @@ def test_the_ai_can_only_show_what_stands_in_a_paper(ask):
     assert all(squeeze(q["text"])[:12] in texts[q["doc_id"]] or ": " in q["text"] for q in out["quotes"])
     mine = ask.desk.answers(2)[ask.desk.items(2)[n]["key"]]
     assert mine["hint"] == out and mine["state"] == ""            # a hint is no decision
+    done = list(ask.word(2, n))[-1]          # what the AI found can be put into words, together with what the rules found
+    assert done["type"] == "checked" and done["text"].startswith("We can confirm this. ") and out["quotes"][0]["text"][:40] in done["text"]
 
 
 def test_an_invented_quote_is_dropped_and_an_invented_number_is_named(home, model, monkeypatch):
@@ -458,8 +460,15 @@ def test_an_invented_quote_is_dropped_and_an_invented_number_is_named(home, mode
         assert out["quotes"] == [] and out["dropped"] == 1
         for last in (list(ask.clause(2, "mfa"))[-1], list(ask.word(2, 9))[-1]):
             assert last["type"] == "checked" and [n["number"] for n in last["unknown_numbers"]] == ["99"]
+        assert last["strong"] == ["every"] and not last["empty"]
     finally:
         core.close()
+
+
+@pytest.mark.parametrize("text, facts, shown, words", [("Yes, we patch every device.", ["Updates must be installed within 14 days."], False, ["every", "yes"]), ("All laptops are encrypted.", ["All laptops are encrypted with BitLocker."], True, []),
+                                                       ("Yes, we do.", ["Backups run daily."], True, []), ("We have never had an incident.", ["No entry in 2026."], True, ["never"])])
+def test_words_that_go_further_than_the_papers(text, facts, shown, words):
+    assert _strong(text, facts, shown) == words
 
 
 def test_a_reply_that_was_cut_off():

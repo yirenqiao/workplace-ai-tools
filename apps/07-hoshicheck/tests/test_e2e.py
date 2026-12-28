@@ -47,7 +47,7 @@ def server(home, model):
             time.sleep(0.2)
     yield f"http://127.0.0.1:{port}/"
     proc.terminate()
-    proc.wait(15)
+    proc.wait(60)
 
 
 @pytest.fixture
@@ -152,7 +152,7 @@ def test_whole_tour(page, server, tmp_path):
     button(page, "Let the AI read again").click()
     page.get_by_role("heading", name="Found by the AI (checked against the paper)").wait_for(timeout=60000)
     button(page, "Let the AI word the answer").click()
-    button(page, "Use this text").first.click(timeout=60000)
+    page.locator("section.panel", has=page.get_by_role("heading", name="Suggested wording")).get_by_role("button", name="Use this text").click(timeout=60000)
     until(page, "document.querySelector('.cols textarea').value.startsWith('We can confirm this.')")
     page.locator(".decide button.partly").click()
     page.locator(".decide button.partly[aria-pressed=true]").wait_for()
@@ -169,7 +169,7 @@ def test_whole_tour(page, server, tmp_path):
     shot(page, f"{size}-05-paper")
 
     # papers: a new one closes a gap
-    page.goto(server + "#question/2-21")
+    page.goto(server + "#question/2-20")
     page.get_by_text("Nothing was found in the papers").wait_for()
     go(page, "Our papers")
     page.locator("input[type=file]").first.set_input_files([{"name": "Website monitoring.md", "mimeType": "text/markdown", "buffer": b"# Website monitoring\nVersion: 1.0\nEffective from: 1 June 2026\n\n1.1 Our website is monitored for changes around the clock by Fenwater IT Services.\n"},
@@ -179,7 +179,7 @@ def test_whole_tour(page, server, tmp_path):
     assert "SA-LT-05" in page.inner_text("body")
     assert save(page, "Get the files for other PCs", tmp_path).name == "pc_check.zip"
     shot(page, f"{size}-06-papers")
-    page.goto(server + "#question/2-21")
+    page.goto(server + "#question/2-20")
     page.get_by_text("Our website is monitored for changes around the clock").first.wait_for()
 
     # the last look
@@ -199,7 +199,8 @@ def test_whole_tour(page, server, tmp_path):
     page.locator("details.task").first.locator("summary").click()
     shot(page, f"{size}-08-plan")
     plan, clauses = save(page, "Plan (Word)", tmp_path), save(page, "Drafts for what is missing (Word)", tmp_path)
-    assert plan.stat().st_size > 5000 and clauses.stat().st_size > 5000
+    from ai_core.files import read_file
+    assert "Second factor on every service" in read_file(plan.name, plan.read_bytes()) and "second factor for all users" in read_file(clauses.name, clauses.read_bytes())
     button(page, "Let the AI write a note for the management").click()
     page.locator("article.a .note.ok, article.a .note.bad").first.wait_for(timeout=60000)
 
@@ -225,12 +226,15 @@ def test_whole_tour(page, server, tmp_path):
     button(page, "New company").click()
     page.locator("dialog input[type=text]").fill("Hollowbrook")
     button(page, "Save", exact=True).click()
-    page.get_by_text("There are no papers yet").first.wait_for()
+    page.get_by_text("No papers yet.").wait_for()
+    go(page, "Questionnaires")
+    page.get_by_text("There are no papers yet").wait_for()
     shot(page, f"{size}-10-new")
     button(page, "Edit company").click()
     page.locator("dialog").get_by_role("button", name="Delete").click()
     page.locator("dialog").get_by_role("button", name="Delete").click()
-    page.get_by_text("Fennick & Pask").first.wait_for()
+    go(page, "Questionnaires")
+    page.locator(".formcard", has_text="Fennick & Pask").wait_for()
 
     for name, wait in (("Savings", "Answer"), ("Usage log", "Reading"), ("Models", "Qwen"), ("Settings", "NIST")):
         go(page, name)

@@ -167,7 +167,7 @@ function proof(e, kind = "") {
   return el(`.proof${kind || (e.need === "concern" ? ".against" : "")}`, el("blockquote", e.quote || e.text), el(".from", el("a", { href: `#paper/${e.doc || e.doc_id}`, title: t("check.view_paper") }, e.name), e.label && e.label !== e.name && el("span", e.label), e.kind && el("span.tag", t(`kindof.${e.kind}`)), e.day && el("span", t("check.day", { day: day(e.day) })), need.length > 0 && el("span.muted", comma(need))));
 }
 function foundPanel(c) {
-  const f = c.found, good = f.evidence.filter((e) => e.need !== "concern"), bad = f.evidence.filter((e) => e.need === "concern");
+  const f = c.found, against = (e) => e.need === "concern" || e.source === "pc" && e.ok < e.of, good = f.evidence.filter((e) => !against(e)), bad = f.evidence.filter(against);
   return el("section.panel", el("h2", t("check.found")), el(".stack", el(`.verdict.${f.status}`, t(`found.${f.status}_long`)),
     f.why.length > 0 && el("div", el("h3", t("check.missing")), el("ul.miss", f.why.map((w) => el("li", why(w))))),
     bad.length > 0 && el(".stack", { style: "gap:8px" }, el("h3", t("check.concern")), bad.map((e) => proof(e))),
@@ -195,7 +195,7 @@ function aiPanel(c, url, text) {
 async function written(box, url, body, title, use) {
   const item = { text: "", state: "running" };
   item.draw = () => box.replaceChildren(...[item.route && routeLine(item.route), item.error ? el(".note.warn", t("check.ai_no", { reason: errorText(item.error.code, item.error.params) })) : el("div", el("h3", t(title)), el(".clause", { style: "margin-top:6px" }, item.text || t("check.ai_reading"))),
-    item.check?.unknown_numbers.length > 0 && el(".note.bad.small", t("check.fitted_numbers", { numbers: comma(item.check.unknown_numbers.map((x) => x.number)) })), item.check?.filled.length > 0 && el(".note.warn.small", t("check.fitted_holes", { items: comma(item.check.filled) })), item.check && use && el(".row", use(item.text.trim()))].filter(Boolean));
+    item.check?.unknown_numbers.length > 0 && el(".note.bad.small", t("check.fitted_numbers", { numbers: comma(item.check.unknown_numbers.map((x) => x.number)) })), item.check?.filled.length > 0 && el(".note.warn.small", t("check.fitted_holes", { items: comma(item.check.filled) })), item.check?.strong?.length > 0 && el(".note.bad.small", t("check.strong", { words: comma(item.check.strong) })), item.check && !item.check.empty && use && el(".row", use(item.text.trim()))].filter(Boolean));
   await follow(url, (confirmed) => ({ lang, confirmed, ...body }), item, undefined, { checked: (e) => { item.check = e; item.state = "done"; } });
 }
 function answerPanel(c, a, save, text) {
