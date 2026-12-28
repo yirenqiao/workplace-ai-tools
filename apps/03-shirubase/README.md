@@ -4,11 +4,9 @@
 
 The interface is in English, Japanese and Chinese. The app reads policies written in English or Japanese. The sample documents are English.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![An answer with its clauses, a coming change and a contradiction](docs/img/en/answer.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF: [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does
 

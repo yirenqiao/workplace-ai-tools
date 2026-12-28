@@ -4,11 +4,9 @@
 
 The interface is in English, Japanese and Chinese. The reports are in English and follow British law (UK GDPR); on the Japanese screen they are in Japanese and follow Japanese law. The sample logs come from a fictional British wholesaler.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![One incident: a guessed VPN password, the timeline of what followed, and buttons for the four reports](docs/img/en/incident.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF files are in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > This is a tool for defence. It has no attack functions. It misses things: "nothing found" does not mean "nobody got in".
 

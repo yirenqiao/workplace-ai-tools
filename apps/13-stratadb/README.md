@@ -4,11 +4,9 @@
 
 The interface is in English, Japanese and Chinese. The sample documents are English. The sample questions and answers are in the language of the screen.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![API costs saved in the last month, with the formula](docs/img/en/home.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > The company, the answers and the one month of records on the screens are all fictional. The amounts are estimates.
 
