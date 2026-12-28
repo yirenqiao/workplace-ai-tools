@@ -42,9 +42,9 @@ _PHONE = re.compile(
     r"|\(0\d{2,4}\)[ .-]?\d{3,4}[ .-]?\d{3,4}|0\d{2}[ .-]\d{4}[ .-]\d{4}|0\d{3}[ .-]\d{3}[ .-]\d{4}|0\d{4}[ .-]\d{3}[ .-]?\d{3}|0\d{4}[ .-]\d{5,6}"       # 020 7946 0123, 0161 496 0123, 01632 960 123
     r"|(?:\+?1[ .-]?)?\(\d{3}\)[ .-]?\d{3}[ .-]\d{4}|(?:\+?1[ .-])?\d{3}[ .-]\d{3}[ .-]\d{4}|\+1\d{10}|555-01\d{2}"         # (212) 555-0123
     r")(?![\d-]|[.,]\d)")
-_POSTCODE = re.compile(r"\b(?-i:(?:GIR ?0AA|[A-PR-UWYZ](?:\d{1,2}|[A-HK-Y]\d{1,2}|\d[A-HJKPSTUW]|[A-HK-Y]\d[ABEHMNPRV-Y]) \d[A-Z]{2}))\b|(?<=[A-Za-z], )(?-i:[A-Z]{2}) \d{5}(?:-\d{4})?\b")
+_POSTCODE = re.compile(r"\b(?-i:(?:GIR ?0AA|ZZ99 \d[A-Z]{2}|[A-PR-UWYZ](?:\d{1,2}|[A-HK-Y]\d{1,2}|\d[A-HJKPSTUW]|[A-HK-Y]\d[ABEHMNPRV-Y]) \d[A-Z]{2}))\b|(?<=[A-Za-z], )(?-i:[A-Z]{2}) \d{5}(?:-\d{4})?\b")
 _ROAD = r"(?:Street|St|Road|Rd|Lane|Ln|Avenue|Ave|Drive|Dr|Close|Court|Ct|Crescent|Terrace|Gardens|Grove|Mews|Way|Walk|Boulevard|Blvd|Highway|Parkway|Place|Square|Row|Quay|Wharf|Hill|Rise|Parade)"
-_ADDRESS = re.compile(rf"(?:\b(?:Flat|Unit|Apartment|Apt\.?|Suite) \w{{1,4}}, ?)?\b\d{{1,5}}[A-Za-z]?,? (?:(?-i:[A-Z][A-Za-z'’]+) ){{1,4}}(?-i:{_ROAD})\b\.?(?:, ?(?-i:[A-Z][A-Za-z'’-]+)(?: (?-i:[A-Z][A-Za-z'’-]+)){{0,2}})?")
+_ADDRESS = re.compile(rf"(?:\b(?:Flat|Unit|Apartment|Apt\.?|Suite) \w{{1,4}}, ?)?\b\d{{1,5}}[A-Za-z]?,? (?:(?-i:[A-Z][A-Za-z'’]+) ){{1,4}}(?-i:{_ROAD})\b\.?(?:, ?(?-i:[A-Z][a-z'’-]+)(?: (?-i:[A-Z][a-z'’-]+)){{0,2}})?")
 _DATE = (rf"(?:\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH},? \d{{4}}|{MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}|\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}[/.-]\d{{1,2}}[/.-](?:\d{{4}}|\d{{2}})(?!\d))")
 _BIRTH = re.compile(rf"\b(?:date of birth|birth ?date|birthday|born(?: on| in)?|d\.?o\.?b\.?)[ \t]*(?:is|was|[:=|])?[ \t]*(?P<value>{_DATE})", re.I)
 _NATIONAL = re.compile(r"(?<![A-Za-z\d])(?-i:QQ|(?!BG|GB|NK|KN|TN|NT|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]) ?\d{2} ?\d{2} ?\d{2} ?(?-i:[A-D])(?![A-Za-z\d])|(?<![\d-])(?!000|666|9)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\d-])")

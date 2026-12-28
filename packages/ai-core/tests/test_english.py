@@ -30,6 +30,7 @@ def test_ordinary_english_is_left_alone(text):
 
 def test_the_placeholder_is_in_the_language_of_the_text():
     assert pii.mask("Please call Daniel Marsh on 01632 960 145.").masked_text == "Please call [name] on [phone]."
+    assert pii.mask("Unit 4, 12 Mill Lane, Ashcombe ZZ99 1AB").masked_text == "[address] [postcode]"
     assert pii.mask("高橋様に電話してください").masked_text == "［氏名］様に電話してください"
 
 
