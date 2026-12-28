@@ -130,7 +130,7 @@ mark.bad { background: var(--bad-soft); color: var(--bad); border-bottom: 2px so
 .stackbar i { display: block; }
 .stackbar i:first-child { border-radius: 4px 4px 0 0; }
 .chart .labels { display: flex; margin: 6px 0 4px 30px; font-size: .84rem; color: var(--ink-3); }
-.chart .labels span { flex: 1; text-align: center; white-space: nowrap; }
+.chart .labels span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
 .tip { position: absolute; top: -8px; background: var(--ink); color: #fff; border-radius: 6px; padding: 8px 12px; font-size: .87rem; display: grid; pointer-events: none; z-index: 3; width: max-content; }
 .hbars { display: grid; gap: 10px; }
 .hbar { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) auto; gap: 12px; align-items: center; }
