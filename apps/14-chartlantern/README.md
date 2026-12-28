@@ -131,7 +131,7 @@ What they confirm:
 - If you give somebody an article that contains the original rows, they can read those rows. You can leave them out when the article goes outside the company.
 - For screen readers, only the structure and the names were checked with automated tests. It has not been tried with a real screen reader yet. Smartphones were also checked only by changing the size of the browser window.
 - It is made for one person on one PC. There is no login, and no server for publishing.
-- The version that starts with a double click was only tested under Wine on Linux. A check of the screens on a real Windows PC is still to come.
+- The double-click version is started once on a real Windows (GitHub Actions) before it is published; its screens were only operated with Wine on Linux.
 
 ## Sources and licence
 

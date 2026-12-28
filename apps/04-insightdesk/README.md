@@ -114,6 +114,6 @@ The tests check that:
 - It does not forecast. It does not know why something went up or down, only where.
 - It finds rows with a digit too many by comparing them with the usual values of the same product. It does not find small mistakes.
 - There is no login or permission management. This version is for trying it on one PC.
-- The automated tests, except the UI tests, passed on real Windows (GitHub Actions) before the sample data became British. They have not been repeated there since. The double-click version was only checked with Wine on Linux. It still has to be checked on real Windows and on a PC with a GPU.
+- The automated tests, except the UI tests, also pass on real Windows (GitHub Actions). The double-click version is started once on a real Windows (GitHub Actions) before it is published; its screens were only operated with Wine on Linux. It still has to be checked on real Windows and on a PC with a GPU.
 
 Generative AI was used in the development.

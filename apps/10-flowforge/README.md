@@ -166,7 +166,7 @@ Besides the rules under "Safety", the tests check:
 - The backup copies need free space on the disk.
 - It has not been tested yet with network folders, or with folders that are synchronized with OneDrive or similar services.
 - It is made for one person on one PC. There is no function for a separate person who approves.
-- The Windows version has only been checked with Wine on Linux: start, rehearsal, look, run and undo (one Windows function that Wine does not have was replaced by a substitute). **The check on a real Windows is still to be done.**
+- The double-click version is started once on a real Windows (GitHub Actions) before it is published. Rehearsal, look, run and undo were only checked with Wine on Linux (one Windows function that Wine does not have was replaced by a substitute). **Try it with copies of your files first.**
 
 ## Sources and licence
 

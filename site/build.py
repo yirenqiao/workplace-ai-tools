@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT, REPO = HERE.parent, "https://github.com/yirenqiao/workplace-ai-tools"
 WORKS = [("localmind", "apps/01-localmind", "answer"), ("helpdesk", "apps/02-helpdesk", "insight"), ("shirubase", "apps/03-shirubase", "checks"),
-         ("insightdesk", "apps/04-insightdesk", "result"), ("macrorescue", "apps/05-macrorescue", "compare"), ("invoicelantern", "apps/06-invoicelantern", "repaired"),
+         ("insightdesk", "apps/04-insightdesk", "result"), ("macrorescue", "apps/05-macrorescue", "compare"), ("invoicelantern", "apps/06-invoicelantern", "account"),
          ("answerlantern", "apps/07-answerlantern", "question"), ("breachlantern", "apps/08-breachlantern", "incident"), ("flawlantern", "apps/09-flawlantern", "lesson"),
          ("flowforge", "apps/10-flowforge", "look"), ("pulsewatch", "apps/11-pulsewatch", "cause"), ("agentgate", "apps/12-agentgate", "stamp"), ("stratadb", "apps/13-stratadb", "home"),
          ("chartlantern", "apps/14-chartlantern", "article")]

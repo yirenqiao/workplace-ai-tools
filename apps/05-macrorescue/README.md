@@ -118,4 +118,4 @@ You can make the sample workbooks again with `scripts/make_samples.py` (needs Xl
 - Whether a text such as "25/12/2026" that a macro puts into a cell becomes a date in Excel could not be checked. The app takes it for 25 December; the risk list points such lines out.
 - The order of sorted Japanese text can differ, because Excel sorts by the reading of the characters.
 - With workbooks of several hundred thousand rows, or many formulas over whole columns, it is much slower than Excel.
-- The automated tests, except those of the screen, also pass on a real Windows (GitHub Actions). The double-click version has only been checked with Wine on Linux. The check on a real Windows is still to be done.
+- The automated tests, except those of the screen, also pass on a real Windows (GitHub Actions). The double-click version is started once on a real Windows (GitHub Actions) before it is published; its screens were only operated with Wine on Linux.

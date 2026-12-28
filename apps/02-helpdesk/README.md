@@ -98,4 +98,4 @@ The tests check that:
 - The check only tells whether the words and numbers are in the manual. It does not notice a wrong meaning, and it does not notice when a manual is out of date.
 - When an answer in Japanese or Chinese is based on English manuals, the program checks the source numbers and the figures, but not the sentences.
 - The manual search compares words. If the wording is very different, it may not find the manual. The question then goes to the help desk.
-- The automated tests, except the UI tests, also pass on real Windows (GitHub Actions). The double-click version was only checked with Wine on Linux. It still has to be checked on real Windows and on a PC with a GPU.
+- The automated tests, except the UI tests, also pass on real Windows (GitHub Actions). The double-click version is started once on a real Windows (GitHub Actions) before it is published; its screens were only operated with Wine on Linux. It still has to be checked on a PC with a GPU.

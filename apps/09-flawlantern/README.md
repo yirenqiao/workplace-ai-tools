@@ -122,7 +122,7 @@ The tests check:
 - The reports used for the measurement are fictional and were made by generative AI. **They differ in some ways from the reports of the real ZAP.** Only the two samples (the practice shop and Juice Shop) were scanned with the real ZAP.
 - The rules read English and Japanese pages. Pages in other languages are not measured, and more of their alerts will be judged wrongly or left to a person.
 - The vulnerability report is a draft. A person checks the facts and decides whether to give it to a customer.
-- The Windows version has only been checked with Wine on Linux: the start, and the sequence of attack, repair and retest. **The check on a real Windows is still to be done.**
+- The double-click version is started once on a real Windows (GitHub Actions) before it is published. The sequence of attack, repair and retest was only checked with Wine on Linux.
 
 ## Sources and licence
 

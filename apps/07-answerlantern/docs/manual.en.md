@@ -205,7 +205,7 @@ Documents, questionnaires and answers are in this folder. It is also shown at th
 - Documents and questionnaires are read in English.
 - It does not fill in online portals, PDF forms or old files (`.doc`, `.xls`), and it does not see pictures.
 - It knows the end of support only for Windows, Windows Server and Office, as of 24 December 2026.
-- The PC check has only run on Windows in automatic tests, and the double-click version only with Wine on Linux.
+- The PC check has only run on Windows in automatic tests, and the double-click version is started there once before each release. Its screens were only operated with Wine on Linux.
 
 ## Sources
 

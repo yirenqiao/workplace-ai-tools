@@ -91,8 +91,8 @@
     "It compares the invoice with the order and the delivery note, and notices an invoice that came twice.",
     "The part that reads letters and the AI both run on this PC only."
    ],
-   "alt": "InvoiceLantern: an invoice and the places that need a look",
-   "caption": "What a person has to look at (documents are fictional)"
+   "alt": "InvoiceLantern: the bank account of a supplier has changed",
+   "caption": "The program stops and says what to do (documents are fictional)"
   },
   "answerlantern": {
    "name": "AnswerLantern",
@@ -262,6 +262,18 @@
    "Converting macros it had never seen, with every cell the same",
    "14 of 17",
    "The other 3 stopped with a line number. The right results do not come from a real Excel"
+  ],
+  [
+   "InvoiceLantern",
+   "Stopping an invoice whose bank account has changed (without AI)",
+   "10 of 10",
+   "None of 10 unchanged accounts was stopped wrongly. 20 invented pairs are few"
+  ],
+  [
+   "InvoiceLantern",
+   "Reading values from 30 new documents",
+   "287 of 330",
+   "Of the 270 it called sure, 12 were wrong, no total and no bank account among them"
   ],
   [
    "AnswerLantern",

@@ -154,7 +154,7 @@ The 74 tests of the engine passed on Linux on 28 December 2026. The library for 
 - There is no login. "Ask as" is only a choice on the screen, and nobody checks who you are. It is made for use on one PC.
 - Remembered answers are not encrypted. They are saved in the folder of the PC user, with permissions that let only that user read them.
 - The Redis-compatible server of the original StrataDB is not included.
-- The Windows version was only tested under Wine on Linux, before the last changes. A test on a real Windows PC is still to come.
+- The double-click version is started once on a real Windows (GitHub Actions) before it is published. Its screens were only operated with Wine on Linux, before the last changes.
 - Windows has no command that forces a change of a folder to disk (fsync on a directory), so this part is left to the Windows file system.
 
 ## Sources and licence

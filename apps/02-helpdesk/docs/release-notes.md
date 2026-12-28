@@ -8,4 +8,4 @@ The first version of HelpDesk AI, an internal help desk where every answer means
 - The program is made by one person and is not signed. If "Windows protected your PC" appears, choose "More info", then "Run anyway".
 - Generative AI was used in the development.
 
-Checked on Linux and on Wine under Linux, not yet on real Windows. If it does not run on your Windows, please open an issue with the message you see.
+Before this release, GitHub started the package on a real Windows and it answered in English. Longer use was only checked with Wine on Linux. If it does not run on your Windows, please open an issue with the message you see.

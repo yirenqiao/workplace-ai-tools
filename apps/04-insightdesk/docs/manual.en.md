@@ -146,4 +146,4 @@ Tables, reports, logs and models are all in this folder. It is also shown at the
 - It does not know why something changed, only where.
 - It reads the values of an Excel file. Formulas, charts and macros are not kept, and the old .xls format cannot be read.
 - There is no login and no user rights. This version is for trying on one PC.
-- It was checked on Linux and on Wine under Linux. The check on real Windows is still to be done at the time of release.
+- It was checked on Linux and on Wine under Linux. On a real Windows, it is started once before each release; longer use there has not been tested.
