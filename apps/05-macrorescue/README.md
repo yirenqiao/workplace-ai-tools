@@ -56,7 +56,7 @@ The browser opens `http://127.0.0.1:8769/`. Three workbooks of a fictional compa
 **Answers to questions** (Qwen3.5 4B, same GitHub machine): another generative AI, which had read only the three sample macros, wrote 24 questions with the correct answers. 12 were for tuning (9 of 12 right at the end), and 12 were asked once with the finished program.
 
 - By a strict check (every figure and name of the correct answer has to be there, and what the code does not say must be answered with "Not found"), 7 of 12 were right.
-- Read by the author of the app, 8 of 12 were right. 2 came to the right figure or conclusion with a wrong reason (for example that VAT is worked out for each sale, not for the customer's total). 1 was wrong: it did not count the years from 2017 to 2027. For 1 the app showed no answer, because it could not confirm it.
+- Read again with the help of generative AI, 8 of 12 were right. 2 came to the right figure or conclusion with a wrong reason (for example that VAT is worked out for each sale, not for the customer's total). 1 was wrong: it did not count the years from 2017 to 2027. For 1 the app showed no answer, because it could not confirm it.
 - One answer took 56 to 71 seconds. So check an answer against the lines it names; the explanation without AI is the safer part.
 
 **Japanese macros**: 40 Japanese macros are still in the tests, and 34 of the 34 with an expected result are the same. The app was tuned with them, so this does not show how it does with unseen ones.

@@ -24,7 +24,7 @@ from ai_core.errors import AIError
 from ai_core.files import MAX_BYTES
 from ai_core.server import STATUS
 
-from . import APP, __version__, mcp_app, revisions, samples_file
+from . import APP, __version__, conflicts, mcp_app, revisions, samples_file
 from .ask import Ask
 from .checks import Checks
 from .library import Library
@@ -42,7 +42,7 @@ class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     me: int
     day: str = ""
-    lang: str = "ja"
+    lang: str = "en"
     confirmed: bool = False
 
 
@@ -162,7 +162,7 @@ def create_app(autostart: bool = True) -> FastAPI:
         """Newest version first inside a document; documents by number."""
         seen, states = library.visible(dept(me)), library.states(library.all())
         order = {"current": 0, "coming": 1, "expired": 2, "old": 3, "withdrawn": 4}
-        return sorted(({**d, "state": states[d["id"]]} for d in seen), key=lambda d: (d["number"] or "～", d["title"], order[states[d["id"]]], d["effective"]))
+        return sorted(({**d, "state": states[d["id"]]} for d in seen), key=lambda d: (d["number"] or "\uffff", d["title"], order[states[d["id"]]], d["effective"]))
 
     @app.get("/api/docs/{doc_id}")
     def doc_one(doc_id: int, me: int):
@@ -192,7 +192,7 @@ def create_app(autostart: bool = True) -> FastAPI:
         if core.embedder.available():
             try:
                 v = search.vectors([row, *rows])
-                return [(s, r) for r in rows if (s := similarity(v[row["sha"]], v[r["sha"]])) >= .78]
+                return [(s, r) for r in rows if (s := similarity(v[row["sha"]], v[r["sha"]])) >= conflicts.rules_for(row["text"]).LEAST]
             except AIError:
                 pass
         hits = TextIndex([r["text"] for r in rows], [r["topic"] for r in rows]).search(f"{row['topic']} {row['text']}", 5)
@@ -249,15 +249,13 @@ def create_app(autostart: bool = True) -> FastAPI:
 
     @app.post("/api/folders")
     def folder_add(body: FolderIn, me: int):
-        keeper(me)
-        done = library.add_folder(body.path)
+        done = library.add_folder(body.path, keeper(me)["dept"])
         search.prepare()
         return done
 
     @app.post("/api/folders/{folder_id}/sync")
     def folder_sync(folder_id: int, me: int):
-        keeper(me)
-        done = library.sync(folder_id)
+        done = library.sync(folder_id, keeper(me)["dept"])
         search.prepare()
         return done
 
@@ -270,7 +268,7 @@ def create_app(autostart: bool = True) -> FastAPI:
     # -- findings --------------------------------------------------------------------------------------------
     @app.get("/api/checks")
     def check_list(me: int):
-        progress = dict(checks.progress)        # before the list: otherwise 「終わった」 could stand next to a list from before the end
+        progress = dict(checks.progress)        # before the list: otherwise "done" could stand next to a list from before the end
         return {**checks.findings(dept(me)), "progress": progress, "missed": library.missed() if library.person(me)["keeper"] else [], "minutes": minutes("settled")}
 
     @app.get("/api/checks/progress")
@@ -278,7 +276,7 @@ def create_app(autostart: bool = True) -> FastAPI:
         return checks.progress
 
     @app.post("/api/checks/start")
-    def check_start(me: int, lang: str = "ja"):
+    def check_start(me: int, lang: str = "en"):
         keeper(me)
         checks.start(lang)
         return checks.progress

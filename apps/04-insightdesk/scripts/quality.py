@@ -6,7 +6,7 @@
     python scripts/quality.py report          the monthly reports of the sample, with the text of the model, to be read by a person
     python scripts/quality.py japanese        the Japanese questions, on Japanese tables, fixed rules only
 
-tests/questions.json has the sets "A" and "B" of a writer who saw neither the rules nor the code, and "own", written by the author before the rules. A and
+tests/questions.json has the sets "A" and "B" of a writer who saw neither the rules nor the code, and "own", written before the rules. A and
 own were used to improve the rules; B was measured once, after that (see the README).
 The sample tables are created in a temporary folder, so that your own tables and words do not change the result.
 """
