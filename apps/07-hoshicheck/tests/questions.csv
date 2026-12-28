@@ -1,0 +1,88 @@
+topic,question
+patching,Are critical updates installed within 14 days?
+patching,How quickly do you apply updates to your systems?
+patching,Do you have a process for managing vulnerabilities?
+malware,Do you use anti-virus software?
+malware,Is endpoint protection installed on all devices?
+backup,Do you back up your data?
+backup,How often is data backed up?
+restore-test,Do you test your backups?
+restore-test,When was the last successful recovery test?
+mfa,Is 2FA enforced for all users?
+mfa,Is two-step verification used for email?
+password-length,What are your password requirements?
+password-length,Do you have a password policy?
+own-account,Does each member of staff have a unique user ID?
+own-account,Are shared accounts prohibited?
+leavers,How do you remove access when someone leaves?
+leavers,Is access revoked promptly on termination?
+joiners,How do you grant access to new starters?
+least-access,Is access granted on a need-to-know basis?
+admin-review,Are user access rights reviewed regularly?
+admin-separate,Do administrators use separate accounts?
+training,Do staff receive security awareness training?
+training,How often are employees trained in information security?
+screening,Do you carry out background checks on new employees?
+secrecy,Are staff required to sign an NDA?
+incident-plan,Do you have an incident response plan?
+incident-plan,How do employees report security incidents?
+tell-customers,How soon will you notify us of a data breach?
+tell-customers,Will customers be notified of security breaches?
+recovery-order,Do you have a business continuity plan?
+recovery-order,What is your recovery time objective?
+continuity-test,When was your disaster recovery plan last tested?
+encryption,Is data encrypted at rest?
+encryption,Is our data encrypted in transit?
+encryption,Do you encrypt laptops and mobile devices?
+firewall,Is your network protected by a firewall?
+remote,How do employees connect remotely?
+remote,Do you use a VPN for remote access?
+own-devices,Are employees allowed to use personal devices for work?
+own-devices,Do you have a BYOD policy?
+physical,How is physical access to your offices controlled?
+visitors,Are visitors escorted?
+disposal,How do you dispose of data and equipment securely?
+logs,Do you log user activity?
+logs,How long do you retain logs?
+suppliers,Do you use subcontractors to process our data?
+suppliers,How do you assess the security of your suppliers?
+data-place,Where is our data stored?
+data,What personal data do you process?
+retention,What is your data retention policy?
+retention,When is our data deleted after the contract ends?
+certificate,Are you ISO 27001 certified?
+certificate,Do you hold Cyber Essentials certification?
+pentest,Do you perform penetration tests?
+pentest,How often do you carry out vulnerability scans?
+privacy,Do you have a data protection officer?
+privacy,Are you compliant with the UK GDPR?
+insurance,Do you have cyber insurance?
+policy,Do you have an information security policy?
+policy,Is the policy reviewed at least annually?
+responsible,Who is responsible for information security?
+responsible,Do you have a CISO or equivalent?
+breach-history,Have you experienced a data breach in the past three years?
+guest-wifi,Is guest Wi-Fi separated from the corporate network?
+removable,Is the use of USB sticks restricted?
+email-guard,"Do you use DMARC, SPF and DKIM?"
+changes,Do you have a change management process?
+development,Do you follow secure coding practices?
+devices,Do you maintain an inventory of hardware assets?
+cloud-list,Which cloud services do you use?
+supported,Do you run any unsupported operating systems?
+clear-desk,Do you have a clear desk policy?
+screen-lock,Do computers lock automatically after inactivity?
+default-passwords,Are default passwords changed before systems go live?
+guessing,Are accounts locked after failed login attempts?
+password-help,Do you provide a password manager?
+bad-sites,Do you block access to malicious websites?
+apps,Can users install software themselves?
+unused-software,Do you remove unnecessary software and services?
+port-approval,Are firewall rules documented and approved?
+port-review,How often are firewall rules reviewed?
+old-accounts,Are inactive accounts disabled?
+supplier-accounts,How do you control third-party access to your network?
+phone-control,Do you use mobile device management?
+cards,Do you store credit card data?
+data-centre,Is your data centre certified?
+network-map,Do you have a network diagram?

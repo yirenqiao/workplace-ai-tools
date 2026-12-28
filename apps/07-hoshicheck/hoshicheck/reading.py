@@ -1,12 +1,13 @@
-"""Takes the papers of a company apart: clauses, tables, mails, and what kind of sentence each one is.
+"""Takes the papers of a company apart: clauses, tables, mails, chats, and what kind of sentence each one is.
 
-The scheme asks for different things. 「定めていること」 needs a rule. 「点検していること」 needs a record with a date. 「把握していること」
-needs a list that is really filled in. So every sentence and every table gets a kind here, before anything is judged:
+The scheme asks for different things. A process needs a rule. "Within 14 days" needs a record with dates. "All devices" needs a
+list that is really filled in. So every sentence and every table gets a kind here, before anything is judged:
 
-rule   an obligation:            「申請し、承認を受けなければならない」「〜とする」「〜してください」
-done   something that happened:  「6月12日に点検しました」, a row with a date in a record, a mail that was sent
-weak   not a rule yet:           「望ましい」「努める」「検討中」「予定」
-is     a description:            「〜している」
+rule   an obligation:            "must be approved", "Do not share it", "may only be used", "Ask Liam first"
+ask    a question:               "Has everyone got it?", "The form asks if we ..."; never evidence
+done   something that happened:  "Two accounts were disabled", a row with a date in a record, a mail that was sent
+weak   not a rule yet:           "should", "we aim to", "to be agreed", "next year"
+is     a description:            "Windows Firewall is on"
 """
 from __future__ import annotations
 
@@ -16,67 +17,88 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from ai_core import dates, regulation
+from ai_core.words_en import MONTH
 
-RULE, DONE, WEAK, IS = "rule", "done", "weak", "is"
+RULE, DONE, WEAK, IS, ASK = "rule", "done", "weak", "is", "ask"
 
-_WEAK = re.compile(r"望まし|好まし|努め|努力|心がけ|心掛け|推奨|できるだけ|できる限り|可能な限り|なるべく|できれば|検討(?!会|委員|結果|し(?:た|、))|(?<!復旧)(?<!終了)(?<!利用終了)予定(?!日|外|表)|今後(?:は)?.{0,20}(?:する|進め|整備|作成)|(?:作成|策定|整備|準備|調整|見直し)中|未(?:作成|策定|整備|実施|定|対応|設定)|これから|考えて(?:いる|います|おり)|したい(?:と|です|。|$)|つもり|案の段階|草案|ドラフト|別(?:に|途)(?:これを)?(?:定め|協議)|その都度(?:決め|判断)|状況を見て|折を見て")
-_RULE = re.compile(r"(?:なければならない|なければなりません|ものとする|こととする|ことにする|ことにします|ことになっ|とする|とします|すること|しないこと|ないこと|こと|禁止(?:する|します)?|禁ずる|禁じる|認めない|認めません|できない|できません|ならない|なりません|てください|て下さい|ないでください|しましょう|(?:必須|厳禁|不可|ルール|決まり|きまり|原則|義務|ダメ|だめ|ナシ|NG|アウト|OK|論外)(?:です|だ|とする|とします)?|(?:う|く|す|つ|ぬ|む|る|ぐ|ぶ)|(?:い|き|し|ち|り|ぎ|び|み|え|け|せ|て|ね|め|れ|げ|べ)ます)$")
-_DONE = re.compile(r"(?:しました|ました|した|った|んだ|いた|済み|済|完了|実施|終了|配布|共有|回覧|掲載|異常なし|問題なし)$")
-_IS = re.compile(r"(?:ている|ています|ており|てある|てあります|である|です|だ)$")
-_NOT = re.compile(r"(?:て|で)いない|(?:て|で)いません|(?:て|で)おらず|(?:て|で)ありません|(?:は|が|も)ない$|(?:は|が|も)なし$|(?:は|が|も)ありません|存在しない|未(?:作成|策定|整備|実施|設定|対応|導入|変更)|していなかった|できていな|(?:出|来|付か|含ま|残ら|届か|分から)(?:ない|ません)$|(?:て|で)(?:いない|いません)(?:ので|ため|から|が、|けど)")
-_MAIL = re.compile(r"(?m)^\s*(?:#+\s*)?[*\-・]?\s*(?:件名|題名|Subject|宛先|To|From|差出人|送信者|送信日時|日時|Date|投稿日|投稿者|配信日)\s*[:：]", re.I)
-_NOTICE = re.compile(r"お知らせ|通知|周知|案内|連絡|回覧|掲示|メール|ニュース|社内報|投稿|チャット")
-_RECORD = re.compile(r"記録|実績|報告|議事録|受講|結果|点検表|履歴|ログ|棚卸|レビュー|実施(?:状況|一覧)")
-_CONTRACT = re.compile(r"契約|覚書|誓約|合意書|NDA|約款|仕様書|利用規約", re.I)
-_LEDGER = re.compile(r"台帳|一覧|リスト|管理表|目録|資産|インベントリ|名簿|連絡先|連絡網")
-_SETTING = re.compile(r"設定|構成|コンフィグ|config|パラメータ|ポリシー(?:値|一覧)|設定値", re.I)
-_DRAFT = re.compile(r"[（(【]\s*(?:案|素案|草案|ドラフト|検討用|未承認|旧|廃止)\s*[）)】]|(?:^|[_\s])(?:案|素案|草案|ドラフト|旧版|draft|old)(?:$|[_\s.])|\b(?:draft|old)\b", re.I)
-_DATE = re.compile(dates.ANY)
-_MONTH = re.compile(r"(\d{4})\s*年\s*(\d{1,2})\s*月(?!\s*\d)|(\d{4})[-/](\d{1,2})(?![-/\d])|(令和|平成)\s*(元|\d{1,2})\s*年\s*(\d{1,2})\s*月(?!\s*\d)")
-_SENTENCE = re.compile(r"[^。！？!?\n]+[。！？!?]?")
-BLANK = {"", "-", "―", "—", "ー", "－", "?", "？", "不明", "未記入", "未定", "未確認", "要確認", "未登録", "空欄", "n/a", "tbd", "none", "nan", "確認中", "調査中"}
+# "has everyone got the two step thing?" - somebody wants to know, so nothing is shown by it. In a chat the question mark is often missing.
+_ASKS = re.compile(r"\?(?:[\s\"')\]]|$)|^(?:(?:hi|hey|hello|morning|and|so|also|but|ok|btw|sorry)\b[ ,]*)*(?:has|have|is|are|do|does|did|can|could|shall|was|were|would|who|what|when|where|why|how|which)(?:n't)? (?:everyone|everybody|anyone|anybody|somebody|someone|you|we|they|there|the|it|that|this|I|he|she|our|your|any|all|much|many|often|long)\b"
+                   r"|\b(?:asks?|asked|asking|wants? to know|wonder(?:s|ed|ing)?|not sure|no idea|don't know|to find out) (?:us |me |them |him |her )?(?:if|whether|who|what|how|when)\b", re.I)
+
+_WEAK = re.compile(r"\b(?:should(?:n't)?(?! (?:you|anyone|somebody|there|a |an |any )\b)|ought to|aims? to|(?:try|tries|trying|strive|hopes?|hoping|intends?|planning|plans?|planned|wants?|would like|(?:am|is|are|'re) going) to|endeavours?|wherever practical|recommend(?:s|ed)?|advis(?:es?|able)|ideally|"
+                   r"to be (?:agreed|decided|confirmed|written|done|set up|arranged|discussed|completed)|TBC|TBD|to ?do\b|not (?:yet )?(?:finished|final|approved|decided)|still (?:to|need|have) (?:to )?|need to (?:ask|check|find|look|sort|get|decide|think|write|set)|"
+                   r"(?:look|looking) (?:at|into)|consider(?:s|ing)?|think(?:ing)? (?:about|of)|(?:is|are) (?:being )?(?:planned|scheduled|proposed)|(?:planned|scheduled|pencilled in|due) (?:for|in)|in progress|under way|next (?:year|quarter|month|spring|summer|autumn)|in the new year|one day|some ?time|when (?:we|I) (?:have|get) (?:time|round)|"
+                   r"will (?:be )?(?:look|consider|introduc|roll|review|decid|discuss|start|replac|write|written|sort|switch|turn)\w*|(?:decision|quote|approval) (?:in|is due|pending|expected|awaited)|find out whether|suggest(?:s|ed|ion)?|please (?:replace|consider|think)|(?:it )?would be (?:good|better|nice)|could (?:we|you|somebody))\b", re.I)
+_RULE = re.compile(r"\b(?:must|shall|may (?:only|not)|can only|(?:is|are) (?:not )?(?:required|obliged|expected|permitted|allowed|forbidden|prohibited|banned)|(?:has|have|needs?) to|not (?:permitted|allowed|acceptable)|no[- ]one (?:may|is to)|nobody (?:may|is to|plugs)|"
+                   r"only (?:\w+ ){1,4}may|(?:is|are) to be|forbidden|prohibited|mandatory|compulsory)\b", re.I)
+_SOFT = re.compile(r"\b(?:will|cannot|can't|never|always|at (?:the )?(?:least|latest)|no more than|within \w+ (?:working )?(?:hours?|days?)|minimum|nobody else|no[- ]one else)\b", re.I)          # a rule in a policy, a plain fact in a report
+_ORDER = re.compile(r"^(?:(?:please|then|also|always|and|so|if [^,]{3,80},|when [^,]{3,80},|before [^,]{3,80},|after [^,]{3,80},)\s+)*(?:please\s+)?(?:do(?:n't| not)|never|ask|use|keep|tell|change|report|ring|call|phone|lock|switch|turn|set|install|remove|delete|disable|enable|check|make sure|ensure|choose|pick|log|sign|send|contact|"
+                    r"store|save|write|let|give|get|take|put|update|connect|unplug|disconnect|stop|open|close|speak|email|raise|fill|add|avoid|think|leave|bring|hand|return|only (?:use|install|connect|open)|no\b)\b", re.I)
+_PAST = (r"went|took|gave|made|did|got|found|ran|sent|told|said|met|left|came|put|set up|held|kept|wrote|saw|began|let|bought|paid|spoke|rang|swept|cut|shut|reset|rebuilt|withdrew|lost")
+_DONE = re.compile(rf"\b(?:was|were|has been|have been|had been|(?:has|have|had|'ve|'s) (?:now |all |since |just |already |also )?(?:\w+ed|{_PAST}|done|gone|taken|given|written|run|put|set|cut|shut|reset|been))\b|(?<!is )(?<!are )(?<!be )(?<!being )(?<!not )(?<!get )(?<!gets )\b(?:{_PAST})\b"
+                   r"|\b(?:I|we|he|she|they|it|IT|[A-Z][a-z]+)(?: and (?:I|[A-Z][a-z]+))? (?:\w+ly |also |then |now )?[a-z]+ed\b|^(?:(?!(?:is|are|be|being|not|must|gets?)\b)[\w-]+ ){0,5}(?:changed|removed|disabled|deleted|installed|checked|completed|reviewed|updated|replaced|enabled|approved|closed|done|patched|applied|tested|blocked|revoked|wiped)\b", re.S)
+_NOT = re.compile(r"\b(?:is|are|was|were|has|have|had|do|does|did|can|could|will|would)(?: not|n't)\b|\bcannot\b|\bnot (?:yet|on|enabled|installed|set|active|available|switched|turned|in place|configured|possible|known|sure|all|every|every(?:one|body)|recorded|written|done|used|tested)\b|\b(?:nobody|no[- ]one|none|nothing|neither|never)\b"
+                  r"|\b(?:there (?:is|are|was|were) no|(?:we|I) have no|has no|no [\w -]{2,40} (?:yet|so far|at (?:the|this) moment|in place|recorded|available))\b|\bwithout (?:a |any )|\b(?:holds?|have|has|had|got|keeps?|uses?|gets?|with|say|says) (?:no|nothing|none)\b", re.I)
+_MAIL = re.compile(r"(?m)^\s*(?:>\s*)?[*_]*(?:Subject|Re|To|From|Cc|Bcc|Sent|Date|Received|Reply-To)[*_]*\s*:", re.I)
+_NOTICE = re.compile(r"\b(?:e-?mails?|memo|notice|newsletter|announcement|message|chat|slack|teams|whatsapp|noticeboard|intranet post|all[- ]staff|letter)\b", re.I)
+_RECORD = re.compile(r"\b(?:minutes|meetings?|reviews?|logs?|reports?|records?|audits?|checks?|history|results?|tickets?|stand-?up|catch-?up|diary|journal|visits?|stocktake|completed|leavers|starters|joiners)\b", re.I)
+_CONTRACT = re.compile(r"\b(?:contract|agreement|terms|statement of work|SoW|SLA|service (?:schedule|description|level)|schedule \d|quotation|proposal|order form)\b", re.I)
+_LEDGER = re.compile(r"\b(?:list|register|inventory|assets?|kit|directory|contacts|overview|schedule|devices|hardware|services|logins|subscriptions|accounts)\b", re.I)
+_SETTING = re.compile(r"\b(?:settings?|config(?:uration)?|set-?up|baseline|build|export|group policy|GPO|policy (?:values|export)|parameters?|firewall rules?|Intune|MDM|console|dashboard|status)\b", re.I)
+_REGULATION = re.compile(r"\b(?:polic(?:y|ies)|procedures?|handbook|rules|guid(?:e|elines|ance)|standards?|manual|code of|how to|how we|instructions?|process|checklist|do'?s and don'?ts)\b", re.I)
+_DRAFT = re.compile(r"[(\[]\s*(?:draft|old|superseded|withdrawn|not (?:yet )?approved|for discussion|proposal)\b[^)\]]*[)\]]|(?:^|[_\s-])(?:draft|superseded|obsolete|withdrawn)(?:$|[_\s.\d-])", re.I)
+_DRAFT_LINE = re.compile(r"^\W*(?:status|version)?\W*(?:\w+ )?(?:draft\b|not (?:yet )?(?:approved|in force)|(?:this is )?(?:only |just |still )?an? (?:first )?draft)", re.I)
+_PLANS = re.compile(r"\b(?:to[- ]?do|next steps?|actions?|suggestions?|recommendations?|plans?|open points|wish ?list|ideas|still open|outstanding|coming up)\b(?! taken)", re.I)
+_DATE = re.compile(dates.ANY, re.I)
+_SHORT = re.compile(rf"(?<![\d/.-])\d{{1,2}}[/.-]\d{{1,2}}[/.-]\d{{2}}(?![\d/-])|(?<!\d)\d{{1,2}}(?:st|nd|rd|th)?[ -]{MONTH}[ -]['’]?\d{{2}}(?!\d)", re.I)
+_MONTH_YEAR = re.compile(rf"\b{MONTH},?\s+20\d\d\b|(?<!\d)20\d\d-(?:0[1-9]|1[0-2])(?![-\d])|(?<![\d/])(?:0[1-9]|1[0-2])/20\d\d(?!\d)", re.I)
+_DAY_MONTH = re.compile(rf"(?<!\d)\d{{1,2}}(?:st|nd|rd|th)?(?: of)?[ -]{MONTH}\b(?!,?[ -]\d)|\b{MONTH} \d{{1,2}}(?:st|nd|rd|th)?\b(?!,? \d{{4}})", re.I)
+_SENTENCE = re.compile(r"(?<=[.!?])[\"')\]]?\s+(?=[\"'(\[]?[A-Z0-9£])")
+_ABBREVIATED = re.compile(r"\b(?:e\.g|i\.e|etc|approx|no|nos|vs|Mr|Mrs|Ms|Dr|St|ext|incl|excl|max|min|v|a\.m|p\.m|[A-Z])\.$", re.I)
+BLANK = {"", "-", "--", "/", "?", "??", "n/k", "unknown", "tbc", "tbd", "to be confirmed", "to do", "todo", "not known", "not recorded", "blank", "none", "nan", "n/a", "na", "pending", "...", "x?", "not checked", "to check"}
 
 
 def norm(text: str) -> str:
-    return unicodedata.normalize("NFKC", str(text)).replace("\u3000", " ")
+    return unicodedata.normalize("NFKC", str(text)).translate({0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"', 0x2010: "-", 0x2011: "-", 0x2013: "-", 0x2014: "-", 0x2212: "-"})
 
 
-def days(text: str) -> list[date]:
-    """Every date in a text. 「2026年6月」 counts as the last thing that is certain: its first day."""
-    text = norm(text)
-    out = [date.fromisoformat(d) for m in _DATE.finditer(text) if (d := dates.day(m.group()))]
-    rest = _DATE.sub(" ", text)
-    for m in _MONTH.finditer(rest):
-        if d := dates.day(re.sub(r"\s", "", m.group())):
-            out.append(date.fromisoformat(d))
+def days(text: str, year: int | None = None) -> list[date]:
+    """Every date in a text, British order. "June 2026" counts as its first day: the last thing that is certain. ``year`` is for "13 Nov"."""
+    text, out = norm(text), []
+    for pattern in (_DATE, _SHORT, _MONTH_YEAR, _DAY_MONTH):
+        if pattern is _DAY_MONTH and not year:
+            continue
+        for m in pattern.finditer(text):
+            said = re.sub(r"^(\d\d)/(\d{4})$", r"\2-\1", m.group())
+            if d := dates.day(said, year if pattern is _DAY_MONTH else None):
+                out.append(date.fromisoformat(d))
+        text = pattern.sub(lambda m: " " * len(m.group()), text)
     return out
 
 
-def kind_of(sentence: str) -> str:
-    """rule / done / weak / is, by the way a Japanese sentence ends."""
-    s = re.sub(r"[\s。．.！!？?、,・:：;；]+$", "", re.sub(r"[（(][^（）()]*[）)]\s*[。．]?$", "", norm(sentence).strip()))
-    if _WEAK.search(s):
+def kind_of(sentence: str, where: str = "") -> str:
+    """rule / done / weak / is. ``where``: in a policy or a mail "always" and "within 14 days" are a rule, in a report or a list of settings they are a fact."""
+    s = re.sub(r"^\s*(?:[-*•]|\(?\w{1,3}[.)])\s+", "", norm(sentence).strip())
+    if _ASKS.search(re.sub(r"^(?:\[[^\]]*\]\s*)?(?:[A-Z][\w.'-]*(?: [A-Z][\w.'-]*){0,2}|[A-Z]{2,3}): ", "", s)) and " / " not in s:          # the name of the speaker is no part of it
+        return ASK
+    if _WEAK.search(s) and not re.search(r"\b(?:must|shall|is required|are required|may not|not allowed|not permitted)\b", s, re.I):
         return WEAK
-    if re.search(r"(?:て|で)(?:いる|います|おります|ある|あります)$|である$", s):
-        return IS
-    if _RULE.search(s) or re.search(r"(?:のみ|限り|だけ)(?:使用|利用)?可$", s):
+    if _RULE.search(s) or where not in ("setting", "record", "ledger") and _ORDER.match(s):
         return RULE
     if _DONE.search(s):
         return DONE
-    if _IS.search(s):
-        return IS
-    return RULE if re.search(r"以上|以内|以下|ごと|毎(?:日|週|月|年)|年\s*\d+\s*回|必ず|禁止|とおり|による$|のこと$", s) else IS
+    return RULE if where in ("rule", "notice", "contract") and _SOFT.search(s) else IS
 
 
 def negated(sentence: str) -> bool:
-    """「設定していない」「手順はない」: the words are there, and it says the opposite."""
-    s = re.sub(r"[\s。．.！!？?、,]+$", "", norm(sentence).strip())
-    return bool(_NOT.search(s)) and not re.search(r"(?:て|で)(?:いない|いません)(?:か|こと|者|人|もの|場合|とき|端末|機器|ソフト|ID|アカウント|パソコン|PC|通信|サーバ)", s)
+    """"MFA is not switched on", "there is no list": the words are there, and it says the opposite. An order ("Do not share it") is no denial."""
+    s = norm(sentence).strip()
+    return bool(_NOT.search(s)) and kind_of(s) != RULE
 
 
 @dataclass
 class Unit:
-    """One clause, one mail or one table: the smallest thing that is quoted."""
+    """One clause, one mail, one message or one table: the smallest thing that is quoted."""
     doc: str
     name: str
     label: str
@@ -90,7 +112,7 @@ class Unit:
     source: str = ""                # empty: a file; otherwise the application it came from
     sentences: list[tuple[str, str]] = field(default_factory=list)
     context: str = ""               # the clause to which a table belongs
-    ruled: bool = False             # a table inside a regulation is part of the regulation
+    year: int | None = None         # for "13 Nov" without a year
 
     def about(self) -> str:
         return f"{self.head} {self.context}\n{self.text}"
@@ -103,36 +125,47 @@ class Paper:
     title: str
     version: str
     effective: str
-    revised: str
     units: list[Unit]
-    people: str = ""                # the clause that says for whom the paper is
+    people: str = ""                # the clause that says whom and what the paper covers
     draft: bool = False
     source: str = ""
     level: str = "internal"
+    text: str = ""
 
     def cite(self) -> str:
-        """「情報セキュリティ規程（第3版）」"""
-        return self.title + (f"（{self.version}）" if self.version else "")
+        """Password Policy (version 3)"""
+        return self.title + (f" (version {self.version})" if self.version else "")
 
 
-def _sentences(text: str) -> list[tuple[str, str]]:
-    """(sentence, kind). An item of a list inherits the kind of the line that leads to it: 「次のことを守ること。(1) …」"""
+def _split(line: str) -> list[str]:
+    out: list[str] = []
+    for part in _SENTENCE.split(line):
+        if out and _ABBREVIATED.search(out[-1]):
+            out[-1] += " " + part
+        elif part.strip():
+            out.append(part.strip())
+    return out
+
+
+def _sentences(text: str, where: str = "", plans: bool = False) -> list[tuple[str, str]]:
+    """(sentence, kind). An item of a list inherits the kind of the line that leads to it: "You must:", "To do", "Removed today:"."""
     out, lead = [], ""
     for line in text.split("\n"):
         line = line.strip()
-        if not line or line.startswith(("|", "#")) or _MAIL.match(line) and not re.search(r"件名|題名|Subject", line[:14], re.I):
+        if not line or line.startswith(("|", "#")) or _MAIL.match(line) and not re.match(r"[*_>\s]*Subject", line, re.I):
             continue
-        item = re.match(r"^\s*(?:[-*・●○◯■□◆▪•✓☑]|[（(]?[0-9０-９a-zA-Zア-ン一二三四五六七八九十]{1,2}[)）.．、]|[①-⑳])\s*", line)
-        for m in _SENTENCE.finditer(line):
-            s = m.group().strip()
+        item = re.match(r"^\s*(?:[-*•▪◦–]|\[[ xX]?\]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)])\s+", line)
+        for s in _split(line):
             if len(s) < 2:
                 continue
-            k = kind_of(s)
-            if item and k == IS and lead:
+            k = kind_of(s, where)
+            if item and lead and k == IS:
                 k = lead
+            if plans and (item or k != DONE):          # below "To do" or "Next steps" nothing has happened yet
+                k = WEAK
             out.append((s, k))
         if not item:
-            lead = out[-1][1] if out and re.search(r"次|以下|下記|とおり|通り|[:：]$", line) else ""
+            lead = out[-1][1] if out and line.endswith(":") else ""
     return out
 
 
@@ -149,11 +182,11 @@ def tables(text: str) -> tuple[list[tuple[str, list[str], list[list[str]]]], str
         if rows and width > 1:
             top = " ".join(c for r in rows[:start] for c in r if c)
             body = [r + [""] * (len(rows[start]) - len(r)) for r in rows[start + 1:] if any(r)]
-            notes = [r for r in body if width >= 5 and sum(bool(c) for c in r) <= 2]          # a remark below the list is not a line of the list
+            notes = [r for r in body if width >= 4 and sum(bool(c) for c in r) == 1 and max(map(len, r)) > 24]          # a remark below the list is not a line of the list
             rest.extend(" ".join(c for c in r if c) for r in notes)
             body = [r for r in body if r not in notes]
-            for above, r in zip(body, body[1:]):          # 「同上」
-                r[:] = [a if re.fullmatch(r"(?:同上|〃|々|同)", c) else c for a, c in zip(above, r)]
+            for above, r in zip(body, body[1:]):          # ditto marks
+                r[:] = [a if re.fullmatch(r"(?:\"|''|〃|ditto|do\.|as above|same)", c, re.I) else c for a, c in zip(above, r)]
             found.append((f"{heading} {top}".strip(), rows[start], body))
         elif rows:
             rest.extend(" ".join(r) for r in rows)
@@ -172,25 +205,29 @@ def tables(text: str) -> tuple[list[tuple[str, list[str], list[list[str]]]], str
 
 
 def _table_kind(name: str, columns: list[str], rows: list[list[str]]) -> str:
-    head = " ".join(columns)
-    if re.search(r"設定値|設定項目|現在値", head) or re.search(r"設定(?:一覧|控|表)", name) and re.search(r"設定|値|状態", head):
+    head = " | ".join(norm(c) for c in columns)
+    if re.search(r"\b(?:setting|current value|configured|value)\b", head, re.I) and len(columns) <= 6:
         return "setting"
-    if re.search(r"(?:点検|実施|受講|実行|確認|教育|訓練|発生|開催|取得|共有|周知|配布|説明)(?:した)?(?:年月)?日(?!数|程)|実施時期|受講状況|^(?:年月日|日付|日時)", head) or any(re.fullmatch(r"(?:年月日|日付|日時|日|実施年月)", c) for c in columns):
+    if re.search(r"(?:^|\| )(?:date|when|day|month|week|period)\b|\b(?:date|day|reviewed|checked|installed|completed|released|leaving|left|attended|closed|disabled) (?:on|date|by|at)\b|\blast (?:working )?day\b|\b(?:installed|applied|completed|done)(?: on| by)?(?:$| \|)", head, re.I) and not re.search(r"\b(?:bought|purchased?|warranty)\b", head, re.I):
         return "record"
-    if _SETTING.search(name + head) or re.search(r"設定値|設定項目|現在値|パラメータ|状態|有効|ルール(?:No|番号)", head):
+    if _SETTING.search(name) and not _LEDGER.search(name) or re.search(r"\b(?:action|port|status|state|enabled|on/off)\b", head, re.I):
         return "setting"
     if _RECORD.search(name) and not _LEDGER.search(name):
         return "record"
     return "ledger"
 
 
-_POST = re.compile(r"^\s*(?:\[|【)?(\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?)(?:\([^)]*\)|（[^）]*）)?[ T　]+(\d{1,2}:\d{2})(?::\d{2})?(?:\]|】)?\s*(\S.{0,30})?$")
-_ARTICLE = re.compile(r"(?m)^\s*(?:#+\s*)?第\s*[0-9０-９一二三四五六七八九十百]+\s*条")
+_STAMP = rf"(?:\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}/\d{{1,2}}/\d{{2,4}}|\d{{1,2}}(?:st|nd|rd|th)? {MONTH}(?:,? \d{{2,4}})?|{MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}})"
+_CLOCK = r"\d{1,2}[:.]\d{2}(?::\d{2})?(?: ?[ap]m)?"
+_POST = re.compile(rf"^\s*[*_]*\[?\s*(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(?P<day>{_STAMP})[,\sT]+(?:at )?(?P<clock>{_CLOCK})\s*\]?\s*(?:[-–|]\s*)?[*_]*(?P<who>[^:|\n]{{0,40}}?)[*_]*\s*(?::\s*(?P<text>\S.*)|)$", re.I)
+_TIMED = re.compile(rf"^\s*[*_]*(?:\[?(?P<clock>{_CLOCK})\]?\s*[-–|]?\s*(?P<who>[A-Z][^:|\n]{{0,40}}?)|(?P<who2>[A-Z][\w .'()-]{{1,40}}?)\s+\[?(?P<clock2>{_CLOCK})\]?)[*_]*\s*(?::\s*(?P<text>\S.*)|)$")
+_DAYLINE = re.compile(rf"^[\s=*#_–-]*(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?(?P<day>{_STAMP})[\s=*#_–:-]*$", re.I)
 
 
 def _tidy(text: str) -> str:
-    """Headings that people make by hand (bold lines, ■) become headings, and columns made with spaces become tables."""
-    out, block = [], []
+    """Headings that people make by hand become headings, wrapped lines become one line, and "name ..... value" becomes "name: value"."""
+    lines, out = [x.rstrip() for x in text.split("\n")], []
+    block: list[tuple[str, list[str]]] = []
 
     def flush() -> None:
         if len(block) >= 3:
@@ -198,19 +235,28 @@ def _tidy(text: str) -> str:
         else:
             out.extend(line for line, _ in block)
         block.clear()
-    for line in text.split("\n"):
-        plain = line.strip()
-        cells = [c for c in re.split(r"\t+|[ \u3000]{2,}", plain) if c]
-        if len(cells) >= 3 and not plain.startswith(("|", "#", "[")) and (not block or abs(len(cells) - len(block[0][1])) <= 1) and max(map(len, cells)) <= 40:
+    for i, line in enumerate(lines):
+        plain, after = line.strip(), lines[i + 1].strip() if i + 1 < len(lines) else ""
+        before = lines[i - 1].strip() if i else ""
+        cells = [c for c in re.split(r"\t+| {2,}", plain) if c]
+        if len(cells) >= 3 and not plain.startswith(("|", "#", "[", "-", "*")) and (not block or len(cells) == len(block[0][1])) and max(map(len, cells)) <= 60:
             block.append((line, cells))
             continue
         flush()
-        if m := re.fullmatch(r"\*\*(.{2,40}?)\*\*[:：]?\s*([（(][^（）()]{1,40}[）)])?", plain):
-            line = "### " + m[1] + (m[2] or "")
-        elif re.fullmatch(r"【\s*(?:議題|議案|報告|第)?\s*[0-9０-９一二三四五六七八九十]*\s*】\s*[^。]{2,40}", plain):
-            line = "## " + plain
-        elif (m := re.fullmatch(r"[■◆□◇▼●]\s*([^。]{2,40})", plain)) and not re.search(r"[:：]\s*\S{12,}", plain):
-            line = "## " + m[1]
+        if re.fullmatch(r"[=\-~]{3,}", plain) and out and before and len(before) <= 70 and not before.startswith("|") and not re.search(r"[.!?]$", before) and not _MAIL.match(before):
+            out[-1] = "## " + before.strip("# ")          # a title that is underlined
+            continue
+        if m := re.fullmatch(r"(?:\*\*|__)(.{2,60}?)(?:\*\*|__):?", plain):
+            line = "### " + m[1].strip(": ")
+        elif re.fullmatch(r"[A-Z][A-Z0-9 &/,'()-]{3,60}", plain) and not before and len(re.findall(r"[A-Z]", plain)) >= 4:
+            line = "## " + plain.capitalize()
+        elif re.fullmatch(r"(?:\d{1,2}[.)]?\s+)?[A-Z][\w &/,'()-]{2,48}:?", plain) and not before and after and not re.match(r"[-*•]|\d+[.)]", plain) and len(plain.split()) <= 7 and (len(after) > len(plain) or re.match(r"[-*•]", after)) and not _MAIL.match(plain) and not re.match(r"(?:hi|hello|dear|thanks|regards|best|cheers|kind|morning|all)\b", plain, re.I):
+            line = "### " + plain.strip(": ")
+        elif re.search(r"\w\s*\.{4,}\s*\S", plain):
+            line = re.sub(r"\s*\.{4,}\s*", ": ", plain, count=1)
+        elif out and out[-1].strip() and re.match(r"[a-z(£]", plain) and not out[-1].startswith(("#", "|")) and not re.search(r"[.:;!?]$", out[-1].strip()) and len(out[-1].strip()) > 40 and not _MAIL.match(out[-1]):
+            out[-1] = out[-1].rstrip() + " " + plain          # wrapped by hand
+            continue
         out.append(line)
     flush()
     return "\n".join(out)
@@ -229,46 +275,43 @@ def _markdown(text: str) -> list[dict]:
             if now is None:
                 now = {"no": "", "heading": "", "chapter": "", "page": 0, "lines": []}
                 out.append(now)
-            now["lines"].append(line.strip(" \u3000"))
+            now["lines"].append(line.strip())
     return [{**c, "text": "\n".join(c.pop("lines"))} for c in out if c["lines"]]
 
 
 def _posts(text: str) -> list[dict]:
-    """An export of a chat: every message with its day, and what the export says about who is in the channel."""
-    lines = text.split("\n")
-    if sum(bool(_POST.match(x)) for x in lines) < 3:
+    """An export of a chat: every message with its day. Some programs write the day once and then only the time."""
+    lines, out, channel, day = text.split("\n"), [], "", ""
+    stamped, timed = sum(bool(_POST.match(x)) for x in lines), sum(bool(_TIMED.match(x)) for x in lines) if any(_DAYLINE.match(x) for x in lines) else 0
+    if stamped < 3 and timed < 3:
         return []
-    channel, about, out = "", {}, []
     for line in lines:
-        if m := re.match(r"^\s*([#＃][\w\-ぁ-んァ-ヶ一-龥]+)\s*(?:…|:|：|は|-|―)\s*(\S.+)$", line):
-            about[m[1]] = m[2]
-        if (m := re.match(r"^[\s=\-＝*#]*([#＃][\w\-ぁ-んァ-ヶ一-龥]+)[\s=\-＝*]*$", line)):
-            channel = m[1]
-        elif m := _POST.match(line):
-            out.append({"no": "", "heading": f"{channel} {m[1]} {m[3] or ''}".strip(), "chapter": "", "page": 0, "lines": [], "day": m[1], "context": about.get(channel, "")})
+        if m := re.match(r"^[\s=*]*(?:channel:?\s*)?#([a-z][\w-]*)[\s=*]*$", line, re.I):
+            channel = "#" + m[1]
+        elif stamped >= 3 and (m := _POST.match(line)) or stamped < 3 and (m := _TIMED.match(line)):
+            g = m.groupdict()
+            when = g.get("day") or day
+            out.append({"no": "", "heading": " ".join(filter(None, (channel, when, (g.get("who") or g.get("who2") or "").strip()))), "chapter": "", "page": 0, "lines": [g["text"]] if g.get("text") else [], "day": when})
+        elif stamped < 3 and (m := _DAYLINE.match(line)):
+            day = m["day"]
         elif out and line.strip():
             out[-1]["lines"].append(line.strip())
     return [{**c, "text": "\n".join(c.pop("lines"))} for c in out if c["lines"]]
 
 
-_RULER = re.compile(r"^\s*[-=＝#*─━―_~]{8,}\s*$")
-
-
-def _board(text: str) -> list[dict]:
-    """Notices one below the other, with a line between them, each beginning with its day."""
-    blocks, now = [], []
+def _diary(text: str) -> list[dict]:
+    """Entries that begin with their day: "14/02/2023  Both firewalls installed.", "## 18 Nov 2026"."""
+    out: list[dict] = []
     for line in text.split("\n"):
-        if _RULER.match(line):
-            blocks.append(now)
-            now = []
-        else:
-            now.append(line)
-    blocks = [[x for x in b if x.strip()] for b in [*blocks, now]]
-    dated = [b for b in blocks if len(b) >= 2 and _DATE.match(norm(b[0]).strip()) and not any(_MAIL.match(x) for x in b[:5])]
-    if len(dated) < 3 or len(dated) < (len([b for b in blocks if b]) - 1) * .6:
-        return []
-    about = " ".join(x.strip() for x in blocks[0]) if blocks and blocks[0] is not dated[0] else ""
-    return [{"no": "", "heading": b[1].strip()[:60], "chapter": "", "page": 0, "text": "\n".join(x.strip() for x in b), "day": _DATE.match(norm(b[0]).strip()).group(), "context": about[:400]} for b in dated]
+        m = re.match(rf"^\s*(?:[-*•#]+\s*)?[*_]*(?P<day>{_STAMP})[*_]*\s*(?:[-–:|]\s*)?(?P<text>.*)$", line, re.I)
+        if m and days(m["day"]):
+            out.append({"no": "", "heading": m["day"], "chapter": "", "page": 0, "lines": [m["text"].strip()] if m["text"].strip() else [], "day": m["day"]})
+        elif out and line.strip():
+            out[-1]["lines"].append(line.strip("# "))
+        elif line.strip():
+            out.append({"no": "", "heading": "", "chapter": "", "page": 0, "lines": [line.strip("# ")]})
+    dated = [c for c in out if c.get("day")]
+    return [{**c, "text": "\n".join(c.pop("lines"))} for c in out if c["lines"]] if len(dated) >= 3 and len(dated) >= len(out) * .7 else []
 
 
 def _mails(text: str) -> list[str]:
@@ -279,89 +322,85 @@ def _mails(text: str) -> list[str]:
         if i - last > 2:
             starts.append(i)
         last = i
-    starts = [s for s in starts if sum(s <= i < s + 7 for i in heads) >= 2 and any(re.match(r"^\s*(?:#+\s*)?[*\-・]?\s*(?:件名|題名|Subject|投稿)", x, re.I) for x in lines[s:s + 7])]
+    starts = [s for s in starts if sum(s <= i < s + 7 for i in heads) >= 2]
     if len(starts) < 2:
         return []
-    return ["\n".join(x for x in lines[a:b] if not re.fullmatch(r"\s*[-=＝―─*_]{3,}\s*", x)).strip() for a, b in zip(starts, [*starts[1:], len(lines)])]
-
-
-def audience(text: str) -> str:
-    """The line that says who gets a mail."""
-    return "\n".join(m.group(1) for m in re.finditer(r"(?m)^\s*[*\-・]?\s*(?:宛先|To|写し|CC|配信先|送信先|対象)\s*[:：](.*)$", text, re.I))
+    return ["\n".join(x for x in lines[a:b] if not re.fullmatch(r"\s*[-=_*#]{3,}\s*", x)).strip() for a, b in zip(starts, [*starts[1:], len(lines)])]
 
 
 def read(doc_id: str, name: str, text: str, source: str = "") -> Paper:
     """A file as text (Markdown headings and tables) -> its units."""
     text = re.sub(r"(?<=\d) 00:00:00(?=\s*\|)", "", text)            # days in Excel come with a time
-    if name.lower().endswith((".md", ".txt", ".docx", ".pdf")) and not name.lower().endswith(".csv"):
+    sheet = name.lower().endswith((".xlsx", ".csv"))
+    if not sheet:
         text = _tidy(text)
     info = regulation.parse(text, name)
     stem = re.sub(r"\.\w{2,5}$", "", name)
-    title = re.sub(r"(?<=[\u3400-\u9fff])[ \u3000]+(?=[\u3400-\u9fff](?:[ \u3000]|$|[（(]))", "", info["title"])
-    if len(title) > 40 or name.lower().endswith((".xlsx", ".csv")) or title.startswith(("（", "(", "-", "=")) or title == name:
-        title = regulation.base_title(stem) or stem
-    draft = bool(_DRAFT.search(stem) or _DRAFT.search(text.strip().split("\n")[0]))
+    title = info["title"]
+    if len(title) > 60 or sheet or title.startswith(("(", "-", "=", "[")) or _MAIL.match(title) or title == name or _DAYLINE.match(title) or "|" in title or re.fullmatch(r"[\w&'., -]+ (?:ltd|limited|llp|plc|gmbh|inc)\.?", title, re.I):          # the name of the company at the top of every paper is no title
+        title = regulation.base_title(stem.replace("_", " ")) or stem
+    title = re.sub(r"\s*[(\[](?:draft|version|v\d)[^)\]]*[)\]]", "", title, flags=re.I).strip() or stem
+    top = [x.strip() for x in text.strip().split("\n")[:12] if x.strip()][:8]
+    draft = bool(_DRAFT.search(stem) or top and _DRAFT.search(top[0]) or any(_DRAFT_LINE.match(x) for x in top))
     found, plain = tables(text)
-    paper = Paper(doc_id, name, title, info["version"] if len(info["version"]) <= 12 else "", info["effective"], info["revised"], [], draft=draft, source=source)
+    paper = Paper(doc_id, name, title, info["version"] if len(info["version"]) <= 12 else "", info["effective"], [], draft=draft, source=source, text=text)
+    year = max((d.year for d in days(text)), default=None)
     mail = len(_MAIL.findall(plain[:1500])) >= 2
-    named = " ".join((stem, title))
-    base = "rule" if re.search(r"誓約", named) and not re.search(r"取引先|委託先", named) else "contract" if _CONTRACT.search(named) else "notice" if mail or _NOTICE.search(named) and not re.search(r"規程|規則|手順|細則", named) else "record" if _RECORD.search(named) and not re.search(r"規程|規則|細則|方針|基準|手順|要領", named) else \
-        "setting" if _SETTING.search(named) and not re.search(r"規程|規則|細則|手順|方針", named) else "rule"
+    named = f"{stem} {title}".replace("_", " ")
+    rule_ = bool(_REGULATION.search(named)) and not re.search(r"\b(?:group policy|GPO)\b", named, re.I)
+    base = "notice" if mail else "contract" if _CONTRACT.search(named) and not re.search(r"\bconditions of use\b", named, re.I) else "rule" if rule_ and not re.search(r"\breview (?:meeting|minutes)\b", named, re.I) else "record" if _RECORD.search(named) else \
+        "setting" if _SETTING.search(named) else "notice" if _NOTICE.search(named) else "ledger" if sheet else "rule"
     parsed = regulation.parse(plain, name)["clauses"] if found else info["clauses"]
-    if len(re.findall(r"(?m)^#{1,4}\s", plain)) >= 2 and not _ARTICLE.search(plain) and not re.search(r"(?m)^## p\.\d+$", plain):
+    if len(re.findall(r"(?m)^#{1,4}\s", plain)) >= 2 and not any("." in c["no"] for c in parsed) and not re.search(r"(?m)^## p\.\d+$", plain):
         parsed = _markdown(plain)
-    posts = _posts(plain)
-    if posts:
-        base, parsed = "notice", posts
-    bundle = [] if posts else _mails(plain)
-    if not posts and not bundle and (board := _board(plain)):
-        base, parsed, posts = "notice", board, board
-    lists = {m[1]: m[2] for m in re.finditer(r"(?m)^\s*([\w.+-]+@[\w.-]+)\s*(?:…|:|：|=|＝|→)\s*(.+)$", plain)}         # who is behind a mailing list
-    if bundle:
-        base, mail, parsed = "notice", True, [{"no": "", "heading": "", "chapter": "", "page": 0, "text": t, "context": " ".join(who for a, who in lists.items() if a in audience(t))} for t in bundle]
-    if mail and not bundle and not re.search(r"(?m)^#{1,3}\s", plain):       # one mail is one thing: its date belongs to all of it
+    dated = _posts(plain) if not sheet else []          # a chat
+    bundle = [] if dated or sheet else _mails(plain)
+    if dated:
+        base, mail, paper.title = "notice", False, regulation.base_title(stem.replace("_", " ")) or stem
+    elif bundle:
+        base, mail, parsed = "notice", True, [{"no": "", "heading": "", "chapter": "", "page": 0, "text": t} for t in bundle]
+    elif not mail and not sheet and (dated := _diary(plain)):
+        base = "record"
+    parsed = dated or parsed
+    if mail and not bundle:       # one mail is one thing: its date belongs to all of it
         parsed = [{"no": "", "heading": "", "chapter": "", "page": 0, "text": plain.strip()}]
+    held = days("\n".join(plain.split("\n")[:12])) or days(stem.replace("_", " "))          # the day that stands at the top of minutes or of a report
     for c in parsed:
         body = c["text"].strip()
         if not body:
             continue
-        said, own = _sentences(body), base
-        label = regulation.label(c)
-        if mail and not label and (subject := re.search(r"(?m)^\s*[*\-・]?\s*(?:件名|題名|Subject)\s*[:：]\s*(.+)$", body)):
+        own, label = base, regulation.label(c)
+        if mail and (subject := re.search(r"(?m)^[*_>\s]*Subject[*_]*\s*:\s*(.+)$", body, re.I)):
             label = subject[1].strip()[:60]
-        if base == "rule":          # a page of a wiki can hold rules, notices and minutes one after the other
-            done, rule = sum(k == DONE for _, k in said), sum(k == RULE for _, k in said)
-            if days(c["heading"]):              # minutes: every meeting under its own day
+        when = days(c["day"], year) if c.get("day") else days(c["heading"], year)
+        said = _sentences(body, own, bool(_PLANS.search(c["heading"])))
+        if own == "rule":          # a page of a wiki can hold rules, notes and minutes one after the other
+            done, rules = sum(k == DONE for _, k in said), sum(k == RULE for _, k in said)
+            if when or done > rules and days(body):
                 own = "record"
-            elif len(_MAIL.findall(body[:400])) >= 2 or _NOTICE.search(c["heading"]) and days(body) and done:
-                own = "notice"
-            elif _RECORD.search(c["heading"]) and days(body) and done >= rule or done > rule and days(body):
-                own = "record"
-        when = days(c["day"]) if c.get("day") else days(c["heading"]) or days(body)
-        if base == "record" and own == "record" and re.search(r"議事録|会議|定例|メモ", named) and (held := days(plain[:400])):
-            when = [min(held)]           # minutes: what is told in them happened on the day of the meeting
-        paper.units.append(Unit(doc_id, name, label, body, own, f"{title} {stem} {c['chapter']} {c['heading'] or (label if mail else '')}", day=(min(when) if mail else max(when)) if when and own in ("record", "notice") else None, draft=draft, source=source, sentences=said, context=c.get("context", "")))
+        if own == "notice" and not when and (sent := re.search(r"(?mi)^[*_>\s]*(?:Date|Sent)[*_]*\s*:\s*(.+)$", body)):
+            when = days(sent[1])
+        if own in ("record", "setting") and not when:
+            when = held[:1] or days(body)[-1:]
+        paper.units.append(Unit(doc_id, name, label, body, own, f"{title} {stem} {c['chapter']} {c['heading'] or (label if mail else '')}", day=max(when) if when and own in ("record", "notice", "setting") else None, draft=draft, source=source, sentences=said, year=year))
     clauses = {c["no"]: c for c in parsed if c["no"]}
     for heading, columns, rows in found:
         if not rows and len(columns) < 2:
             continue
-        # 「別表（第11条関係）」 belongs to clause 11, a table under a clause to that clause
-        near = next((c for c in parsed if c["heading"] and c["heading"] in heading), None) or (clauses.get(f"第{m[1]}条") if (m := re.search(r"第(\d+)条", norm(heading))) else None)
-        about = f" {near['heading']} {near['text'][:160]}" if near else ""
+        near = next((c for c in parsed if c["heading"] and c["heading"] in heading), None) or (clauses.get(m[1]) if (m := re.search(r"\b(?:section|clause)\s+(\d+(?:\.\d+)*)", heading, re.I)) else None)
         kind = _table_kind(f"{named} {heading}", columns, rows)
         body = "\n".join(" / ".join(c for c in r if c) for r in [columns, *rows])
-        when = [d for r in rows for c in r for d in days(c)]
-        paper.units.append(Unit(doc_id, name, heading or title, body, kind, f"{title} {stem} {heading}", columns, rows, max(when) if when and kind == "record" else None, draft, source, []))
-        paper.units[-1].context, paper.units[-1].ruled = about, base == "rule" and not name.lower().endswith((".xlsx", ".csv"))
+        when = [d for r in rows for c in r for d in days(c)] if kind == "record" else held[:1]
+        paper.units.append(Unit(doc_id, name, heading or title, body, kind, f"{title} {stem} {heading}", columns, rows, max(when) if when else None, draft, source, [], f" {near['heading']} {near['text'][:160]}" if near else "", year))
     for u in paper.units:
-        if re.search(r"適用(?:範囲|対象)|対象者|定義|適用を受ける", u.label + u.head) or re.search(r"(?:本|この)(?:規程|規則|細則|方針|基準|ルール|手順|要領|マニュアル|ガイドライン)[^。\n]{0,30}(?:適用|対象)", u.text) or re.match(r"第?1(?:条|[. ]|$)", u.label) and re.search(r"派遣|出向", u.text):
+        if not u.rows and (re.search(r"\b(?:scope|who (?:this|it) (?:is for|covers|applies)|application|coverage)\b", u.label, re.I) or re.search(r"\b(?:this|the) (?:policy|procedure|document|handbook|guide|standard)\b[^.\n]{0,40}\b(?:appl(?:y|ies) to|covers?|is for)\b", norm(u.text), re.I)):
             paper.people += "\n" + u.text
     return paper
 
 
-_HOLE = re.compile(r"^[（(]?(?:調査中|確認中|検討中|未(?!満|婚|成年).{0,8}|不明.{0,8}|追って.{0,8}|後日.{0,8}|まだ.{0,8}|要(?:確認|調査|記入).{0,6}|空欄|分からない|わからない|[?？]+)[）)]?$")
+_HOLE = re.compile(r"^[(\[]?(?:unknown|to be (?:confirmed|checked|found)|tb[cd]|not (?:known|recorded|checked|sure|yet)|ask \w+|\?+.*|.{0,24}\?|pending|to check|find out|don'?t know|no idea)\b.{0,24}[)\]]?$", re.I)
 
 
 def filled(value: str) -> bool:
     value = norm(value).strip()
-    return value.lower() not in BLANK and not _HOLE.match(value)
+    return value.lower() not in BLANK and not _HOLE.match(value) and not value.endswith("??")

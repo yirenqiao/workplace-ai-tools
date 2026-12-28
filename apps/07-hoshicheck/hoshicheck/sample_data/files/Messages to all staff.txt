@@ -1,0 +1,34 @@
+From: Liam Doyle <liam.doyle@brackenmoor.example>
+To: All staff
+Date: 6 May 2026
+Subject: Three random words
+
+Hello everyone,
+please use three random words for your password, at least 12 characters. The password manager is on every computer.
+
+Liam
+
+----------------------------------------
+From: Daniel Marsh <daniel.marsh@brackenmoor.example>
+To: All staff
+Date: 15 September 2026
+Subject: A fake invoice
+
+Hello everyone,
+yesterday somebody in Sales opened a fake invoice that seemed to come from Northmere Packaging. Defender blocked the file. We changed the password of the account and checked the laptop. No data was lost.
+Please look at the sender's address before you open an attachment, and ring us if you are not sure.
+
+Daniel
+
+----------------------------------------
+From: Tom Baker <tom.baker@brackenmoor.example>
+To: Warehouse team
+Date: 2 December 2026
+Subject: Login at goods in
+
+Hi all,
+at goods in we all use the same login on the computer, so please close the order screen when you leave.
+
+Tom
+
+Made-up sample: the company, the people and the figures in this document do not exist.

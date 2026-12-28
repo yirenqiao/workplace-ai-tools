@@ -1,0 +1,1195 @@
+{
+ "Rothenfels_QM-F-0815_Supplier_Self-Assessment_rev3.2.xlsx": {
+  "country": "Germany",
+  "questions": [
+   {
+    "at": "2_Organisation!C7",
+    "answer": "2_Organisation!D7",
+    "comment": "2_Organisation!E7",
+    "question": "Number of employees at the production site",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISO 9001 audit April 2026 - short report.md"
+    ],
+    "quote": "88, day shift and a short late shift in the press shop",
+    "note": "88.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C8",
+    "answer": "2_Organisation!D8",
+    "comment": "2_Organisation!E8",
+    "question": "Turnover of the last business year in EUR",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper gives the turnover.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C9",
+    "answer": "2_Organisation!D9",
+    "comment": "2_Organisation!E9",
+    "question": "Is the quality management system of the supplier certified according to ISO 9001, and until when is the certificate valid?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISO 9001 audit April 2026 - short report.md"
+    ],
+    "quote": "SV-Q-20817, valid until 17 May 2027",
+    "note": "Yes, valid until 17 May 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C10",
+    "answer": "2_Organisation!D10",
+    "comment": "2_Organisation!E10",
+    "question": "Usual delivery time for series parts in calendar days",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper gives delivery times.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C12",
+    "answer": "2_Organisation!D12",
+    "comment": "2_Organisation!E12",
+    "question": "The supplier shall name a person who is responsible for information security and who reports to the management.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "kit register HRS v7.xlsx",
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "IT runs it (that's me) and answers to Cormac Rudge, Operations.",
+    "note": "Gwen Tranter, IT, who reports to the Operations Director.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C13",
+    "answer": "2_Organisation!D13",
+    "comment": "2_Organisation!E13",
+    "question": "The supplier shall have an information security guideline which is released by the management and checked yearly for topicality.",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "IT rules v1.2.docx"
+    ],
+    "quote": "Version 1.2, 6 March 2023. Approved: Marian Hobley, Managing Director. Next review: March 2024.",
+    "note": "There are approved IT rules, but from March 2023, and the review of March 2024 was never done.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C14",
+    "answer": "2_Organisation!D14",
+    "comment": "2_Organisation!E14",
+    "question": "Does the supplier hold a certificate according to ISO/IEC 27001?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "ISO 9001 audit April 2026 - short report.md"
+    ],
+    "quote": "The company holds no ISO 27001 and no ISO 14001 certificate.",
+    "note": "No, and none is planned.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C15",
+    "answer": "2_Organisation!D15",
+    "comment": "2_Organisation!E15",
+    "question": "Are risks for information identified and evaluated in a documented procedure?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper shows an evaluation of risks.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C17",
+    "answer": "2_Organisation!D17",
+    "comment": "2_Organisation!E17",
+    "question": "It shall be ensured that all employees, also in the production, are trained in information security at least once per year.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "practice phish Oct 2026 results.csv"
+    ],
+    "quote": "The press shop and coiling have never had anything of the kind, they don't have mail, but they do use the screens.",
+    "note": "The offices had a course in October 2026, the works have never had one.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C18",
+    "answer": "2_Organisation!D18",
+    "comment": "2_Organisation!E18",
+    "question": "Is it ensured that the accounts of leaving employees are deactivated within three working days?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "leavers 2026 from HR.xlsx",
+     "IT rules v1.2.docx",
+     "users_mfa_07122026.csv"
+    ],
+    "quote": "Login closed (GT)",
+    "note": "Yes, for all five leavers with a login in 2026 on the same or the next working day.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C19",
+    "answer": "2_Organisation!D19",
+    "comment": "2_Organisation!E19",
+    "question": "Is the background of applicants checked before they are hired?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says so for the company's own people.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C21",
+    "answer": "2_Organisation!D21",
+    "comment": "2_Organisation!E21",
+    "question": "Visitors shall be registered and shall not move in the production without accompaniment.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "fobs and visitors.xlsx"
+    ],
+    "quote": "In the works nobody from outside walks on their own, lorry drivers wait at the gate.",
+    "note": "Yes, with a visitors' list that is kept up to now.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C23",
+    "answer": "2_Organisation!D23",
+    "comment": "2_Organisation!E23",
+    "question": "Are external service providers with access to the IT systems obliged by contract to comply with requirements for information security?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Tallis - our questions, their answers.md",
+     "cloud + outside firms.xlsx"
+    ],
+    "quote": "The contract is from 2024 and says nothing about any of this.",
+    "note": "No, the contract with the firm that looks after a server contains nothing about it.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C25",
+    "answer": "2_Organisation!D25",
+    "comment": "2_Organisation!E25",
+    "question": "Is there an emergency plan with the order of the restart and the tolerable downtime for each system?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "kit register HRS v7.xlsx"
+    ],
+    "quote": "Agreed with Cormac and Malachy on 12/03/2026. Paper copy in the red folder in Malachy's office.",
+    "note": "Yes, six steps with times, agreed in March 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C26",
+    "answer": "2_Organisation!D26",
+    "comment": "2_Organisation!E26",
+    "question": "Is the restoring of data from the backup tested at least once a year for all servers?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "Tallis - our questions, their answers.md"
+    ],
+    "quote": "SRV2 I've never tried, Tallis say they'd have to be there.",
+    "note": "One server was restored in March 2026, the other never.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C27",
+    "answer": "2_Organisation!D27",
+    "comment": "2_Organisation!E27",
+    "question": "Does a cyber insurance exist? If yes, with which coverage sum?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "RE cyber cover.txt",
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "Damage from a hacked computer or a lost customer file is excluded, page 14.",
+    "note": "No, there is only an offer.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C29",
+    "answer": "2_Organisation!D29",
+    "comment": "2_Organisation!E29",
+    "question": "Who is responsible for the protection of personal data at the supplier?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "What we keep about you - June 2025.docx"
+    ],
+    "quote": "We're too small to need a data protection officer, so I look after this for the company.",
+    "note": "Lorna Duggan, Payroll and HR.",
+    "same_as": ""
+   },
+   {
+    "at": "2_Organisation!C30",
+    "answer": "2_Organisation!D30",
+    "comment": "2_Organisation!E30",
+    "question": "Are agreements on order processing (Art. 28 GDPR) concluded with all providers of cloud services?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions such agreements.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C8",
+    "answer": "3_Technology!D8",
+    "comment": "3_Technology!E8",
+    "question": "Each user shall have an own user ID. Collective user IDs are not permitted.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "users_mfa_07122026.csv"
+    ],
+    "quote": "They do all use the same login, one per person would be 40 more licences → Cormac wants a price.",
+    "note": "The offices have their own logins, the screens in the works and the goods-in desk share one.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C9",
+    "answer": "3_Technology!D9",
+    "comment": "3_Technology!E9",
+    "question": "Is multi-factor authentication enforced for all users of e-mail and cloud services?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "users_mfa_07122026.csv",
+     "HRS-WIN-Baseline settings dump.txt"
+    ],
+    "quote": "Marian doesn't want the code on her phone.",
+    "note": "For nearly all; the managing director and three shared accounts are excepted.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C10",
+    "answer": "3_Technology!D10",
+    "comment": "3_Technology!E10",
+    "question": "Which minimum length and which change interval are specified for passwords?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "IT rules v1.2.docx",
+     "HRS-WIN-Baseline settings dump.txt"
+    ],
+    "quote": "You have to change it every 90 days.",
+    "note": "The rules of 2023 say 8 characters and 90 days, the system is set to 14 characters and shows no interval.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C11",
+    "answer": "3_Technology!D11",
+    "comment": "3_Technology!E11",
+    "question": "After how many failed attempts is a user account locked?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "HRS-WIN-Baseline settings dump.txt",
+     "jobs list export Sep-Dec.csv"
+    ],
+    "quote": "Account lockout threshold ........................ 10",
+    "note": "After 10.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C12",
+    "answer": "3_Technology!D12",
+    "comment": "3_Technology!E12",
+    "question": "Are administrator accounts separated from the normal working accounts?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "users_mfa_07122026.csv"
+    ],
+    "quote": "I do mail and everything else as plain gtranter.",
+    "note": "Yes, there are two separate accounts for administration only.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C13",
+    "answer": "3_Technology!D13",
+    "comment": "3_Technology!E13",
+    "question": "Is there a documented approval procedure for new user accounts?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says who approves a new account.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C15",
+    "answer": "3_Technology!D15",
+    "comment": "3_Technology!E15",
+    "question": "It shall be ensured that only operating systems with support of the manufacturer are in use.",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "kit register HRS v7.xlsx",
+     "DevicesWithInventory_2026-12-07.csv",
+     "RE coiler 3 PC.txt"
+    ],
+    "quote": "25H2 won't go on, disk too small. New disk ordered",
+    "note": "Three PCs still have a Windows version whose support ended in October 2026, and an old machine PC runs without network.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C16",
+    "answer": "3_Technology!D16",
+    "comment": "3_Technology!E16",
+    "question": "Are critical security updates installed within 14 days on all systems?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "updates 2026 GT.xlsx"
+    ],
+    "quote": "Tallis didn't want to restart during stocktaking",
+    "note": "Nearly always; once 19 days for a program and once 27 days for a server.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C17",
+    "answer": "3_Technology!D17",
+    "comment": "3_Technology!E17",
+    "question": "Is virus protection installed and centrally monitored on all clients and servers?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "kit register HRS v7.xlsx",
+     "defender health 07-12-26.csv",
+     "Tallis - our questions, their answers.md"
+    ],
+    "quote": "firewall on, looked on 04/11. Not in the Defender list yet",
+    "note": "On all Windows PCs and one server; the Mac has none yet and for the second server nobody knows.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C18",
+    "answer": "3_Technology!D18",
+    "comment": "3_Technology!E18",
+    "question": "Is the use of private USB data carriers prohibited and also technically prevented?",
+    "about": "security",
+    "status": "partly",
+    "why": "rule_only",
+    "files": [
+     "IT rules v1.2.docx"
+    ],
+    "quote": "Private memory sticks, phones and disks are not to be plugged in to our computers.",
+    "note": "It is prohibited, but nothing shows that it is blocked.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C19",
+    "answer": "3_Technology!D19",
+    "comment": "3_Technology!E19",
+    "question": "Are private devices excluded from the access to company data by technical means?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "HRS-WIN-Baseline settings dump.txt",
+     "Coil and Clip Dec 26 p3.docx"
+    ],
+    "quote": "note GT: this is what keeps private phones and home PCs out",
+    "note": "Yes, since June 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C21",
+    "answer": "3_Technology!D21",
+    "comment": "3_Technology!E21",
+    "question": "Is the WLAN for guests separated from the company network?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "kit register HRS v7.xlsx"
+    ],
+    "quote": "Guest wifi is separate from the works one, they can have that.",
+    "note": "Yes.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C22",
+    "answer": "3_Technology!D22",
+    "comment": "3_Technology!E22",
+    "question": "Are production machines operated in a network segment of their own?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "kit register HRS v7.xlsx"
+    ],
+    "quote": "One works network, 10.20.0.0/16, everything behind the FortiGate in the Unit 4 comms cupboard.",
+    "note": "No, there is one network for everything.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C23",
+    "answer": "3_Technology!D23",
+    "comment": "3_Technology!E23",
+    "question": "Log files of security-relevant systems shall be kept for at least 90 days and evaluated regularly.",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "The firewall keeps its log for seven days and honestly I only look at it when something's broken.",
+    "note": "No, seven days, and they are not looked at regularly.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C24",
+    "answer": "3_Technology!D24",
+    "comment": "3_Technology!E24",
+    "question": "Has an external penetration test been carried out within the last 24 months?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "pen test letter Feb 2024.txt"
+    ],
+    "quote": "Subject:  Summary of the security test, 5 to 9 February 2024",
+    "note": "There was one, but almost three years ago.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C26",
+    "answer": "3_Technology!D26",
+    "comment": "3_Technology!E26",
+    "question": "If the supplier operates a data centre of his own: which availability class does it have?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Surely not relevant, but no paper says so.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C27",
+    "answer": "3_Technology!D27",
+    "comment": "3_Technology!E27",
+    "question": "If software is developed for Rothenfels: are security requirements considered in the development process?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISO 9001 audit April 2026 - short report.md"
+    ],
+    "quote": "The company writes no software of its own, the programs for the coilers come from the machine makers.",
+    "note": "Does not apply, no software is written.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C29",
+    "answer": "3_Technology!D29",
+    "comment": "3_Technology!E29",
+    "question": "Information security incidents shall be reported to Rothenfels within 24 hours. Is a process defined for this?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "It showed that we don't have a sheet that says who rings whom.",
+    "note": "Not yet, one page is to be written before the end of January 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C30",
+    "answer": "3_Technology!D30",
+    "comment": "3_Technology!E30",
+    "question": "Did information security incidents occur in the last 12 months? If yes, which ones?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "defender health 07-12-26.csv"
+    ],
+    "quote": "She rang them on the number we had, so nothing was paid.",
+    "note": "One attempted payment fraud in June 2026 without loss; two harmful files were stopped by the virus protection.",
+    "same_as": ""
+   },
+   {
+    "at": "3_Technology!C32",
+    "answer": "3_Technology!D32",
+    "comment": "3_Technology!E32",
+    "question": "Please state the contact person for information security.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "kit register HRS v7.xlsx",
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "IT runs it (that's me) and answers to Cormac Rudge, Operations.",
+    "note": "Gwen Tranter.",
+    "same_as": "2_Organisation!C12"
+   },
+   {
+    "at": "3_Technology!C33",
+    "answer": "3_Technology!D33",
+    "comment": "3_Technology!E33",
+    "question": "How is it prevented that former employees can still log on?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "leavers 2026 from HR.xlsx",
+     "IT rules v1.2.docx",
+     "users_mfa_07122026.csv"
+    ],
+    "quote": "Login closed (GT)",
+    "note": "The login is closed on the last or the next working day; the export shows all five switched off.",
+    "same_as": "2_Organisation!C18"
+   },
+   {
+    "at": "3_Technology!C34",
+    "answer": "3_Technology!D34",
+    "comment": "3_Technology!E34",
+    "question": "Is the recoverability of the backups of all servers proven?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "Tallis - our questions, their answers.md"
+    ],
+    "quote": "SRV2 I've never tried, Tallis say they'd have to be there.",
+    "note": "For one server yes, for the other not.",
+    "same_as": "2_Organisation!C26"
+   }
+  ]
+ },
+ "wattlebrook_vendor_security_questions.csv": {
+  "country": "Australia",
+  "questions": [
+   {
+    "at": "R7C1",
+    "answer": "R7C2",
+    "comment": "",
+    "question": "What's the street address of the factory?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "kit register HRS v7.xlsx",
+     "ISO 9001 audit April 2026 - short report.md"
+    ],
+    "quote": "Tanyard Business Park, Ballycarrow, Co. Offaly",
+    "note": "Units 4 and 6, Tanyard Business Park, Ballycarrow, Co. Offaly, Ireland.",
+    "same_as": ""
+   },
+   {
+    "at": "R8C1",
+    "answer": "R8C2",
+    "comment": "",
+    "question": "What are your standard payment terms?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper gives payment terms.",
+    "same_as": ""
+   },
+   {
+    "at": "R9C1",
+    "answer": "R9C2",
+    "comment": "",
+    "question": "Could you supply 40,000 clips a month from March 2027?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says anything about free capacity.",
+    "same_as": ""
+   },
+   {
+    "at": "R11C1",
+    "answer": "R11C2",
+    "comment": "",
+    "question": "Who looks after IT security at your place, and who do they answer to?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "kit register HRS v7.xlsx",
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "IT runs it (that's me) and answers to Cormac Rudge, Operations.",
+    "note": "Gwen Tranter, who answers to the Operations Director.",
+    "same_as": ""
+   },
+   {
+    "at": "R12C1",
+    "answer": "R12C2",
+    "comment": "",
+    "question": "Do you have a written policy on how staff may use your computers, and when was it last updated?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "IT rules v1.2.docx"
+    ],
+    "quote": "Version 1.2, 6 March 2023. Approved: Marian Hobley, Managing Director. Next review: March 2024.",
+    "note": "Yes, but it dates from March 2023 and its review is overdue.",
+    "same_as": ""
+   },
+   {
+    "at": "R13C1",
+    "answer": "R13C2",
+    "comment": "",
+    "question": "Are you certified to ISO 27001 or something similar?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "ISO 9001 audit April 2026 - short report.md"
+    ],
+    "quote": "The company holds no ISO 27001 and no ISO 14001 certificate.",
+    "note": "No, only ISO 9001.",
+    "same_as": ""
+   },
+   {
+    "at": "R14C1",
+    "answer": "R14C2",
+    "comment": "",
+    "question": "How do you teach your people to spot dodgy emails, and does that include the factory floor?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "practice phish Oct 2026 results.csv"
+    ],
+    "quote": "The press shop and coiling have never had anything of the kind, they don't have mail, but they do use the screens.",
+    "note": "A practice mail and a short course for the offices in October 2026, nothing for the factory floor.",
+    "same_as": ""
+   },
+   {
+    "at": "R15C1",
+    "answer": "R15C2",
+    "comment": "",
+    "question": "Do you run police checks on new starters?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper mentions such checks.",
+    "same_as": ""
+   },
+   {
+    "at": "R17C1",
+    "answer": "R17C2",
+    "comment": "",
+    "question": "What personal information do you hold, where is it kept and who can get at it?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "cloud + outside firms.xlsx",
+     "What we keep about you - June 2025.docx"
+    ],
+    "quote": "contracts, sick notes, reviews",
+    "note": "There is a table with seven kinds of data, the place and the people.",
+    "same_as": ""
+   },
+   {
+    "at": "R18C1",
+    "answer": "R18C2",
+    "comment": "",
+    "question": "How long do you hang on to old job applications?",
+    "about": "security",
+    "status": "partly",
+    "why": "rule_only",
+    "files": [
+     "cloud + outside firms.xlsx"
+    ],
+    "quote": "should be a year, isn't",
+    "note": "It should be one year, but nobody keeps to it.",
+    "same_as": ""
+   },
+   {
+    "at": "R19C1",
+    "answer": "R19C2",
+    "comment": "",
+    "question": "Do your staff know what you keep about them and what their rights are?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "What we keep about you - June 2025.docx"
+    ],
+    "quote": "Hung up in the canteen and sent with the June payslip.",
+    "note": "Yes, a notice from June 2025 that went to everybody.",
+    "same_as": ""
+   },
+   {
+    "at": "R20C1",
+    "answer": "R20C2",
+    "comment": "",
+    "question": "How do you keep our drawings apart from those of your other customers?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says how drawings of customers are kept apart.",
+    "same_as": ""
+   },
+   {
+    "at": "R21C1",
+    "answer": "R21C2",
+    "comment": "",
+    "question": "Are laptops that leave the building encrypted?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "HRS-WIN-Baseline settings dump.txt"
+    ],
+    "quote": "FileVault ........................................ required",
+    "note": "Shown only for the Mac, not for the Windows laptops.",
+    "same_as": ""
+   },
+   {
+    "at": "R22C1",
+    "answer": "R22C2",
+    "comment": "",
+    "question": "What happens to the hard drives when a computer is thrown out?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "scrapped kit 2024-2026.csv"
+    ],
+    "quote": "HRS-LT-A5,laptop,17/04/2026,SSD,,sold to an employee,-",
+    "note": "Mostly shredded with a certificate, but one laptop was sold without a note, a printer disk was not checked and one box is still on the shelf.",
+    "same_as": ""
+   },
+   {
+    "at": "R24C1",
+    "answer": "R24C2",
+    "comment": "",
+    "question": "How do you handle visitors?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "fobs and visitors.xlsx"
+    ],
+    "quote": "Visitors sign in at reception, get a yellow badge and safety glasses, and are fetched.",
+    "note": "Sign in, badge, fetched and never alone in the works.",
+    "same_as": ""
+   },
+   {
+    "at": "R25C1",
+    "answer": "R25C2",
+    "comment": "",
+    "question": "Where do your servers sit, and who has access to that room?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "fobs and visitors.xlsx",
+     "kit register HRS v7.xlsx"
+    ],
+    "quote": "Comms cupboard",
+    "note": "In the comms cupboard in Unit 4; three people have a fob for it.",
+    "same_as": ""
+   },
+   {
+    "at": "R27C1",
+    "answer": "R27C2",
+    "comment": "",
+    "question": "How often are your servers backed up, and where do the copies go?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "cloud + outside firms.xlsx",
+     "backup report 23 Nov - 6 Dec.csv"
+    ],
+    "quote": "nightly copy of SRV1 and SRV2",
+    "note": "Every night to the cloud on paper, but the report shows that the copy of the second server has failed since 28 November.",
+    "same_as": ""
+   },
+   {
+    "at": "R28C1",
+    "answer": "R28C2",
+    "comment": "",
+    "question": "When did you last bring a whole server back from a backup, and how long did it take?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "got SRV1 back in full on to the old server on 14 March, took five and a half hours, everything opened.",
+    "note": "On 14 March 2026, five and a half hours.",
+    "same_as": ""
+   },
+   {
+    "at": "R29C1",
+    "answer": "R29C2",
+    "comment": "",
+    "question": "If your main server died tonight, how long before you were up and running?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "kit register HRS v7.xlsx",
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "HRS-SRV1 (sign-in, files, machine programs)",
+    "note": "The plan allows four hours, the trial took five and a half.",
+    "same_as": ""
+   },
+   {
+    "at": "R31C1",
+    "answer": "R31C2",
+    "comment": "",
+    "question": "Is multi-factor authentication switched on for everyone's email?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "users_mfa_07122026.csv",
+     "HRS-WIN-Baseline settings dump.txt"
+    ],
+    "quote": "Marian doesn't want the code on her phone.",
+    "note": "For everybody except the managing director and three shared accounts.",
+    "same_as": ""
+   },
+   {
+    "at": "R32C1",
+    "answer": "R32C2",
+    "comment": "",
+    "question": "How do your people connect when they work from home or a hotel?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Coil and Clip Dec 26 p3.docx",
+     "HRS-WIN-Baseline settings dump.txt"
+    ],
+    "quote": "As soon as it finds a network that isn't ours it builds its own tunnel back to the works, you'll see the little shield by the clock.",
+    "note": "Through a VPN that starts by itself.",
+    "same_as": ""
+   },
+   {
+    "at": "R33C1",
+    "answer": "R33C2",
+    "comment": "",
+    "question": "Who signs off on a new login?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says who approves a new login.",
+    "same_as": ""
+   },
+   {
+    "at": "R34C1",
+    "answer": "R34C2",
+    "comment": "",
+    "question": "Which outside companies can get into your systems?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "cloud + outside firms.xlsx",
+     "FG60 rules Nov 2026.xlsx",
+     "Tallis - our questions, their answers.md"
+    ],
+    "quote": "rule 2 on the firewall",
+    "note": "Tallis Software to one server and Yardwatch to the cameras.",
+    "same_as": ""
+   },
+   {
+    "at": "R35C1",
+    "answer": "R35C2",
+    "comment": "",
+    "question": "Do you check out the security of those companies, and do you do it for all of them?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Tallis - our questions, their answers.md"
+    ],
+    "quote": "First time we've asked anybody.",
+    "note": "One was asked in October 2026, with two answers missing; the others not yet.",
+    "same_as": ""
+   },
+   {
+    "at": "R36C1",
+    "answer": "R36C2",
+    "comment": "",
+    "question": "Does each support person of those companies have a login of their own?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Tallis - our questions, their answers.md"
+    ],
+    "quote": "\"No, they use tallis.support together. The code goes to a phone in the support office.\"",
+    "note": "No, five people share one.",
+    "same_as": ""
+   },
+   {
+    "at": "R38C1",
+    "answer": "R38C2",
+    "comment": "",
+    "question": "What's the longest it took you this year to install a critical patch?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "updates 2026 GT.xlsx"
+    ],
+    "quote": "Tallis didn't want to restart during stocktaking",
+    "note": "27 days, on one server in October.",
+    "same_as": ""
+   },
+   {
+    "at": "R39C1",
+    "answer": "R39C2",
+    "comment": "",
+    "question": "Do you still run anything the vendor has stopped supporting, and how do you keep it safe?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "RE coiler 3 PC.txt",
+     "kit register HRS v7.xlsx",
+     "DevicesWithInventory_2026-12-07.csv"
+    ],
+    "quote": "I pulled the network cable in August last year and blanked off the socket, the wifi card is out of it and in my drawer.",
+    "note": "The old machine PC is cut off, but three PCs with an expired Windows version are not.",
+    "same_as": ""
+   },
+   {
+    "at": "R40C1",
+    "answer": "R40C2",
+    "comment": "",
+    "question": "Who gets the alert when a virus turns up, and what happens when that person is on leave?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "Alerts from Defender come to my mail and I look every morning.",
+    "note": "Gwen Tranter; when she is on holiday nobody looks.",
+    "same_as": ""
+   },
+   {
+    "at": "R41C1",
+    "answer": "R41C2",
+    "comment": "",
+    "question": "Has anyone independent tested your defences in the past two years?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "pen test letter Feb 2024.txt"
+    ],
+    "quote": "Subject:  Summary of the security test, 5 to 9 February 2024",
+    "note": "There was a test, but in February 2024.",
+    "same_as": ""
+   },
+   {
+    "at": "R43C1",
+    "answer": "R43C2",
+    "comment": "",
+    "question": "Tell us about a time somebody tried to scam your business.",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "In June somebody pretended to be the wire supplier and sent Priti a \"new bank account\" for €18,400.",
+    "note": "A false bank account for 18,400 euros in June 2026; nothing was paid.",
+    "same_as": ""
+   },
+   {
+    "at": "R44C1",
+    "answer": "R44C2",
+    "comment": "",
+    "question": "If you were hacked at 2 am, who would be called, and is that written down?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "GT CR catch up 24 Nov.md",
+     "RE cyber cover.txt"
+    ],
+    "quote": "It showed that we don't have a sheet that says who rings whom.",
+    "note": "Not written down yet, planned for January 2027.",
+    "same_as": ""
+   },
+   {
+    "at": "R45C1",
+    "answer": "R45C2",
+    "comment": "",
+    "question": "How quickly would you let us know if our information got out?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "No paper says when customers would be told.",
+    "same_as": ""
+   },
+   {
+    "at": "R46C1",
+    "answer": "R46C2",
+    "comment": "",
+    "question": "Are you insured against cyber attacks?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "RE cyber cover.txt",
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "Damage from a hacked computer or a lost customer file is excluded, page 14.",
+    "note": "No, there is only an offer.",
+    "same_as": ""
+   },
+   {
+    "at": "R48C1",
+    "answer": "R48C2",
+    "comment": "",
+    "question": "If you take credit cards, how do you look after the card details?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Probably does not apply, but no paper says so.",
+    "same_as": ""
+   },
+   {
+    "at": "R49C1",
+    "answer": "R49C2",
+    "comment": "",
+    "question": "Do you write any software or firmware that ends up in what you sell us?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "ISO 9001 audit April 2026 - short report.md"
+    ],
+    "quote": "The company writes no software of its own, the programs for the coilers come from the machine makers.",
+    "note": "No.",
+    "same_as": ""
+   },
+   {
+    "at": "R51C1",
+    "answer": "R51C2",
+    "comment": "",
+    "question": "Would your insurance pay if ransomware shut the factory down?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "RE cyber cover.txt",
+     "GT CR catch up 24 Nov.md"
+    ],
+    "quote": "Damage from a hacked computer or a lost customer file is excluded, page 14.",
+    "note": "No.",
+    "same_as": "R46C1"
+   },
+   {
+    "at": "R52C1",
+    "answer": "R52C2",
+    "comment": "",
+    "question": "What do you do about the data on old PCs and phones before they leave you?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "scrapped kit 2024-2026.csv"
+    ],
+    "quote": "HRS-LT-A5,laptop,17/04/2026,SSD,,sold to an employee,-",
+    "note": "Mostly shredded or wiped with a certificate, but not always.",
+    "same_as": "R22C1"
+   },
+   {
+    "at": "R53C1",
+    "answer": "R53C2",
+    "comment": "",
+    "question": "What are the rules for guests walking through the workshop?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "fobs and visitors.xlsx"
+    ],
+    "quote": "In the works nobody from outside walks on their own, lorry drivers wait at the gate.",
+    "note": "They are always accompanied.",
+    "same_as": "R24C1"
+   }
+  ]
+ }
+}
