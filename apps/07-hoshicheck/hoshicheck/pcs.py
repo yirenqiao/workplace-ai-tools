@@ -13,12 +13,12 @@ from ai_core.errors import AIError
 
 HERE = Path(__file__).resolve().parent / "pc"
 _TEXT = {"name": 60, "maker": 80, "model": 80, "os": 80, "os_version": 20, "os_build": 30, "av": 80}
-_FLAG = ("server", "av_on", "av_realtime", "firewall_on", "autorun_off", "auto_update")
+_FLAG = ("server", "firewall_on", "inbound_block", "guest_off", "autorun_off", "auto_update", "user_is_admin", "encrypted", "av_on", "av_realtime", "web_protection")
 _NUMBER = ("min_password", "lockout_threshold", "av_signature_age", "scan_age", "admins")
 
 
 def parse(raw: bytes) -> dict:
-    """Only the known fields are taken over, with their types checked: the file may come from any PC."""
+    """Only the known fields are taken over, with their types checked: the file may come from any PC. None = the PC could not say."""
     try:
         data = json.loads(raw.decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError) as exc:
@@ -43,7 +43,7 @@ def available() -> bool:
 
 
 def this_pc() -> bytes:
-    """Runs the check on the PC on which HoshiCheck runs. Reading only."""
+    """Runs the check on the PC on which this program runs. Reading only."""
     if not available():
         raise AIError("pc_windows_only")
     with tempfile.TemporaryDirectory() as folder:

@@ -1,59 +1,287 @@
 {
- "1-2-1-1①": "当社の情報セキュリティを統括する役員を情報セキュリティ統括責任者とし、［役職・氏名］をもって充てる。情報セキュリティの担当部署は［部署名］とする。",
- "1-2-1-1②": "情報セキュリティ統括責任者は、方針、予算及び対策の承認と、事故のときの経営判断に責任を負う。［部署名］は、ルールの作成と周知、教育、点検、相談の受付及び事故への対応を担当する。",
- "1-2-3-1①": "役員、従業員、派遣社員及び受入出向者は、業務で知った秘密を、在職中も退職後も、許可なく第三者に漏らし、又は業務以外の目的に使ってはならない。派遣社員及び受入出向者については、派遣元又は出向元との契約にも同じ内容を定める。",
- "1-3-1-1①": "当社は、情報セキュリティを経営の課題として、経営者の責任で取り組む。社内の体制を整え、全員の意識を高め、法令と契約を守り、対策を続けて改善する。違反や事故があったときは、速やかに対応し、再発を防ぐ。",
- "2-1-2-1①": "（機密情報の定義）本契約で機密情報とは、一方が相手方に開示した技術上、営業上その他の情報のうち、［機密である旨を示したもの］をいう。\n（利用の制限等）受領者は、機密情報を本業務の目的だけに使い、施錠できる場所又はアクセスを制限した場所に保管し、相手方の書面による承諾なく複製し、又は第三者に提供してはならない。\n（返還又は廃棄）受領者は、契約が終わったとき又は相手方が求めたときは、機密情報を返還し、又は廃棄して、その旨を書面で知らせる。",
- "2-1-4-1①": "受領者は、機密情報の漏えい又はそのおそれを知ったときは、［24時間］以内に相手方へ知らせる。調査、被害を広げないための措置及び復旧は、原因が生じた側が主体となって行い、相手方はこれに協力する。公表と関係当局への報告は、両者で協議して分担する。",
- "3-1-1-3①": "情報機器、OS及びソフトウェアは、この規程に従って管理する。会社が認めていない機器とソフトウェアを業務に使ってはならない。",
- "3-1-1-3②": "（導入）情報機器及びソフトウェアを導入するときは、［担当部署］に申請し、提供元の信頼性とサポート期限の確認を受ける。\n（設置）情報機器は、決められた場所に設置し、持ち出すときは承認を受ける。\n（ネットワーク接続）社内ネットワークには、［担当部署］が認めた機器だけを接続する。\n（パッチの適用）OS及びソフトウェアは、更新プログラムを速やかに適用し、最新の状態に保つ。",
- "3-1-3-1①": "クラウドなど外部の情報サービスを使うときは、次の条件を満たすことを確かめる。(1) 提供事業者の情報セキュリティの方針が公開されている (2) 多要素認証が使える (3) データの保存場所と、解約後のデータの扱いが分かる (4) 第三者の認証など、対策の水準を確かめられる",
- "3-1-4-1①": "当社が持つ情報は、重要さに応じて区分し、区分ごとに決めた方法で取り扱う。",
- "3-1-4-1②": "（機密の特定）各部署の長は、部署の情報のうち、漏えいすると会社に損害が生じるものを特定し、台帳に登録する。\n（区分と表示）情報は「極秘」「社外秘」「公開」に区分し、極秘と社外秘の文書やファイルには、その区分を表示する。\n（取扱い）極秘の情報は、施錠又はアクセス制限をした場所に保管し、持ち出し、複製及び廃棄には［部署の長］の承認を受ける。社外秘の情報は、社外に出すときに承認を受ける。\n（取扱エリア）極秘の情報は［機密エリア］だけで扱い、入れる人を限定する。来訪者は［一般エリア］より先へ入れない。",
- "4-1-1-1①": "役員、従業員、派遣社員及び受入出向者のユーザIDを付与し、変更し、又は削除するときは、本人の上長が申請し、［担当部署］の長が承認する。",
- "4-1-1-2①": "ユーザIDは一人に一つとし、共有してはならない。システムの都合でやむを得ず共有するときは、［担当部署］の承認を受け、使った人と日時を管理簿に記録する。",
- "4-1-1-3①": "退職、契約の終了などでユーザIDが不要になったときは、上長が届け出て、［担当部署］が［当日中］に削除又は無効化する。［90日］使われていないIDも無効化する。",
- "4-1-1-4①": "異動や担当の変更でアクセス権が不要になったときは、上長が届け出て、［担当部署］が速やかにその権限を削除する。",
- "4-1-2-2①": "管理者権限は、業務に必要な［担当者］に限って付与する。管理者IDは共有してはならない。やむを得ず共有するときは、使った人と日時を記録し、だれが使ったかを特定できるようにする。",
- "4-1-2-7①": "管理者IDの付与、変更及び削除は、理由を書いて申請し、［情報セキュリティ統括責任者］の承認を受ける。",
- "4-1-2-8①": "管理者IDを付与し、変更し、又は削除できる者は、［担当部署］の［役割名］に限る。",
- "4-1-2-8②": "サーバ及びネットワーク機器の設定を変更できる者は、［担当部署］の［役割名］及び承認を受けた保守事業者に限る。",
- "4-1-5-1①": "パソコン、サーバ、スマートフォン、タブレット及びクラウドサービスの初期パスワードは、使い始める前に必ず変更する。",
- "4-1-5-2①": "氏名、生年月日、会社名、辞書にある言葉、キーボードの並びなど、推測されやすいパスワードを使ってはならない。",
- "4-1-5-3①": "パスワードは、多要素認証を使うか、10回以内の失敗でロックする場合は8文字以上とする。どちらもできない場合は、英大文字、英小文字及び数字を含む10文字以上とする。",
- "4-1-5-4①": "同じパスワードを、ほかの機器やサービスで使い回してはならない。",
- "4-1-6-1①": "パスワードは、会社が認めたパスワード管理アプリで保管するか、紙に書いて施錠した場所に保管する。付箋に書いて貼ったり、暗号化しないファイルに書いたりしてはならない。",
- "4-1-6-2①": "次のどれかに当たるときは、パスワードが漏えいした、又はその疑いがあるものとして扱う。(1) サービスの提供者から通知があった (2) 取引先や報道から知らされた (3) 身に覚えのないログインの記録があった (4) 不審なサイトにパスワードを入力した",
- "4-1-6-2②": "漏えい又はその疑いがあるときは、直ちにパスワードを変更し、［担当部署］に連絡する。同じ又は似たパスワードを使っているサービスも、すべて変更する。",
- "4-1-7-1①": "業務で使うシステム及びパソコンのアクセス権と、［サーバ室など］機密上の配慮が必要な部屋への入室は、この規程に従って管理する。",
- "4-1-7-1②": "（申請と承認）アクセス権と入室の許可は、発行、変更及び削除のたびに申請し、［部署の長］の承認を受ける。\n（範囲）許可は、業務に必要な範囲に限る。\n（棚卸）［担当部署］は、［年1回］、アクセス権と入室の許可が今も必要かを確かめる。\n（記録）申請書又は台帳を、［3年間］保管する。",
- "4-3-4-1①": "次のとおりバックアップを取る。［ファイルサーバの全データ：毎日、30日分を保管］［会計データ：毎日、1年分を保管］［サーバと機器の設定：変更のたびに、3世代を保管］",
- "4-3-4-3①": "［対象の名前］の戻し方：(1) 担当者が［統括責任者］に連絡し、いつの時点に戻すかを決める (2) ［バックアップの保管先］から戻したい日のデータを選ぶ (3) 別の場所に戻し、開けることを確かめる (4) 元の場所に戻し、利用者に知らせる (5) 日時、作業者及び結果を記録する",
- "4-4-1-3①": "サーバ及びネットワーク機器の設定を変更するときは、内容、理由、日時及び元に戻す方法を書いて申請し、［担当部署の長］の承認を受ける。",
- "4-4-5-2①": "パソコンは、毎日1回のクイックスキャンと、毎週1回のフルスキャンを行う。サーバは、毎週1回のフルスキャンを行う。すべての機器でリアルタイム保護を有効にする。",
- "4-5-1-2①": "ファイアウォール及びルータの管理パスワードは、(1) 管理画面を開き (2) 新しいパスワードを決まりに従って作り (3) 変更後に入り直せることを確かめ (4) 変更した日と担当者を記録する。担当者が替わったときと、漏えいの疑いがあるときは、必ず変更する。",
- "4-5-1-5①": "外から社内への通信は、すべて遮断する。例外として許可する通信は、送信元、宛先、ポート、目的、承認者及び期限を一覧に記録する。",
- "5-1-1-2②": "次のどれかに当たるものを、セキュリティインシデントとする。(1) 情報の漏えい、紛失又はそのおそれ (2) マルウェアの感染 (3) 不正なアクセス (4) サイバー攻撃によるシステムの停止",
- "5-1-1-2③": "［担当部署］の担当者は、ログやアラートに不審なことを見つけたときは、前条の基準に当たるかを判断し、判断した内容と理由を記録する。判断に迷うときは、当たるものとして扱う。",
- "6-1-1-1①": "セキュリティインシデントの発見から最終報告までの手順を、次のとおり定める。",
- "6-1-1-1②": "① 発見報告：気づいた人は、直ちに［窓口・電話番号］へ知らせる。\n② 初動：LANケーブルを抜き、無線を切る。電源は切らない。窓口は、重大さを判断し、統括責任者に知らせる。\n③ 調査・対応：いつ、何が、どこまで影響を受けたかを調べ、広がりを止める。必要なら専門の会社に頼む。\n④ 復旧：安全を確かめてから、バックアップで元に戻す。戻したあとも様子を見る。\n⑤ 最終報告：原因、影響、対応及び再発防止策をまとめ、経営者に報告する。",
- "6-1-1-2②": "発見者 → ［担当部署］ → 情報セキュリティ統括責任者 → 経営者の順に、直ちに報告する。取引先と関係当局への報告は、統括責任者の指示で［担当部署］が行う。",
- "6-1-1-3①": "インシデントのとき、情報セキュリティ統括責任者は、対応方針の決定、システムを止める判断及び社外への公表を承認する。［担当部署］は、連絡の受付、重大さの判断、原因の調査、復旧及び記録を担当する。",
- "6-1-1-5①": "報告には次の項目を書く。発見した日時と人／種類（マルウェア、不正アクセス、紛失、誤送信、その他）／影響を受けたシステムと機器／被害の状況／発見から今までの経過／原因／再発防止策",
- "7-1-1-1①": "サイバー攻撃で［基幹システム名］が使えなくなったときの目標を、次のとおりとする。業務を再開するまでの時間：［24時間］以内。データを戻す時点：［前日の業務終了時］。優先する業務：［受注、出荷、請求］。",
- "7-1-1-1②": "目標までに業務を戻すため、次の手段を用意する。(1) ［予備のパソコン又はクラウド環境］ (2) ネットワークから切り離して保管したバックアップ (3) システムが使えない間の、紙の［受注票・出荷票］と、電話及びFAXによる連絡 (4) 主な取引先の連絡先を印刷したもの",
- "1-2-1-3①": "［担当部署］は、年1回、体制と連絡先一覧を見直し、点検した日、内容、結果及び担当者を記録する。",
- "3-1-1-4①": "［担当部署］は、年1回、機器とソフトウェアのルールが守られているかを点検し、結果を記録する。",
- "3-1-4-2①": "［担当部署］は、年1回、情報の管理ルールの内容を見直し、結果を記録する。",
- "4-2-2-3①": "［担当部署］は、年1回、教育と訓練の内容が今のおそれに合っているかを見直し、結果を記録する。",
- "6-1-1-4①": "［担当部署］は、年1回、インシデントのときの体制と連絡先を点検し、結果を記録する。",
- "2-1-1-2①": "［担当部署］は、年1回、接続している社外のシステムの一覧を見直し、結果を記録する。",
- "4-4-4-2④": "更新プログラムを14日以内に適用できないときは、機器、理由、適用する予定日、それまでの対策（機能の停止、提供元が勧める回避策、ネットワークからの切り離し、監視の強化のどれか）を書いた計画を作り、終わるまで管理する。",
- "3-1-3-1②": "外部のサービスを使い始める前に、前条の条件を満たすかを［担当部署］が確かめ、確認した日と結果を一覧に記録する。",
- "4-1-2-4①": "開発を担当する者には、本番環境の管理者権限を与えない。開発環境と本番環境の管理者IDは分け、開発環境のIDでは本番環境に入れないようにする。",
- "4-2-2-2②": "教育と訓練の記録は、［3年間］保管する。",
- "4-1-6-3①": "件名：パスワードの保管と、漏れたときの対応について／役員、従業員、派遣社員、受入出向者の皆さんへ。パスワードは管理アプリか、施錠した場所に保管してください。漏れたかもしれないときは、すぐに変更し、［窓口］へ連絡してください。",
- "4-1-5-5①": "件名：パスワードの決まりについて／役員、従業員、派遣社員、受入出向者の皆さんへ。①初期パスワードは必ず変える ②名前や誕生日を使わない ③［8文字以上＋多要素認証］ ④使い回さない。くわしくは［規程の置き場所］をご覧ください。",
- "1-3-1-3①": "件名：情報セキュリティ基本方針を改正しました／役員、従業員、派遣社員、受入出向者の皆さんへ。［改正日］付で、［改正した点］を変えました。全文は［置き場所］でいつでも読めます。",
- "6-1-1-6①": "件名：最近の事故の事例と、気をつけること／全員へ。［どこで何が起きたか］。当社での対策：［すること］。同じことに気づいたら［窓口］へ。"
+ "responsible": {
+  "text": "[Name, role] is responsible for information security. [Name] stands in. They report to the management at least once a year and whenever something serious happens."
+ },
+ "policy": {
+  "text": "This policy sets out how we protect the information of our customers, our staff and our company. It applies to everybody who works for us, including temporary staff and contractors.\nVersion: [1.0]. Approved by: [name, role] on [date]. Next review: [date, at most one year later]."
+ },
+ "suppliers": {
+  "text": "Before a supplier gets access to our data or systems, [role] checks how it protects them: a certificate, a completed questionnaire or the terms of the contract. The result is noted in the list of suppliers and looked at again every year.",
+  "columns": [
+   "Supplier",
+   "What they do for us",
+   "Data they see",
+   "Checked how",
+   "Checked on",
+   "Contract until"
+  ]
+ },
+ "it-supplier": {
+  "text": "Our IT supplier [name] confirms in writing every [quarter] that firewalls, updates, malware protection, backups and accounts are in order, and names what is not."
+ },
+ "cloud-terms": {
+  "text": "For every cloud service, [role] notes where the provider describes its security (contract, security page or certificate), in which country the data is stored, and on which day this was checked."
+ },
+ "network-map": {
+  "text": "We have offices in [places]. Each is connected to the internet through [firewall or router]. The network is looked after by [role or supplier]. Guests use a separate network."
+ },
+ "devices": {
+  "text": "Every computer, phone and tablet that is used for work is in this list. [Role] adds new devices on the day they are handed out and goes through the list every [six months].",
+  "columns": [
+   "Device no.",
+   "Type",
+   "Make and model",
+   "Operating system and version",
+   "User or place",
+   "Handed out on"
+  ]
+ },
+ "cloud-list": {
+  "text": "Every online service that holds company data is in this list. New services need the approval of [role].",
+  "columns": [
+   "Service",
+   "Provider",
+   "What we use it for",
+   "Data in it",
+   "Owner",
+   "Second factor for all users",
+   "Country"
+  ]
+ },
+ "own-devices": {
+  "text": "Private phones, tablets and computers may [not] be used for company email and files. [If allowed: only after registration with IT, with a screen lock, current software and the company's app. IT may remove company data at any time.]",
+  "columns": [
+   "Person",
+   "Device",
+   "System and version",
+   "Registered on",
+   "Approved by"
+  ]
+ },
+ "data": {
+  "text": "This list shows which personal and confidential data we hold. Access is given only to people who need it for their work, and is looked at every year by the owner of the data.",
+  "columns": [
+   "Data",
+   "Where it is",
+   "Who may see it",
+   "Owner",
+   "Kept until"
+  ]
+ },
+ "disposal": {
+  "text": "Before a computer, phone, disk or printer leaves the company, its data is wiped or the disk is destroyed. Confidential paper goes into the locked bin. The certificate of the disposal company is kept for [3] years.",
+  "columns": [
+   "Date",
+   "Device or papers",
+   "What was done",
+   "By whom",
+   "Certificate"
+  ]
+ },
+ "lessons": {
+  "text": "After every incident, and at least once a year as an exercise, [role] talks through what happened with everybody involved. What is to be changed is written down with a name and a date.",
+  "columns": [
+   "Date",
+   "What happened or was practised",
+   "What we learned",
+   "What we change",
+   "Who, until when"
+  ]
+ },
+ "joiners": {
+  "text": "A new account is requested by the line manager in writing. [Role] approves the request before the account is created. The request names the systems and rights that the person needs."
+ },
+ "own-account": {
+  "text": "Everybody works with an account of their own. Accounts and passwords are not shared, not even within a team or during holidays."
+ },
+ "sign-in": {
+  "text": "Nobody reaches company files or systems without signing in with their own account. Automatic sign-in is switched off on all devices."
+ },
+ "leavers": {
+  "text": "The line manager tells IT in good time when somebody leaves. All accounts of this person are closed at the end of the last working day, and keys and devices are taken back. The day is noted in the list.",
+  "columns": [
+   "Name",
+   "Last working day",
+   "Accounts closed on",
+   "Devices and keys returned",
+   "Done by"
+  ]
+ },
+ "old-accounts": {
+  "text": "Every [three months], [role] goes through all accounts and closes those that nobody has used for [45] days. Guest accounts are switched off.",
+  "columns": [
+   "Date",
+   "System",
+   "Accounts closed",
+   "Done by"
+  ]
+ },
+ "mfa": {
+  "text": "Every online service is used with a second factor for all users, not only for administrators. A service that cannot do this needs the approval of [role] and a date until which it is replaced."
+ },
+ "admin-separate": {
+  "text": "Administrators have two accounts: an ordinary one for email and the web, and one that is used only for administration.",
+  "columns": [
+   "Person",
+   "Administrator account",
+   "For which system",
+   "Reason",
+   "Approved by"
+  ]
+ },
+ "admin-review": {
+  "text": "Every [six months], [role] goes through all administrator rights and takes away those that are no longer needed. The same is done when somebody changes jobs within the company."
+ },
+ "supplier-accounts": {
+  "text": "A supplier gets a personal account with a second factor. It is switched on for the job and switched off when the job is done.",
+  "columns": [
+   "Supplier",
+   "Person",
+   "Account",
+   "System",
+   "Switched on",
+   "Switched off"
+  ]
+ },
+ "password-length": {
+  "text": "Passwords have at least [12] characters. Longer is better, and there is no upper limit. The systems are set so that shorter passwords are refused."
+ },
+ "guessing": {
+  "text": "After [10] wrong passwords an account is locked for [15] minutes or until IT unlocks it."
+ },
+ "password-help": {
+  "text": "Use three random words, and a different password for every service. Store passwords in [the company's password manager], not on paper or in a file. We do not ask for regular changes."
+ },
+ "password-leak": {
+  "text": "If somebody else may know your password, change it at once and tell [role, number] on the same day. IT then checks whether the account was used."
+ },
+ "default-passwords": {
+  "text": "The password that a device or service comes with is changed before it is used for the first time. This is noted in the list of devices."
+ },
+ "training": {
+  "text": "Everybody is trained when they join and once a year after that: suspicious emails, passwords, lost devices, and whom to tell. Whoever misses the date catches up within [a month].",
+  "columns": [
+   "Name",
+   "Date",
+   "Topic",
+   "Signed or completed"
+  ]
+ },
+ "port-approval": {
+  "text": "A connection from the internet into our network is opened only when there is a business reason and [role] has approved it.",
+  "columns": [
+   "Rule",
+   "From",
+   "To",
+   "Port",
+   "Reason",
+   "Approved by",
+   "Approved on",
+   "Closed on"
+  ]
+ },
+ "port-review": {
+  "text": "Every [six months], [role] goes through the rules of the firewall and removes those that nobody needs any more."
+ },
+ "router-password": {
+  "text": "The administrator password of every firewall and router is long, used nowhere else and kept in [the password manager]."
+ },
+ "router-admin": {
+  "text": "The administration page of firewalls and routers cannot be reached from the internet. [If it has to be: only from named addresses and with a second factor.]"
+ },
+ "firmware": {
+  "text": "[Role or supplier] installs updates of firewalls and routers within 14 days and notes the version and the day. Devices that get no more updates are replaced."
+ },
+ "remote": {
+  "text": "Outside the office, work is done only on company devices with the firewall switched on [and through the company VPN]."
+ },
+ "screen-lock": {
+  "text": "Computers, phones and tablets lock after [five] minutes and open only with a password, PIN or fingerprint."
+ },
+ "pin": {
+  "text": "A PIN has at least [6] digits. A device locks after [10] wrong tries."
+ },
+ "encryption": {
+  "text": "Laptops, phones and external disks are encrypted. Confidential files are sent through [a secure link], not as an ordinary attachment."
+ },
+ "retire": {
+  "text": "Three months before the support of a system ends, [role] decides how it is replaced. What cannot be replaced in time is taken off the network."
+ },
+ "patching": {
+  "text": "Critical and important updates are installed on all devices within [14] days of their release. [Role] notes both days.",
+  "columns": [
+   "Update",
+   "Released on",
+   "Installed on all devices by",
+   "Exceptions and reason"
+  ]
+ },
+ "unused-software": {
+  "text": "New computers get only the programs of our standard list. Every [six months], [role] removes programs that nobody uses."
+ },
+ "apps": {
+  "text": "Only apps from this list may be installed on company phones and tablets. New apps are approved by [role].",
+  "columns": [
+   "App",
+   "What for",
+   "Approved by",
+   "Approved on"
+  ]
+ },
+ "backup": {
+  "text": "[Which data] is backed up every [night]. [Role] looks at the report every working day and deals with failures the same day.",
+  "columns": [
+   "Date",
+   "What was backed up",
+   "Result",
+   "Looked at by"
+  ]
+ },
+ "backup-apart": {
+  "text": "One copy of every backup is kept offline or in another place, so that nobody who breaks into our network can delete it."
+ },
+ "physical": {
+  "text": "The room with servers and network equipment is locked. Visitors sign in, are accompanied and give back their badge. Keys and cards are handed out against a signature.",
+  "columns": [
+   "Key or card",
+   "Given to",
+   "On",
+   "Returned on"
+  ]
+ },
+ "logs": {
+  "text": "Sign-ins, changes by administrators and firewall events are logged and kept for at least [6] months. [Role] looks at them every [week] and gets a message when something unusual happens."
+ },
+ "incident-plan": {
+  "text": "Something looks wrong? 1. Leave the device on, unplug the network cable and switch off wi-fi. 2. Ring [role, number] at once, also at night. 3. Write down what you saw and when.\n[Role] decides what is switched off and who is informed. Customers whose data is affected are told within [24] hours, the data protection authority within the time that the law sets."
+ },
+ "incident-contacts": {
+  "text": "These numbers are also kept on paper.",
+  "columns": [
+   "Who",
+   "For what",
+   "Number",
+   "Out of hours"
+  ]
+ },
+ "restore-test": {
+  "text": "Every [six months], [role] restores [a file, a mailbox and a whole system] from the backup and checks that they open.",
+  "columns": [
+   "Date",
+   "What was restored",
+   "Did it work",
+   "How long it took",
+   "Done by"
+  ]
+ },
+ "recovery-order": {
+  "text": "If everything fails, we bring our systems back in this order. Until then we work with [paper forms, mobile phones].",
+  "columns": [
+   "Order",
+   "System",
+   "Must be back within",
+   "How we work until then",
+   "Who takes care"
+  ]
+ }
 }

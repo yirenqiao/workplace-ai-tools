@@ -1,3 +1,4 @@
-"""HoshiCheck: the self-assessment for ★3 of Japan's SCS evaluation scheme, starting from the evidence."""
+"""Answers a customer's security questionnaire from the papers that a company already has."""
 APP = "hoshicheck"
-__version__ = "0.1.0"
+NAME = "HoshiCheck"          # the name that people see: only here (and in README, manual and start files)
+__version__ = "0.2.0"

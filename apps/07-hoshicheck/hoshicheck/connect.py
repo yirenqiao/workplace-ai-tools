@@ -18,8 +18,8 @@ from .desk import Desk
 
 APPS = {"shirubase": "ShiruBase", "macrorescue": "MacroRescue", "localmind": "LocalMind", "helpdesk": "HelpDesk AI"}
 # what is looked up in applications that only answer questions
-TOPICS = ("パスワード", "ユーザID 申請 承認", "管理者権限", "情報の区分 機密", "守秘義務 秘密", "セキュリティ方針", "セキュリティの責任者 担当部署", "インシデント 報告 初動", "バックアップ 復元", "パソコン ソフトウェア 導入", "持ち出し 接続",
-          "更新プログラム 脆弱性", "ウイルス対策 スキャン", "クラウドサービス 利用", "アクセス権 棚卸", "入退室 サーバ室", "教育 訓練", "事業継続 復旧", "連絡先")
+TOPICS = ("password", "user account request approval", "administrator rights", "confidential information", "information security policy", "responsible for security", "security incident report", "backup restore", "laptop software installation", "personal devices",
+          "updates patches", "antivirus malware", "cloud services", "access review", "visitors keys server room", "security training phishing", "business continuity recovery", "emergency contacts", "suppliers", "data protection retention", "disposal of equipment", "working from home VPN")
 
 
 def _local(url: str) -> str:
@@ -80,13 +80,13 @@ def _shirubase(c: Client) -> list[tuple[str, str]]:
             found.setdefault(x["document"], {})[x["clause"]] = _clean(x["text"])
     out = []
     for doc, clauses in found.items():
-        title = re.sub(r"（[^（）]*）$", "", doc)
-        r = rules.get(title, {})
-        head = [f"# {title}"] + [f"{label}：{r[k]}" for label, k in (("文書番号", "number"), ("版", "version"), ("所管", "owner"), ("施行日", "valid_from")) if r.get(k)]
+        title = re.sub(r"\s*[（(][^（）()]*[）)]$", "", doc)
+        r = rules.get(title) or rules.get(doc) or {}
+        head = [f"# {title}"] + [f"{label}: {r[k]}" for label, k in (("Document no.", "number"), ("Version", "version"), ("Owner", "owner"), ("Effective from", "valid_from")) if r.get(k)]
 
         def order(name: str) -> tuple:
             return tuple(int(n) for n in re.findall(r"\d+", name)[:3]) or (999,)
-        body = [f"\n{name}\n{text}" for name, text in sorted(clauses.items(), key=lambda x: order(x[0]))]
+        body = [f"\n## {name}\n{text}" for name, text in sorted(clauses.items(), key=lambda x: order(x[0]))]
         out.append((f"{title}.md", "\n".join(head + body)))
     return out
 
@@ -100,14 +100,13 @@ def _manuals(c: Client, tool: str, doc: str) -> list[tuple[str, str]]:
 
 
 def _macros(c: Client) -> list[tuple[str, str]]:
-    """Passwords that stand in the code of a macro speak against 「安全に保管」."""
+    """A password that stands in the code of a macro speaks against "stored safely". The code of the risk says so; an older version only has the sentence."""
     lines = []
     for m in c.call("list_macros"):
         for risk in (c.call("explain_macro", macro_id=m["id"]) or {}).get("risks", []):
-            if re.search(r"パスワード", risk["text"]):
-                lines.append(f"- マクロ「{_clean(m['title'])}」の{'、'.join(map(str, risk['lines'][:5]))}行目に、パスワードがそのまま書かれている。安全な保管ができていない。")
-    head = "# マクロの中のパスワード（MacroRescue の結果）\n\n## パスワードの保管の状況\n"
-    return [("マクロの中のパスワード.md", head + "\n".join(lines))] if lines else []
+            if risk.get("code") == "password" or "code" not in risk and re.search(r"password|パスワード|密码", risk["text"], re.I):
+                lines.append(f"- The macro \"{_clean(m['title'])}\" has a password written in its code (line {', '.join(map(str, risk['lines'][:5]))}). This password is not stored safely.")
+    return [("Passwords in macros.md", "# Passwords in macros (found by MacroRescue)\n\n## Where passwords are stored\n" + "\n".join(lines))] if lines else []
 
 
 def fetch(desk: Desk, pid: int, app: str) -> dict:

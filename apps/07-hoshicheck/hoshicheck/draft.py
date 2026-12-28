@@ -1,95 +1,86 @@
-"""Drafts for the answer column of the official sheet, made from the evidence. No AI: names, dates and numbers are copied.
+"""Drafts for the answers, made from the evidence. No AI: sentences, names, dates and numbers are copied.
 
-The answers go into a Japanese form, so they are always Japanese.
+A draft is written in English, like the papers and the questionnaires. "Yes" is proposed only when the papers show it completely.
 """
 from __future__ import annotations
 
 import re
 
-from .judge import Material, norm
+from .judge import MET, NO, NONE, PARTLY, Material
+from .reading import norm
 
-KINDS = ("name", "cycle", "digits", "how")
-
-
-def kind(question: str) -> str:
-    """What the question wants: the name of a paper, how often and when, a number of digits, or a description."""
-    if "実施頻度" in question:
-        return "cycle"
-    if "桁数" in question:
-        return "digits"
-    if "文書名" in question or "文書の" in question and "名" in question:
-        return "name"
-    return "how"
+# how customers name their choices, in the order in which they are looked for
+_CHOICES = (
+    ("out", r"\b(?:n/?a|not applicable|not relevant|does not apply|out of scope)\b"),
+    ("partly", r"\b(?:part\w*|in progress|planned|some\w*|under way|ongoing|limited|mostly|to be improved)\b"),
+    ("no", r"\b(?:no|not|non-?\w+|none|never|missing|absent|fail\w*|red)\b"),
+    ("yes", r"\b(?:yes|fully|full|fulfilled|complian(?:t|ce)|in place|implemented|met|true|done|complete\w*|conform\w*|pass\w*|agree\w*|always|established|green)\b"),
+)
+LEAD = {"yes": "Yes.", "partly": "Partly.", "no": "No.", "out": "Not applicable."}
 
 
-def _cite(m: Material, e: dict) -> str:
+def meaning(choice: str) -> str:
+    """"Partly fulfilled" -> partly, "Not in place" -> no"""
+    said = norm(choice).strip().lower()
+    if said in ("y", "n"):
+        return {"y": "yes", "n": "no"}[said]
+    return next((state for state, p in _CHOICES if re.search(p, said)), "")
+
+
+def choose(state: str, choices: list[str]) -> str:
+    """The customer's own word for a state. Empty when his list has none that fits: "partly" in a list of yes and no is left to a person."""
+    return next((c for c in choices if meaning(c) == state), "")
+
+
+def cite(m: Material, e: dict) -> str:
+    """Access Policy (version 3.0), 4.2"""
     paper = m.by_id.get(e["doc"])
     if paper is None:
-        return "PC点検の結果"
-    label = e["label"]
-    where = re.match(r"第\d+条(?:の\d+)?|\d+(?:\.\d+)+", label)
+        return "check of the PCs"
+    label = re.sub(r"\s*\(.*\)$", "", e["label"]) if re.match(r"\d", e["label"]) else e["label"]
     title = paper.cite()
-    if where:
-        return f"{title}{'　' if where[0][0].isdigit() else ''}{where[0]}"
-    return title if not label or label in title or len(label) > 30 else f"{title}「{label}」"
+    return title if not label or norm(label).lower() in norm(title).lower() or len(label) > 50 else f"{title}, {label}"
 
 
-def _names(m: Material, evidence: list[dict]) -> str:
-    out: list[str] = []
-    for e in evidence:
-        if e["need"] == "cycle" or e["source"] == "pc":
-            continue
-        text = _cite(m, e)
-        base = text.split("第")[0]
-        same = next((i for i, x in enumerate(out) if x.split("第")[0] == base and "第" in x and "第" in text), None)
-        if text in out or same is not None and text.split("第", 1)[1] in out[same].replace("、第", "第"):
-            continue
-        if same is not None:
-            out[same] += "、第" + text.split("第", 1)[1]
-        else:
-            out.append(text)
-    return "\n".join(out[:4])
+def _sentence(e: dict) -> str:
+    if whole := re.fullmatch(r"([^:]+): .*\((\d+) rows\)", e["quote"], re.S):          # the evidence is a whole list
+        return f"We keep a list of this: “{whole[1]}”, {whole[2]} {'entry' if whole[2] == '1' else 'entries'}."
+    parts = e["quote"].split(" / ")          # one row of a list; the customer need not know whose row it is
+    if len(parts) > 1 and all(": " in x for x in parts):
+        parts = [x for x in parts if not re.match(r"(?:(?:full |first |last |sur)?name|employee|person|staff|user|attendee|who|signed)\b[^:]*:", x, re.I)] or parts
+    text = re.sub(r"^\s*(?:[-*•▪◦]|\d{1,2}[.)])\s+", "", re.sub(r"\*\*|__", "", "; ".join(parts))).strip()
+    return text if re.search(r"[.!?…]$", text) else text + "."
 
 
-def _day(iso: str) -> str:
-    y, mo, d = iso.split("-")
-    return f"{y}年{int(mo)}月{int(d)}日"
-
-
-def answer(question: str, found: dict, m: Material) -> str:
-    """Empty when the papers say nothing that could be copied."""
-    evidence, facts = [e for e in found["evidence"] if e["need"] != "concern"], found["facts"]         # what speaks against it does not go into an answer
-    if not evidence or any(w[0] in ("says_no", "draft", "weak") for w in found["why"]) and found["status"] != "met" and not any(found["need"].values()):
-        return ""
-    want = kind(question)
-    if want == "cycle":
-        last = facts.get("last") or next((e["day"] for e in evidence if e["day"]), "")
-        if not last and not facts.get("cycle"):
-            return ""
-        source = next((e for e in evidence if e["day"] == last), evidence[0])
-        return f"実施頻度：{facts.get('cycle') or '［記入してください］'}\n直近の実施日：{_day(last) if last else '［記入してください］'}" + (f"（{_cite(m, source)}）" if last else "")
-    if want == "digits":
-        return f"{facts['length']}文字以上（{_cite(m, evidence[0])}）" if facts.get("length") else ""
-    if want == "name":
-        return _names(m, evidence)
-    lines = []
+def make(item: dict, about: dict, found: dict, m: Material) -> dict:
+    """{"state", "choice", "text", "group"}. group: "ready" to be confirmed, needs a "look", or "none" (no evidence)."""
+    status, facts = found["status"], found["facts"]
+    good = [e for e in found["evidence"] if e["need"] != "concern"]
+    bad = [e for e in found["evidence"] if e["need"] == "concern"]
+    state = "" if status == NONE else "no" if status == NO or facts.get("denied") else "yes" if status == MET else "partly"
     if "pcs" in facts:
-        lines.append(f"PC点検：{facts['pcs']}台のうち{facts['pcs_ok']}台で設定済み")
-    if facts.get("services"):
-        lines.append(f"重要な情報を扱うクラウドサービス {facts['services']}件のうち{facts['protected']}件で多要素認証を使用")
-    if "rows" in facts and not lines:
-        head = next((e for e in evidence if e.get("rows")), None)
-        if head:
-            lines.append(f"{_cite(m, head)}で管理（{facts['rows']}件）")
-    for e in evidence:
-        if len(lines) >= 3 or e["source"] == "pc" or e.get("rows") or e["need"] == "cycle":
-            continue
-        text = re.sub(r"\s+", " ", e["quote"]).strip().rstrip("…")
-        line = f"{text}（{_cite(m, e)}）"
-        if norm(line) not in map(norm, lines):
-            lines.append(line)
-    return "\n".join(lines)
+        head = [f"{facts['pcs_ok']} of {facts['pcs']} checked computers are set this way."]
+    else:
+        head = []
+    shown = [e for e in (good if status != NO else bad) if e["source"] != "pc"][:3 if about["open"] else 2]
+    lines = head + [_sentence(e) for e in shown]
+    text = "\n".join(dict.fromkeys(lines)) if state else ""
+    return {"state": state, "choice": choose(state, item["choices"]) if state else "", "text": text, "sources": list(dict.fromkeys(cite(m, e) for e in shown)),
+            "group": "none" if status == NONE else "ready" if status == MET else "look"}
 
 
-def answers(check: dict, found: dict, m: Material) -> dict[str, str]:
-    return {str(q["row"]): text for q in check["questions"] if (text := answer(q["text"], found, m))}
+def cells(item: dict, a: dict, sources: list[str], with_sources: bool) -> dict[str, str]:
+    """What goes into the file for a confirmed answer: {place: text}."""
+    text, source = a["text"].strip(), f"Source: {'; '.join(sources)}" if sources and with_sources and a["state"] != "out" else ""
+    said = "\n".join(filter(None, (text, source)))
+    if item["choices"]:
+        choice = a["choice"] or choose(a["state"], item["choices"])
+        return {k: v for k, v in ((item["answer"], choice), (item["comment"], said)) if k and v}
+    lead = "" if item.get("open") or re.match(r"(?:yes|no|partly|not applicable|n/a)\b", text, re.I) else LEAD[a["state"]]
+    if item["comment"]:
+        return {k: v for k, v in ((item["answer"], f"{lead} {text}".strip()), (item["comment"], source)) if v}
+    return {item["answer"]: f"{lead} {said}".strip()}
+
+
+def gaps(found: dict) -> bool:
+    return found["status"] in (PARTLY, NO, NONE)
