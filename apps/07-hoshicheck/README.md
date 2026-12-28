@@ -14,7 +14,7 @@ Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文]
 
 1. **Finds the questions.** It reads `.xlsx`, `.docx` and `.csv` files, finds the columns for questions, answers and comments, and the customer's own choices ("Yes / Partially / No"). If it is wrong, a person corrects the columns.
 2. **Looks for evidence.** It reads Word, Excel, PDF, CSV and text files, also mails, chats and notes. It asks four things separately: Is there a rule? Was it really done? Was it done recently? Does it hold for everybody? So it can say "there is a rule but no record", "last done 431 days ago" or "only 14 of 15 computers".
-3. **Marks honestly.** Three numbers stand at the top: how many answers are ready to confirm, how many need a look, and for how many there is no evidence. Drafts that are not confirmed never get into the file.
+3. **Marks honestly.** "Evidence found" needs two signs that do not depend on each other: without AI a rule for the topic and a word search that knows no topic, with AI the rules and the model. Everything else is "needs a look", with the closest passages beside it, so that nobody has to look for the paper. Three numbers stand at the top: how many answers are ready to confirm, how many need a look, and for how many there is no evidence. Drafts that are not confirmed never get into the file.
 4. **Remembers earlier answers.** When another customer asks the same, the earlier answer is offered again. If the paper behind it has changed or the record has become too old, the app says so, and it has to be confirmed again.
 5. **Takes a last look before sending.** It finds what a careful customer would notice: an answer that names version 2.0 of a policy that is now 3.0, two different answers to the same question, "yes" for supported systems with a Windows 10 computer in the list, a rule of 12 characters and a computer set to 8.
 6. **Fills in the customer's file.** Only the cells for answers and comments change. All other cells, formats, formulas and drop-down lists stay as they came. A test compares them.
@@ -48,18 +48,20 @@ policies, lists, records, mails ─ split into clauses, rows, messages ───
 results of the PC check, other apps (MCP, 127.0.0.1 only) ─────────────────┤
                                                                            │
   ┌────────────────────────────────────────────────────────────────────────┘
-rules (no AI): which topic is asked about, what do the papers show, what is missing
+for every question: a search by words (and by meaning, with AI) and the rules of its topic
+  │
+two signs agree: evidence found / one sign: needs a look / nothing: no evidence
   │
   ├─ draft with its sentence, file and section  ├─ earlier answers, checked again
   ├─ last look before sending                   ├─ plan, drafts for missing rules (Word)
   │
 a person confirms ─ only the answer cells of the customer's file are filled in
 
-AI: looks for sentences that the rules did not find, and words an answer.
-    Sentences that stand in no paper are dropped.
+AI (if switched on): reads the closest passages for every question, says how far
+    they answer it, and words an answer. Sentences that stand in no paper are dropped.
 ```
 
-- **Why the AI does not decide**: the same papers must always give the same result, and the company must be able to say which sentence an answer rests on. The AI does three things only: it looks for sentences, it suggests wording, and it fits a draft rule to the company's own rules.
+- **Why the AI does not decide alone**: a small model says "yes" too easily, and rules do not understand unusual words. So an answer counts as found only when both agree, and a person confirms it. What the model read before a paper changed does not count any more.
 - **When in doubt, "partly"**: a wrong "yes" in a questionnaire can become a breach of contract. So the rules lean towards "needs a look".
 - **Different kinds of sentences are kept apart**: "must" (a rule), "was done" (a record), "should" and "is planned" (not decided). A draft of a policy does not count.
 - **Checking what the AI writes**: a quote is compared with the paper word for word and dropped if it is not there. Numbers in a suggested wording that stand in no source are pointed out.
