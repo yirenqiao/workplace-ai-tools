@@ -65,7 +65,7 @@ The sorting of alerts was measured with ZAP reports of 12 fictional British orga
 
 You can repeat the same measurement with `python apps/09-vulndojo/scripts/quality.py`. The reports and the correct answers are included.
 
-**With help from the AI**: not measured with English reports yet.
+**With help from the AI** (Qwen3.5 4B; one of GitHub's standard Linux machines, 4 threads, 15.3 GB of memory, no GPU; 28 December 2026): the model was asked about the 12 kinds of alert in both sets that the rules could not decide. 8 opinions were right, 1 was wrong, and 3 led to nothing (twice its evidence was not in the response, once there was no response to read). An opinion took 8 to 24 seconds. **This looks better than it is:** 8 of the 9 opinions were "false alarm", often for a general reason ("a standard page"), and the wrong one waved a real weak point through. That is why the opinion never decides anything and is only a hint for the person. The model also improved the wording of both sample summaries in 21 and 15 seconds; the check found no lost and no invented numbers or names.
 
 **Japanese sites.** The rules still read Japanese pages. An earlier version was measured once with 8 fictional Japanese organisations: 71 of 84 real vulnerabilities were kept and 7 were wrongly taken out. The rules have changed since then, so those reports (with 6 more in `tests/reports/`) now only make sure that the sorting does not get worse.
 

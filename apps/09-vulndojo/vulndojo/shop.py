@@ -196,13 +196,13 @@ class Shop:
         return globals()[f"{hole}_{'fixed' if hole in self.fixed else 'weak'}"](*args)
 
 
-_STYLE = ("body{font-family:sans-serif;margin:0;color:#3b2f2a;background:#fbf7f0}header{background:#2f5d62;color:#fff;padding:14px 22px}header b{font-size:20px}nav a{color:#fff;margin-right:14px;font-size:14px}main{padding:18px 22px;max-width:860px}"
+_STYLE = ("body{font-family:sans-serif;margin:0;color:#3b2f2a;background:#fbf7f0}header{background:#2f5d62;color:#fff;padding:14px 22px}header b{font-size:20px}nav a{color:#fff;margin-right:14px;font-size:14px;white-space:nowrap}main{padding:14px 22px;max-width:860px}h1{font-size:22px;margin:0 0 10px}"
           "table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #ddd0bd;padding:6px 10px;text-align:left;font-size:14px}input{padding:7px;border:1px solid #b9a88f}button{padding:7px 14px;background:#2f5d62;color:#fff;border:0}pre{white-space:pre-wrap;font-size:12px}footer{padding:18px 22px;color:#8a7a68;font-size:12px}")
 
 
 def page(title: str, body: str) -> str:
     return (f'<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>{html.escape(title)} | {NAME}</title><style>{_STYLE}</style></head><body><header><b>{NAME}</b>'
-            '<nav><a href="/">Home</a><a href="/items?word=">Search the shop</a><a href="/faq?word=">Help</a><a href="/download?file=catalogue.txt">Catalogue</a><a href="/news">News</a><a href="/blog/">Blog</a><a href="/login">Log in</a></nav></header>'
+            '<nav><a href="/">Home</a><a href="/items?word=">Shop</a><a href="/faq?word=">Help</a><a href="/download?file=catalogue.txt">Catalogue</a><a href="/news">News</a><a href="/blog/">Blog</a><a href="/login">Log in</a></nav></header>'
             f"<main><h1>{html.escape(title)}</h1>{body}</main><footer>This shop does not exist. Weak points were left in it on purpose, for practice.</footer></body></html>")
 
 
