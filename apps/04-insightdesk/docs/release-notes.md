@@ -1,7 +1,7 @@
 The first version of InsightDesk AI. Ask in plain words and get a table and a chart.
 
 - Extract `InsightDeskAI-windows.zip` and double-click `Start_InsightDeskAI.bat`. Nothing else has to be installed.
-- User guide: `InsightDeskAI_manual_en.pdf` (Japanese: `_ja`, Chinese: `_zh`). The screen is in English, Japanese and Chinese.
+- User guide: `InsightDeskAI_manual_en.pdf`. The interface is in English, Japanese and Chinese.
 - A model installed with LocalMind or HelpDesk AI is used as it is. Questions and totals also work without a model.
 - The sales and expenses inside belong to an invented company.
 - The program is made by one person and is not signed. If "Windows protected your PC" appears, choose "More info", then "Run anyway".

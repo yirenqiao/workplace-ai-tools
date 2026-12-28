@@ -1,7 +1,7 @@
 AgentGate is a **checkpoint** between an AI and the software of a company. Operations that only look pass. Operations that change, send or delete wait until a person stamps "approved". After something confidential has been read, nothing can go out. Everything is kept in a log that shows if it was altered.
 
 - Extract `AgentGate-windows.zip` and double-click `Start_AgentGate.bat`. Nothing else has to be installed.
-- User guide: `AgentGate_manual_en.pdf` (Japanese: `_ja`, Chinese: `_zh`). The screen is in English, Japanese and Chinese.
+- User guide: `AgentGate_manual_en.pdf`. The interface is in English, Japanese and Chinese.
 - A sample company is inside, so you can try everything without other software. It also works without AI.
 - It cannot stop operations that do not pass through the gate. What it cannot do, and the measured results, are in the README.
 - The company, people and mails in the samples are all invented.

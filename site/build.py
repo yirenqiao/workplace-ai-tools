@@ -32,14 +32,14 @@ def main() -> None:
         for i, (key, app, picture) in enumerate(WORKS, 1):
             w = t["works"][key]
             source = ROOT / app / "docs/img" / lang / f"{picture}.png"
-            shutil.copy(source if source.exists() else ROOT / app / "docs/img/ja" / f"{picture}.png", folder / "img" / f"{key}.png")
+            shutil.copy(source, folder / "img" / f"{key}.png")
             index += f'<li><a href="#{key}"><span>{esc(w["short"])}</span><b>{esc(w["name"])}</b></a></li>'
             links = [(f"{REPO}/releases/tag/{key}-v0.1.0", t["link_download"]), (f"{REPO}/blob/main/{app}/docs/manual.{lang}.md", t["link_manual"]), (f"{REPO}/tree/main/{app}", t["link_source"])]
             works += (f'<section class="work" id="{key}"><div class="top"><div><h2>{esc(w["name"])}</h2><p class="trouble">{esc(w["trouble"])}</p><p class="what">{esc(w["what"])}</p>'
                       f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in w["points"])}</ul><p class="links">{"".join(f"<a href={chr(34)}{u}{chr(34)}>{esc(x)}</a>" for u, x in links)}</p></div>'
                       f'<figure><a href="img/{key}.png"><img src="img/{key}.png" alt="{esc(w["alt"])}" loading="{"eager" if i == 1 else "lazy"}"></a><figcaption>{esc(w["caption"])}</figcaption></figure></div></section>\n')
         fill = {**{k: esc(v) for k, v in t.items() if isinstance(v, str)}, "lang": lang, "root": root, "here": "" if lang == "en" else f"{lang}/", "repo": REPO, "index": index, "works": works,
-                "languages": "".join(f'<a href="{root}{"" if x == "en" else x + "/"}" lang="{x}" hreflang="{x}"{" aria-current=" + chr(34) + "true" + chr(34) if x == lang else ""}>{esc(y["language"])}</a>' for x, y in texts.items()).replace('href=""', 'href="./"'),
+                "languages": "" if len(texts) == 1 else "".join(f'<a href="{root}{"" if x == "en" else x + "/"}" lang="{x}" hreflang="{x}"{" aria-current=" + chr(34) + "true" + chr(34) if x == lang else ""}>{esc(y["language"])}</a>' for x, y in texts.items()).replace('href=""', 'href="./"'),
                 "alternates": "\n".join(f'<link rel="alternate" hreflang="{x}" href="{root}{"" if x == "en" else x + "/"}">' for x in texts if x != lang).replace('href=""', 'href="./"'),
                 "promises": "".join(f"<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>" for a, b in t["promises"]), "measured_head": "".join(f"<th>{esc(x)}</th>" for x in t["measured_head"]),
                 "measured_rows": "".join(f"<tr><td>{esc(a)}</td><td>{esc(b)}</td><td><b>{esc(c)}</b></td><td>{esc(d)}</td></tr>" for a, b, c, d in t["measured_rows"]),

@@ -2,8 +2,6 @@
 
 **14 small AI applications for everyday problems at work.** They run on one ordinary PC, keep documents inside the company, and check what the AI says with code.
 
-[日本語](README.ja.md) / [中文](README.zh.md)
-
 ![LocalMind: an answer with its sources, and a check of every number in it](apps/01-localmind/docs/img/en/answer.png)
 
 ## The applications

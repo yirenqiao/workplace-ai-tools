@@ -1,7 +1,7 @@
 KamiZero reads invoices, orders, delivery notes and receipts, checks them by calculation, and shows a person **only the places that need a look**. Pictures and figures stay on the PC. It is made for Japanese business papers.
 
 - Extract `KamiZero-windows.zip` and double-click `Start_KamiZero.bat`. Nothing else has to be installed.
-- User guide: `KamiZero_manual_en.pdf` (Japanese: `_ja`, Chinese: `_zh`). The screen is in English, Japanese and Chinese.
+- User guide: `KamiZero_manual_en.pdf`. The interface is in English, Japanese and Chinese.
 - The parts that read characters are inside, so it works without the internet.
 - What it cannot do, and the measured accuracy, are in the README.
 - The companies, people, numbers and bank accounts in the samples are all invented.
