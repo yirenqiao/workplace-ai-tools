@@ -20,11 +20,12 @@ from ai_core.files import MAX_BYTES, check_zip
 from ai_core.paths import data_dir
 
 from . import extract
+from .vba_runtime import REGIONS
 
 SAMPLES = Path(__file__).resolve().parent / "sample_data"
-SAMPLE_FILES = ("月次売上集計.xlsm", "請求書作成.xlsm", "会員名簿.xlsm")
-RECORDED = {"after": "月次売上集計_実行後.xlsx", "rewritten": "月次売上集計_書き直した版.xlsx"}          # both belong to the first sample
-SAMPLE_DAY = "2026-07-01"
+SAMPLE_FILES = ("Monthly sales summary.xlsm", "Invoices.xlsm", "Membership list.xlsm")
+RECORDED = {"after": "Monthly sales summary - after the run.xlsx", "rewritten": "Monthly sales summary - rewritten.xlsx"}          # both belong to the first sample
+SAMPLE_DAY = "2026-12-01"
 NOTES = ("purpose", "owner", "when", "contact", "memo")
 _DB = """
 CREATE TABLE IF NOT EXISTS macros (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, file TEXT NOT NULL, level TEXT NOT NULL DEFAULT 'internal', added TEXT NOT NULL, sample INTEGER NOT NULL DEFAULT 0,
@@ -45,6 +46,8 @@ class Shelf:
         self._lock = threading.RLock()
         with self._open() as db:
             db.executescript(_DB)
+            if "region" not in {r["name"] for r in db.execute("PRAGMA table_info(macros)")}:          # '' = as the code suggests
+                db.execute("ALTER TABLE macros ADD COLUMN region TEXT NOT NULL DEFAULT ''")
             first = db.execute("SELECT 1 FROM meta WHERE k='samples'").fetchone() is None
         if first:
             self.load_samples()
@@ -129,6 +132,10 @@ class Shelf:
             if changes["level"] not in sensitivity.LEVELS or changes["level"] == "public":
                 raise AIError("bad_input")
             new["level"] = changes["level"]
+        if "region" in changes:
+            if changes["region"] not in REGIONS:
+                raise AIError("bad_input")
+            new["region"] = changes["region"]
         if changes.get("allowed"):
             new["allowed"] = 1
         if "notes" in changes:

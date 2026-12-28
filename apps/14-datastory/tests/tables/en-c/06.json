@@ -1,0 +1,217 @@
+{
+ "file": "06.xlsx",
+ "lang": "en",
+ "sheet": "Weekly",
+ "stories": [
+  {
+   "type": "one_off_spike",
+   "subject": "Practice nurse",
+   "other": null,
+   "measure": "Booked",
+   "period": "2026-10-05",
+   "direction": "up",
+   "importance": 1,
+   "note": "779 bookings instead of about 305, one week only."
+  },
+  {
+   "type": "overtake",
+   "subject": "Online consultation",
+   "other": "GP telephone",
+   "measure": "Booked",
+   "period": "2026-08-24",
+   "direction": "up",
+   "importance": 1,
+   "note": "Ahead in every week from 24 August."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "GP face to face",
+   "other": null,
+   "measure": "Did not attend",
+   "period": "2026-07-13",
+   "direction": "down",
+   "importance": 1,
+   "note": "From more than 30 missed appointments a week to about 14."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Online consultation",
+   "other": null,
+   "measure": "Booked",
+   "period": "2026-08-24",
+   "direction": "up",
+   "importance": 2,
+   "note": "Slow growth, then a jump from 156 to 231 in one week."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "In the week starting 5 October 2026 the practice nurse list had 779 bookings; the week before there were 306.",
+   "numbers": [
+    {
+     "written": "779",
+     "ok": true
+    },
+    {
+     "written": "306",
+     "ok": true
+    }
+   ],
+   "note": "one-off"
+  },
+  {
+   "text": "Online consultations overtook telephone appointments in the week of 24 August 2026, by 231 to 222.",
+   "numbers": [
+    {
+     "written": "231",
+     "ok": true
+    },
+    {
+     "written": "222",
+     "ok": true
+    }
+   ],
+   "note": "Booked"
+  },
+  {
+   "text": "Between the weeks of 6 July and 13 July 2026 the number of missed GP face to face appointments rose by 62%.",
+   "numbers": [
+    {
+     "written": "62%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'62%' is wrong (direction); it fell from 34 to 13; correct: down 62%"
+  },
+  {
+   "text": "The pharmacist was booked 199 times in the week of 30 November 2026.",
+   "numbers": [
+    {
+     "written": "199",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'199' is wrong (subject); value given is GP telephone; correct: 82"
+  },
+  {
+   "text": "GP telephone appointments: 254 booked in the week beginning 9 November 2026.",
+   "numbers": [
+    {
+     "written": "254",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'254' is wrong (period); value given is the week of 11 May; correct: 204"
+  },
+  {
+   "text": "In the week of 22 June 2026 only 0.77% of the GP face to face appointments were missed.",
+   "numbers": [
+    {
+     "written": "0.77%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'0.77%' is wrong (unit); ten times too low; correct: 7.7%"
+  },
+  {
+   "text": "Counting every type, patients booked 1,397 appointments in the week of 30 November 2026.",
+   "numbers": [
+    {
+     "written": "1,397",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'1,397' is wrong (value); correct: 1,297"
+  },
+  {
+   "text": "The surgery took 37,919 bookings over the thirty-one weeks from 4 May 2026, and in at least 1,604 cases the patient did not turn up.",
+   "numbers": [
+    {
+     "written": "37,919",
+     "ok": true
+    },
+    {
+     "written": "1,604",
+     "ok": true
+    }
+   ],
+   "note": "one cell of Did not attend is empty, so at least"
+  },
+  {
+   "text": "Online consultations tripled, from 98 in the week of 11 May 2026 to 294 in the week of 30 November.",
+   "numbers": [
+    {
+     "written": "98",
+     "ok": true
+    },
+    {
+     "written": "294",
+     "ok": true
+    }
+   ],
+   "note": "Booked"
+  },
+  {
+   "text": "The no-show rate for GP face to face went from 7.7% in the week of 6 July 2026 to 3.1% the week after, a drop of 4.6%.",
+   "numbers": [
+    {
+     "written": "7.7%",
+     "ok": true
+    },
+    {
+     "written": "3.1%",
+     "ok": true
+    },
+    {
+     "written": "4.6%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'4.6%' is wrong (unit); correct: 4.6 percentage points"
+  },
+  {
+   "text": "Seeing a GP face to face is still the most common kind of appointment, with 419 booked in the week of 30 November 2026.",
+   "numbers": [
+    {
+     "written": "419",
+     "ok": true
+    }
+   ],
+   "note": "Booked"
+  },
+  {
+   "text": "The quietest week was the one beginning 25 May 2026: 920 bookings.",
+   "numbers": [
+    {
+     "written": "920",
+     "ok": true
+    }
+   ],
+   "note": "lowest total"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Text reminders are the reason fewer patients miss their face to face appointment.",
+   "reason": true
+  },
+  {
+   "text": "The flu clinic explains why the nurses were so busy at the beginning of October 2026.",
+   "reason": true
+  },
+  {
+   "text": "The practice nurse numbers were back to normal one week after the October peak.",
+   "reason": false
+  },
+  {
+   "text": "Telephone bookings have slowly declined over the same months in which online ones have grown.",
+   "reason": false
+  }
+ ]
+}

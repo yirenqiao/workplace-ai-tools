@@ -1,0 +1,233 @@
+{
+ "file": "09.xlsx",
+ "lang": "en",
+ "sheet": "Weekly calls",
+ "stories": [
+  {
+   "type": "one_off_spike",
+   "subject": "Faults",
+   "other": null,
+   "measure": null,
+   "period": "2026-02-16",
+   "direction": "up",
+   "importance": 1,
+   "note": "More than three times the usual number of fault calls in one week."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Meter readings",
+   "other": null,
+   "measure": null,
+   "period": "2026-04-13",
+   "direction": "down",
+   "importance": 1,
+   "note": "Meter reading calls fall by about half in mid-April and stay there."
+  },
+  {
+   "type": "overtake",
+   "subject": "Moving home",
+   "other": "Meter readings",
+   "measure": null,
+   "period": "2026-04-13",
+   "direction": "up",
+   "importance": 2,
+   "note": "Moving home has more calls than meter readings from mid-April."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": null,
+   "period": "2026-06-29",
+   "direction": "down",
+   "importance": 2,
+   "note": "About 10% fewer calls in the last four weeks than in the first four."
+  },
+  {
+   "type": "driver",
+   "subject": "Meter readings",
+   "other": null,
+   "measure": null,
+   "period": "2026-06-29",
+   "direction": "down",
+   "importance": 2,
+   "note": "The fall of the total comes from meter readings."
+  },
+  {
+   "type": "concentration",
+   "subject": "Bills and payments",
+   "other": null,
+   "measure": null,
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "Two calls in five are about bills and payments."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The week beginning 16 February 2026 was our busiest by far: 7,843 calls answered.",
+   "numbers": [
+    {
+     "written": "7,843",
+     "ok": true
+    }
+   ],
+   "note": "All queues"
+  },
+  {
+   "text": "Complaints accounted for 509 calls in the week of 29 June 2026.",
+   "numbers": [
+    {
+     "written": "509",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Tariff enquiries; '509' is wrong (subject); correct: 312"
+  },
+  {
+   "text": "Fault calls more than trebled within a week in February, from 823 (w/c 9 February) to 2,699 (w/c 16 February).",
+   "numbers": [
+    {
+     "written": "823",
+     "ok": true
+    },
+    {
+     "written": "2,699",
+     "ok": true
+    }
+   ],
+   "note": "Faults by week"
+  },
+  {
+   "text": "We answered 10.2% more calls in the four weeks from 8 June 2026 than in the four weeks from 5 January.",
+   "numbers": [
+    {
+     "written": "10.2%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "All queues, 23,578 and 21,182; '10.2%' is wrong (direction); correct: 10.2% fewer"
+  },
+  {
+   "text": "Calls about meter readings fell to 595 in the week of 13 April and have not got past 603 since.",
+   "numbers": [
+    {
+     "written": "595",
+     "ok": true
+    },
+    {
+     "written": "603",
+     "ok": true
+    }
+   ],
+   "note": "Meter readings by week"
+  },
+  {
+   "text": "Bills and payments, our biggest queue, took 2,468 calls in the last week of the table, the one starting on 29 June.",
+   "numbers": [
+    {
+     "written": "2,468",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "value given is the week of 22 June; '2,468' is wrong (period); correct: 2,191"
+  },
+  {
+   "text": "Moving home has been ahead of meter readings since the week of 13 April, when it stood at 738 calls against 595.",
+   "numbers": [
+    {
+     "written": "738",
+     "ok": true
+    },
+    {
+     "written": "595",
+     "ok": true
+    }
+   ],
+   "note": "by week"
+  },
+  {
+   "text": "Over the half-year the team answered about 14,500 calls.",
+   "numbers": [
+    {
+     "written": "14,500",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "sum of All queues; ten times too few; '14,500' is wrong (unit); correct: about 145,000"
+  },
+  {
+   "text": "Faults ended the half-year where it began, with 798 calls in the week of 29 June after 972 in the week of 5 January.",
+   "numbers": [
+    {
+     "written": "798",
+     "ok": true
+    },
+    {
+     "written": "972",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "digits swapped; '972' is wrong (value); correct: 792"
+  },
+  {
+   "text": "The quietest week was the one starting on 4 May, with 4,511 calls.",
+   "numbers": [
+    {
+     "written": "4,511",
+     "ok": true
+    }
+   ],
+   "note": "All queues"
+  },
+  {
+   "text": "Meter readings made up 22.0% of all calls in the week of 5 January and 17.2% in the week of 29 June.",
+   "numbers": [
+    {
+     "written": "22.0%",
+     "ok": true
+    },
+    {
+     "written": "17.2%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "share of All queues; '17.2%' is wrong (value); correct: 11.2%"
+  },
+  {
+   "text": "Bills and payments alone makes up roughly 41% of everything we answered from January to June.",
+   "numbers": [
+    {
+     "written": "41%",
+     "ok": true
+    }
+   ],
+   "note": "share over all 26 weeks"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The storm is to blame for the flood of fault calls in mid-February.",
+   "reason": true
+  },
+  {
+   "text": "Now that customers can send in their readings through the app, that queue has gone quiet.",
+   "reason": true
+  },
+  {
+   "text": "Since mid-April the meter readings queue has been less than half its old size.",
+   "reason": false
+  },
+  {
+   "text": "A week after the February peak, fault calls were back at their usual level.",
+   "reason": false
+  }
+ ]
+}

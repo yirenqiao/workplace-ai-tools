@@ -1,0 +1,223 @@
+{
+ "file": "03.xlsx",
+ "lang": "en",
+ "sheet": "Export",
+ "stories": [
+  {
+   "type": "one_off_spike",
+   "subject": null,
+   "other": null,
+   "measure": "Parcels",
+   "period": "2026-02",
+   "direction": "down",
+   "importance": 1,
+   "note": "Total about half of a normal month; almost nothing went out from 9 to 21 February."
+  },
+  {
+   "type": "overtake",
+   "subject": "Click and collect",
+   "other": "Two-day",
+   "measure": "Parcels",
+   "period": "2026-05",
+   "direction": "up",
+   "importance": 1,
+   "note": "Ahead in every month from May 2026."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Next day",
+   "other": null,
+   "measure": "Late",
+   "period": "2026-08",
+   "direction": "up",
+   "importance": 1,
+   "note": "About 230 late parcels a month until July 2026, about 720 from August."
+  },
+  {
+   "type": "driver",
+   "subject": "Click and collect",
+   "other": null,
+   "measure": "Parcels",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "More than the whole growth of the total."
+  },
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Parcels",
+   "period": null,
+   "direction": "up",
+   "importance": 2,
+   "note": "September to November 2026 is 18% above the same months of 2025."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "February 2026 was a washout: only 16,159 parcels left the warehouse, compared with 30,824 in January.",
+   "numbers": [
+    {
+     "written": "16,159",
+     "ok": true
+    },
+    {
+     "written": "30,824",
+     "ok": true
+    }
+   ],
+   "note": "all services"
+  },
+  {
+   "text": "Click and collect overtook the two-day service in May 2026, by 7,164 parcels to 6,406.",
+   "numbers": [
+    {
+     "written": "7,164",
+     "ok": true
+    },
+    {
+     "written": "6,406",
+     "ok": true
+    }
+   ],
+   "note": "Parcels"
+  },
+  {
+   "text": "Economy accounted for 10,792 parcels in November 2026.",
+   "numbers": [
+    {
+     "written": "10,792",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "'10,792' is wrong (subject); value given is Next day; correct: 8,355"
+  },
+  {
+   "text": "Trade shrank by 18.1% between autumn 2025 and autumn 2026, counting the parcels sent from September to November.",
+   "numbers": [
+    {
+     "written": "18.1%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "'18.1%' is wrong (direction); it grew; correct: 18.1% more"
+  },
+  {
+   "text": "In August 2026 we had 246 late parcels on the Next day service.",
+   "numbers": [
+    {
+     "written": "246",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "'246' is wrong (period); value given is July 2026; correct: 734"
+  },
+  {
+   "text": "From September to November 2025 2.2% of Next day parcels were late; a year on it was 6.6%, an increase of 4.4%.",
+   "numbers": [
+    {
+     "written": "2.2%",
+     "ok": true
+    },
+    {
+     "written": "6.6%",
+     "ok": true
+    },
+    {
+     "written": "4.4%",
+     "ok": false,
+     "error": "unit"
+    }
+   ],
+   "note": "'4.4%' is wrong (unit); correct: 4.4 percentage points"
+  },
+  {
+   "text": "July 2026 was the busiest month on record here, with 39,213 parcels sent.",
+   "numbers": [
+    {
+     "written": "39,213",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'39,213' is wrong (value); correct: 37,213"
+  },
+  {
+   "text": "Pallets are a sideline, 872 out of 35,763 parcels in November 2026.",
+   "numbers": [
+    {
+     "written": "872",
+     "ok": true
+    },
+    {
+     "written": "35,763",
+     "ok": true
+    }
+   ],
+   "note": "Pallet and total"
+  },
+  {
+   "text": "Nearly 10,000 Click and collect parcels were handled in October 2026, about three times as many as a year earlier.",
+   "numbers": [
+    {
+     "written": "10,000",
+     "ok": true
+    }
+   ],
+   "note": "9,947 against 3,285"
+  },
+  {
+   "text": "Between 9 and 21 February 2026 the whole warehouse managed just 1,743 parcels.",
+   "numbers": [
+    {
+     "written": "1,743",
+     "ok": true
+    }
+   ],
+   "note": "sum of the days"
+  },
+  {
+   "text": "Click and collect was responsible for 37% of all parcels in November 2026.",
+   "numbers": [
+    {
+     "written": "37%",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "'37%' is wrong (value); correct: 28%"
+  },
+  {
+   "text": "Next day has been the biggest service in every single month, adding up to 158,146 parcels over the fifteen months.",
+   "numbers": [
+    {
+     "written": "158,146",
+     "ok": true
+    }
+   ],
+   "note": "sum of Parcels"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "The February 2026 slump happened because the loading bay was under water.",
+   "reason": true
+  },
+  {
+   "text": "Handing the Next day work to a cheaper haulier has made late deliveries soar since August 2026.",
+   "reason": true
+  },
+  {
+   "text": "Since May 2026 Click and collect has been ahead of the two-day service.",
+   "reason": false
+  },
+  {
+   "text": "The rise in late parcels in August 2026 comes from the Next day service; the other services show no such jump.",
+   "reason": false
+  }
+ ]
+}

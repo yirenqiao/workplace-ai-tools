@@ -1,0 +1,10 @@
+{
+  "entry": "BudgetReport",
+  "topic": "Budget against actual with subtotals per cost centre, year from April",
+  "lines": 54,
+  "today": "2026-12-08",
+  "external": false,
+  "dialogs": [{"kind": "InputBox", "text": "Calendar month to report (1-12)?", "answer": "11"}],
+  "features": ["InputBox with default", "MonthName", "FormulaR1C1 relative and mixed", "Formula over a range", "loop Step -1", "Rows.Insert", "Range relative to a row", "SUBTOTAL", "Borders xlDouble", "NumberFormat with [Red]", "reading calculated cells"],
+  "libreoffice": "differs: the relative A1 formula given to D:G of the grand total is not moved per cell in LibreOffice (3 formulas), everything else is the same"
+}

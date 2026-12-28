@@ -22,21 +22,21 @@ To quit, close the black window.
 
 1. The app looks at your PC. The result is not sent anywhere.
 2. It suggests a model (the AI itself) that fits your PC. Nothing is downloaded until you press “Download”.
-3. After the download, the model solves ten Japanese office tasks so that you can see its accuracy and speed.
+3. After the download, the model solves ten short office tasks so that you can see its accuracy and speed.
 
 ![Suggested model](img/en/recommend.png)
 
-If you do not want a model, choose “Start without AI”. Search, checking totals and due dates work without AI.
+If you do not want a model, choose “Start without AI”. Search and the checks of totals and deadlines work without AI.
 
 ## Try it in five minutes
 
-Six sample documents are included. The company and people are fictional. The documents are in Japanese; you can ask in English.
+Six sample documents are included: a travel policy, instructions for expenses, a guide to working from home, the minutes of a meeting, a memo on trading terms and a sales forecast. The company and its people are made up.
 
-1. Open “Ask” and press “What is the hotel limit per night for a trip to Osaka?”.
+1. Open “Ask” and press “How much can I spend on a hotel in London?”.
 2. Press the number after the answer to open the sentence it is based on.
 3. If it helped, press “This helped”. Five minutes are added to “Savings”.
-4. Press “How many days of parental leave can I take?”. The documents do not say, so the answer is “Not found”.
-5. Open “Night analysis” and press “Analyse now”. It finds the contradiction about the hotel limit and the wrong total that are planted in the samples.
+4. Press “Is there a dress code?”. The documents do not say, so the answer is “Not found”.
+5. Open “Night analysis” and press “Analyse now”. In the samples, two documents give different limits for a hotel and different deadlines for a claim, the total of the forecast is wrong, and at least one task is overdue.
 
 ![Answer with sources](img/en/answer.png)
 
@@ -45,13 +45,15 @@ Six sample documents are included. The company and people are fictional. The doc
 ### Ask
 
 - Above each answer you see where it was processed (in-house or an external API), the model and the sensitivity. “Why” explains the decision.
+- You can ask a second question that builds on the first, for example “And in Leeds?”.
+- You can ask in another language than the documents. The model on this PC then translates the question into search words.
 - A green box means that sources and numbers were checked. When a red box appears, read the source before you use the answer.
-- Clear “Answer from the registered documents” to draft e-mails and the like. These answers have no sources.
+- Clear “Answer from my documents” to draft emails and the like. These answers have no sources.
 
 ### Documents
 
 - You can add Word, Excel, PDF, CSV and text files up to 30 MB each.
-- The sensitivity (public, internal, confidential) is judged automatically. Correct it in the list when it is wrong.
+- The app suggests how sensitive a document is (public, internal, confidential). Correct it in the list when it is wrong. A document with names of people counts as confidential.
 - Press a document name to see the text that was read.
 
 ![Documents](img/en/docs.png)
@@ -61,9 +63,11 @@ Six sample documents are included. The company and people are fictional. The doc
 A larger model than the daytime one reads all documents. In the morning you get a report with:
 
 - contradictions between documents, with both original sentences side by side
-- wrong totals in tables (recalculated by a program)
-- overdue tasks and tasks due within seven days
+- wrong totals in tables (added up again by a program)
+- overdue tasks and tasks due within seven days. The program reads them from lists, from “Action:” lines, from tables with a column such as “Due” and from sentences such as “Aisha to send the list by 8 January”. It needs a calendar date: “by Friday” is not read. If the text says in unusual words that a task is done, it is still listed.
 - the key points of each document
+
+The model can report two sentences that do not contradict each other. Read both before you change a document.
 
 Tick “Analyse every day at a fixed time” to start it automatically. The PC and LocalMind must be running at that time.
 
@@ -74,11 +78,11 @@ An interrupted run can be continued from the list. When you have checked the rep
 ### Models
 
 - Shows your PC, the suggested model and the installed models.
-- “Run the check” measures accuracy and speed again with ten office tasks.
+- “Run the check” measures accuracy and speed again with ten short office tasks.
 
 ### Savings
 
-Only answers and reports that a person marked as helpful or checked are counted. Using the app alone adds nothing. The amount is an estimate; set the hourly cost and the minutes to match your company.
+Only answers and reports that a person marked as helpful or checked are counted. Using the app alone adds nothing. The amount is an estimate; set the hourly cost, the currency and the minutes to match your company.
 
 ### Usage log
 
@@ -92,7 +96,7 @@ Choose one of three in “Settings”.
 |---|---|
 | In-house only (initial setting) | Only the model on this PC is used |
 | Split by sensitivity | Confidential text stays on this PC, other text may use a commercial API |
-| Do not use AI | Only search, totals and due dates |
+| Do not use AI | Only search, totals and deadlines |
 
 ### Using a commercial API
 
@@ -139,7 +143,7 @@ Documents, reports, logs and models are in this folder. It is also shown at the 
 ## What it cannot do
 
 - Answers are not always right. The number check only tells whether a number is in the documents. If the model picks the wrong one of two real numbers, the check does not notice. Read the source before an important decision.
-- Personal data and confidentiality are judged by fixed rules. Rare surnames, foreign names and indirect wording can be missed. Set documents that must stay in-house to “Confidential” by hand.
+- Personal data and confidentiality are judged by fixed rules. Unusual names and indirect wording can be missed. Set documents that must stay in-house to “Confidential” by hand.
 - Scanned PDFs, pictures and handwriting cannot be read.
 - Only the eight most similar pairs of passages are compared, not every combination.
 - There is no login or permission management. One person uses it on one PC.

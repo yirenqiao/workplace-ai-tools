@@ -1,1330 +1,1572 @@
 [
-{
-"vba": "Sub T()\nDim lastRow&, i%, s$\nlastRow = Cells(Rows.Count, \"A\").End(xlUp).Row\nFor i = 2 To lastRow Step 1\ns = s & Cells(i, 1)\nNext\nRange(\"H1\") = s\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!H1": "A01B02A03B02C05"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A2\").Select\nDo While ActiveCell.Value <> \"\"\nActiveCell.Offset(0, 6).Value = ActiveCell.Offset(0, 2).Value * 2\nActiveCell.Offset(1, 0).Select\nLoop\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G2": "200",
-"Sheet1!G3": "500",
-"Sheet1!G4": "600",
-"Sheet1!G5": "820",
-"Sheet1!G6": "180"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nColumns(\"A:C\").AutoFit\nRows(1).Font.Bold = True\nWith Range(\"A1:C1\")\n.HorizontalAlignment = xlCenter\n.Borders.LineStyle = xlContinuous\n.Borders(xlEdgeBottom).Weight = xlMedium\nEnd With\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [
-"Sheet1!A1",
-"Sheet1!B1",
-"Sheet1!C1",
-"Sheet1!D1"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim r As Range\nSet r = Range(\"A:A\").Find(What:=\"B02\", LookIn:=xlValues, LookAt:=xlWhole)\nIf r Is Nothing Then\nMsgBox \"なし\"\nElse\nr.Offset(0, 5) = \"ここ\"\nEnd If\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!F3": "ここ"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim v\nv = Range(\"A2:C6\").Value\nDim i As Long, t As Double\nFor i = LBound(v) To UBound(v)\nt = t + v(i, 3)\nNext i\nRange(\"E1\").Resize(UBound(v, 1), 3).Value = v\nRange(\"I1\") = t\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!E1": "A01",
-"Sheet1!F1": "10",
-"Sheet1!G1": "100",
-"Sheet1!I1": "1150",
-"Sheet1!E2": "B02",
-"Sheet1!F2": "20",
-"Sheet1!G2": "250",
-"Sheet1!E3": "A03",
-"Sheet1!F3": "15",
-"Sheet1!G3": "300",
-"Sheet1!E4": "B02",
-"Sheet1!F4": "30",
-"Sheet1!G4": "410",
-"Sheet1!E5": "C05",
-"Sheet1!F5": "25",
-"Sheet1!G5": "90"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim v\nv = Application.VLookup(\"B02\", Range(\"A2:C6\"), 3, False)\nIf IsError(v) Then Range(\"G1\") = \"×\" Else Range(\"G1\") = v\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "250"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"D2:D6\").Formula = \"=C2*2\"\nRange(\"D2:D6\").Value = Range(\"D2:D6\").Value\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!D2": "1900/07/18",
-"Sheet1!D3": "500",
-"Sheet1!D4": "600",
-"Sheet1!D5": "820",
-"Sheet1!D6": "180"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"D2\").FormulaR1C1 = \"=RC[-1]*2\"\nRange(\"D2\").AutoFill Destination:=Range(\"D2:D6\")\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!D2": "=C2*2",
-"Sheet1!D3": "=C3*2",
-"Sheet1!D4": "=C4*2",
-"Sheet1!D5": "=C5*2",
-"Sheet1!D6": "=C6*2"
-},
-"looks": [
-"Sheet1!D3",
-"Sheet1!D4",
-"Sheet1!D5",
-"Sheet1!D6"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim sh As Worksheet\nFor Each sh In ThisWorkbook.Worksheets\nIf sh.Name Like \"*2*\" Then sh.Tab.Color = RGB(255, 0, 0)\nNext\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nApplication.DisplayAlerts = False\nWorksheets(\"Sheet2\").Delete\nApplication.DisplayAlerts = True\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [],
-"gone": [
-"Sheet2"
-]
-},
-{
-"vba": "Sub T()\nWorksheets(\"Sheet1\").Copy After:=Worksheets(Worksheets.Count)\nActiveSheet.Name = \"写し\"\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [
-"写し"
-],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim c As New Collection\nc.Add 1\nc.Add 5, \"k\"\nRange(\"G1\") = c(\"k\") + c(1) + c.Count\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "8"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim d\nSet d = CreateObject(\"Scripting.Dictionary\")\nDim i\nFor i = 2 To 6\nd(Cells(i, 1).Value) = d(Cells(i, 1).Value) + Cells(i, 3).Value\nNext\nRange(\"G1\").Resize(d.Count, 1) = Application.Transpose(d.Keys)\nRange(\"H1\").Resize(d.Count, 1) = Application.WorksheetFunction.Transpose(d.Items)\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "A01",
-"Sheet1!H1": "100",
-"Sheet1!G2": "B02",
-"Sheet1!H2": "660",
-"Sheet1!G3": "A03",
-"Sheet1!H3": "300",
-"Sheet1!G4": "C05",
-"Sheet1!H4": "90"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A1\").CurrentRegion.AutoFilter Field:=2, Criteria1:=\">=20\"\nRange(\"A1\").CurrentRegion.SpecialCells(xlCellTypeVisible).Copy Worksheets(\"Sheet2\").Range(\"A1\")\nActiveSheet.AutoFilterMode = False\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet2!A1": "コード",
-"Sheet2!B1": "数",
-"Sheet2!C1": "金額",
-"Sheet2!D1": "日付",
-"Sheet2!A2": "B02",
-"Sheet2!B2": "20",
-"Sheet2!C2": "250",
-"Sheet2!A3": "B02",
-"Sheet2!B3": "30",
-"Sheet2!C3": "410",
-"Sheet2!A4": "C05",
-"Sheet2!B4": "25",
-"Sheet2!C4": "90"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i As Long\nFor i = Cells(Rows.Count, 1).End(xlUp).Row To 2 Step -1\nIf Cells(i, 2).Value < 20 Then Rows(i).Delete\nNext\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A2": "B02",
-"Sheet1!B2": "20",
-"Sheet1!C2": "250",
-"Sheet1!D2": "",
-"Sheet1!B3": "30",
-"Sheet1!C3": "410",
-"Sheet1!A4": "C05",
-"Sheet1!B4": "25",
-"Sheet1!C4": "90",
-"Sheet1!A5": "",
-"Sheet1!B5": "",
-"Sheet1!C5": "",
-"Sheet1!A6": "",
-"Sheet1!B6": "",
-"Sheet1!C6": ""
-},
-"looks": [
-"Sheet1!D2"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRows(\"3:4\").Insert Shift:=xlDown\nRange(\"A3\") = \"挿入\"\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A3": "挿入",
-"Sheet1!B3": "",
-"Sheet1!C3": "",
-"Sheet1!A4": "",
-"Sheet1!B4": "",
-"Sheet1!C4": "",
-"Sheet1!B5": "20",
-"Sheet1!C5": "250",
-"Sheet1!A6": "A03",
-"Sheet1!B6": "15",
-"Sheet1!C6": "300",
-"Sheet1!A7": "B02",
-"Sheet1!B7": "30",
-"Sheet1!C7": "410",
-"Sheet1!A8": "C05",
-"Sheet1!B8": "25",
-"Sheet1!C8": "90"
-},
-"looks": [
-"Sheet1!D3",
-"Sheet1!D4"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim a() As String, n As Long\nReDim a(0)\nDim c As Range\nFor Each c In Range(\"A2:A6\")\nReDim Preserve a(n)\na(n) = c.Value\nn = n + 1\nNext\nRange(\"G1\") = Join(a, \"/\")\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "A01/B02/A03/B02/C05"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim s As String\ns = Format(Date, \"ggge年m月d日\") & \" \" & Format(Now, \"hh:mm\")\nRange(\"G1\") = s\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "令和8年12月22日 10:00"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"B2:B6\").NumberFormatLocal = \"#,##0\"\nRange(\"B2:B6\").Interior.ThemeColor = xlThemeColorAccent1\nRange(\"B2:B6\").Interior.TintAndShade = 0.8\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [
-"Sheet1!B2",
-"Sheet1!B3",
-"Sheet1!B4",
-"Sheet1!B5",
-"Sheet1!B6"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nOn Error Resume Next\nWorksheets(\"ない\").Select\nIf Err.Number <> 0 Then\nErr.Clear\nWorksheets.Add.Name = \"ない\"\nEnd If\nOn Error GoTo 0\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [
-"ない"
-],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim ws As Worksheet, found As Boolean\nFor Each ws In Worksheets\nIf ws.Name = \"Sheet2\" Then found = True: Exit For\nNext ws\nIf found Then ws.Range(\"A1\") = \"あり\"\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet2!A1": "あり"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A1:C6\").Sort Key1:=Range(\"B1\"), Order1:=xlDescending, Header:=xlYes\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A2": "B02",
-"Sheet1!B2": "30",
-"Sheet1!C2": "410",
-"Sheet1!A3": "C05",
-"Sheet1!B3": "25",
-"Sheet1!C3": "90",
-"Sheet1!A4": "B02",
-"Sheet1!B4": "20",
-"Sheet1!C4": "250",
-"Sheet1!A5": "A03",
-"Sheet1!B5": "15",
-"Sheet1!C5": "300",
-"Sheet1!A6": "A01",
-"Sheet1!B6": "10",
-"Sheet1!C6": "100"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nActiveSheet.Sort.SortFields.Clear\nActiveSheet.Sort.SortFields.Add Key:=Range(\"B2:B6\"), SortOn:=xlSortOnValues, Order:=xlAscending, DataOption:=xlSortNormal\nWith ActiveSheet.Sort\n.SetRange Range(\"A1:C6\")\n.Header = xlYes\n.MatchCase = False\n.Orientation = xlTopToBottom\n.SortMethod = xlPinYin\n.Apply\nEnd With\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A3": "A03",
-"Sheet1!B3": "15",
-"Sheet1!C3": "300",
-"Sheet1!A4": "B02",
-"Sheet1!B4": "20",
-"Sheet1!C4": "250",
-"Sheet1!A5": "C05",
-"Sheet1!B5": "25",
-"Sheet1!C5": "90",
-"Sheet1!A6": "B02",
-"Sheet1!B6": "30",
-"Sheet1!C6": "410"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nActiveWindow.FreezePanes = False\nRange(\"A2\").Select\nActiveWindow.FreezePanes = True\nActiveWindow.DisplayGridlines = False\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nWith ActiveSheet.PageSetup\n.PrintArea = \"$A$1:$C$6\"\n.Orientation = xlLandscape\n.Zoom = False\n.FitToPagesWide = 1\nEnd With\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nSelection.Borders(xlDiagonalDown).LineStyle = xlNone\nSelection.Copy\nRange(\"F1\").PasteSpecial Paste:=xlPasteValues, Operation:=xlNone, SkipBlanks:=False, Transpose:=False\nApplication.CutCopyMode = False\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!F1": "コード"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim x As Integer\nx = Application.WorksheetFunction.CountIf(Range(\"A2:A6\"), \"A*\")\nRange(\"G1\").Value = x\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "2"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i As Integer, j As Integer\nFor i = 1 To 3: For j = 1 To 3\nCells(i, j + 6) = i * j\nNext j, i\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1",
-"Sheet1!H1": "2",
-"Sheet1!I1": "3",
-"Sheet1!G2": "2",
-"Sheet1!H2": "4",
-"Sheet1!I2": "6",
-"Sheet1!G3": "3",
-"Sheet1!H3": "6",
-"Sheet1!I3": "9"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"G1\").Value = Evaluate(\"SUM(C2:C6)\")\nRange(\"G2\").Value = [SUM(C2:C6)]\n[G3] = 1\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1150",
-"Sheet1!G2": "1150",
-"Sheet1!G3": "1"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim t As Single\nt = Timer\nDoEvents\nApplication.StatusBar = \"処理中\"\nApplication.StatusBar = False\nDebug.Print Timer - t\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"G1\").Value = Range(\"C2\").Value \\ 7 & \"-\" & Range(\"C2\").Value Mod 7\nRange(\"G2\") = Chr(10) & vbCrLf & Chr$(65)\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "14-2",
-"Sheet1!G2": "\n\nA"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim y As Long, m As Long\ny = Year(Range(\"D2\").Value)\nm = Month(DateSerial(y, 1 + 1, 0))\nRange(\"G1\") = DateSerial(y, m, 1)\nRange(\"G1\").NumberFormat = \"yyyy/mm/dd\"\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "2026/01/01"
-},
-"looks": [
-"Sheet1!G1"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim s As String\ns = InputBox(\"月は？\", \"入力\", \"4\")\nIf s = \"\" Then Exit Sub\nRange(\"G1\") = CLng(s)\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "4"
-},
-"looks": [],
-"new": [],
-"gone": [],
-"messages": [
-"月は？"
-]
-},
-{
-"vba": "Sub T()\nDim ret As VbMsgBoxResult\nret = MsgBox(\"よいですか\", vbYesNo + vbQuestion, \"確認\")\nSelect Case ret\nCase vbYes\nRange(\"G1\") = 1\nCase vbNo\nRange(\"G1\") = 0\nEnd Select\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1"
-},
-"looks": [],
-"new": [],
-"gone": [],
-"messages": [
-"よいですか"
-]
-},
-{
-"vba": "Sub T()\nRange(\"A1\").AddComment \"メモ\"\nRange(\"A2\").Validation.Delete\nRange(\"A2\").Validation.Add Type:=xlValidateList, Formula1:=\"A,B\"\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A1:C1\").Merge\nRange(\"A1\").MergeArea.Interior.Color = vbYellow\nRange(\"A1:C1\").UnMerge\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!B1": "",
-"Sheet1!C1": ""
-},
-"looks": [
-"Sheet1!A1"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim rng As Range\nSet rng = Union(Range(\"A2\"), Range(\"A4\"))\nrng.Interior.Color = 255\nIf Not Intersect(Range(\"A2\"), rng) Is Nothing Then Range(\"G1\") = rng.Address\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "$A$2,$A$4"
-},
-"looks": [
-"Sheet1!A2",
-"Sheet1!A4"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim fso As Object\nSet fso = CreateObject(\"Scripting.FileSystemObject\")\nIf fso.FileExists(\"C:\\a.txt\") Then Range(\"G1\") = 1\nEnd Sub",
-"status": "outside"
-},
-{
-"vba": "Sub T()\nRange(\"G1\").Formula = \"=IF(COUNTIF($A$2:$A$6,A2)>1,\"\"重複\"\",\"\"\"\")\"\nRange(\"G1\").Copy Range(\"G2:G6\")\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "=IF(COUNTIF($A$2:$A$6,A2)>1,\"重複\",\"\")",
-"Sheet1!G2": "=IF(COUNTIF($A$2:$A$6,A3)>1,\"重複\",\"\")",
-"Sheet1!G3": "=IF(COUNTIF($A$2:$A$6,A4)>1,\"重複\",\"\")",
-"Sheet1!G4": "=IF(COUNTIF($A$2:$A$6,A5)>1,\"重複\",\"\")",
-"Sheet1!G5": "=IF(COUNTIF($A$2:$A$6,A6)>1,\"重複\",\"\")",
-"Sheet1!G6": "=IF(COUNTIF($A$2:$A$6,A7)>1,\"重複\",\"\")"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nStatic n As Long\nn = n + 1\nRange(\"G1\") = n\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim p As Variant\nFor Each p In Array(\"A01\", \"B02\")\nRange(\"G\" & Rows.Count).End(xlUp).Offset(1, 0) = p\nNext\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G2": "A01",
-"Sheet1!G3": "B02"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i As Long\ni = 2\nDo\nIf Cells(i, 1) = \"\" Then Exit Do\nCells(i, 7) = StrConv(Cells(i, 1), vbWide + vbUpperCase)\ni = i + 1\nLoop Until i > 100\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G2": "Ａ０１",
-"Sheet1!G3": "Ｂ０２",
-"Sheet1!G4": "Ａ０３",
-"Sheet1!G5": "Ｂ０２",
-"Sheet1!G6": "Ｃ０５"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A2:A6\").Replace What:=\"A\", Replacement:=\"Z\", LookAt:=xlPart\nRange(\"A2:C6\").RemoveDuplicates Columns:=Array(1), Header:=xlNo\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A2": "Z01",
-"Sheet1!A4": "Z03",
-"Sheet1!A5": "C05",
-"Sheet1!B5": "25",
-"Sheet1!C5": "90",
-"Sheet1!A6": "",
-"Sheet1!B6": "",
-"Sheet1!C6": ""
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i As Long\nFor i = 2 To 6\nIf Cells(i, 2) = 10 Then GoTo Skip\nCells(i, 7) = 1\nSkip:\nNext\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G3": "1",
-"Sheet1!G4": "1",
-"Sheet1!G5": "1",
-"Sheet1!G6": "1"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim names() As Variant\nnames = Array(\"a\", \"b\")\nCells(1, 7) = UBound(names)\nCells(1, 8) = IIf(names(0) = \"a\", \"一致\", \"\")\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1",
-"Sheet1!H1": "一致"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nColumns(2).Hidden = True\nColumns(\"C\").ColumnWidth = 12.5\nRange(\"A1\").RowHeight = 30\nRange(\"C2\").Font.ColorIndex = 3\nRange(\"C2\").Font.Size = 14\nRange(\"C2\").Font.Name = \"ＭＳ ゴシック\"\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [
-"Sheet1!C2"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim c As Range\nFor Each c In Range(\"C2:C6\").Cells\nIf c.Value >= 300 Then c.Font.Color = vbRed: c.Offset(, 1).Value = \"◎\"\nNext c\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!D4": "◎",
-"Sheet1!D5": "◎"
-},
-"looks": [
-"Sheet1!C4",
-"Sheet1!C5"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A7\").Value = \"計\"\nRange(\"B7\").Value = WorksheetFunction.Sum(Range(\"B2:B6\"))\nRange(\"C7\").Formula = \"=SUM(C2:C6)\"\nRange(\"C7\").NumberFormat = \"#,##0\"\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A7": "計",
-"Sheet1!B7": "100",
-"Sheet1!C7": "=SUM(C2:C6)"
-},
-"looks": [
-"Sheet1!C7"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i\nFor i = 2 To Range(\"A1\").End(xlDown).Row\nCells(i, \"G\") = Application.WorksheetFunction.SumIfs(Range(\"C:C\"), Range(\"A:A\"), Cells(i, 1))\nNext\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G2": "100",
-"Sheet1!G3": "660",
-"Sheet1!G4": "300",
-"Sheet1!G5": "660",
-"Sheet1!G6": "90"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nSheets(Array(\"Sheet1\", \"Sheet2\")).Select\nActiveWorkbook.Save\nEnd Sub",
-"status": "unknown"
-},
-{
-"vba": "Sub T()\nRange(\"A1\").Hyperlinks.Delete\nActiveSheet.Shapes(\"Button 1\").Visible = False\nEnd Sub",
-"status": "unknown"
-},
-{
-"vba": "Sub T()\nDim ws1 As Worksheet: Set ws1 = Sheets(1)\nws1.Range(ws1.Cells(2, 1), ws1.Cells(6, 3)).Copy\nSheets(2).Range(\"B2\").PasteSpecial xlPasteAll\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet2!B2": "A01",
-"Sheet2!C2": "10",
-"Sheet2!D2": "100",
-"Sheet2!B3": "B02",
-"Sheet2!C3": "20",
-"Sheet2!D3": "250",
-"Sheet2!B4": "A03",
-"Sheet2!C4": "15",
-"Sheet2!D4": "300",
-"Sheet2!B5": "B02",
-"Sheet2!C5": "30",
-"Sheet2!D5": "410",
-"Sheet2!B6": "C05",
-"Sheet2!C6": "25",
-"Sheet2!D6": "90"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"B2\").Value = Range(\"B2\").Value + 1\nRange(\"B2\") = Range(\"B2\") + 1\nCells(2, 2) = Cells(2, 2) * 1.1\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!B2": "13.2"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"G2:G6\") = \"=ROUND(C2*1.1,0)\"\nRange(\"G2:G6\").Value2 = Range(\"G2:G6\").Value2\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G2": "110",
-"Sheet1!G3": "275",
-"Sheet1!G4": "330",
-"Sheet1!G5": "451",
-"Sheet1!G6": "99"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim c As Range, first As String\nSet c = Columns(1).Find(\"B02\", LookAt:=xlWhole)\nIf Not c Is Nothing Then\nfirst = c.Address\nDo\nc.Offset(0, 6).Value = \"○\"\nSet c = Columns(1).FindNext(c)\nLoop While c.Address <> first\nEnd If\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G3": "○",
-"Sheet1!G5": "○"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim last As Long\nlast = Cells.Find(\"*\", SearchOrder:=xlByRows, SearchDirection:=xlPrevious).Row\nRange(\"G1\") = last\nRange(\"G2\") = Cells.SpecialCells(xlCellTypeLastCell).Address(False, False)\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "6",
-"Sheet1!G2": "G6"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"D2:D6\").SpecialCells(xlCellTypeBlanks).Value = 0\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!D3": "0",
-"Sheet1!D4": "0",
-"Sheet1!D5": "0",
-"Sheet1!D6": "0"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim v\nv = Application.Index(Range(\"A2:C6\").Value, 2, 3)\nRange(\"G1\") = v\nRange(\"G2\") = Application.Match(\"A03\", Range(\"A2:A6\"), 0)\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "250",
-"Sheet1!G2": "3"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim m\nm = Application.Match(\"なし\", Range(\"A2:A6\"), 0)\nIf IsError(m) Then\nRange(\"G1\") = \"見つからない\"\nEnd If\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "見つからない"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nSelect Case True\nCase Range(\"B2\") > 5 And Range(\"B2\") < 15: Range(\"G1\") = \"中\"\nCase Else: Range(\"G1\") = \"外\"\nEnd Select\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "中"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i As Integer\ni = 0\nWhile i < 3\ni = i + 1\nCells(i, 7) = i ^ 2\nWend\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1",
-"Sheet1!G2": "4",
-"Sheet1!G3": "9"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim s As String\ns = \"2026/04/05-ABC\"\nRange(\"G1\") = Split(s, \"-\")(1)\nRange(\"G2\") = CDate(Split(s, \"-\")(0))\nIf s Like \"[0-9][0-9][0-9][0-9]/*\" Then Range(\"G3\") = True\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "ABC",
-"Sheet1!G2": "2026/04/05",
-"Sheet1!G3": "True"
-},
-"looks": [
-"Sheet1!G2"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(Cells(2, 1), Cells(2, 1).End(xlDown)).Copy Destination:=Cells(2, 8)\nRange(\"G1\") = Cells(1, 1).End(xlToRight).Column\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "4",
-"Sheet1!H2": "A01",
-"Sheet1!H3": "B02",
-"Sheet1!H4": "A03",
-"Sheet1!H5": "B02",
-"Sheet1!H6": "C05"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim del As Range, r As Range\nFor Each r In Range(\"B2:B6\")\nIf r.Value Mod 20 = 0 Then\nIf del Is Nothing Then\nSet del = r\nElse\nSet del = Union(del, r)\nEnd If\nEnd If\nNext\nIf Not del Is Nothing Then del.EntireRow.Delete\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A3": "A03",
-"Sheet1!B3": "15",
-"Sheet1!C3": "300",
-"Sheet1!A4": "B02",
-"Sheet1!B4": "30",
-"Sheet1!C4": "410",
-"Sheet1!A5": "C05",
-"Sheet1!B5": "25",
-"Sheet1!C5": "90",
-"Sheet1!A6": "",
-"Sheet1!B6": "",
-"Sheet1!C6": ""
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nWith Range(\"A1:C6\")\n.Borders(xlInsideHorizontal).LineStyle = xlDot\n.BorderAround xlContinuous, xlThick\n.Interior.Pattern = xlSolid\n.VerticalAlignment = xlTop\nEnd With\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [
-"Sheet1!A1",
-"Sheet1!A2",
-"Sheet1!A3",
-"Sheet1!A4",
-"Sheet1!A5",
-"Sheet1!A6",
-"Sheet1!B1",
-"Sheet1!B2",
-"Sheet1!B3",
-"Sheet1!B4",
-"Sheet1!B5",
-"Sheet1!B6",
-"Sheet1!C1",
-"Sheet1!C2",
-"Sheet1!C3",
-"Sheet1!C4",
-"Sheet1!C5",
-"Sheet1!C6"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nSheets(\"Sheet2\").Move Before:=Sheets(\"Sheet1\")\nSheets(\"Sheet2\").Name = \"先頭\"\nSheets(\"先頭\").Visible = xlSheetHidden\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [
-"先頭"
-],
-"gone": [
-"Sheet2"
-]
-},
-{
-"vba": "Sub T()\nRange(\"G2\").Formula = \"=C2*1.1\"\nRange(\"G2:G6\").FillDown\nRange(\"G7\").Formula = \"=SUM(G2:G6)\"\nRange(\"H1\") = Range(\"G7\").Value\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!H1": "1265",
-"Sheet1!G2": "=C2*1.1",
-"Sheet1!G3": "=C3*1.1",
-"Sheet1!G4": "=C4*1.1",
-"Sheet1!G5": "=C5*1.1",
-"Sheet1!G6": "=C6*1.1",
-"Sheet1!G7": "=SUM(G2:G6)"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim a, b\na = 5: b = 5\nDim ok As Boolean\nok = a = b\nRange(\"G1\") = ok\nRange(\"G2\") = Not ok And True\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "True",
-"Sheet1!G2": "False"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim d As Date\nd = #4/5/2026#\nRange(\"G1\") = d + 30\nRange(\"G2\") = DateDiff(\"d\", d, #12/31/2026#)\nRange(\"G3\") = Format(d, \"aaaa\")\nRange(\"G4\") = WeekdayName(Weekday(d), True)\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "2026/05/05",
-"Sheet1!G2": "270",
-"Sheet1!G3": "日曜日",
-"Sheet1!G4": "日"
-},
-"looks": [
-"Sheet1!G1"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"G1\") = Format(1234.567, \"#,##0.0\") & \"/\" & Format(7, \"0000\") & \"/\" & Format(0.256, \"0.0%\") & \"/\" & Format(-5, \"0;▲0\")\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1,234.6/0007/25.6%/▲5"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"G1\").Value = Application.WorksheetFunction.Max(Range(\"C2:C6\")) - Application.Min(Range(\"C2:C6\"))\nRange(\"G2\") = Application.CountA(Range(\"A:A\"))\nRange(\"G3\") = WorksheetFunction.Average(Range(\"B2:B6\"))\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "320",
-"Sheet1!G2": "6",
-"Sheet1!G3": "20"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nOn Error GoTo EH\nDim x\nx = 1 / 0\nRange(\"G1\") = \"ここへは来ない\"\nExit Sub\nEH:\nRange(\"G1\") = Err.Number & Err.Description\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "110 で除算しました。"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nOn Error GoTo EH\nWorksheets(\"ない\").Activate\nRange(\"G1\") = \"続き\"\nExit Sub\nEH:\nRange(\"G2\") = \"失敗\"\nResume Next\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "続き",
-"Sheet1!G2": "失敗"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim r As Long, c As Long\nFor r = 2 To 6\nFor c = 1 To 3\nIf Cells(r, c) = 300 Then GoTo Found\nNext c\nNext r\nFound:\nRange(\"G1\") = r & \",\" & c\nEnd Sub",
-"status": "stopped"
-},
-{
-"vba": "Sub T()\nDim t(1 To 3, 1 To 2) As Variant, i\nFor i = 1 To 3\nt(i, 1) = i: t(i, 2) = \"行\" & i\nNext\nRange(\"G1:H3\") = t\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1",
-"Sheet1!H1": "行1",
-"Sheet1!G2": "2",
-"Sheet1!H2": "行2",
-"Sheet1!G3": "3",
-"Sheet1!H3": "行3"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim s As String, i As Long, n As String\ns = \"a1b22c\"\nFor i = 1 To Len(s)\nIf IsNumeric(Mid(s, i, 1)) Then n = n & Mid$(s, i, 1)\nNext i\nRange(\"G1\") = Val(n) + 1\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "123"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A1\").Resize(, 3).Copy\nWorksheets(\"Sheet2\").Range(\"A1\").PasteSpecial xlPasteValues\nWorksheets(\"Sheet2\").Range(\"A2\").PasteSpecial xlPasteFormats\nWorksheets(\"Sheet2\").Range(\"E1\").PasteSpecial Transpose:=True\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet2!A1": "コード",
-"Sheet2!B1": "数",
-"Sheet2!C1": "金額",
-"Sheet2!E1": "コード",
-"Sheet2!E2": "数",
-"Sheet2!E3": "金額"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim x As Double, y As Currency\nx = 0.1 + 0.2\ny = 0.1 + 0.2\nRange(\"G1\") = (x = 0.3)\nRange(\"G2\") = (y = 0.3)\nRange(\"G3\") = CInt(2.5) + CInt(3.5) + CLng(-1.5)\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "False",
-"Sheet1!G2": "True",
-"Sheet1!G3": "4"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i As Long, tot As Long\nFor i = 2 To 6\nSelect Case Cells(i, 2).Value\nCase 10, 20\ntot = tot + 1\nCase 21 To 29\ntot = tot + 10\nCase Is >= 30\ntot = tot + 100\nEnd Select\nNext\nRange(\"G1\") = tot\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "112"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim key, d As Object\nSet d = CreateObject(\"Scripting.Dictionary\")\nd(\"い\") = 2: d(\"あ\") = 1\nFor Each key In d\nRange(\"G\" & d(key)) = key\nNext\nIf d.Exists(\"う\") = False Then d.Remove \"い\"\nRange(\"H1\") = d.Count\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "あ",
-"Sheet1!H1": "1",
-"Sheet1!G2": "い"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A1:C1\").Value = Array(\"x\", \"y\", \"z\")\nRange(\"A2:A4\").Value = 7\nRange(\"G1:G3\").Value = Array(1, 2, 3)\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A1": "x",
-"Sheet1!B1": "y",
-"Sheet1!C1": "z",
-"Sheet1!G1": "1",
-"Sheet1!A2": "7",
-"Sheet1!G2": "1",
-"Sheet1!A3": "7",
-"Sheet1!G3": "1",
-"Sheet1!A4": "7"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim ws As Worksheet\nSet ws = Worksheets.Add(Before:=Worksheets(1))\nws.Name = Format(Date, \"yyyymmdd\")\nws.Range(\"A1\") = ws.Index & \"/\" & Worksheets.Count\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [
-"20261222"
-],
-"gone": []
-},
-{
-"vba": "Sub T()\nCells(2, 7) = \"'001\"\nCells(3, 7) = \"001\"\nCells(4, 7) = \"4/5\"\nCells(5, 7) = \"10%\"\nCells(6, 7) = \"1,234\"\nCells(7, 7).NumberFormat = \"@\"\nCells(7, 7) = \"001\"\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G2": "001",
-"Sheet1!G3": "1",
-"Sheet1!G4": "2026/04/05",
-"Sheet1!G5": "0.1",
-"Sheet1!G6": "1234",
-"Sheet1!G7": "001"
-},
-"looks": [
-"Sheet1!G4",
-"Sheet1!G5",
-"Sheet1!G6",
-"Sheet1!G7"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim n As Integer\nn = 32767\nn = n + 1\nEnd Sub",
-"status": "ok",
-"cells": {},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"G1\") = Range(\"A2\").Value & Range(\"B2\").Value + 1\nRange(\"G2\") = \"3\" + 4\nRange(\"G3\") = \"3\" & 4 + 1\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "A0111",
-"Sheet1!G2": "7",
-"Sheet1!G3": "35"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"G1\") = Trim(StrConv(\"　ｱｲｳ　ABC \", vbWide))\nRange(\"G2\") = StrConv(\"アイウ１２３\", vbNarrow)\nRange(\"G3\") = StrConv(\"あいう\", vbKatakana)\nRange(\"G4\") = LCase(\"ＡBC\")\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "アイウ　ＡＢＣ",
-"Sheet1!G2": "ｱｲｳ123",
-"Sheet1!G3": "アイウ",
-"Sheet1!G4": "ａbc"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A2:C6\").Sort Range(\"A2\"), xlAscending, Range(\"C2\"), , xlDescending, , , xlNo\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A3": "A03",
-"Sheet1!B3": "15",
-"Sheet1!C3": "300",
-"Sheet1!A4": "B02",
-"Sheet1!B4": "30",
-"Sheet1!C4": "410",
-"Sheet1!B5": "20",
-"Sheet1!C5": "250"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nActiveCell.Value = 9\nRange(\"B3\").Activate\nActiveCell = 8\nSelection.Offset(1).Value = 7\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!A1": "9",
-"Sheet1!B3": "8",
-"Sheet1!B4": "7"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"C2:C6\").Copy\nRange(\"B2\").PasteSpecial Paste:=xlPasteValues, Operation:=xlPasteSpecialOperationAdd\nEnd Sub",
-"status": "unknown"
-},
-{
-"vba": "Sub T()\nRange(\"G1\") = InStrRev(\"a/b/c\", \"/\") & Right(\"abc\", 2) & String(3, \"-\") & StrReverse(\"xyz\") & Hex(255)\nMid(Range(\"A2\").Value, 1, 1) = \"Q\"\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "4bc---zyxFF",
-"Sheet1!A2": "Q01"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim r As Range\nFor Each r In Range(\"A1\").CurrentRegion.Rows\nIf r.Row > 1 Then r.Cells(1, 7).Value = r.Cells(1, 2).Value * r.Cells(3).Value\nNext\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G2": "1000",
-"Sheet1!G3": "5000",
-"Sheet1!G4": "4500",
-"Sheet1!G5": "12300",
-"Sheet1!G6": "2250"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim lc As Long\nlc = Cells(1, Columns.Count).End(xlToLeft).Column\nCells(1, lc + 1).Value = \"追加\"\nCells(1, lc + 1).EntireColumn.ColumnWidth = 20\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!E1": "追加"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nRange(\"A2:A6\").TextToColumns DataType:=xlDelimited, Comma:=True\nEnd Sub",
-"status": "unknown"
-},
-{
-"vba": "Sub T()\nRange(\"G1\").Value = Now\nRange(\"G2\").Value = Time\nRange(\"G3\").Value = Date\nRange(\"G4\").Value = Date & \"\"\nRange(\"G5\").Value = Now & \"\"\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "2026/12/22 10:00:00",
-"Sheet1!G2": "10:00:00",
-"Sheet1!G3": "2026/12/22",
-"Sheet1!G4": "2026/12/22",
-"Sheet1!G5": "2026/12/22 10:00:00"
-},
-"looks": [
-"Sheet1!G1",
-"Sheet1!G2",
-"Sheet1!G3",
-"Sheet1!G4",
-"Sheet1!G5"
-],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim s\ns = Range(\"A1\").Value\ns = Replace(Replace(s, \"コ\", \"こ\"), vbLf, \"\")\nRange(\"G1\") = s & \"|\" & Len(s) & \"|\" & LenB(\"あa\")\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "こード|3|4"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nIf Range(\"D3\") = \"\" And Range(\"D3\").Value = 0 And IsEmpty(Range(\"D3\")) Then Range(\"G1\") = \"空\"\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "空"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Private Type 明細\n  コード As String\n  数量 As Long\nEnd Type\nEnum 列番号\n  列コード = 1\n  列数\n  列金額\nEnd Enum\nDim 合計 As Double\nSub T()\nDim m(1 To 5) As 明細, i As Long\nFor i = 1 To 5\nm(i).コード = Cells(i + 1, 列コード)\nm(i).数量 = Cells(i + 1, 列数)\n合計 = 合計 + m(i).数量\nNext\nCall 書く(m(2).コード, 合計)\nEnd Sub\nSub 書く(s As String, ByVal n As Double)\nRange(\"G1\") = s & n\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "B02100"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim a As Long, b As Long\na = 1: b = 2\n入れ替え a, b\nRange(\"G1\") = a & \",\" & b\nRange(\"G2\") = 階乗(5)\nRange(\"G3\") = 税込(100)\nRange(\"G4\") = 税込(100, 0.08)\nRange(\"G5\") = 足す(1, 2, 3)\nEnd Sub\nSub 入れ替え(x As Long, y As Long)\nDim t As Long\nt = x: x = y: y = t\nEnd Sub\nFunction 階乗(n As Long) As Double\nIf n <= 1 Then\n階乗 = 1\nElse\n階乗 = n * 階乗(n - 1)\nEnd If\nEnd Function\nFunction 税込(ByVal 金額 As Currency, Optional 率 As Double = 0.1) As Long\n税込 = Int(金額 * (1 + 率))\nEnd Function\nFunction 足す(ParamArray p() As Variant) As Long\nDim v\nFor Each v In p\n足す = 足す + v\nNext\nEnd Function",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "2,1",
-"Sheet1!G2": "120",
-"Sheet1!G3": "110",
-"Sheet1!G4": "108",
-"Sheet1!G5": "6"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Public Const 率 = 0.1\nDim 件数 As Long\nSub T()\n件数 = 0\n数える Range(\"A2:A6\")\n数える Worksheets(\"Sheet2\").Range(\"A1:A3\")\nRange(\"G1\") = 件数\nIf Not 確認() Then Exit Sub\nRange(\"G2\") = 率\nEnd Sub\nSub 数える(r As Range)\nDim c As Range\nFor Each c In r\nIf Len(c.Value) > 0 Then 件数 = 件数 + 1\nNext\nEnd Sub\nFunction 確認() As Boolean\n確認 = (件数 = 5)\nEnd Function",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "5",
-"Sheet1!G2": "0.1"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim arr() As Long, n As Long\nn = 集める(arr)\nRange(\"G1\") = n & \":\" & UBound(arr)\nDim ws As Worksheet\nSet ws = 用意(\"新\")\nws.Range(\"A1\") = \"x\"\nEnd Sub\nFunction 集める(a() As Long) As Long\nReDim a(1 To 4)\na(1) = 9\n集める = a(1)\nEnd Function\nFunction 用意(名 As String) As Worksheet\nOn Error Resume Next\nSet 用意 = Worksheets(名)\nOn Error GoTo 0\nIf 用意 Is Nothing Then\nSet 用意 = Worksheets.Add(After:=Worksheets(Worksheets.Count))\n用意.Name = 名\nEnd If\nEnd Function",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "9:4"
-},
-"looks": [],
-"new": [
-"新"
-],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i As Long\nApplication.ScreenUpdating = False\nOn Error GoTo 後始末\nFor i = 2 To 6\nCells(i, 7) = 100 / (Cells(i, 2) - 30)\nNext\n後始末:\nApplication.ScreenUpdating = True\nIf Err.Number <> 0 Then Range(\"H1\") = \"エラー\" & Err.Number\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!H1": "エラー11",
-"Sheet1!G2": "-5",
-"Sheet1!G3": "-10",
-"Sheet1!G4": "-6.666666666666667"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nOn Error GoTo E\nDim v\nv = Worksheets(\"Sheet1\").Range(\"A1\")\nIf v = \"コード\" Then GoTo 終わり\nRange(\"G9\") = 1\n終わり:\nRange(\"G1\") = \"済\"\nExit Sub\nE:\nMsgBox Err.Description\nResume 終わり\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "済"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim i, j, n\nFor i = 1 To 5\nj = 0\nDo\nj = j + 1\nIf j > i Then Exit For\nIf j = 3 Then Exit Do\nn = n + 1\nLoop\nNext\nRange(\"G1\") = n & \"/\" & i & \"/\" & j\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G1": "1/1/2"
-},
-"looks": [],
-"new": [],
-"gone": []
-},
-{
-"vba": "Sub T()\nDim s As String, r As Long\nr = 2\nDo Until Cells(r, 1).Value = \"\"\n  Select Case Left(Cells(r, 1).Value, 1)\n    Case \"A\", \"B\"\n      s = \"AB\"\n    Case \"C\" To \"F\"\n      s = \"CF\"\n  End Select\n  Cells(r, 7).Value = s\n  r = r + 1\nLoop\nWith Worksheets(\"Sheet2\")\n  .Range(\"A1\").Value = r\n  With .Range(\"B1\")\n    .Value = \"中\"\n    .Font.Bold = True\n  End With\n  .Cells(1, 3) = .Range(\"B1\") & .Name\nEnd With\nEnd Sub",
-"status": "ok",
-"cells": {
-"Sheet1!G2": "AB",
-"Sheet1!G3": "AB",
-"Sheet1!G4": "AB",
-"Sheet1!G5": "AB",
-"Sheet1!G6": "CF",
-"Sheet2!A1": "7",
-"Sheet2!B1": "中",
-"Sheet2!C1": "中Sheet2"
-},
-"looks": [
-"Sheet2!B1"
-],
-"new": [],
-"gone": []
-}
+ {
+  "vba": "Sub T()\nDim lastRow&, i%, s$\nlastRow = Cells(Rows.Count, \"A\").End(xlUp).Row\nFor i = 2 To lastRow Step 1\ns = s & Cells(i, 1)\nNext\nRange(\"H1\") = s\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!H1": "A01B02A03B02C05"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"A2\").Select\nDo While ActiveCell.Value <> \"\"\nActiveCell.Offset(0, 6).Value = ActiveCell.Offset(0, 2).Value * 2\nActiveCell.Offset(1, 0).Select\nLoop\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "200",
+   "Sheet1!G3": "500",
+   "Sheet1!G4": "600",
+   "Sheet1!G5": "820",
+   "Sheet1!G6": "180"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nColumns(\"A:C\").AutoFit\nRows(1).Font.Bold = True\nWith Range(\"A1:C1\")\n.HorizontalAlignment = xlCenter\n.Borders.LineStyle = xlContinuous\n.Borders(xlEdgeBottom).Weight = xlMedium\nEnd With\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [
+   "Sheet1!A1",
+   "Sheet1!B1",
+   "Sheet1!C1",
+   "Sheet1!D1"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim r As Range\nSet r = Range(\"A:A\").Find(What:=\"B02\", LookIn:=xlValues, LookAt:=xlWhole)\nIf r Is Nothing Then\nMsgBox \"none\"\nElse\nr.Offset(0, 5) = \"here\"\nEnd If\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!F3": "here"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim v\nv = Range(\"A2:C6\").Value\nDim i As Long, t As Double\nFor i = LBound(v) To UBound(v)\nt = t + v(i, 3)\nNext i\nRange(\"E1\").Resize(UBound(v, 1), 3).Value = v\nRange(\"I1\") = t\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!E1": "A01",
+   "Sheet1!F1": "10",
+   "Sheet1!G1": "100",
+   "Sheet1!I1": "1150",
+   "Sheet1!E2": "B02",
+   "Sheet1!F2": "20",
+   "Sheet1!G2": "250",
+   "Sheet1!E3": "A03",
+   "Sheet1!F3": "15",
+   "Sheet1!G3": "300",
+   "Sheet1!E4": "B02",
+   "Sheet1!F4": "30",
+   "Sheet1!G4": "410",
+   "Sheet1!E5": "C05",
+   "Sheet1!F5": "25",
+   "Sheet1!G5": "90"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim v\nv = Application.VLookup(\"B02\", Range(\"A2:C6\"), 3, False)\nIf IsError(v) Then Range(\"G1\") = \"×\" Else Range(\"G1\") = v\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "250"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"D2:D6\").Formula = \"=C2*2\"\nRange(\"D2:D6\").Value = Range(\"D2:D6\").Value\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!D2": "1900-07-18 0:00:00",
+   "Sheet1!D3": "500",
+   "Sheet1!D4": "600",
+   "Sheet1!D5": "820",
+   "Sheet1!D6": "180"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"D2\").FormulaR1C1 = \"=RC[-1]*2\"\nRange(\"D2\").AutoFill Destination:=Range(\"D2:D6\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!D2": "=C2*2",
+   "Sheet1!D3": "=C3*2",
+   "Sheet1!D4": "=C4*2",
+   "Sheet1!D5": "=C5*2",
+   "Sheet1!D6": "=C6*2"
+  },
+  "looks": [
+   "Sheet1!D3",
+   "Sheet1!D4",
+   "Sheet1!D5",
+   "Sheet1!D6"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim sh As Worksheet\nFor Each sh In ThisWorkbook.Worksheets\nIf sh.Name Like \"*2*\" Then sh.Tab.Color = RGB(255, 0, 0)\nNext\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nApplication.DisplayAlerts = False\nWorksheets(\"Sheet2\").Delete\nApplication.DisplayAlerts = True\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": [
+   "Sheet2"
+  ]
+ },
+ {
+  "vba": "Sub T()\nWorksheets(\"Sheet1\").Copy After:=Worksheets(Worksheets.Count)\nActiveSheet.Name = \"Copy of it\"\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [
+   "Copy of it"
+  ],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim c As New Collection\nc.Add 1\nc.Add 5, \"k\"\nRange(\"G1\") = c(\"k\") + c(1) + c.Count\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "8"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim d\nSet d = CreateObject(\"Scripting.Dictionary\")\nDim i\nFor i = 2 To 6\nd(Cells(i, 1).Value) = d(Cells(i, 1).Value) + Cells(i, 3).Value\nNext\nRange(\"G1\").Resize(d.Count, 1) = Application.Transpose(d.Keys)\nRange(\"H1\").Resize(d.Count, 1) = Application.WorksheetFunction.Transpose(d.Items)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "A01",
+   "Sheet1!H1": "100",
+   "Sheet1!G2": "B02",
+   "Sheet1!H2": "660",
+   "Sheet1!G3": "A03",
+   "Sheet1!H3": "300",
+   "Sheet1!G4": "C05",
+   "Sheet1!H4": "90"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"A1\").CurrentRegion.AutoFilter Field:=2, Criteria1:=\">=20\"\nRange(\"A1\").CurrentRegion.SpecialCells(xlCellTypeVisible).Copy Worksheets(\"Sheet2\").Range(\"A1\")\nActiveSheet.AutoFilterMode = False\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet2!A1": "Code",
+   "Sheet2!B1": "Qty",
+   "Sheet2!C1": "Amount",
+   "Sheet2!D1": "Date",
+   "Sheet2!A2": "B02",
+   "Sheet2!B2": "20",
+   "Sheet2!C2": "250",
+   "Sheet2!A3": "B02",
+   "Sheet2!B3": "30",
+   "Sheet2!C3": "410",
+   "Sheet2!A4": "C05",
+   "Sheet2!B4": "25",
+   "Sheet2!C4": "90"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i As Long\nFor i = Cells(Rows.Count, 1).End(xlUp).Row To 2 Step -1\nIf Cells(i, 2).Value < 20 Then Rows(i).Delete\nNext\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A2": "B02",
+   "Sheet1!B2": "20",
+   "Sheet1!C2": "250",
+   "Sheet1!D2": "",
+   "Sheet1!B3": "30",
+   "Sheet1!C3": "410",
+   "Sheet1!A4": "C05",
+   "Sheet1!B4": "25",
+   "Sheet1!C4": "90",
+   "Sheet1!A5": "",
+   "Sheet1!B5": "",
+   "Sheet1!C5": "",
+   "Sheet1!A6": "",
+   "Sheet1!B6": "",
+   "Sheet1!C6": ""
+  },
+  "looks": [
+   "Sheet1!D2"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRows(\"3:4\").Insert Shift:=xlDown\nRange(\"A3\") = \"inserted\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A3": "inserted",
+   "Sheet1!B3": "",
+   "Sheet1!C3": "",
+   "Sheet1!A4": "",
+   "Sheet1!B4": "",
+   "Sheet1!C4": "",
+   "Sheet1!B5": "20",
+   "Sheet1!C5": "250",
+   "Sheet1!A6": "A03",
+   "Sheet1!B6": "15",
+   "Sheet1!C6": "300",
+   "Sheet1!A7": "B02",
+   "Sheet1!B7": "30",
+   "Sheet1!C7": "410",
+   "Sheet1!A8": "C05",
+   "Sheet1!B8": "25",
+   "Sheet1!C8": "90"
+  },
+  "looks": [
+   "Sheet1!D3",
+   "Sheet1!D4"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim a() As String, n As Long\nReDim a(0)\nDim c As Range\nFor Each c In Range(\"A2:A6\")\nReDim Preserve a(n)\na(n) = c.Value\nn = n + 1\nNext\nRange(\"G1\") = Join(a, \"/\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "A01/B02/A03/B02/C05"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim s As String\ns = Format(Date, \"ggge年m月d日\") & \" \" & Format(Now, \"hh:mm\")\nRange(\"G1\") = s\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "令和8年12月22日 10:00"
+  },
+  "looks": [],
+  "new": [],
+  "gone": [],
+  "region": "ja-JP"
+ },
+ {
+  "vba": "Sub T()\nRange(\"B2:B6\").NumberFormatLocal = \"#,##0\"\nRange(\"B2:B6\").Interior.ThemeColor = xlThemeColorAccent1\nRange(\"B2:B6\").Interior.TintAndShade = 0.8\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [
+   "Sheet1!B2",
+   "Sheet1!B3",
+   "Sheet1!B4",
+   "Sheet1!B5",
+   "Sheet1!B6"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nOn Error Resume Next\nWorksheets(\"Missing\").Select\nIf Err.Number <> 0 Then\nErr.Clear\nWorksheets.Add.Name = \"Missing\"\nEnd If\nOn Error GoTo 0\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [
+   "Missing"
+  ],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim ws As Worksheet, found As Boolean\nFor Each ws In Worksheets\nIf ws.Name = \"Sheet2\" Then found = True: Exit For\nNext ws\nIf found Then ws.Range(\"A1\") = \"yes\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet2!A1": "yes"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"A1:C6\").Sort Key1:=Range(\"B1\"), Order1:=xlDescending, Header:=xlYes\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A2": "B02",
+   "Sheet1!B2": "30",
+   "Sheet1!C2": "410",
+   "Sheet1!A3": "C05",
+   "Sheet1!B3": "25",
+   "Sheet1!C3": "90",
+   "Sheet1!A4": "B02",
+   "Sheet1!B4": "20",
+   "Sheet1!C4": "250",
+   "Sheet1!A5": "A03",
+   "Sheet1!B5": "15",
+   "Sheet1!C5": "300",
+   "Sheet1!A6": "A01",
+   "Sheet1!B6": "10",
+   "Sheet1!C6": "100"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nActiveSheet.Sort.SortFields.Clear\nActiveSheet.Sort.SortFields.Add Key:=Range(\"B2:B6\"), SortOn:=xlSortOnValues, Order:=xlAscending, DataOption:=xlSortNormal\nWith ActiveSheet.Sort\n.SetRange Range(\"A1:C6\")\n.Header = xlYes\n.MatchCase = False\n.Orientation = xlTopToBottom\n.SortMethod = xlPinYin\n.Apply\nEnd With\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A3": "A03",
+   "Sheet1!B3": "15",
+   "Sheet1!C3": "300",
+   "Sheet1!A4": "B02",
+   "Sheet1!B4": "20",
+   "Sheet1!C4": "250",
+   "Sheet1!A5": "C05",
+   "Sheet1!B5": "25",
+   "Sheet1!C5": "90",
+   "Sheet1!A6": "B02",
+   "Sheet1!B6": "30",
+   "Sheet1!C6": "410"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nActiveWindow.FreezePanes = False\nRange(\"A2\").Select\nActiveWindow.FreezePanes = True\nActiveWindow.DisplayGridlines = False\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nWith ActiveSheet.PageSetup\n.PrintArea = \"$A$1:$C$6\"\n.Orientation = xlLandscape\n.Zoom = False\n.FitToPagesWide = 1\nEnd With\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nSelection.Borders(xlDiagonalDown).LineStyle = xlNone\nSelection.Copy\nRange(\"F1\").PasteSpecial Paste:=xlPasteValues, Operation:=xlNone, SkipBlanks:=False, Transpose:=False\nApplication.CutCopyMode = False\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!F1": "Code"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim x As Integer\nx = Application.WorksheetFunction.CountIf(Range(\"A2:A6\"), \"A*\")\nRange(\"G1\").Value = x\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "2"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i As Integer, j As Integer\nFor i = 1 To 3: For j = 1 To 3\nCells(i, j + 6) = i * j\nNext j, i\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1",
+   "Sheet1!H1": "2",
+   "Sheet1!I1": "3",
+   "Sheet1!G2": "2",
+   "Sheet1!H2": "4",
+   "Sheet1!I2": "6",
+   "Sheet1!G3": "3",
+   "Sheet1!H3": "6",
+   "Sheet1!I3": "9"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\").Value = Evaluate(\"SUM(C2:C6)\")\nRange(\"G2\").Value = [SUM(C2:C6)]\n[G3] = 1\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1150",
+   "Sheet1!G2": "1150",
+   "Sheet1!G3": "1"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim t As Single\nt = Timer\nDoEvents\nApplication.StatusBar = \"working\"\nApplication.StatusBar = False\nDebug.Print Timer - t\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\").Value = Range(\"C2\").Value \\ 7 & \" rest \" & Range(\"C2\").Value Mod 7\nRange(\"G2\") = Chr(10) & vbCrLf & Chr$(65)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "14 rest 2",
+   "Sheet1!G2": "\n\nA"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim y As Long, m As Long\ny = Year(Range(\"D2\").Value)\nm = Month(DateSerial(y, 1 + 1, 0))\nRange(\"G1\") = DateSerial(y, m, 1)\nRange(\"G1\").NumberFormat = \"yyyy/mm/dd\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "2026/01/01"
+  },
+  "looks": [
+   "Sheet1!G1"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim s As String\ns = InputBox(\"Which month?\", \"Input\", \"4\")\nIf s = \"\" Then Exit Sub\nRange(\"G1\") = CLng(s)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "4"
+  },
+  "looks": [],
+  "new": [],
+  "gone": [],
+  "messages": [
+   "Which month?"
+  ]
+ },
+ {
+  "vba": "Sub T()\nDim ret As VbMsgBoxResult\nret = MsgBox(\"Is that right?\", vbYesNo + vbQuestion, \"Check\")\nSelect Case ret\nCase vbYes\nRange(\"G1\") = 1\nCase vbNo\nRange(\"G1\") = 0\nEnd Select\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1"
+  },
+  "looks": [],
+  "new": [],
+  "gone": [],
+  "messages": [
+   "Is that right?"
+  ]
+ },
+ {
+  "vba": "Sub T()\nRange(\"A1\").AddComment \"a note\"\nRange(\"A2\").Validation.Delete\nRange(\"A2\").Validation.Add Type:=xlValidateList, Formula1:=\"A,B\"\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"A1:C1\").Merge\nRange(\"A1\").MergeArea.Interior.Color = vbYellow\nRange(\"A1:C1\").UnMerge\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!B1": "",
+   "Sheet1!C1": ""
+  },
+  "looks": [
+   "Sheet1!A1"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim rng As Range\nSet rng = Union(Range(\"A2\"), Range(\"A4\"))\nrng.Interior.Color = 255\nIf Not Intersect(Range(\"A2\"), rng) Is Nothing Then Range(\"G1\") = rng.Address\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "$A$2,$A$4"
+  },
+  "looks": [
+   "Sheet1!A2",
+   "Sheet1!A4"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim fso As Object\nSet fso = CreateObject(\"Scripting.FileSystemObject\")\nIf fso.FileExists(\"C:\\a.txt\") Then Range(\"G1\") = 1\nEnd Sub",
+  "status": "outside"
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\").Formula = \"=IF(COUNTIF($A$2:$A$6,A2)>1,\"\"twice\"\",\"\"\"\")\"\nRange(\"G1\").Copy Range(\"G2:G6\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "=IF(COUNTIF($A$2:$A$6,A2)>1,\"twice\",\"\")",
+   "Sheet1!G2": "=IF(COUNTIF($A$2:$A$6,A3)>1,\"twice\",\"\")",
+   "Sheet1!G3": "=IF(COUNTIF($A$2:$A$6,A4)>1,\"twice\",\"\")",
+   "Sheet1!G4": "=IF(COUNTIF($A$2:$A$6,A5)>1,\"twice\",\"\")",
+   "Sheet1!G5": "=IF(COUNTIF($A$2:$A$6,A6)>1,\"twice\",\"\")",
+   "Sheet1!G6": "=IF(COUNTIF($A$2:$A$6,A7)>1,\"twice\",\"\")"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nStatic n As Long\nn = n + 1\nRange(\"G1\") = n\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim p As Variant\nFor Each p In Array(\"A01\", \"B02\")\nRange(\"G\" & Rows.Count).End(xlUp).Offset(1, 0) = p\nNext\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "A01",
+   "Sheet1!G3": "B02"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i As Long\ni = 2\nDo\nIf Cells(i, 1) = \"\" Then Exit Do\nCells(i, 7) = StrConv(Cells(i, 1), vbWide + vbUpperCase)\ni = i + 1\nLoop Until i > 100\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "Ａ０１",
+   "Sheet1!G3": "Ｂ０２",
+   "Sheet1!G4": "Ａ０３",
+   "Sheet1!G5": "Ｂ０２",
+   "Sheet1!G6": "Ｃ０５"
+  },
+  "looks": [],
+  "new": [],
+  "gone": [],
+  "region": "ja-JP"
+ },
+ {
+  "vba": "Sub T()\nRange(\"A2:A6\").Replace What:=\"A\", Replacement:=\"Z\", LookAt:=xlPart\nRange(\"A2:C6\").RemoveDuplicates Columns:=Array(1), Header:=xlNo\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A2": "Z01",
+   "Sheet1!A4": "Z03",
+   "Sheet1!A5": "C05",
+   "Sheet1!B5": "25",
+   "Sheet1!C5": "90",
+   "Sheet1!A6": "",
+   "Sheet1!B6": "",
+   "Sheet1!C6": ""
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i As Long\nFor i = 2 To 6\nIf Cells(i, 2) = 10 Then GoTo Skip\nCells(i, 7) = 1\nSkip:\nNext\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G3": "1",
+   "Sheet1!G4": "1",
+   "Sheet1!G5": "1",
+   "Sheet1!G6": "1"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim names() As Variant\nnames = Array(\"a\", \"b\")\nCells(1, 7) = UBound(names)\nCells(1, 8) = IIf(names(0) = \"a\", \"match\", \"\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1",
+   "Sheet1!H1": "match"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nColumns(2).Hidden = True\nColumns(\"C\").ColumnWidth = 12.5\nRange(\"A1\").RowHeight = 30\nRange(\"C2\").Font.ColorIndex = 3\nRange(\"C2\").Font.Size = 14\nRange(\"C2\").Font.Name = \"Courier New\"\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [
+   "Sheet1!C2"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim c As Range\nFor Each c In Range(\"C2:C6\").Cells\nIf c.Value >= 300 Then c.Font.Color = vbRed: c.Offset(, 1).Value = \"◎\"\nNext c\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!D4": "◎",
+   "Sheet1!D5": "◎"
+  },
+  "looks": [
+   "Sheet1!C4",
+   "Sheet1!C5"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"A7\").Value = \"Total\"\nRange(\"B7\").Value = WorksheetFunction.Sum(Range(\"B2:B6\"))\nRange(\"C7\").Formula = \"=SUM(C2:C6)\"\nRange(\"C7\").NumberFormat = \"#,##0\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A7": "Total",
+   "Sheet1!B7": "100",
+   "Sheet1!C7": "=SUM(C2:C6)"
+  },
+  "looks": [
+   "Sheet1!C7"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i\nFor i = 2 To Range(\"A1\").End(xlDown).Row\nCells(i, \"G\") = Application.WorksheetFunction.SumIfs(Range(\"C:C\"), Range(\"A:A\"), Cells(i, 1))\nNext\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "100",
+   "Sheet1!G3": "660",
+   "Sheet1!G4": "300",
+   "Sheet1!G5": "660",
+   "Sheet1!G6": "90"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nSheets(Array(\"Sheet1\", \"Sheet2\")).Select\nActiveWorkbook.Save\nEnd Sub",
+  "status": "unknown"
+ },
+ {
+  "vba": "Sub T()\nRange(\"A1\").Hyperlinks.Delete\nActiveSheet.Shapes(\"Button 1\").Visible = False\nEnd Sub",
+  "status": "unknown"
+ },
+ {
+  "vba": "Sub T()\nDim ws1 As Worksheet: Set ws1 = Sheets(1)\nws1.Range(ws1.Cells(2, 1), ws1.Cells(6, 3)).Copy\nSheets(2).Range(\"B2\").PasteSpecial xlPasteAll\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet2!B2": "A01",
+   "Sheet2!C2": "10",
+   "Sheet2!D2": "100",
+   "Sheet2!B3": "B02",
+   "Sheet2!C3": "20",
+   "Sheet2!D3": "250",
+   "Sheet2!B4": "A03",
+   "Sheet2!C4": "15",
+   "Sheet2!D4": "300",
+   "Sheet2!B5": "B02",
+   "Sheet2!C5": "30",
+   "Sheet2!D5": "410",
+   "Sheet2!B6": "C05",
+   "Sheet2!C6": "25",
+   "Sheet2!D6": "90"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"B2\").Value = Range(\"B2\").Value + 1\nRange(\"B2\") = Range(\"B2\") + 1\nCells(2, 2) = Cells(2, 2) * 1.1\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!B2": "13.2"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G2:G6\") = \"=ROUND(C2*1.1,0)\"\nRange(\"G2:G6\").Value2 = Range(\"G2:G6\").Value2\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "110",
+   "Sheet1!G3": "275",
+   "Sheet1!G4": "330",
+   "Sheet1!G5": "451",
+   "Sheet1!G6": "99"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim c As Range, first As String\nSet c = Columns(1).Find(\"B02\", LookAt:=xlWhole)\nIf Not c Is Nothing Then\nfirst = c.Address\nDo\nc.Offset(0, 6).Value = \"○\"\nSet c = Columns(1).FindNext(c)\nLoop While c.Address <> first\nEnd If\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G3": "○",
+   "Sheet1!G5": "○"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim last As Long\nlast = Cells.Find(\"*\", SearchOrder:=xlByRows, SearchDirection:=xlPrevious).Row\nRange(\"G1\") = last\nRange(\"G2\") = Cells.SpecialCells(xlCellTypeLastCell).Address(False, False)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "6",
+   "Sheet1!G2": "G6"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"D2:D6\").SpecialCells(xlCellTypeBlanks).Value = 0\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!D3": "0",
+   "Sheet1!D4": "0",
+   "Sheet1!D5": "0",
+   "Sheet1!D6": "0"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim v\nv = Application.Index(Range(\"A2:C6\").Value, 2, 3)\nRange(\"G1\") = v\nRange(\"G2\") = Application.Match(\"A03\", Range(\"A2:A6\"), 0)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "250",
+   "Sheet1!G2": "3"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim m\nm = Application.Match(\"none\", Range(\"A2:A6\"), 0)\nIf IsError(m) Then\nRange(\"G1\") = \"not found\"\nEnd If\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "not found"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nSelect Case True\nCase Range(\"B2\") > 5 And Range(\"B2\") < 15: Range(\"G1\") = \"inside\"\nCase Else: Range(\"G1\") = \"outside\"\nEnd Select\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "inside"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i As Integer\ni = 0\nWhile i < 3\ni = i + 1\nCells(i, 7) = i ^ 2\nWend\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1",
+   "Sheet1!G2": "4",
+   "Sheet1!G3": "9"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim s As String\ns = \"2026/04/05-ABC\"\nRange(\"G1\") = Split(s, \"-\")(1)\nRange(\"G2\") = CDate(Split(s, \"-\")(0))\nIf s Like \"[0-9][0-9][0-9][0-9]/*\" Then Range(\"G3\") = True\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "ABC",
+   "Sheet1!G2": "05/04/2026",
+   "Sheet1!G3": "True"
+  },
+  "looks": [
+   "Sheet1!G2"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(Cells(2, 1), Cells(2, 1).End(xlDown)).Copy Destination:=Cells(2, 8)\nRange(\"G1\") = Cells(1, 1).End(xlToRight).Column\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "4",
+   "Sheet1!H2": "A01",
+   "Sheet1!H3": "B02",
+   "Sheet1!H4": "A03",
+   "Sheet1!H5": "B02",
+   "Sheet1!H6": "C05"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim del As Range, r As Range\nFor Each r In Range(\"B2:B6\")\nIf r.Value Mod 20 = 0 Then\nIf del Is Nothing Then\nSet del = r\nElse\nSet del = Union(del, r)\nEnd If\nEnd If\nNext\nIf Not del Is Nothing Then del.EntireRow.Delete\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A3": "A03",
+   "Sheet1!B3": "15",
+   "Sheet1!C3": "300",
+   "Sheet1!A4": "B02",
+   "Sheet1!B4": "30",
+   "Sheet1!C4": "410",
+   "Sheet1!A5": "C05",
+   "Sheet1!B5": "25",
+   "Sheet1!C5": "90",
+   "Sheet1!A6": "",
+   "Sheet1!B6": "",
+   "Sheet1!C6": ""
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nWith Range(\"A1:C6\")\n.Borders(xlInsideHorizontal).LineStyle = xlDot\n.BorderAround xlContinuous, xlThick\n.Interior.Pattern = xlSolid\n.VerticalAlignment = xlTop\nEnd With\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [
+   "Sheet1!A1",
+   "Sheet1!A2",
+   "Sheet1!A3",
+   "Sheet1!A4",
+   "Sheet1!A5",
+   "Sheet1!A6",
+   "Sheet1!B1",
+   "Sheet1!B2",
+   "Sheet1!B3",
+   "Sheet1!B4",
+   "Sheet1!B5",
+   "Sheet1!B6",
+   "Sheet1!C1",
+   "Sheet1!C2",
+   "Sheet1!C3",
+   "Sheet1!C4",
+   "Sheet1!C5",
+   "Sheet1!C6"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nSheets(\"Sheet2\").Move Before:=Sheets(\"Sheet1\")\nSheets(\"Sheet2\").Name = \"First\"\nSheets(\"First\").Visible = xlSheetHidden\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [
+   "First"
+  ],
+  "gone": [
+   "Sheet2"
+  ]
+ },
+ {
+  "vba": "Sub T()\nRange(\"G2\").Formula = \"=C2*1.1\"\nRange(\"G2:G6\").FillDown\nRange(\"G7\").Formula = \"=SUM(G2:G6)\"\nRange(\"H1\") = Range(\"G7\").Value\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!H1": "1265",
+   "Sheet1!G2": "=C2*1.1",
+   "Sheet1!G3": "=C3*1.1",
+   "Sheet1!G4": "=C4*1.1",
+   "Sheet1!G5": "=C5*1.1",
+   "Sheet1!G6": "=C6*1.1",
+   "Sheet1!G7": "=SUM(G2:G6)"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim a, b\na = 5: b = 5\nDim ok As Boolean\nok = a = b\nRange(\"G1\") = ok\nRange(\"G2\") = Not ok And True\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "True",
+   "Sheet1!G2": "False"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim d As Date\nd = #4/5/2026#\nRange(\"G1\") = d + 30\nRange(\"G2\") = DateDiff(\"d\", d, #12/31/2026#)\nRange(\"G3\") = Format(d, \"aaaa\")\nRange(\"G4\") = WeekdayName(Weekday(d), True)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "2026/05/05",
+   "Sheet1!G2": "270",
+   "Sheet1!G3": "日曜日",
+   "Sheet1!G4": "日"
+  },
+  "looks": [
+   "Sheet1!G1"
+  ],
+  "new": [],
+  "gone": [],
+  "region": "ja-JP"
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = Format(1234.567, \"#,##0.0\") & \"/\" & Format(7, \"0000\") & \"/\" & Format(0.256, \"0.0%\") & \"/\" & Format(-5, \"0;▲0\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1,234.6/0007/25.6%/▲5"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\").Value = Application.WorksheetFunction.Max(Range(\"C2:C6\")) - Application.Min(Range(\"C2:C6\"))\nRange(\"G2\") = Application.CountA(Range(\"A:A\"))\nRange(\"G3\") = WorksheetFunction.Average(Range(\"B2:B6\"))\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "320",
+   "Sheet1!G2": "6",
+   "Sheet1!G3": "20"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nOn Error GoTo EH\nDim x\nx = 1 / 0\nRange(\"G1\") = \"never here\"\nExit Sub\nEH:\nRange(\"G1\") = Err.Number & Err.Description\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "11Division by zero"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nOn Error GoTo EH\nWorksheets(\"Missing\").Activate\nRange(\"G1\") = \"goes on\"\nExit Sub\nEH:\nRange(\"G2\") = \"failed\"\nResume Next\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "goes on",
+   "Sheet1!G2": "failed"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim r As Long, c As Long\nFor r = 2 To 6\nFor c = 1 To 3\nIf Cells(r, c) = 300 Then GoTo Found\nNext c\nNext r\nFound:\nRange(\"G1\") = r & \",\" & c\nEnd Sub",
+  "status": "stopped"
+ },
+ {
+  "vba": "Sub T()\nDim t(1 To 3, 1 To 2) As Variant, i\nFor i = 1 To 3\nt(i, 1) = i: t(i, 2) = \"row \" & i\nNext\nRange(\"G1:H3\") = t\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1",
+   "Sheet1!H1": "row 1",
+   "Sheet1!G2": "2",
+   "Sheet1!H2": "row 2",
+   "Sheet1!G3": "3",
+   "Sheet1!H3": "row 3"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim s As String, i As Long, n As String\ns = \"a1b22c\"\nFor i = 1 To Len(s)\nIf IsNumeric(Mid(s, i, 1)) Then n = n & Mid$(s, i, 1)\nNext i\nRange(\"G1\") = Val(n) + 1\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "123"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"A1\").Resize(, 3).Copy\nWorksheets(\"Sheet2\").Range(\"A1\").PasteSpecial xlPasteValues\nWorksheets(\"Sheet2\").Range(\"A2\").PasteSpecial xlPasteFormats\nWorksheets(\"Sheet2\").Range(\"E1\").PasteSpecial Transpose:=True\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet2!A1": "Code",
+   "Sheet2!B1": "Qty",
+   "Sheet2!C1": "Amount",
+   "Sheet2!E1": "Code",
+   "Sheet2!E2": "Qty",
+   "Sheet2!E3": "Amount"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim x As Double, y As Currency\nx = 0.1 + 0.2\ny = 0.1 + 0.2\nRange(\"G1\") = (x = 0.3)\nRange(\"G2\") = (y = 0.3)\nRange(\"G3\") = CInt(2.5) + CInt(3.5) + CLng(-1.5)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "False",
+   "Sheet1!G2": "True",
+   "Sheet1!G3": "4"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i As Long, tot As Long\nFor i = 2 To 6\nSelect Case Cells(i, 2).Value\nCase 10, 20\ntot = tot + 1\nCase 21 To 29\ntot = tot + 10\nCase Is >= 30\ntot = tot + 100\nEnd Select\nNext\nRange(\"G1\") = tot\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "112"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim key, d As Object\nSet d = CreateObject(\"Scripting.Dictionary\")\nd(\"b\") = 2: d(\"a\") = 1\nFor Each key In d\nRange(\"G\" & d(key)) = key\nNext\nIf d.Exists(\"c\") = False Then d.Remove \"b\"\nRange(\"H1\") = d.Count\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "a",
+   "Sheet1!H1": "1",
+   "Sheet1!G2": "b"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"A1:C1\").Value = Array(\"x\", \"y\", \"z\")\nRange(\"A2:A4\").Value = 7\nRange(\"G1:G3\").Value = Array(1, 2, 3)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A1": "x",
+   "Sheet1!B1": "y",
+   "Sheet1!C1": "z",
+   "Sheet1!G1": "1",
+   "Sheet1!A2": "7",
+   "Sheet1!G2": "1",
+   "Sheet1!A3": "7",
+   "Sheet1!G3": "1",
+   "Sheet1!A4": "7"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim ws As Worksheet\nSet ws = Worksheets.Add(Before:=Worksheets(1))\nws.Name = Format(Date, \"yyyymmdd\")\nws.Range(\"A1\") = ws.Index & \"/\" & Worksheets.Count\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [
+   "20261222"
+  ],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nCells(2, 7) = \"'001\"\nCells(3, 7) = \"001\"\nCells(4, 7) = \"4/5\"\nCells(5, 7) = \"10%\"\nCells(6, 7) = \"1,234\"\nCells(7, 7).NumberFormat = \"@\"\nCells(7, 7) = \"001\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "001",
+   "Sheet1!G3": "1",
+   "Sheet1!G4": "05/04/2026",
+   "Sheet1!G5": "10%",
+   "Sheet1!G6": "1,234",
+   "Sheet1!G7": "001"
+  },
+  "looks": [
+   "Sheet1!G4",
+   "Sheet1!G5",
+   "Sheet1!G6",
+   "Sheet1!G7"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim n As Integer\nn = 32767\nn = n + 1\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = Range(\"A2\").Value & Range(\"B2\").Value + 1\nRange(\"G2\") = \"3\" + 4\nRange(\"G3\") = \"3\" & 4 + 1\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "A0111",
+   "Sheet1!G2": "7",
+   "Sheet1!G3": "35"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = Trim(StrConv(\"　ｱｲｳ　ABC \", vbWide))\nRange(\"G2\") = StrConv(\"アイウ１２３\", vbNarrow)\nRange(\"G3\") = StrConv(\"あいう\", vbKatakana)\nRange(\"G4\") = LCase(\"ＡBC\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "アイウ　ＡＢＣ",
+   "Sheet1!G2": "ｱｲｳ123",
+   "Sheet1!G3": "アイウ",
+   "Sheet1!G4": "ａbc"
+  },
+  "looks": [],
+  "new": [],
+  "gone": [],
+  "region": "ja-JP"
+ },
+ {
+  "vba": "Sub T()\nRange(\"A2:C6\").Sort Range(\"A2\"), xlAscending, Range(\"C2\"), , xlDescending, , , xlNo\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A3": "A03",
+   "Sheet1!B3": "15",
+   "Sheet1!C3": "300",
+   "Sheet1!A4": "B02",
+   "Sheet1!B4": "30",
+   "Sheet1!C4": "410",
+   "Sheet1!B5": "20",
+   "Sheet1!C5": "250"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nActiveCell.Value = 9\nRange(\"B3\").Activate\nActiveCell = 8\nSelection.Offset(1).Value = 7\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!A1": "9",
+   "Sheet1!B3": "8",
+   "Sheet1!B4": "7"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"C2:C6\").Copy\nRange(\"B2\").PasteSpecial Paste:=xlPasteValues, Operation:=xlPasteSpecialOperationAdd\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!B2": "110",
+   "Sheet1!B3": "270",
+   "Sheet1!B4": "315",
+   "Sheet1!B5": "440",
+   "Sheet1!B6": "115"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = InStrRev(\"a/b/c\", \"/\") & Right(\"abc\", 2) & String(3, \"-\") & StrReverse(\"xyz\") & Hex(255)\nMid(Range(\"A2\").Value, 1, 1) = \"Q\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "4bc---zyxFF",
+   "Sheet1!A2": "Q01"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim r As Range\nFor Each r In Range(\"A1\").CurrentRegion.Rows\nIf r.Row > 1 Then r.Cells(1, 7).Value = r.Cells(1, 2).Value * r.Cells(3).Value\nNext\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "1000",
+   "Sheet1!G3": "5000",
+   "Sheet1!G4": "4500",
+   "Sheet1!G5": "12300",
+   "Sheet1!G6": "2250"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim lc As Long\nlc = Cells(1, Columns.Count).End(xlToLeft).Column\nCells(1, lc + 1).Value = \"added\"\nCells(1, lc + 1).EntireColumn.ColumnWidth = 20\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!E1": "added"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"A2:A6\").TextToColumns DataType:=xlDelimited, Comma:=True\nEnd Sub",
+  "status": "ok",
+  "cells": {},
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\").Value = Now\nRange(\"G2\").Value = Time\nRange(\"G3\").Value = Date\nRange(\"G4\").Value = Date & \"\"\nRange(\"G5\").Value = Now & \"\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "22/12/2026 10:00:00",
+   "Sheet1!G2": "10:00:00",
+   "Sheet1!G3": "22/12/2026",
+   "Sheet1!G4": "22/12/2026",
+   "Sheet1!G5": "22/12/2026 10:00:00"
+  },
+  "looks": [
+   "Sheet1!G1",
+   "Sheet1!G2",
+   "Sheet1!G3",
+   "Sheet1!G4",
+   "Sheet1!G5"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim s\ns = Range(\"A1\").Value\ns = Replace(Replace(s, \"C\", \"c\"), vbLf, \"\")\nRange(\"G1\") = s & \"|\" & Len(s) & \"|\" & LenB(\"£a\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "code|4|4"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nIf Range(\"D3\") = \"\" And Range(\"D3\").Value = 0 And IsEmpty(Range(\"D3\")) Then Range(\"G1\") = \"empty\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "empty"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Private Type OrderLine\n  Code As String\n  Qty As Long\nEnd Type\nEnum ColumnNo\n  colCode = 1\n  colQty\n  colAmount\nEnd Enum\nDim dblSum As Double\nSub T()\nDim m(1 To 5) As OrderLine, i As Long\nFor i = 1 To 5\nm(i).Code = Cells(i + 1, colCode)\nm(i).Qty = Cells(i + 1, colQty)\ndblSum = dblSum + m(i).Qty\nNext\nCall WriteIt(m(2).Code, dblSum)\nEnd Sub\nSub WriteIt(s As String, ByVal n As Double)\nRange(\"G1\") = s & n\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "B02100"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim a As Long, b As Long\na = 1: b = 2\nSwapThem a, b\nRange(\"G1\") = a & \",\" & b\nRange(\"G2\") = Factorial(5)\nRange(\"G3\") = WithVat(100)\nRange(\"G4\") = WithVat(100, 0.08)\nRange(\"G5\") = AddUp(1, 2, 3)\nEnd Sub\nSub SwapThem(x As Long, y As Long)\nDim t As Long\nt = x: x = y: y = t\nEnd Sub\nFunction Factorial(n As Long) As Double\nIf n <= 1 Then\nFactorial = 1\nElse\nFactorial = n * Factorial(n - 1)\nEnd If\nEnd Function\nFunction WithVat(ByVal Amount As Currency, Optional rate As Double = 0.1) As Long\nWithVat = Int(Amount * (1 + rate))\nEnd Function\nFunction AddUp(ParamArray p() As Variant) As Long\nDim v\nFor Each v In p\nAddUp = AddUp + v\nNext\nEnd Function",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "2,1",
+   "Sheet1!G2": "120",
+   "Sheet1!G3": "110",
+   "Sheet1!G4": "108",
+   "Sheet1!G5": "6"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Public Const rate = 0.1\nDim lngCount As Long\nSub T()\nlngCount = 0\nCountUp Range(\"A2:A6\")\nCountUp Worksheets(\"Sheet2\").Range(\"A1:A3\")\nRange(\"G1\") = lngCount\nIf Not CountIsRight() Then Exit Sub\nRange(\"G2\") = rate\nEnd Sub\nSub CountUp(r As Range)\nDim c As Range\nFor Each c In r\nIf Len(c.Value) > 0 Then lngCount = lngCount + 1\nNext\nEnd Sub\nFunction CountIsRight() As Boolean\nCountIsRight = (lngCount = 5)\nEnd Function",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "5",
+   "Sheet1!G2": "0.1"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim arr() As Long, n As Long\nn = Collect(arr)\nRange(\"G1\") = n & \":\" & UBound(arr)\nDim ws As Worksheet\nSet ws = GetSheet(\"New one\")\nws.Range(\"A1\") = \"x\"\nEnd Sub\nFunction Collect(a() As Long) As Long\nReDim a(1 To 4)\na(1) = 9\nCollect = a(1)\nEnd Function\nFunction GetSheet(strName As String) As Worksheet\nOn Error Resume Next\nSet GetSheet = Worksheets(strName)\nOn Error GoTo 0\nIf GetSheet Is Nothing Then\nSet GetSheet = Worksheets.Add(After:=Worksheets(Worksheets.Count))\nGetSheet.Name = strName\nEnd If\nEnd Function",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "9:4"
+  },
+  "looks": [],
+  "new": [
+   "New one"
+  ],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i As Long\nApplication.ScreenUpdating = False\nOn Error GoTo TidyUp\nFor i = 2 To 6\nCells(i, 7) = 100 / (Cells(i, 2) - 30)\nNext\nTidyUp:\nApplication.ScreenUpdating = True\nIf Err.Number <> 0 Then Range(\"H1\") = \"Error \" & Err.Number\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!H1": "Error 11",
+   "Sheet1!G2": "-5",
+   "Sheet1!G3": "-10",
+   "Sheet1!G4": "-6.666666666666667"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nOn Error GoTo E\nDim v\nv = Worksheets(\"Sheet1\").Range(\"A1\")\nIf v = \"Code\" Then GoTo Finish\nRange(\"G9\") = 1\nFinish:\nRange(\"G1\") = \"done\"\nExit Sub\nE:\nMsgBox Err.Description\nResume Finish\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "done"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i, j, n\nFor i = 1 To 5\nj = 0\nDo\nj = j + 1\nIf j > i Then Exit For\nIf j = 3 Then Exit Do\nn = n + 1\nLoop\nNext\nRange(\"G1\") = n & \"/\" & i & \"/\" & j\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "1/1/2"
+  },
+  "looks": [],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim s As String, r As Long\nr = 2\nDo Until Cells(r, 1).Value = \"\"\n  Select Case Left(Cells(r, 1).Value, 1)\n    Case \"A\", \"B\"\n      s = \"AB\"\n    Case \"C\" To \"F\"\n      s = \"CF\"\n  End Select\n  Cells(r, 7).Value = s\n  r = r + 1\nLoop\nWith Worksheets(\"Sheet2\")\n  .Range(\"A1\").Value = r\n  With .Range(\"B1\")\n    .Value = \"inside\"\n    .Font.Bold = True\n  End With\n  .Cells(1, 3) = .Range(\"B1\") & .Name\nEnd With\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "AB",
+   "Sheet1!G3": "AB",
+   "Sheet1!G4": "AB",
+   "Sheet1!G5": "AB",
+   "Sheet1!G6": "CF",
+   "Sheet2!A1": "7",
+   "Sheet2!B1": "inside",
+   "Sheet2!C1": "insideSheet2"
+  },
+  "looks": [
+   "Sheet2!B1"
+  ],
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = \"Printed \" & Format(Date, \"Long Date\") & \" \" & Format(Now, \"Short Time\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "Printed 22 December 2026 10:00"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim d As Date\nd = #4/5/2026#\nRange(\"G1\") = d + 30\nRange(\"G2\") = Format(d, \"dddd d mmmm\")\nRange(\"G3\") = WeekdayName(Weekday(d, vbMonday), True)\nRange(\"G4\") = \"Due \" & d\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "05/05/2026",
+   "Sheet1!G2": "Sunday 5 April",
+   "Sheet1!G3": "Sun",
+   "Sheet1!G4": "Due 05/04/2026"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\").Value = Format(#5/4/2026#, \"dd/mm/yyyy\")\nRange(\"G2\").Value = CDate(\"04/05/2026\")\nRange(\"G3\").Value = \"4 May 2026\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "05/04/2026",
+   "Sheet1!G2": "04/05/2026",
+   "Sheet1!G3": "04/05/2026"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = \"£1,250.50\"\nRange(\"G2\") = Format(Range(\"G1\") * 0.2, \"Currency\")\nRange(\"G3\") = \"VAT \" & Format(-3.456, \"£0.00\")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "£1,250.50",
+   "Sheet1!G2": "£250.10",
+   "Sheet1!G3": "VAT -£3.46"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = StrConv(\"siobhan o'brien-LOWE\", vbProperCase)\nRange(\"G2\") = WorksheetFunction.Proper(\"siobhan o'brien-LOWE\")\nRange(\"G3\") = UCase(\"Café\") & Asc(\"£\") & Chr(163)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "Siobhan O'brien-lowe",
+   "Sheet1!G2": "Siobhan O'Brien-Lowe",
+   "Sheet1!G3": "CAFÉ163£"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = \"Jan\"\nRange(\"G1\").AutoFill Range(\"G1:G3\")\nRange(\"H1\") = \"Q3\"\nRange(\"H1\").AutoFill Range(\"H1:H3\")\nRange(\"I1\") = #1/31/2026#\nRange(\"I1\").AutoFill Range(\"I1:I3\"), xlFillMonths\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "Jan",
+   "Sheet1!G2": "Feb",
+   "Sheet1!G3": "Mar",
+   "Sheet1!H1": "Q3",
+   "Sheet1!H2": "Q4",
+   "Sheet1!H3": "Q1",
+   "Sheet1!I1": "31/01/2026",
+   "Sheet1!I2": "28/02/2026",
+   "Sheet1!I3": "31/03/2026"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1:G4\") = WorksheetFunction.Transpose(Array(\"O'Neill\", \"Oakes\", \"coop\", \"co-op\"))\nRange(\"G1:G4\").Sort Range(\"G1\"), xlAscending, Header:=xlNo\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "coop",
+   "Sheet1!G2": "co-op",
+   "Sheet1!G3": "Oakes",
+   "Sheet1!G4": "O'Neill"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = Format(#12/28/2026#, \"ww\", vbMonday, vbFirstFourDays)\nRange(\"G2\") = DatePart(\"q\", #12/28/2026#)\nRange(\"G3\") = MonthName(4) & \"/\" & MonthName(4, True)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "53",
+   "Sheet1!G2": "4",
+   "Sheet1!G3": "April/Apr"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G2:G6\").FormulaR1C1 = \"=RC[-4]*1.2\"\nRange(\"G2:G6\").Style = \"Currency\"\nRange(\"H1\") = \"is \" & Trim(Range(\"G2\").Text)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "=C2*1.2",
+   "Sheet1!G3": "=C3*1.2",
+   "Sheet1!G4": "=C4*1.2",
+   "Sheet1!G5": "=C5*1.2",
+   "Sheet1!G6": "=C6*1.2",
+   "Sheet1!H1": "is £120.00"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim n As Integer\nn = 2\nagain:\nIf Cells(n, 1) = \"\" Then GoTo finish\nCells(n, 7) = n * 10\nn = n + 1\nGoTo again\nfinish:\nCells(n, 7) = \"end\"\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G2": "20",
+   "Sheet1!G3": "30",
+   "Sheet1!G4": "40",
+   "Sheet1!G5": "50",
+   "Sheet1!G6": "60",
+   "Sheet1!G7": "end"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim i, tries\nretry:\ntries = tries + 1\nFor i = 1 To 3\nIf tries < 3 And i = 2 Then GoTo retry\nNext i\nRange(\"G1\") = tries & \" and \" & i\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "3 and 4"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim parts() As String, v\nparts = Split(\"a;b;c\", \";\")\nv = parts\nv(0) = \"z\"\nRange(\"G1\") = parts(0) & v(0) & Letters(2)(1)\nEnd Sub\nFunction Letters(n) As String()\nDim a() As String\nReDim a(1 To n)\na(1) = \"q\"\nLetters = a\nEnd Function\nSub U()\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "azq"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = \"'04/12/2026\"\nRange(\"G2\") = \"'13/12/2026\"\nRange(\"G1:G2\").TextToColumns DataType:=xlDelimited, FieldInfo:=Array(1, xlDMYFormat)\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "04/12/2026",
+   "Sheet1!G2": "13/12/2026"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nNames.Add Name:=\"VATRate\", RefersTo:=\"=0.2\"\nRange(\"G1\").Formula = \"=C2*VATRate\"\nRange(\"G2\") = Range(\"G1\").Value\nRange(\"G3\") = Application.Trim(\"  Jo   Lowe \")\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "=C2*VATRate",
+   "Sheet1!G2": "20",
+   "Sheet1!G3": "Jo Lowe"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = 2\nRange(\"G2\") = \"'15\"\nRange(\"G3\") = \"x\"\nRange(\"G1\").Copy\nRange(\"G2:G3\").PasteSpecial Paste:=xlPasteValues, Operation:=xlMultiply\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "2",
+   "Sheet1!G2": "30",
+   "Sheet1!G3": "x"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim ws As Worksheet, n\nOn Error Resume Next\nSet ws = Worksheets(\"Missing\")\nn = Worksheets(\"Missing\").Index\nOn Error GoTo 0\nIf ws Is Nothing Then\nRange(\"G1\") = \"not there\" & n\nEnd If\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "not there"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim r, t\nr = 2\nNextRow:\nIf Cells(r, 1) = \"\" Then GoTo Totals\nIf Cells(r, 2) > 20 Then GoTo Skip\nt = t + Cells(r, 3)\nSkip:\nr = r + 1\nGoTo NextRow\nTotals:\nCells(r, 7) = t\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G7": "650"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = \"'A-01-5-\"\nRange(\"G2\") = \"'B-02-7\"\nRange(\"G1:G2\").TextToColumns Destination:=Range(\"H1\"), DataType:=xlDelimited, TextQualifier:=xlDoubleQuote, ConsecutiveDelimiter:=False, Tab:=False, Semicolon:=False, Comma:=False, Space:=False, Other:=True, OtherChar:=\"-\", FieldInfo:=Array(Array(1, 1), Array(2, 2), Array(3, 1)), TrailingMinusNumbers:=True\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "A-01-5-",
+   "Sheet1!G2": "B-02-7",
+   "Sheet1!H1": "A",
+   "Sheet1!I1": "01",
+   "Sheet1!J1": "5",
+   "Sheet1!H2": "B",
+   "Sheet1!I2": "02",
+   "Sheet1!J2": "7"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ }
 ]

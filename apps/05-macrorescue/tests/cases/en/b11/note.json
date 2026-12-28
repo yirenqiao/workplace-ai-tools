@@ -1,0 +1,24 @@
+{
+ "entry": "MissingCheques",
+ "topic": "missing and duplicate cheque numbers",
+ "lines": 63,
+ "today": "2026-11-20",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "7 missing between 001876 and 001903"
+  }
+ ],
+ "features": [
+  "Collection",
+  "On Error Resume Next",
+  "Worksheets.Add",
+  "For Each",
+  "Application.VLookup",
+  "IsError",
+  "Format with zeros",
+  "ColorIndex"
+ ],
+ "libreoffice": "differs: Application.VLookup gives Empty in LibreOffice instead of an error when nothing is found. With IsEmpty in a scratch copy the cells are the same."
+}

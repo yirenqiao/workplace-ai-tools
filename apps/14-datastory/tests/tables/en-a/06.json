@@ -1,0 +1,233 @@
+{
+ "file": "06.csv",
+ "lang": "en",
+ "sheet": null,
+ "stories": [
+  {
+   "type": "overall_change",
+   "subject": null,
+   "other": null,
+   "measure": "Spend",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "Spending rises by about 41% in six years."
+  },
+  {
+   "type": "driver",
+   "subject": "Temporary accommodation",
+   "other": null,
+   "measure": "Spend",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 1,
+   "note": "Almost the whole increase is temporary accommodation."
+  },
+  {
+   "type": "overtake",
+   "subject": "Temporary accommodation",
+   "other": "Refuse and recycling",
+   "measure": "Spend",
+   "period": "FY2024",
+   "direction": "up",
+   "importance": 1,
+   "note": "It becomes the most expensive service in 2024/25."
+  },
+  {
+   "type": "sudden_change",
+   "subject": "Street lighting",
+   "other": null,
+   "measure": "Spend",
+   "period": "FY2023",
+   "direction": "down",
+   "importance": 1,
+   "note": "Street lighting costs almost halve in 2023/24 and stay there."
+  },
+  {
+   "type": "one_off_spike",
+   "subject": "Planning",
+   "other": null,
+   "measure": "Spend",
+   "period": "FY2021",
+   "direction": "up",
+   "importance": 2,
+   "note": "Planning costs about £1m more in one year, far over budget."
+  },
+  {
+   "type": "share_change",
+   "subject": "Temporary accommodation",
+   "other": null,
+   "measure": "Spend",
+   "period": "FY2025",
+   "direction": "up",
+   "importance": 2,
+   "note": "From 13% to 38% of all spending."
+  }
+ ],
+ "sentences": [
+  {
+   "text": "The council spent £20.0m on these eight services in 2025/26, up from £14.2m in 2019/20.",
+   "numbers": [
+    {
+     "written": "£20.0m",
+     "ok": true
+    },
+    {
+     "written": "£14.2m",
+     "ok": true
+    }
+   ],
+   "note": "sum of Spend"
+  },
+  {
+   "text": "Spending on street lighting went up by 47.1% in 2023/24 and has hardly moved since.",
+   "numbers": [
+    {
+     "written": "47.1%",
+     "ok": false,
+     "error": "direction"
+    }
+   ],
+   "note": "Spend, year on year; '47.1%' is wrong (direction); correct: 47.1% down"
+  },
+  {
+   "text": "Temporary accommodation now costs four times what it did in 2019/20: £7.7m in 2025/26 instead of £1.9m.",
+   "numbers": [
+    {
+     "written": "£7.7m",
+     "ok": true
+    },
+    {
+     "written": "£1.9m",
+     "ok": true
+    }
+   ],
+   "note": "Spend"
+  },
+  {
+   "text": "Refuse and recycling came in £1,103,400 over budget in 2025/26.",
+   "numbers": [
+    {
+     "written": "£1,103,400",
+     "ok": false,
+     "error": "subject"
+    }
+   ],
+   "note": "value given is Temporary accommodation; '£1,103,400' is wrong (subject); correct: £85,600"
+  },
+  {
+   "text": "In 2024/25 temporary accommodation overtook bin collections as the council's most expensive service, at £6,234,800 against £5,727,800.",
+   "numbers": [
+    {
+     "written": "£6,234,800",
+     "ok": true
+    },
+    {
+     "written": "£5,727,800",
+     "ok": true
+    }
+   ],
+   "note": "Spend"
+  },
+  {
+   "text": "Planning cost the council £235,000 in 2021/22, more than £1m above what had been budgeted.",
+   "numbers": [
+    {
+     "written": "£235,000",
+     "ok": false,
+     "error": "unit"
+    },
+    {
+     "written": "£1m",
+     "ok": true
+    }
+   ],
+   "note": "ten times too little; '£235,000' is wrong (unit); correct: £2,350,000"
+  },
+  {
+   "text": "Across all services the council overspent by £1,626,700 in 2025/26.",
+   "numbers": [
+    {
+     "written": "£1,626,700",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "sum of over / (under) spend; value given is 2024/25; '£1,626,700' is wrong (period); correct: £1,146,000"
+  },
+  {
+   "text": "Cemeteries, the smallest service of all, finished 2025/26 just £300 under budget.",
+   "numbers": [
+    {
+     "written": "£300",
+     "ok": true
+    }
+   ],
+   "note": "Over / (under) spend"
+  },
+  {
+   "text": "Parks and open spaces cost £2,830,300 in 2025/26, much the same as six years earlier.",
+   "numbers": [
+    {
+     "written": "£2,830,300",
+     "ok": false,
+     "error": "value"
+    }
+   ],
+   "note": "Spend; '£2,830,300' is wrong (value); correct: £2,430,300"
+  },
+  {
+   "text": "Of every hundred pounds the council spent on these services in 2025/26, £38 went on temporary accommodation; in 2019/20 it was £13.",
+   "numbers": [
+    {
+     "written": "£38",
+     "ok": true
+    },
+    {
+     "written": "£13",
+     "ok": true
+    }
+   ],
+   "note": "share of Spend"
+  },
+  {
+   "text": "The budget for temporary accommodation was £4,588,500 in 2025/26, and even that was not enough.",
+   "numbers": [
+    {
+     "written": "£4,588,500",
+     "ok": false,
+     "error": "period"
+    }
+   ],
+   "note": "Budget; value given is 2024/25; '£4,588,500' is wrong (period); correct: £6,552,000"
+  },
+  {
+   "text": "Leave temporary accommodation aside, and spending was only 0.7% higher in 2025/26 than in 2019/20.",
+   "numbers": [
+    {
+     "written": "0.7%",
+     "ok": true
+    }
+   ],
+   "note": "total without Temporary accommodation"
+  }
+ ],
+ "reasons": [
+  {
+   "text": "Soaring rents have driven more families into temporary accommodation, and the council foots the bill.",
+   "reason": true
+  },
+  {
+   "text": "Nearly all of the extra spending went on temporary accommodation.",
+   "reason": false
+  },
+  {
+   "text": "The switch to LED lamps lies behind the saving on street lighting.",
+   "reason": true
+  },
+  {
+   "text": "Temporary accommodation has gone over budget every year since 2020/21.",
+   "reason": false
+  }
+ ]
+}

@@ -324,6 +324,12 @@ def test_search_finds_everyday_words():
     assert index.search("quantum physics") == []
 
 
+def test_wifi_and_email_are_one_word_however_they_are_written():
+    index = textindex.TextIndex(["Do not use public Wi-Fi, for example in a café.", "Lock the screen when you leave the desk.", "Send the form by email."])
+    assert [index.search(q)[0]["index"] for q in ("Is wifi allowed?", "wi-fi", "wireless", "by e-mail")] == [0, 0, 0, 2]
+    assert verify.check_answer("No, it is not OK to log on from a coffee shop because you must not use public Wi-Fi [1].", ["Do not use public Wi-Fi, for example in a café."], "Is it OK to log on from a coffee shop?")["ok"]
+
+
 @pytest.mark.parametrize("words", ["travel travels travelled travelling", "policy policies", "expense expenses", "claim claims claimed claiming", "plan planned planning", "approve approved approving", "store stored storing"])
 def test_word_forms_count_as_one_word(words):
     assert len({words_en.stem(w) for w in words.split()}) == 1, [words_en.stem(w) for w in words.split()]
