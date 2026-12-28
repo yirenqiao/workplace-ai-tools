@@ -2,11 +2,9 @@
 
 **Finds the answers to a customer's security questionnaire in the company's own documents, and shows the sentence. A person decides.** A customer sends an Excel, Word or CSV file with a hundred questions: "Is multi-factor authentication used for all cloud services?" "When was a backup last restored?" HoshiCheck finds the questions and the answer cells, searches the policies, lists and records that the company already has, and shows the sentence with its document and section. After a person has decided, only the answer cells of the customer's file are filled in.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![One question: multi-factor authentication is on for only three of four cloud services](docs/img/en/question.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF files are in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > **Why it never proposes a "yes"**: on companies it had not seen, the right document was on the screen for 9 of 10 questions (with AI). But where it took the answer for fully shown, that was wrong in 4 of 10 cases, and a wrong "yes" in such a questionnaire can become a breach of contract. So it shows the place, and a person reads and decides. It gives no certificate, and it does not say that a company is secure.
 

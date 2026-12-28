@@ -41,7 +41,9 @@ Measured on 28 December 2026 on GitHub's standard Linux machine (4 threads, 15.3
 | Set A, after the rules were changed | 59 of 60 | 60 of 60 |
 | **Set B, the one final run** | **53 of 60** | **54 of 60** |
 
-With the model, 6 questions of set B were read wrongly:
+The same program ran over set B once more on another of these machines, after all apps had been put together: 53 of 60 with the model. In one question the model took "commission" for a sales person. So on these questions the model brought no reliable gain over the rules.
+
+In the first run with the model, 6 questions of set B were read wrongly:
 
 - Three came with a yellow box that names the words that were not used: "leave the hotels out" was read as "only the hotels", "compared to week before" was not taken as a comparison, and "the 3 most expensive months" was not split by month.
 - One only came with the note that the question names no figure, so the sales were used: "how many drums of floor polish" should have given units.
