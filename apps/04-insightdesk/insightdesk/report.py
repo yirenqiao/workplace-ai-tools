@@ -63,7 +63,7 @@ def build(item: dict, month: str, tables: Tables, names_: dict[str, str], today:
         checked["ok"] = checked["ok"] and result["check"]["ok"] is not False
         return result
 
-    wanted = [main["id"], *(i for i in ("own:gross_profit", f"sum:{found.get('profit')}", "own:gross_margin", f"distinct:{found['order']}" if "order" in found else "count", "own:sales_per_customer") if i != main["id"] and any(m["id"] == i for m in item["metrics"]))]
+    wanted = [main["id"], *(i for i in ("own:gross_profit", f"sum:{found.get('profit')}", "own:gross_margin", f"distinct:{found['order']}" if "order" in found else "count" if "sales" in found else "", "own:sales_per_customer") if i != main["id"] and any(m["id"] == i for m in item["metrics"]))]
     kpis = []
     for metric in wanted:
         m = next(x for x in item["metrics"] if x["id"] == metric)
@@ -227,13 +227,13 @@ def facts(data: dict, lang: str, locales) -> list[tuple[str, str]]:
         where = say("inside").join(say("named", column=inside(p["column"], lang) if i else p["column"], name=p["value"] if p["value"] is not None else say("blank")) for i, p in enumerate(d["path"]))
         key = ("driver_up" if d["change"] > 0 else "driver_down") + ("_more" if d["share"] > 1 else "")
         out.append(("driver", say(key, where=where, change=money(abs(d["change"]), form), share=f"{d['share'] * 100:.0f}%", all=money(abs((total["value"] or 0) - (total["previous"] or 0)), form))))
+    for v in data["movers"][:3]:
+        out.append((v["kind"], say(v["kind"], column=v["column"], name=v["name"], value=money(v["value"], form))))
     for b in data["breakdowns"][:3]:
         rows = [r for r in b["rows"] if r["value"]]
         if rows:
             best = max(rows, key=lambda r: r["value"])
             out.append(("best", say("best", column=inside(b["column"], lang), name=best["key"] if best["key"] is not None else say("blank"), value=money(best["value"], form), share=f"{(best['share'] or 0) * 100:.0f}%")))
-    for v in data["movers"][:3]:
-        out.append((v["kind"], say(v["kind"], column=v["column"], name=v["name"], value=money(v["value"], form))))
     return list(dict.fromkeys(out))
 
 
@@ -249,10 +249,11 @@ _SYSTEM = {
            "2. 数字照抄【事实】，不计算，不取整。facts 填写所用事实的编号。顾客、商品等名称照原样写在「」里。\n"
            "3. guesses：对增减原因的推测1～3条。text 直接写原因，不写数字。check 写确认的方法，每条内容不同。例：“大客户可能换到了别的公司”→“向负责人询问最后一次商谈的内容”，“可能受到了涨价的影响”→“确认价格表的修改日期”。\n"
            "4. 【事实】中没有的事情、原因、感想，不写进 summary。一句只用一两个事实，不要用“因为”“受……影响”把不同的事实连在一起。\n5. 全部用简体中文，不要写日语句子。"),
-    "en": ("You work in sales planning. Write the text of a monthly report for your manager in English, using only the FACTS, and output JSON only.\n"
-           "1. summary: 3 to 4 sentences, the most important first, one point each. The first sentence is the overall result. Say what moved it.\n"
-           "2. Copy figures exactly as they are in the facts. Do not calculate or round. facts holds the numbers of the facts you used. Write names of customers and products as they are.\n"
-           "3. guesses: 1 to 3 possible reasons for the change. text is the reason itself, without figures. check is how to confirm it, different for each. Examples: \"A large customer may have moved to another supplier\" -> \"Ask the sales rep about the last meeting\"; \"A price increase may have had an effect\" -> \"Look up when the price list changed\".\n"
+    "en": ("You write the text of a monthly report for your manager in British English, using only the FACTS, and output JSON only.\n"
+           "1. summary: 3 to 4 sentences, the most important first, one point each. The first sentence is the overall result. Then say what moved it most, and who is gone or new.\n"
+           "2. Copy figures exactly as they are in the facts. Do not calculate or round. facts holds the numbers of the facts you used. Call every figure what the facts call it (costs are not sales) and write names as they are.\n"
+           "3. guesses: 1 to 3 possible reasons why the total went the way the first fact says. Each one is about a customer, product, branch or cost that the facts name. text is the reason itself, without figures. check is how to confirm it, different for each. "
+           "This is the style, for a bakery whose sales fell: \"The new café next door may have taken regular guests of the Mill Lane shop\" -> \"Ask the staff in Mill Lane who no longer comes\". Do not copy the bakery.\n"
            "4. Do not put events, reasons or opinions into summary that are not in the facts. Use one or two facts per sentence and do not link separate facts with \"because\" or \"due to\"."),
 }
 _HEADING = {"ja": "【事実】", "zh": "【事实】", "en": "FACTS"}
@@ -274,7 +275,7 @@ def write(core: Core, item: dict, lines: list[str], lang: str, figures: int = 0)
         data = json.loads(raw)
     except ValueError as exc:
         raise AIError("report_unreadable") from exc
-    keep, dropped = [], []
+    keep, dropped, costs = [], [], "spend" in roles.of(item.get("columns", []), item.get("name", ""))
     for s in data["summary"]:
         text = re.sub(r"\s*[\[［]\d+[\]］]", "", s["text"])        # 「（事実[1]）」: the references are shown by the program
         text = _tidy(re.sub(r"\s*[（(]\s*(?:事実|事实|facts?)?[\s\d,、]*[）)]", "", text, flags=re.I), lang)
@@ -283,10 +284,12 @@ def write(core: Core, item: dict, lines: list[str], lang: str, figures: int = 0)
             text = text.replace("前年同月", "前年同期").replace("去年同月", "去年同期")        # the total of the year is compared with a period, not with a month
         if not why and not re.search(r"[。．.!！?？」”)）]$", text):
             why = "cut"
-        if not why and _BECAUSE.search(text) and any(1 < n <= figures for n in used) and len(used) > 1:
+        if not why and _BECAUSE.search(text) and any(1 < n <= figures for n in used):
             why = "mixed"
         if not why and lang != "ja" and _KANA.search(_NAME.sub("", _bare(text, lines))):
             why = "language"
+        if not why and costs and _SALES.search(text) and not _SALES.search("\n".join(lines[n - 1] for n in used)):
+            why = "name"
         if not why and _wrong_way(text, "\n".join(lines[n - 1] for n in used)):
             why = "way"
         if why:
@@ -307,6 +310,7 @@ def _tidy(text: str, lang: str) -> str:
 
 _FIGURE = re.compile(r"\d\s*(?:%|％|per ?cent|円|件|ポイント|日元|个百分点)|[£$€¥￥]\s*\d|\d{1,3}(?:,\d{3})+", re.I)
 _KANA = re.compile(r"[ぁ-ん]")
+_SALES = re.compile(r"\b(?:sales|revenue|turnover|income|takings)\b|売上|销售|营业额", re.I)
 _BECAUSE = re.compile(r"because|due to|caus(?:ed|ing)|driven by|(?:as a |the )result of|owing to|thanks to|led to|explains?|要因|原因|ため|影響|によ[りる]|归因|由于|因为|影响|导致", re.I)
 
 

@@ -99,11 +99,14 @@ def _many(name: str) -> str:
 def names(item: dict, lang: str = "en") -> dict[str, str]:
     """metric id -> what it is called on the screen, in the files, and to the model"""
     texts, out, units = i18n.bundle(lang, LOCALES), {}, {c["name"]: f" ({c['unit']})" for c in item["columns"] if c.get("unit", "%") != "%"}
-    orders = roles.of(item["columns"], item["name"]).get("order")
+    orders, spend = (roles.of(item["columns"], item["name"]).get(k) for k in ("order", "spend"))
     for m in item["metrics"]:
         agg, column = m["a"]["agg"], m["a"]["column"]
         if agg == "distinct" and m["kind"] == "agg" and column == orders:
             out[m["id"]] = texts["metric.orders"]
+            continue
+        if agg == "sum" and column == spend and re.fullmatch(r"(?:net |total )?(?:amount|value|total|sum)|金額", column, re.I):         # "Total amount" of what?
+            out[m["id"]] = texts["metric.spend"]
             continue
         if lang == "en" and column and not roles.is_japanese(column):
             column = _many(column) if agg == "distinct" else inside(column, lang)
