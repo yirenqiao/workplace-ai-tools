@@ -122,7 +122,7 @@ async function nowPage() {
   poll(box, 1000, draw);
   return box;
 }
-const speed = (m) => (m.kind === "beat" ? (m.last ? t("now.last", { at: hour(m.last) }) : "–") : m.ms == null || m.status === "down" ? "–" : `${num(m.ms)} ms`);
+const speed = (m) => (m.kind === "beat" ? (m.last && m.status === "up" ? t("now.last", { at: hour(m.last) }) : "–") : m.ms == null || m.status === "down" ? "–" : `${num(m.ms)} ms`);
 
 // ---------------------------------------------------------------- one outage
 const SVG = "http://www.w3.org/2000/svg";
