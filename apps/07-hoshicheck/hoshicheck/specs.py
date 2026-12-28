@@ -1227,8 +1227,8 @@ def _plain(near: str, rule_ok: bool = True, skip: str = "", dated_: bool = False
             fallback(m, r, near, {"told": near})
             return r.close()
         late = lambda x: dated_ and bool(d := days(x[1], x[0].year)) and max(d) >= m.base  # noqa: E731 - a policy that is still running goes before one that has run out
-        u, s, k = max(firm, key=lambda x: (late(x), len(m.hint & set(tokenize(norm(f"{x[0].label} {x[1]}")))), x[2] in (IS, DONE) or rule_ok, not _denies(x[0], x[1]), x[0].kind != "notice", x[0].day or date.min, min(len(x[1]), 160)))
-        if _denies(u, s):
+        u, s, k = max(firm, key=lambda x: (late(x), len(m.hint & set(tokenize(norm(f"{x[0].label} {x[1]}")))), x[2] in (IS, DONE) or rule_ok, not denies(x[0], x[1]), x[0].kind != "notice", x[0].day or date.min, min(len(x[1]), 160)))
+        if denies(u, s):
             r.against(u, s, "says_no", day=u.day)
             return r.close()
         r.got("told", u, s, day=u.day)
@@ -1260,7 +1260,7 @@ def _plain(near: str, rule_ok: bool = True, skip: str = "", dated_: bool = False
     return run
 
 
-def _denies(u, s: str) -> bool:
+def denies(u, s: str) -> bool:
     """"We have none of our own", or a line of a form whose answer begins with "no"."""
     return negated(s) or bool(re.search(r"\b(?:none of (?:our|its|their) own|we have none|no such|not restricted|never had)\b", norm(s), re.I)) or bool(u.rows) and any(re.match(r"[\"'(]*(?:no|none|not|never)\b", v.split(": ", 1)[-1], re.I) for v in norm(s).split(" / "))
 

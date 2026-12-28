@@ -23,7 +23,7 @@
  "state.out": "不适用",
  "state.none": "未回答",
  "found.met": "有依据",
- "found.partly": "不完整",
+ "found.partly": "需要查看",
  "found.none": "未找到",
  "found.met_long": "资料中有依据",
  "found.partly_long": "资料中有记载，但不充分",
@@ -61,7 +61,7 @@
  "check.after": "下一个",
  "check.found": "资料中的内容",
  "check.missing": "缺少的内容",
- "check.nothing": "所有资料都没有提到。请询问同事，或写下来并加入资料。",
+ "check.nothing": "没有找到可作为回答的句子。请阅读下面相近的段落、询问同事，或写下来加入资料。",
  "check.concern": "相反的依据",
  "check.proof": "支持的依据",
  "check.day": "日期 {day}",
@@ -502,5 +502,8 @@
  "columns.first_row": "首行",
  "product.proof": "外部测试或认证",
  "product.staff": "新员工：审查与保密",
- "check.strong": "这些说法超出了资料内容：{words}。请核对。"
+ "check.strong": "这些说法超出了资料内容：{words}。请核对。",
+ "check.near": "资料中最相近的段落",
+ "why.one_sign": "只有一种方式找到；回答“是”之前请阅读",
+ "found.check_long": "找到了内容，请阅读确认"
 }

@@ -211,12 +211,32 @@ def test_ordinary_questions_are_understood():
     assert len(rows) == 87 and not [r for r in rows if asked.understand(r["question"])["topic"] != r["topic"]]
 
 
+def test_evidence_found_needs_two_signs():
+    """A rule for the topic, and a search that knows no topic, have to lead to the same paper, and a record has to be there."""
+    rule = "# Backup Procedure\nVersion: 1.0\n\n1.1 The server is backed up every night.\n"
+    record = "Date,Backup of,Result\n2026-12-12,Server,successful\n2026-12-13,Server,successful\n"
+    question = "Are backups of the server made every day?"
+    alone, both = ask_(question, company(Procedure=rule)), ask_(question, company(Procedure=rule, Backup_report_csv=record))
+    assert alone["status"] == "partly" and both["status"] == "met"
+    d = draft.make({"text": question, "choices": ["Yes", "Partially", "No"]}, asked.understand("Are visitors accompanied?"), {**alone, "why": [["one_sign", {}]]}, company(Procedure=rule))
+    assert (d["group"], d["state"], d["choice"]) == ("look", "", "") and d["text"]          # it may well be a yes: a person says so
+
+
+def test_every_question_leads_to_passages():
+    """Words that no rule knows still lead to the paper, and a question in a chat is never evidence."""
+    m = company(Rota="# Winter plan\n\n1.1 When the road is closed the carers walk to the clients in their own street.\n", Chat="# Team chat\n\nHas everyone got the two step thing now?\n")
+    got = ask_("What do your carers do when a road is closed?", m)
+    assert got["near"] and got["near"][0]["name"] == "Rota.md" or got["evidence"][0]["name"] == "Rota.md"
+    assert ask_("Is two-factor login used by everybody?", m)["status"] == "none"
+
+
 def test_the_answer_is_held_against_what_the_customer_asks_for():
     m = company(Procedure="# Security Incident Procedure\nVersion: 1.2\nEffective from: 1 October 2025\n\n3.2 Customers whose data is affected are told within 72 hours.\n", Visitors="# Handbook\nVersion: 2\n\n10.1 In Ashcombe visitors sign in at reception and are accompanied.\n")
-    assert ask_("Will you inform us within 72 hours if our data is affected by an incident?", m)["status"] == "met"
+    codes = lambda q: [w[0] for w in ask_(q, m)["why"]]  # noqa: E731
+    assert codes("Will you inform us within 72 hours if our data is affected by an incident?") == ["one_sign"]          # a rule alone is one sign
     late = ask_("Will you inform us within 24 hours if our data is affected by an incident?", m)
     assert late["status"] == "partly" and late["why"][-1][0] == "slower"
-    assert ask_("Are visitors accompanied?", m)["status"] == "met" and ask_("Are visitors accompanied at all of your offices?", m)["status"] == "partly"          # one office is not all of them
+    assert codes("Are visitors accompanied?") == ["one_sign"] and codes("Are visitors accompanied at all of your offices?") == ["asks_more"]          # one office is not all of them
     assert ask_("Do you operate a bug bounty programme?", m)["status"] == "none"
 
 
@@ -239,9 +259,9 @@ def test_the_choices_of_the_customer(choices, state, choice):
 
 
 # ---------------------------------------------------------------- companies written by somebody who did not know the rules
-@pytest.mark.parametrize("name, exact, wrongly", [("a1", 48, 1), ("a2", 61, 4)])
+@pytest.mark.parametrize("name, exact, wrongly", [("a1", 42, 0), ("a2", 59, 1), ("b1", 26, 0), ("b2", 35, 1)])
 def test_companies_written_by_others(name, exact, wrongly):
-    """Keeps what has been reached. The rules were tuned with these companies: the README gives the figures of the sealed ones."""
+    """Keeps what has been reached. The rules were tuned with these companies: the README gives the figures of the sealed ones. "Wrongly yes" is the number that must not grow."""
     rows = quality.answers(HERE / "companies" / name)
     f = quality.figures(rows)
     assert f["found"] == f["questions"] and f["exact"] >= exact and f["wrongly_yes"] <= wrongly
@@ -484,7 +504,7 @@ def test_words_that_go_further_than_the_papers(text, facts, shown, words):
 
 
 def test_a_reply_that_was_cut_off():
-    assert _reply('{"quotes": [{"n": 1, "text": "The \\"first\\" one"}, {"n": 2, "text": "The second is cut') == {"quotes": [{"n": 1, "text": 'The "first" one'}], "missing": []}
+    assert _reply('{"quotes": [{"n": 1, "text": "The \\"first\\" one"}, {"n": 2, "text": "The second is cut') == {"quotes": [{"n": 1, "text": 'The "first" one'}], "missing": [], "answer": "partly"}
     for text in ("", "Sorry.", '{"quotes": [{"n": 1, "text": "The first is'):
         with pytest.raises(AIError) as e:
             _reply(text)

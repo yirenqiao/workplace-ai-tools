@@ -45,14 +45,14 @@ def answers(folder: Path, day: date = DAY) -> list[dict]:
             x, about = seen.get(q["at"]), asked.understand(q["question"])
             found = asked.answer(q["question"], about, m, finder, judged)
             out.append({**q, "company": folder.name, "form": name, "seen": bool(x) and x["answer"] == q["answer"] and (x["comment"] or "") == (q["comment"] or ""), "topic": about["topic"], "found": found, "got": STATUS[found["status"]],
-                        "right_file": bool({e["name"] for e in found["evidence"]} & set(q["files"]))})
+                        "right_file": bool({e["name"] for e in found["evidence"]} & set(q["files"])), "shown_file": bool({e["name"] for e in [*found["evidence"], *found["near"]]} & set(q["files"]))})
     return out
 
 
 def figures(rows: list[dict]) -> dict:
     yes, proof = [r for r in rows if r["got"] == "full"], [r for r in rows if r["files"]]
     return {"questions": len(rows), "found": sum(r["seen"] for r in rows), "exact": sum(r["got"] == r["status"] for r in rows), "yes_or_not": sum((r["got"] == "full") == (r["status"] == "full") for r in rows),
-            "said_yes": len(yes), "wrongly_yes": sum(r["status"] != "full" for r in yes), "with_file": len(proof), "right_file": sum(r["right_file"] for r in proof)}
+            "said_yes": len(yes), "wrongly_yes": sum(r["status"] != "full" for r in yes), "with_file": len(proof), "right_file": sum(r["right_file"] for r in proof), "shown_file": sum(r["shown_file"] for r in proof)}
 
 
 def untouched(name: str, raw: bytes) -> tuple[int, int, list]:
@@ -149,7 +149,7 @@ def main() -> None:
         print(f"{want:<17} " + " ".join(f"{table[want, got]:>7}" for got in KINDS))
     for name, part in [*((f.name, [r for r in rows if r["company"] == f.name]) for f in a.folder), ("all", rows)]:
         f = figures(part)
-        print(f"{name}: questions found {f['found']}/{f['questions']}, same status {f['exact']}/{f['questions']} = {f['exact'] / f['questions']:.0%}, yes or not yes {f['yes_or_not']}/{f['questions']} = {f['yes_or_not'] / f['questions']:.0%}, wrongly yes {f['wrongly_yes']} of {f['said_yes']}, right file {f['right_file']}/{f['with_file']} = {f['right_file'] / max(1, f['with_file']):.0%}")
+        print(f"{name}: questions found {f['found']}/{f['questions']}, same status {f['exact']}/{f['questions']} = {f['exact'] / f['questions']:.0%}, yes or not yes {f['yes_or_not']}/{f['questions']} = {f['yes_or_not'] / f['questions']:.0%}, wrongly yes {f['wrongly_yes']} of {f['said_yes']}, right file {f['right_file']}/{f['with_file']} = {f['right_file'] / max(1, f['with_file']):.0%}, with the closest passages {f['shown_file']}/{f['with_file']} = {f['shown_file'] / max(1, f['with_file']):.0%}")
     for folder in a.folder:
         for path in sorted((folder / "questionnaires").iterdir()):
             wrote, back, other = untouched(path.name, path.read_bytes())

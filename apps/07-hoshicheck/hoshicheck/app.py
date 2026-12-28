@@ -228,7 +228,7 @@ def create_app(autostart: bool = True) -> FastAPI:
         open_ = [i["n"] for i in items if not (said.get(i["key"]) or {}).get("state")]
         return {"n": n, "all": len(items), "no": x["no"], "section": x["section"], "text": x["text"], "choices": x["choices"], "at": x.get("at", ""), "kind": form["kind"], "form": form["name"], "customer": form["customer"],
                 "topic": f["topic"], "about": {k: about[k] for k in ("title", "ask", "look", "csf", "ncsc", "kind")}, "outcomes": {c: topics.data()["csf"]["outcomes"][c] for c in about["csf"]},
-                "found": {k: f[k] for k in ("status", "why", "evidence", "facts")}, "draft": f["draft"], "before": f["before"], "open": f["open"], "answer": {k: a[k] for k in ("state", "choice", "text", "memo", "owner", "due", "hint")},
+                "found": {k: f[k] for k in ("status", "why", "evidence", "facts", "near")}, "draft": f["draft"], "before": f["before"], "open": f["open"], "answer": {k: a[k] for k in ("state", "choice", "text", "memo", "owner", "due", "hint")},
                 "twins": [{"n": m, "no": items[m]["no"], "text": items[m]["text"], "state": (said.get(items[m]["key"]) or {}).get("state", "")} for m in twin][:4], "template": topics.clauses().get(f["topic"]),
                 "next_open": next((i for i in open_ if i > n), next((i for i in open_ if i != n), -1))}
 

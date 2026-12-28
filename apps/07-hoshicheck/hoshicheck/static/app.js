@@ -168,11 +168,12 @@ function proof(e, kind = "") {
 }
 function foundPanel(c) {
   const f = c.found, against = (e) => e.need === "concern" || e.source === "pc" && e.ok < e.of, good = f.evidence.filter((e) => !against(e)), bad = f.evidence.filter(against);
-  return el("section.panel", el("h2", t("check.found")), el(".stack", el(`.verdict.${f.status}`, t(`found.${f.status}_long`)),
+  return el("section.panel", el("h2", t("check.found")), el(".stack", el(`.verdict.${f.status}`, t(`found.${f.status === "partly" && f.why.every(([c]) => ["one_sign", "only_similar"].includes(c)) ? "check" : f.status}_long`)),
     f.why.length > 0 && el("div", el("h3", t("check.missing")), el("ul.miss", f.why.map((w) => el("li", why(w))))),
     bad.length > 0 && el(".stack", { style: "gap:8px" }, el("h3", t("check.concern")), bad.map((e) => proof(e))),
     good.length > 0 && el(".stack", { style: "gap:8px" }, el("h3", t("check.proof")), good.map((e) => proof(e))),
-    !f.evidence.length && el("p.muted", t("check.nothing"))));
+    !f.evidence.length && el("p.muted", t("check.nothing")),
+    f.near.length > 0 && el("details", { open: f.status !== "met" }, el("summary.small", t("check.near")), el(".stack", { style: "gap:8px;margin-top:10px" }, f.near.map((e) => proof(e, ".near"))))));
 }
 function aiPanel(c, url, text) {
   const box = el(".stack"), button = el("button", { type: "button" }, t("check.ai")), word = el("button", { type: "button" }, t("check.word"));
