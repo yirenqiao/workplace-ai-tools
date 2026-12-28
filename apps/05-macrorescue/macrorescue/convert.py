@@ -494,22 +494,27 @@ class Converter:
     def _needs_start(self, p: Node) -> list[str]:
         """Variables that can be read before they get a value. The others need no line of their own."""
         s, sure, need = self.s, set(s_params := self.s.params), []
+        skips = {"error": False, "jump": False}          # a statement that may be passed over: under On Error Resume Next, or behind a GoTo
 
         def names(x) -> list[str]:
             return [n.name.lower() for n in walk(x) if n.kind == "Name"]
 
         def visit(body: list[Node], top: bool) -> None:
             for n in body:
+                if n.kind == "OnError":
+                    skips["error"] = n.mode == "next"
+                skips["jump"] = skips["jump"] or n.kind in ("GoTo", "GoSub") or n.kind == "OnError" and n.mode == "goto"
+                certain = not any(skips.values())
                 if n.kind in ("Let", "Set") and n.target.kind == "Name":
                     use(names(n.value))
-                    if top:
+                    if top and certain:
                         sure.add(n.target.name.lower())
                     elif n.target.name.lower() not in sure:
                         pending.add(n.target.name.lower())
                 elif n.kind == "For":
                     use([*names(n.start), *names(n.stop), *(names(n.step) if n.step else [])])
                     if n.var.kind == "Name":
-                        sure.add(n.var.name.lower())
+                        (sure if certain else pending).add(n.var.name.lower())
                     visit(n.body, False)
                 elif n.kind == "ForEach":
                     use(names(n.source))
@@ -587,6 +592,7 @@ class Converter:
         labels = {n.name.lower(): i for i, n in enumerate(body) if n.kind == "Label"}
         jumps = {g.label.lower() for n in body for g in walk(n) if g.kind == "GoTo"}
         handlers = {g.label.lower() for n in body for g in walk(n) if g.kind == "OnError" and g.mode == "goto"}
+        circles = [(at, q) for j, at in labels.items() if j in jumps and (q := self._jumps_back(body, at)) and j not in handlers]
         i = 0
         while i < len(body):
             n = body[i]
@@ -594,7 +600,8 @@ class Converter:
                 i = self._guarded(body, i, labels, indent)
                 continue
             # GoTo to a label further down in this block
-            ahead = [(labels[j], j) for j in jumps if j in labels and labels[j] > i and any(g.kind == "GoTo" and g.label.lower() == j for m in body[i:labels[j]] for g in walk(m)) and j not in handlers]
+            whole = [(p, q) for p, q in circles if i <= p]          # a part that is repeated by jumping back must not be cut in two
+            ahead = [(labels[j], j) for j in jumps if j in labels and not any(p < labels[j] <= q for p, q in whole) and j in labels and labels[j] > i and any(g.kind == "GoTo" and g.label.lower() == j for m in body[i:labels[j]] for g in walk(m)) and j not in handlers]
             if ahead:
                 at, name = max(ahead)
                 if name in self._open_labels():
@@ -616,7 +623,7 @@ class Converter:
                 i = at
                 continue
             if n.kind == "Label":
-                back = max((k for k in range(i + 1, len(body)) if any(g.kind == "GoTo" and g.label.lower() == n.name.lower() for g in walk(body[k]))), default=0)
+                back = self._jumps_back(body, i)
                 if back and n.name.lower() not in handlers and n.name.lower() not in self._open_labels() and not self._leaves(body[i + 1:back + 1]):
                     self._again(n, body[i + 1:back + 1], indent)
                     i = back + 1
@@ -626,6 +633,11 @@ class Converter:
                 continue
             self._statement(n, indent)
             i += 1
+
+    @staticmethod
+    def _jumps_back(body: list[Node], at: int) -> int:
+        """The last statement behind a label that jumps back to it; 0 = there is none"""
+        return max((k for k in range(at + 1, len(body)) if any(g.kind == "GoTo" and g.label.lower() == body[at].name.lower() for g in walk(body[k]))), default=0)
 
     def _again(self, n: Node, part: list[Node], indent: int) -> None:
         """A label with a GoTo that jumps back to it, the loop of people who do not know loops: part is what lies between the two"""

@@ -1,0 +1,37 @@
+{
+ "entry": "CIS_Month",
+ "topic": "CIS deductions and monthly return for subcontractors",
+ "lines": 140,
+ "today": "2026-12-04",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "InputBox",
+   "text": "Tax month ending 5th of which month? (mm/yyyy)",
+   "answer": "12/2026"
+  },
+  {
+   "kind": "MsgBox",
+   "text": "16 payments from 06/11/26 to 05/12/26"
+  }
+ ],
+ "features": [
+  "module-level variables",
+  "constants",
+  "functions called from subs",
+  "Find",
+  "Select Case",
+  "InputBox",
+  "Like",
+  "DateSerial",
+  "DateAdd",
+  "Application.Match",
+  "IsError",
+  "Sort",
+  "FormulaR1C1",
+  "WorksheetFunction.Round",
+  "delete rows",
+  "borders"
+ ],
+ "libreoffice": "could not run: LibreOffice reads 'Not a Like b' as '(Not a) Like b' and Application.Match gives Empty instead of an error when nothing is found. A scratch copy written round these agrees, except that LibreOffice does not move the references when one relative formula is put into a whole range (Return!D15:F15)."
+}
