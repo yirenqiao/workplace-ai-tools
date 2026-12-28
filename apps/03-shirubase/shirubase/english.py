@@ -155,7 +155,7 @@ def items(heading: str, text: str) -> set[int]:
 
 
 # ---------------------------------------------------------------- who, and what is allowed
-_ROLE = r"(?:managers?|directors?|supervisors?|officers?|leaders?|heads?|partners?|owners?|coordinators?|administrators?|controllers?|secretary|receptionists?|wardens?|chef|foreman|engineers?|nurses?|vets?|doctors?|team|department|committee|board|desk|office)"
+_ROLE = r"(?:managers?|directors?|supervisors?|officers?|leaders?|heads?|owners?|coordinators?|administrators?|controllers?|secretary|receptionists?|wardens?|chef|foreman|engineers?|nurses?|vets?|doctors?|team|department|committee|board|desk|office)"
 _NOT_A_TITLE = (r"(?!(?:the|a|an|your|our|their|his|her|its|each|every|any|all|no|this|that|other|another|of|by|to|from|with|and|or|for|in|on|at|as|both|either|more|than|new|same|own|senior|whole|two|three|one|"
                 r"tell|ask|inform|call|ring|phone|contact|notify|see|if|when|unless|only|is|are|be|may|must|can|will|needs?|approved|signed|agreed|reported|through|under|via|company|staff)\b)")
 _ACTOR = re.compile(rf"\b(?:head|director|chair) of (?:the )?(?:(?-i:[A-Z][a-z]+(?: [A-Z][a-z]+)?)|department|section|sales|operations)\b|\b(?:{_NOT_A_TITLE}[a-z][\w-]*\s+){{0,2}}{_ROLE}\b", re.I)

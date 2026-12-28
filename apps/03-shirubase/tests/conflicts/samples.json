@@ -6,6 +6,7 @@
   {"a": {"doc": "Information Security Policy", "clause": "4.2"}, "b": {"doc": "Laptop and Phone Guide", "clause": "2.2"}, "topic": "changing the password regularly"},
   {"a": {"doc": "Working from Home Policy", "clause": "4.1"}, "b": {"doc": "Time and Attendance System Guide", "clause": "3.1"}, "topic": "deadline for a day at home"},
   {"a": {"doc": "Staff Handbook", "clause": "12.1"}, "b": {"doc": "Bereavement Leave Policy", "clause": "2.1"}, "topic": "days of bereavement leave"},
+  {"a": {"doc": "Staff Handbook", "clause": "12.2"}, "b": {"doc": "Bereavement Leave Policy", "clause": "2.2"}, "topic": "leave when a grandparent dies"},
   {"a": {"doc": "Staff Handbook", "clause": "11.4"}, "b": {"doc": "Time and Attendance System Guide", "clause": "2.3"}, "topic": "carrying over holiday"},
   {"a": {"doc": "Document Retention Policy", "clause": "3.3"}, "b": {"doc": "Sales Filing Procedure", "clause": "2.1"}, "topic": "how long quotations are kept"},
   {"a": {"doc": "Staff Handbook", "clause": "9.1"}, "b": {"doc": "Bonus and Appraisal Guidelines", "clause": "3.1"}, "topic": "months in which the bonus is paid"}

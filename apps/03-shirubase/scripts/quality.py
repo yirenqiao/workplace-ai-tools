@@ -72,7 +72,7 @@ if what == "conflicts":
     for c in pairs:
         r = conflicts.judge(core, c["a"], c["b"])
         log.append({"a": f"{c['a']['title']} {c['a']['heading']}", "b": f"{c['b']['title']} {c['b']['heading']}", "topic of gold": right.get(key(c), ""), "near": key(c) in near, "score": round(c["score"], 3), "tension": c["tension"],
-                    "shown": "" if not (r["conflict"] and r["exact"]) else "contradiction" if conflicts.sure(c["a"], c["b"], c["score"]) else "suspicion", **r})
+                    "shown": "" if not (r["conflict"] and r["exact"]) else "contradiction" if r["seen"] and conflicts.sure(c["a"], c["b"], c["score"]) else "suspicion", **r})
     keep(log)
     for shown in (("contradiction",), ("contradiction", "suspicion")):
         rows = [x for x in log if x["shown"] in shown]
