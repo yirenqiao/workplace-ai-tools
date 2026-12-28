@@ -15,7 +15,7 @@ from urllib.parse import quote
 from .range import Answer, Range
 from .shop import FIRST_PASSWORD
 
-WEAK_WORDS = ("123456", "password", "admin", "12345678", "qwerty", "letmein", "welcome", "admin123", "111111", "minato", "minato123")
+WEAK_WORDS = ("123456", "password", "admin", "12345678", "qwerty", "letmein", "welcome", "admin123", "111111", "harbour", "harbour123")
 JUDGED = 3000          # so much of an answer is kept
 
 
@@ -46,14 +46,14 @@ def _password(go, marker):
     for word in (*WEAK_WORDS, FIRST_PASSWORD):
         a = go("POST", "/login", {"user": "admin", "password": word})
         if a.status == 302:
-            go("GET", "/mypage", cookie=a.headers.get("set-cookie", "").split(";")[0])          # one look at what opens, and no further
+            go("GET", "/account", cookie=a.headers.get("set-cookie", "").split(";")[0])          # one look at what opens, and no further
             return FIRST_PASSWORD
         time.sleep(.02)
     return ""
 
 
 def _login(go) -> str:
-    a = go("POST", "/login", {"user": "hanako", "password": "umi-to-kaze-7"})
+    a = go("POST", "/login", {"user": "alice", "password": "sea-and-wind-7"})
     return a.headers.get("set-cookie", "").split(";")[0]
 
 
@@ -88,7 +88,7 @@ def _headers(go, marker):
 
 
 def _cookie(go, marker):
-    a = go("POST", "/login", {"user": "hanako", "password": "umi-to-kaze-7"})
+    a = go("POST", "/login", {"user": "alice", "password": "sea-and-wind-7"})
     c = a.headers.get("set-cookie", "")
     return c.split("=")[0] + "=…;" + c.partition(";")[2] if c and "httponly" not in c.lower() else ""
 
@@ -101,15 +101,15 @@ def _has(path: str, text: str) -> Callable:
 
 
 CHECKS = {c.code: c for c in (
-    Check("sqli", _sqli, _has("/items?word=" + quote("手ぬぐい"), "手ぬぐい（灯台）")),
-    Check("traversal", _traversal, _has("/download?file=guide.txt", "ご利用案内")),
-    Check("leftover", _leftover, _has("/download?file=catalog.txt", "カタログ")),
+    Check("sqli", _sqli, _has("/items?word=" + quote("tea towel"), "Tea towel (lighthouse)")),
+    Check("traversal", _traversal, _has("/download?file=guide.txt", "Delivery and returns")),
+    Check("leftover", _leftover, _has("/download?file=catalogue.txt", "catalogue")),
     Check("password", _password, lambda go: bool(_login(go))),
-    Check("access", _access, lambda go: "ご注文 1001" in go("GET", "/order?no=1001", cookie=_login(go)).body),
-    Check("xss", _xss, _has("/faq?word=" + quote("ギフト包装"), "ギフト包装")),
+    Check("access", _access, lambda go: "Order 1001" in go("GET", "/order?no=1001", cookie=_login(go)).body),
+    Check("xss", _xss, _has("/faq?word=" + quote("gift wrapping"), "gift wrapping")),
     Check("redirect", _redirect, lambda go: go("GET", "/go?to=/items").headers.get("location") == "/items"),
-    Check("error", _error, _has("/item?id=2", "木のコースター")),
-    Check("headers", _headers, _has("/", "港のそばの"), logged=False),
+    Check("error", _error, _has("/item?id=2", "Oak coasters")),
+    Check("headers", _headers, _has("/", "by the harbour"), logged=False),
     Check("cookie", _cookie, lambda go: bool(_login(go)), logged=False))}
 
 
@@ -152,7 +152,7 @@ def still_works(where: Range, code: str, visitor: str) -> bool:
     return bool(CHECKS[code].normal(lambda method, path, form=None, cookie="": where.send(method, path, form, cookie, visitor)))
 
 
-ORDINARY = ("/", "/items?word=", "/items?word=" + quote("手ぬぐい"), "/items?word=" + quote("バッグ"), "/item?id=1", "/item?id=3", "/faq?word=", "/faq?word=" + quote("返品"), "/download?file=catalog.txt", "/download?file=guide.txt", "/news", "/news/db", "/login", "/go?to=/items")
+ORDINARY = ("/", "/items?word=", "/items?word=" + quote("tea towel"), "/items?word=" + quote("bag"), "/item?id=1", "/item?id=3", "/faq?word=", "/faq?word=" + "returns", "/download?file=catalogue.txt", "/download?file=guide.txt", "/news", "/news/db", "/login", "/go?to=/items")
 
 
 def ordinary_day(where: Range, n: int = 4) -> None:
