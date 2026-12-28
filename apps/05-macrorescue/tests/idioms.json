@@ -1531,5 +1531,42 @@
   "looks": null,
   "new": [],
   "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim ws As Worksheet, n\nOn Error Resume Next\nSet ws = Worksheets(\"Missing\")\nn = Worksheets(\"Missing\").Index\nOn Error GoTo 0\nIf ws Is Nothing Then\nRange(\"G1\") = \"not there\" & n\nEnd If\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "not there"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nDim r, t\nr = 2\nNextRow:\nIf Cells(r, 1) = \"\" Then GoTo Totals\nIf Cells(r, 2) > 20 Then GoTo Skip\nt = t + Cells(r, 3)\nSkip:\nr = r + 1\nGoTo NextRow\nTotals:\nCells(r, 7) = t\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G7": "650"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
+ },
+ {
+  "vba": "Sub T()\nRange(\"G1\") = \"'A-01-5-\"\nRange(\"G2\") = \"'B-02-7\"\nRange(\"G1:G2\").TextToColumns Destination:=Range(\"H1\"), DataType:=xlDelimited, TextQualifier:=xlDoubleQuote, ConsecutiveDelimiter:=False, Tab:=False, Semicolon:=False, Comma:=False, Space:=False, Other:=True, OtherChar:=\"-\", FieldInfo:=Array(Array(1, 1), Array(2, 2), Array(3, 1)), TrailingMinusNumbers:=True\nEnd Sub",
+  "status": "ok",
+  "cells": {
+   "Sheet1!G1": "A-01-5-",
+   "Sheet1!G2": "B-02-7",
+   "Sheet1!H1": "A",
+   "Sheet1!I1": "01",
+   "Sheet1!J1": "5",
+   "Sheet1!H2": "B",
+   "Sheet1!I2": "02",
+   "Sheet1!J2": "7"
+  },
+  "looks": null,
+  "new": [],
+  "gone": []
  }
 ]

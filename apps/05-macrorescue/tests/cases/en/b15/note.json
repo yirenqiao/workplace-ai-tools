@@ -1,0 +1,26 @@
+{
+ "entry": "WorkOutWeek",
+ "topic": "clockings over midnight, night allowance, Sunday and overtime",
+ "lines": 110,
+ "today": "2024-03-11",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "2 clocking(s) to sort out before you send this to payroll"
+  }
+ ],
+ "features": [
+  "several functions",
+  "constants",
+  "VarType",
+  "Replace",
+  "Mod and integer division",
+  "Weekday",
+  "WorksheetFunction SumIf/Max/Min/Round",
+  "Offset",
+  "Do Until",
+  "RGB"
+ ],
+ "libreoffice": "differs: SUMIF in LibreOffice does not count payroll numbers kept as text for a number as criterion, Excel does (Pay!D9, G9, H9). This is the one point taken from experience and not from the documentation."
+}

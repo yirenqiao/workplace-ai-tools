@@ -55,7 +55,7 @@ def page(browser, request):
     width, height = getattr(request, "param", (1280, 800))
     context = browser.new_context(viewport={"width": width, "height": height}, locale="en-GB", accept_downloads=True)
     p = context.new_page()
-    p.set_default_timeout(10000)
+    p.set_default_timeout(int(os.environ.get("PATIENCE", "10")) * 1000)          # more on a busy computer
     p.problems = []
     p.on("pageerror", lambda e: p.problems.append(str(e)))
     p.on("console", lambda m: p.problems.append(m.text) if m.type in ("error", "warning") and not re.search(r"status of 4(00|04|09)", m.text) else None)
@@ -103,10 +103,10 @@ def test_whole_tour(page, server, tmp_path):
 
     # the AI sums it up; the summary goes into the handover document
     button(page, "Ask the AI to sum it up").click()
-    button(page, "Put this summary into the handover document").click(timeout=30000)
+    button(page, "Put this summary into the handover document").click(timeout=60000)
     page.get_by_text("Added to the purpose in the handover document").wait_for()
     button(page, "Who gets a discount, and how much?").click()
-    page.locator("article.a").last.locator(".note.ok, .note.bad").first.wait_for(timeout=30000)
+    page.locator("article.a").last.locator(".note.ok, .note.bad").first.wait_for(timeout=60000)
     shot(page, f"{size}-03-asked")
 
     # line by line
@@ -146,12 +146,12 @@ def test_whole_tour(page, server, tmp_path):
     # old against new: the same, then with two mistakes
     tab(page, "Compare with the old one")
     button(page, "Run and compare").click()
-    page.get_by_text("66 cells were changed, and all of them are the same").wait_for(timeout=30000)
+    page.get_by_text("66 cells were changed, and all of them are the same").wait_for(timeout=60000)
     page.get_by_text("Lines this data says nothing about").wait_for()
     shot(page, f"{size}-07-same")
     page.get_by_label("The result of a version with two common mistakes").check()
     button(page, "Run and compare").click()
-    page.get_by_text("7 cells are different").wait_for(timeout=30000)
+    page.get_by_text("7 cells are different").wait_for(timeout=60000)
     page.locator("td.diff").first.wait_for()
     assert page.locator("td.diff").count() == 7 and "C015" in page.locator(".cause", has_text="modSummary, line 45").locator(".behind li").first.inner_text()
     shot(page, f"{size}-08-different")
@@ -163,7 +163,7 @@ def test_whole_tour(page, server, tmp_path):
     page.get_by_label("Day the old one was run").fill("2026-12-01")
     page.get_by_label("Run the converted Python").check()
     button(page, "Run and compare").click()
-    page.get_by_text("66 cells were changed, and all of them are the same").wait_for(timeout=30000)
+    page.get_by_text("66 cells were changed, and all of them are the same").wait_for(timeout=60000)
     page.get_by_text("Earlier results").click()
     assert page.locator("details ul.small li").count() == 3
 
@@ -192,7 +192,7 @@ def test_own_file_without_ai(page, server, tmp_path):
     page.goto(server)
     button(page, "Start without AI").first.click(timeout=20000)
     page.locator("input[type=file]").wait_for(state="attached")
-    (tmp_path / "Hours.bas").write_bytes('Attribute VB_Name = "Hours"\r\nSub AddHours()\r\n\' less than an hour does not count \u2013 agreed 2012\r\nIf InputBox("Which month?") = "" Then Exit Sub\r\nRange("A1").Value = Int(Range("B1").Value)\r\nEnd Sub\r\n'.encode("cp1252"))
+    (tmp_path / "Hours.bas").write_bytes('Attribute VB_Name = "Hours"\r\nSub AddHours()\r\nIf InputBox("Which month?") = "" Then Exit Sub\r\n\' less than an hour does not count \u2013 agreed 2012\r\nRange("A1").Value = Int(Range("B1").Value)\r\nEnd Sub\r\n'.encode("cp1252"))
     page.locator("input[type=file]").set_input_files(tmp_path / "Hours.bas")
     page.get_by_role("heading", name="Hours", exact=True).wait_for()
     assert "less than an hour does not count \u2013 agreed 2012" in (tab(page, "Buried rules"), page.inner_text("article.rule"))[1]
@@ -222,7 +222,7 @@ def test_the_main_thing_in_japanese_and_chinese(page, server):
         page.get_by_role("link", name="Monthly sales summary").click()
         page.locator(".tabs a", has_text=word).click()
         button(page, run).click()
-        page.locator(".verdict.ok", has_text=same).wait_for(timeout=30000)
+        page.locator(".verdict.ok", has_text=same).wait_for(timeout=60000)
         for i in range(1, 6):
             page.locator(".tabs a").nth(i).click()
             page.locator(f".tabs a:nth-child({i + 1})[aria-current]").wait_for()

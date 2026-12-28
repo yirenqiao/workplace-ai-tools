@@ -1,0 +1,26 @@
+{
+ "entry": "MakeBankFile",
+ "topic": "text file of supplier payments for the bank",
+ "lines": 93,
+ "today": "2026-11-13",
+ "external": true,
+ "dialogs": [
+  {
+   "kind": "MsgBox",
+   "text": "6 payments, £3,723.82"
+  }
+ ],
+ "features": [
+  "Open For Output / Print #",
+  "FreeFile",
+  "Dir",
+  "functions called from subs",
+  "Like",
+  "Mid",
+  "Replace",
+  "Currency type",
+  "On Error GoTo",
+  "module-level variable"
+ ],
+ "libreoffice": "could not run: external, the helper leaves it out"
+}

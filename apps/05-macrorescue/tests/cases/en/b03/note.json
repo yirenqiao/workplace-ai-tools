@@ -1,0 +1,21 @@
+{
+ "entry": "MakeTable",
+ "topic": "works skittles league table",
+ "lines": 130,
+ "today": "2026-12-14",
+ "external": false,
+ "dialogs": [],
+ "features": [
+  "user-defined type",
+  "module-level array",
+  "ReDim Preserve",
+  "Option Compare Text",
+  "functions called from subs",
+  "With",
+  "swap sort",
+  "Resize",
+  "Borders",
+  "WorksheetFunction.Trim"
+ ],
+ "libreoffice": "could not run: LibreOffice cannot ReDim Preserve an array of records, ignores Option Compare Text and assigns records by reference. A scratch copy written round these three gives the same cells."
+}

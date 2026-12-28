@@ -118,7 +118,7 @@ def _parse_number(s: str, typed: bool = False) -> float | None:
     negative = s.startswith("(") and s.endswith(")")
     m = _NUM.match(s[1:-1] if negative else s)
     signs = set(re.findall(r"[¥\\£$]", s))
-    if not m or m[5] and not typed or m[4] and (m[1] or negative) or signs - ({"¥", "\\"} if _japan() else {_region("currency")}) or typed and "," in m[2] and not re.match(r"\d{1,3}(?:,\d{3})+(?:\.|$)", m[2]):
+    if not m or m[5] and not typed or m[4] and (m[1] or negative or typed) or signs - ({"¥", "\\"} if _japan() else {_region("currency")}) or typed and "," in m[2] and not re.match(r"\d{1,3}(?:,\d{3})+(?:\.|$)", m[2]):
         return float(int(s[2:], 16)) if re.match(r"&[Hh][0-9A-Fa-f]+$", s) else None
     n = float(m[2].replace(",", "")) * 10 ** int(m[3] or 0) / (100 if m[5] else 1)
     return -n if (m[1] == "-" or m[4] == "-") != negative else n
@@ -2537,9 +2537,6 @@ class _Paint:
         t = self.target
         return t.sheet._cell(t.r1, t.c1)
 
-    def _touch(self) -> None:
-        self.target.sheet.Parent._paint(self.target)
-
 
 class Tab_:
     """The colour of a sheet tab"""
@@ -2605,7 +2602,6 @@ class Interior(_Paint):
     def _fill(self, color: str | None) -> None:
         for cell in self._cells():
             cell.fill = PatternFill(fill_type=None) if color is None else PatternFill("solid", start_color=color, end_color=color)
-        self._touch()
 
     def __setattr__(self, name, value) -> None:
         v = int(number(value))
@@ -2619,7 +2615,6 @@ class Interior(_Paint):
         elif name == "ThemeColor":
             for cell in self._cells():
                 cell.fill = PatternFill("solid", start_color=_Color(theme=v - 1), end_color=_Color(indexed=64))
-            self._touch()
         elif name == "TintAndShade":
             for cell in list(self._cells()):
                 c = cell.fill.start_color if cell.fill is not None and cell.fill.fill_type == "solid" else None
@@ -2676,7 +2671,6 @@ class Font_(_Paint):
             args = {k: getattr(f, k) for k in ("name", "sz", "b", "i", "color", "u", "strike", "vertAlign", "charset", "family")}
             args[self.NAMES[name]] = new
             cell.font = Font(**args)
-        self._touch()
 
     def _get(self, name: str):
         return getattr(self._first().font, name)
@@ -2728,7 +2722,6 @@ class Borders(_Paint):
             old = {k: getattr(b, k) or Side() for k in ("left", "right", "top", "bottom")}
             old[side] = change(old[side])
             cell.border = Border(**old)
-        self._touch()
 
     def __setattr__(self, name, value) -> None:
         if name in ("TintAndShade", "ThemeColor"):
@@ -3120,8 +3113,6 @@ class Range:
                     self.sheet.Parent._touch(self.sheet, r, c)
                 if style:
                     cell._style = _copy.copy(openpyxl.cell.cell.Cell(self.sheet.ws, 1, 1)._style)
-        if style:
-            self.sheet.Parent._paint(self)
 
     def ClearContents(self) -> None:
         self._wipe(True, False)
@@ -3223,7 +3214,6 @@ class Range:
             cell._style = _copy.copy(style)
             if what == xlPasteAllExceptBorders:
                 cell.border = _copy.copy(border)
-            sheet.Parent._paint(Range(sheet, [(r, c, r, c)]))
         elif what == xlPasteValuesAndNumberFormats:
             cell.number_format = openpyxl.cell.cell.Cell(self.sheet.ws, 1, 1).number_format if value is None else self.sheet._cell(sr, sc).number_format
         if what in (xlPasteFormats, xlPasteColumnWidths):
@@ -3374,7 +3364,6 @@ class Range:
                 self.sheet._set(cell, r, c, value, x[1] if x[1] in ("f", "e", "s") else None)
                 if (sheet_id, old, c) in written:
                     writes[sheet_id, r, c] = written[sheet_id, old, c]
-        self.sheet.Parent._paint(self)
 
     def AutoFilter(self, Field=Missing, Criteria1=Missing, Operator=1, Criteria2=Missing, VisibleDropDown=True) -> None:
         s = self.sheet
@@ -3561,7 +3550,6 @@ class Range:
                 cell.value = from_serial(old) if old >= 1 else (_EPOCH + _dt.timedelta(seconds=round(old * 86400))).time() if 0 <= old < 1 else old
                 cell.number_format = f
         self.sheet.Parent._cache.clear()
-        self.sheet.Parent._paint(self)
 
     NumberFormatLocal = NumberFormat
 
@@ -3584,7 +3572,6 @@ class Range:
             a = cell.alignment
             old = {k: getattr(a, k) for k in ("horizontal", "vertical", "wrap_text", "shrink_to_fit", "indent", "text_rotation")}
             cell.alignment = Alignment(**(old | change))
-        self.sheet.Parent._paint(self)
 
     def _alignment(self, name: str, table: dict | None = None, default=None):
         v = getattr(self.sheet._cell(self.r1, self.c1).alignment, name)
@@ -3778,10 +3765,12 @@ class Range:
     def Justify(self) -> None:
         raise NotSupported("Range.Justify")
 
-    def TextToColumns(self, Destination=Missing, DataType=xlDelimited, TextQualifier=xlDoubleQuote, ConsecutiveDelimiter=False, Tab=False, Semicolon=False, Comma=False, Space=False, Other=False, OtherChar="", FieldInfo=Missing, **_k) -> None:
+    def TextToColumns(self, Destination=Missing, DataType=xlDelimited, TextQualifier=xlDoubleQuote, ConsecutiveDelimiter=False, Tab=False, Semicolon=False, Comma=False, Space=False, Other=False, OtherChar="", FieldInfo=Missing, DecimalSeparator=Missing, ThousandsSeparator=Missing, TrailingMinusNumbers=False) -> None:
         """Splits a column of texts. FieldInfo says how each part is read; xlDMYFormat turns British dates that are texts into dates"""
         if int(number(DataType)) != xlDelimited or self._cols != 1:
             raise NotSupported("Range.TextToColumns with a fixed width")
+        if DecimalSeparator is not Missing and text(DecimalSeparator) != "." or ThousandsSeparator is not Missing and text(ThousandsSeparator) != ",":
+            raise NotSupported("Range.TextToColumns with other signs for decimals or thousands")
         marks = "".join(c for on, c in ((Tab, "\t"), (Semicolon, ";"), (Comma, ","), (Space, " "), (Other, text(OtherChar)[:1])) if truth(on))
         kinds, info = {}, None if FieldInfo is Missing else list(_v(FieldInfo))
         for x in [] if info is None else [info] if not isinstance(info[0], Array_) else [list(x) for x in info]:
@@ -3801,6 +3790,8 @@ class Range:
                 kind = kinds.get(i, 1)
                 if kind == xlSkipColumn:
                     continue
+                if truth(TrailingMinusNumbers) and kind != xlTextFormat and re.fullmatch(r"\s*[\d,.]+-\s*", p) and _parse_number(p) is not None:
+                    p = "-" + p.strip()[:-1]
                 self._field(to.sheet, to.r1 + r - r1, c, v if len(parts) == 1 and not isinstance(v, str) else p, kind)
                 c += 1
 
@@ -4095,7 +4086,6 @@ class Book:
         self._selection: dict[int, Range] = {}
         self._changed, self.Saved = False, True
         self.writes: dict[tuple[str, int, int], tuple] = {}         # which line wrote which cell
-        self.paints: dict[tuple[str, int, int], tuple] = {}
 
     def _sheet(self, ws) -> Sheet:
         if id(ws) not in self._sheets:
@@ -4119,12 +4109,6 @@ class Book:
         self._changed = True
         if app.watch is not None:
             self.writes[id(sheet.ws), r, c] = app.watch()
-
-    def _paint(self, area: Range) -> None:
-        if app.watch is not None:
-            where = app.watch()
-            for r, c in area._positions():
-                self.paints[id(area.sheet.ws), r, c] = where
 
     def _place(self, ws, before, after) -> None:
         sheets = self.wb._sheets

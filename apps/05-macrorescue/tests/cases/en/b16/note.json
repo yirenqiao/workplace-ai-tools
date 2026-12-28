@@ -1,0 +1,24 @@
+{
+ "entry": "NumberJobs",
+ "topic": "numbering new jobs in the job book",
+ "lines": 17,
+ "today": "2026-11-09",
+ "external": false,
+ "dialogs": [
+  {
+   "kind": "InputBox",
+   "text": "What was the last job number used?",
+   "answer": "4124"
+  }
+ ],
+ "features": [
+  "ActiveCell/Offset/Select",
+  "Do While",
+  "InputBox",
+  "undeclared type",
+  "text + number",
+  "Format with zeros",
+  "Date into a General cell"
+ ],
+ "libreoffice": "same"
+}
