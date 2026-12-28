@@ -1,4 +1,4 @@
-//! CRC-32C（Castagnoli），slicing-by-8 软件实现。
+//! CRC-32C (Castagnoli) in software, slicing-by-8.
 
 use std::sync::OnceLock;
 
@@ -26,7 +26,7 @@ fn tables() -> &'static [[u32; 256]; 8] {
     })
 }
 
-/// 在已有的 CRC 上继续计算。
+/// Continues from an existing CRC.
 pub fn extend(crc: u32, data: &[u8]) -> u32 {
     let t = tables();
     let mut c = !crc;
@@ -49,7 +49,7 @@ pub fn extend(crc: u32, data: &[u8]) -> u32 {
     !c
 }
 
-/// 计算一段数据的 CRC-32C。
+/// The CRC-32C of some data.
 pub fn crc32c(data: &[u8]) -> u32 {
     extend(0, data)
 }
@@ -60,7 +60,7 @@ mod tests {
 
     #[test]
     fn known_vectors() {
-        // RFC 3720 附录 B.4 的测试向量
+        // test vectors from RFC 3720, appendix B.4
         assert_eq!(crc32c(b""), 0);
         assert_eq!(crc32c(b"123456789"), 0xE306_9283);
         assert_eq!(crc32c(&[0u8; 32]), 0x8A91_36AA);

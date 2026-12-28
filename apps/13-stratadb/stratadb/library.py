@@ -56,7 +56,7 @@ class Library:
         may = PEOPLE.get(person, PEOPLE["staff"])
         return [r for d in self.docs() if d["readers"] in may for r in self.rows(d)]
 
-    def search(self, question: str, rows: list[dict], lang: str) -> list[dict]:
+    def search(self, question: str, rows: list[dict]) -> list[dict]:
         """By meaning when the search model is there, otherwise by words. Only among what this person may read."""
         if not rows:
             return []

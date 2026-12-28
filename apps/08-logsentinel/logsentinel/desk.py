@@ -34,15 +34,18 @@ CREATE TABLE IF NOT EXISTS known (ip TEXT PRIMARY KEY, note TEXT NOT NULL DEFAUL
 CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, lines INTEGER NOT NULL, files INTEGER NOT NULL, counts TEXT NOT NULL, until TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 """
-COMPANY = ("name", "address", "department", "person", "phone", "mail", "customers", "corporate")
+COMPANY = ("name", "address", "department", "person", "phone", "mail", "customers", "corporate", "ico")
 
 
 def now() -> str:
     return dt.datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def zone_of(text: str) -> dt.timezone:
-    m = re.fullmatch(r"([+-])(\d{2}):(\d{2})", text or "+09:00")
+def zone_of(text: str) -> dt.tzinfo:
+    """"uk" (or nothing): British time with its summer time. Else a fixed difference such as +09:00."""
+    if text in ("", "uk"):
+        return read.UK
+    m = re.fullmatch(r"([+-])(\d{2}):(\d{2})", text)
     if not m or int(m[2]) > 14 or int(m[3]) > 59:
         raise AIError("bad_input", field="zone")
     return dt.timezone((-1 if m[1] == "-" else 1) * dt.timedelta(hours=int(m[2]), minutes=int(m[3])))
@@ -100,7 +103,7 @@ class Desk:
         self.remove_samples(quiet=True)
         about = json.loads((SAMPLES / "samples.json").read_text(encoding="utf-8"))
         for f in about["files"]:
-            self.add(f["name"], (SAMPLES / "files" / f["name"]).read_bytes(), year=about["year"], sample=True)
+            self.add(f["name"], (SAMPLES / "files" / f["name"]).read_bytes(), zone=about["zone"], year=about["year"], sample=True)
         if not self.company()["name"]:
             self.company(about["company"])
         self.meta("samples", "1")
@@ -159,6 +162,12 @@ class Desk:
     def set_zone(self, lid: int, zone: str) -> None:
         zone_of(zone)
         self._do("UPDATE logs SET zone=? WHERE id=?", (zone, lid))
+        self.refresh()
+
+    def set_default_zone(self, zone: str) -> None:
+        """For lines that name no zone, and for every time that is shown."""
+        zone_of(zone)
+        self.meta("zone", zone)
         self.refresh()
 
     def lines(self, lid: int, at: int, around: int = 3) -> dict:
@@ -357,7 +366,7 @@ class Desk:
 
 
 # what only people know, and what the reports need
-FACTS = ("noticed", "personal", "people", "people_known", "data", "systems", "business", "cause", "expert", "public", "contact", "next", "customer", "decide", "card", "number")
+FACTS = ("noticed", "personal", "risk", "people", "records", "effects", "data", "systems", "business", "cause", "expert", "public", "next", "customer", "customer_lang", "card", "number")
 
 
 def plain(i: Incident, ids: list[int], zone) -> dict:

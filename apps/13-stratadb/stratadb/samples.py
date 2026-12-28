@@ -14,7 +14,9 @@ from .ask import context
 from .library import Library
 from .memory import LOG_DAYS, Memory, _now, passage_id
 
-DATA = json.loads((Path(__file__).resolve().parent / "sample_data/samples.json").read_text(encoding="utf-8"))
+HERE = Path(__file__).resolve().parent / "sample_data"
+DATA = json.loads((HERE / "samples.json").read_text(encoding="utf-8"))
+OTHER = {lang: json.loads((HERE / f"{lang}.json").read_text(encoding="utf-8")) for lang in ("ja", "zh")}          # questions about the same English texts, for the Japanese and the Chinese screen
 MODEL = "claude-opus-5-6"
 
 
@@ -28,18 +30,43 @@ def load(memory: Memory, library: Library, now: datetime | None = None) -> None:
         for r in library.rows({"id": "", "title": d["title"], "text": d["text"], "readers": d["readers"]}):
             memory._put([(f"p:{r['id']}", ago(d["days_ago"]).isoformat().encode())])
         rows[d["key"]] = library.rows(library.save(d["title"], d["text"], d["readers"], when=ago(d["days_ago"]), sample=True)["doc"])
-    for a in DATA["answers"]:
-        sources = []
-        for key, heading in a["from"]:
-            found = next((r for r in rows[key] if r["heading"] == heading), None)
-            if not found:          # quoted from a version that is gone
-                found = {**rows[key][0], "heading": heading, "text": a["old_text"], "id": passage_id(rows[key][0]["doc"], heading, a["old_text"])}
-            sources.append(found)
-        eid = memory.remember(APP, a["question"], a["text"], lang=a["lang"], context=context(a["lang"]), sources=sources, seen=sources, cited=[1], level=sources[0]["level"], model=a.get("model", MODEL), place=a.get("place", "external"),
+    _answers(memory, rows, DATA["answers"], "en", now)
+    _month(memory, now)
+    memory._put([("m:spoken", [])])
+
+
+def tries(memory: Memory, library: Library, lang: str, now: datetime | None = None) -> list[dict]:
+    """The questions to press. Those in Japanese and Chinese get their old answers when such a screen is opened for the first time, so that an English visitor never meets them."""
+    if lang not in OTHER:
+        return DATA["tries"]
+    docs, spoken = {d["title"]: d for d in library.docs() if d.get("sample")}, memory._meta("spoken") or []
+    if docs and lang not in spoken:
+        rows = {d["key"]: library.rows(docs[d["title"]]) for d in DATA["docs"] if d["title"] in docs}
+        _answers(memory, rows, [a for a in OTHER[lang]["answers"] if a["from"][0] in rows], lang, now or _now())
+        memory._put([("m:spoken", [*spoken, lang])])
+    return OTHER[lang]["tries"]
+
+
+def _answers(memory: Memory, rows: dict[str, list[dict]], answers: list[dict], lang: str, now: datetime) -> None:
+    ago = lambda days: now - timedelta(days=days)          # noqa: E731
+    for a in answers:
+        key, heading = a["from"]
+        found = next((r for r in rows[key] if r["heading"] == heading), None)
+        if not found:
+            if "old_text" not in a:          # the user has edited this text
+                continue
+            found = {**rows[key][0], "heading": heading, "text": a["old_text"], "id": passage_id(rows[key][0]["doc"], heading, a["old_text"])}          # quoted from a version that is gone
+        sources = [found]
+        eid = memory.remember(APP, a["question"], a["text"], lang=lang, context=context(lang), sources=sources, seen=sources, cited=[1], level=sources[0]["level"], model=a.get("model", MODEL), place=a.get("place", "external"),
                               tokens_in=a["in"], tokens_out=a["out"], seconds=a["seconds"], when=ago(a["days_ago"]), sample=True)
         if a.get("stale_days_ago") and eid:
             e = memory.entry(eid)
             memory._save(e | {"state": "stale", "stale_at": ago(a["stale_days_ago"]).isoformat(), "stale_why": "source_changed"}, [(memory._vector_key(e), None)])
+
+
+def _month(memory: Memory, now: datetime) -> None:
+    """The records of one invented month."""
+    ago = lambda days: now - timedelta(days=days)          # noqa: E731
     dice, log = random.Random(13), []
     for day in range(29, -1, -1):
         for h in DATA["history"]["rows"]:
