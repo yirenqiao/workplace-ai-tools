@@ -1,4 +1,4 @@
-//! 引擎层的并发：快照在并发写入、刷盘、合并、清空之下始终一致。
+//! Concurrency in the engine: snapshots stay consistent during concurrent writes, flushes, compactions and clearing.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
@@ -19,8 +19,8 @@ fn opts() -> Options {
     }
 }
 
-/// 写线程用原子批次维护不变量：每个“组”的 8 个键的数值之和恒为 0，且同一批次写入的代数相同。
-/// 读线程在快照上做点查与扫描：任何快照里不变量都成立。
+/// The writers keep an invariant with atomic batches: the values of the 8 keys of a group always add up to 0, and all of one batch carry the same generation.
+/// The readers do lookups and scans on snapshots: the invariant holds in every one of them.
 #[test]
 fn snapshots_see_whole_batches_under_concurrent_flush_and_compaction() {
     let d = TempDir::new("eng-conc");
@@ -35,7 +35,7 @@ fn snapshots_see_whole_batches_under_concurrent_flush_and_compaction() {
             let mut rng = Rng::new(w);
             let mut generation = 0u64;
             while !stop.load(Ordering::Relaxed) {
-                // 每个写线程负责自己的组，避免两个批次互相覆盖对方的一半
+                // every writer has its own groups, so that no batch overwrites half of another one
                 let g = w + 6 * rng.below(groups / 6);
                 generation += 1;
                 let mut b = WriteBatch::new();
@@ -64,7 +64,7 @@ fn snapshots_see_whole_batches_under_concurrent_flush_and_compaction() {
             while !stop.load(Ordering::Relaxed) {
                 let snap = db.snapshot();
                 if rng.chance(1, 2) {
-                    // 点查一个组
+                    // look up one group
                     let g = rng.below(groups / 6 * 6);
                     let mut vals = Vec::new();
                     for k in 0..8u64 {
@@ -72,18 +72,18 @@ fn snapshots_see_whole_batches_under_concurrent_flush_and_compaction() {
                             vals.push(parse(&e.value));
                         }
                     }
-                    assert!(vals.is_empty() || vals.len() == 8, "快照里只看到批次的一部分（{} 个键）", vals.len());
+                    assert!(vals.is_empty() || vals.len() == 8, "a snapshot shows only part of a batch ({} keys)", vals.len());
                     if vals.len() == 8 {
-                        assert!(vals.iter().all(|v| v.0 == vals[0].0), "同一批次的代数不一致：{vals:?}");
+                        assert!(vals.iter().all(|v| v.0 == vals[0].0), "different generations in one batch: {vals:?}");
                         assert_eq!(vals.iter().map(|v| v.1).sum::<i64>(), 0);
                     }
                 } else {
-                    // 全量扫描
+                    // scan everything
                     let mut it = snap.iter(b"g", Some(b"h"));
                     let mut cur: Option<(String, Vec<(u64, i64)>)> = None;
                     let check_group = |g: &(String, Vec<(u64, i64)>)| {
-                        assert_eq!(g.1.len(), 8, "扫描里组 {} 不完整", g.0);
-                        assert!(g.1.iter().all(|v| v.0 == g.1[0].0), "扫描里组 {} 的代数不一致", g.0);
+                        assert_eq!(g.1.len(), 8, "group {} is incomplete in the scan", g.0);
+                        assert!(g.1.iter().all(|v| v.0 == g.1[0].0), "different generations in group {} of the scan", g.0);
                         assert_eq!(g.1.iter().map(|v| v.1).sum::<i64>(), 0);
                     };
                     while let Some((k, v, _)) = it.next().unwrap() {
@@ -107,7 +107,7 @@ fn snapshots_see_whole_batches_under_concurrent_flush_and_compaction() {
             checks
         }));
     }
-    // 同时不断触发手动刷盘 / 全量合并 / 备份
+    // meanwhile flush, compact everything and back up again and again
     let out = TempDir::new("eng-conc-bk");
     for i in 0..12 {
         std::thread::sleep(std::time::Duration::from_millis(250));
@@ -117,7 +117,7 @@ fn snapshots_see_whole_batches_under_concurrent_flush_and_compaction() {
             2 => {
                 let dest = out.path().join(format!("bk{i}"));
                 db.backup(&dest).unwrap();
-                // 备份也是一个一致的快照
+                // a backup is a consistent snapshot as well
                 let b = Db::open(&dest, opts()).unwrap();
                 let mut it = b.iter(b"g", Some(b"h"));
                 let mut n = 0;
@@ -127,7 +127,7 @@ fn snapshots_see_whole_batches_under_concurrent_flush_and_compaction() {
                     sum += s.split(':').nth(1).unwrap().parse::<i64>().unwrap();
                     n += 1;
                 }
-                assert_eq!(n % 8, 0, "备份里有不完整的批次");
+                assert_eq!(n % 8, 0, "there is an incomplete batch in the backup");
                 assert_eq!(sum, 0);
             }
             _ => {}
@@ -138,15 +138,15 @@ fn snapshots_see_whole_batches_under_concurrent_flush_and_compaction() {
         h.join().unwrap();
     }
     let checks: u64 = readers.into_iter().map(|r| r.join().unwrap()).sum();
-    // 只确认“真的并发跑了很多次”。GitHub 的 Windows 机器慢，写不到 5000 批
-    assert!(batches.load(Ordering::Relaxed) > 1000 && checks > 500, "批次 {}，检查 {checks}", batches.load(Ordering::Relaxed));
+    // Only makes sure that it really ran many times at once. The Windows machines of GitHub are slow and do not reach 5000 batches
+    assert!(batches.load(Ordering::Relaxed) > 1000 && checks > 500, "{} batches, {checks} checks", batches.load(Ordering::Relaxed));
     let st = db.stats();
     assert!(st.flushes > 5 && st.compactions > 2, "{st:?}");
     assert!(st.flush_error.is_none() && st.compaction_error.is_none());
     assert!(db.verify_live().ok());
 }
 
-/// 清空（FLUSHDB）与写入、刷盘、合并并发：不死锁、不出错，清空之后只剩之后写入的键。
+/// Clearing (FLUSHDB) at the same time as writes, flushes and compactions: no deadlock, no error, and afterwards only the keys that were written later.
 #[test]
 fn clear_races_with_writes_flush_and_compaction() {
     let d = TempDir::new("eng-clear");
@@ -183,7 +183,7 @@ fn clear_races_with_writes_flush_and_compaction() {
     assert!(st.flush_error.is_none() && st.compaction_error.is_none() && st.fatal_error.is_none(), "{st:?}");
     drop(db);
     assert!(stratadb::engine::verify_dir(d.path()).unwrap().ok());
-    // 清空留下的旧文件都被回收了
+    // the old files left by the clearing have all been reclaimed
     let files = std::fs::read_dir(d.path()).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().ends_with(".sst")).count();
-    assert!(files <= 2, "残留了 {files} 个表文件");
+    assert!(files <= 2, "{files} table files are left");
 }

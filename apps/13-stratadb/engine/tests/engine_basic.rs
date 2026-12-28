@@ -1,4 +1,4 @@
-//! 引擎的基本语义：读写、删除、TTL、快照、迭代、刷盘、合并、重启恢复、清空、备份与恢复。
+//! The basic meaning of the engine: read, write, delete, expiry, snapshots, iteration, flush, compaction, recovery after a restart, clearing, backup and restore.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -40,14 +40,14 @@ fn put_get_delete_overwrite() {
     db.delete(b"b").unwrap();
     assert_eq!(db.get(b"b").unwrap(), None);
     db.delete(b"never-existed").unwrap();
-    // 空键、空值、二进制内容
+    // an empty key, an empty value, binary content
     db.put(b"", b"").unwrap();
     assert_eq!(db.get(b"").unwrap().as_deref(), Some(&b""[..]));
     let bin: Vec<u8> = (0..=255u8).collect();
     db.put(&bin, &bin).unwrap();
     assert_eq!(db.get(&bin).unwrap(), Some(bin.clone()));
     assert_eq!(collect(&db, b"", None), vec![(vec![], vec![]), (bin.clone(), bin.clone()), (b"a".to_vec(), b"3".to_vec())]);
-    // 过长的键被拒绝，不影响其他数据
+    // a key that is too long is refused and other data is not affected
     let e = db.put(&vec![b'k'; 70_000], b"v").unwrap_err();
     assert_eq!(e.code, "invalid_argument");
     assert_eq!(db.get(b"a").unwrap().as_deref(), Some(&b"3"[..]));
@@ -64,7 +64,7 @@ fn survives_reopen_with_and_without_flush() {
         for i in (0..3000u32).step_by(3) {
             db.delete(format!("key{:05}", i).as_bytes()).unwrap();
         }
-        assert!(db.stats().sst_files > 0, "应该已经发生过刷盘");
+        assert!(db.stats().sst_files > 0, "a flush should have happened by now");
     }
     for round in 0..3 {
         let db = Db::open(d.path(), small_opts()).unwrap();
@@ -115,7 +115,7 @@ fn snapshots_are_isolated_from_later_writes_flush_and_compaction() {
     db.put(b"zzz-added", b"x").unwrap();
     db.flush().unwrap();
     db.compact_all().unwrap();
-    // 快照仍然看到旧世界
+    // the snapshot still sees the old world
     for i in 0..500u32 {
         assert_eq!(snap.get(format!("k{:04}", i).as_bytes()).unwrap().unwrap().value, b"old");
     }
@@ -127,7 +127,7 @@ fn snapshots_are_isolated_from_later_writes_flush_and_compaction() {
         n += 1;
     }
     assert_eq!(n, 500);
-    // 当前视图看到新世界
+    // the current view sees the new one
     assert_eq!(collect(&db, b"k", Some(b"l")).len(), 250);
     assert_eq!(db.get(b"k0001").unwrap(), None);
     assert_eq!(db.get(b"k0002").unwrap().as_deref(), Some(&b"new"[..]));
@@ -178,16 +178,16 @@ fn ttl_expiry_and_clock_going_backwards() {
     clock.store(1_000_499, Ordering::SeqCst);
     assert!(db.get(b"short").unwrap().is_some());
     clock.store(1_000_500, Ordering::SeqCst);
-    assert!(db.get(b"short").unwrap().is_none(), "到达过期时间即不可见");
+    assert!(db.get(b"short").unwrap().is_none(), "invisible from the time of expiry on");
     assert_eq!(collect(&db, b"", None).len(), 2);
 
-    // 时钟倒退：已经过期的键不能“复活”
+    // the clock goes back: a key that has expired must not come back to life
     clock.store(900_000, Ordering::SeqCst);
     assert!(db.get(b"short").unwrap().is_none());
     assert_eq!(db.now(), 1_000_500);
     assert_eq!(collect(&db, b"", None).len(), 2);
 
-    // 重启后时钟仍然比高水位早：依旧不复活
+    // after a restart the clock is still below its highest value: it stays dead
     db.flush().unwrap();
     drop(db);
     let db = Db::open(d.path(), opts.clone()).unwrap();
@@ -195,14 +195,14 @@ fn ttl_expiry_and_clock_going_backwards() {
     assert!(db.now() >= 1_000_500);
     assert!(db.get(b"long").unwrap().is_some());
 
-    // 时钟前进：long 过期；合并后物理删除，forever 还在
+    // the clock goes on and long expires; compaction removes it, forever is still there
     clock.store(3_000_000, Ordering::SeqCst);
     assert!(db.get(b"long").unwrap().is_none());
     db.compact_all().unwrap();
     assert_eq!(collect(&db, b"", None), vec![(b"forever".to_vec(), b"v".to_vec())]);
     assert_eq!(db.stats().sst_entries, 1);
 
-    // 覆盖写会重置过期时间
+    // overwriting resets the time of expiry
     db.put_with_expire(b"k", b"1", 3_000_100).unwrap();
     db.put(b"k", b"2").unwrap();
     clock.store(4_000_000, Ordering::SeqCst);
@@ -219,12 +219,12 @@ fn expired_value_still_shadows_older_version_in_deeper_level() {
     opts.clock = Some(Arc::new(move || c2.load(Ordering::SeqCst)));
     let db = Db::open(d.path(), opts).unwrap();
     db.put(b"k", b"old-permanent").unwrap();
-    db.compact_all().unwrap(); // 旧版本沉到 L1
+    db.compact_all().unwrap(); // the old version sinks to L1
     db.put_with_expire(b"k", b"temp", 2000).unwrap();
-    db.flush().unwrap(); // 新版本在 L0
+    db.flush().unwrap(); // the new version is in L0
     clock.store(5000, Ordering::SeqCst);
     assert_eq!(db.get(b"k").unwrap(), None);
-    // 再刷一个 L0 文件并多次重开：过期的新版本不能让旧版本重新露出来
+    // flush another L0 file and reopen several times: the expired new version must not let the old one show again
     db.put(b"other", b"x").unwrap();
     db.flush().unwrap();
     assert_eq!(db.get(b"k").unwrap(), None);
@@ -241,12 +241,12 @@ fn atomic_batches_and_update_transactions() {
     b.put(b"a", b"1", 0);
     b.put(b"b", b"2", 0);
     b.delete(b"a");
-    b.put(b"a", b"3", 0); // 同一批次里后写的覆盖先写的
+    b.put(b"a", b"3", 0); // within a batch, the later write wins
     db.write(b).unwrap();
     assert_eq!(db.get(b"a").unwrap().as_deref(), Some(&b"3"[..]));
     db.write(WriteBatch::new()).unwrap();
 
-    // 读-改-写：闭包里读到自己尚未提交的写入
+    // read-modify-write: the closure sees its own uncommitted writes
     let r = db
         .update(|t| {
             assert_eq!(t.get(b"a")?.unwrap().value, b"3");
@@ -267,10 +267,10 @@ fn atomic_batches_and_update_transactions() {
     assert_eq!(r, 42);
     assert_eq!(collect(&db, b"", None), vec![(b"a".to_vec(), b"4".to_vec()), (b"c".to_vec(), b"5".to_vec())]);
 
-    // 闭包返回错误：什么都不写
-    let e = db.update(|t| -> stratadb::i18n::Result<()> {
+    // the closure returns an error: nothing is written
+    let e = db.update(|t| -> stratadb::error::Result<()> {
         t.put(b"a", b"should-not-apply", 0);
-        Err(stratadb::i18n::Error::invalid("err.internal", vec![("detail", "x".into())]))
+        Err(stratadb::error::Error::invalid("err.internal", vec![("detail", "x".into())]))
     });
     assert!(e.is_err());
     assert_eq!(db.get(b"a").unwrap().as_deref(), Some(&b"4"[..]));
@@ -280,7 +280,7 @@ fn atomic_batches_and_update_transactions() {
 fn compaction_drops_garbage_and_keeps_levels_sorted() {
     let d = TempDir::new("compact");
     let db = Db::open(d.path(), small_opts()).unwrap();
-    // 反复覆盖同一批键，制造大量旧版本
+    // overwrite the same keys again and again to make many old versions
     for round in 0..30u32 {
         for i in 0..400u32 {
             db.put(format!("key{:04}", i).as_bytes(), format!("r{round}-{}", "x".repeat(40)).as_bytes()).unwrap();
@@ -291,7 +291,7 @@ fn compaction_drops_garbage_and_keeps_levels_sorted() {
     }
     db.compact_all().unwrap();
     let st = db.stats();
-    assert_eq!(st.sst_entries, 200, "全量合并后只剩存活键的最新版本：{st:?}");
+    assert_eq!(st.sst_entries, 200, "after a full compaction only the newest version of each live key is left: {st:?}");
     assert!(st.compactions > 0);
     assert!(st.levels[0].files == 0);
     let all = collect(&db, b"", None);
@@ -310,12 +310,12 @@ fn background_compaction_builds_multiple_levels_without_losing_data() {
     let db = Db::open(d.path(), small_opts()).unwrap();
     let n = 20_000u32;
     for i in 0..n {
-        // 乱序写入，让各层的键范围互相交叠
-        let k = (i * 7919) % n; // 7919 与 n 互素，所以这是一个排列
+        // write in a mixed order, so that the key ranges of the levels overlap
+        let k = (i * 7919) % n; // 7919 and n have no common factor, so this is a permutation
         db.put(format!("key{:06}", k).as_bytes(), format!("value-{k}-{}", "y".repeat(30)).as_bytes()).unwrap();
     }
     db.flush().unwrap();
-    // 等后台合并平息
+    // wait until the background compaction settles
     for _ in 0..200 {
         let st = db.stats();
         if st.levels[0].files < 4 && !st.compaction_running {
@@ -325,7 +325,7 @@ fn background_compaction_builds_multiple_levels_without_losing_data() {
     }
     let st = db.stats();
     let used_levels = st.levels.iter().filter(|l| l.files > 0).count();
-    assert!(used_levels >= 2, "应当出现多层：{:?}", st.levels);
+    assert!(used_levels >= 2, "there should be several levels: {:?}", st.levels);
     assert!(st.compaction_error.is_none() && st.flush_error.is_none());
     for i in (0..n).step_by(7) {
         assert_eq!(db.get(format!("key{:06}", i).as_bytes()).unwrap(), Some(format!("value-{i}-{}", "y".repeat(30)).into_bytes()), "key {i}");
@@ -346,7 +346,7 @@ fn clear_is_atomic_and_durable() {
         db.clear().unwrap();
         assert_eq!(collect(&db, b"", None).len(), 0);
         assert_eq!(db.get(b"k00001").unwrap(), None);
-        // 清空之前的快照仍然可读
+        // a snapshot from before the clearing can still be read
         assert!(snap.get(b"k00001").unwrap().is_some());
         db.put(b"after", b"1").unwrap();
         drop(snap);
@@ -354,9 +354,9 @@ fn clear_is_atomic_and_durable() {
     let db = Db::open(d.path(), small_opts()).unwrap();
     assert_eq!(collect(&db, b"", None), vec![(b"after".to_vec(), b"1".to_vec())]);
     drop(db);
-    // 旧文件已被回收
+    // the old files have been reclaimed
     let ssts = std::fs::read_dir(d.path()).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().ends_with(".sst")).count();
-    assert!(ssts <= 1, "清空后不应残留旧的表文件，实际 {ssts} 个");
+    assert!(ssts <= 1, "no old table files should be left after clearing, there are {ssts}");
 }
 
 #[test]
@@ -367,7 +367,7 @@ fn backup_is_consistent_and_restorable() {
     for i in 0..4000u32 {
         db.put(format!("k{:05}", i).as_bytes(), format!("v{i}").as_bytes()).unwrap();
     }
-    // 备份的同时持续写入
+    // keep writing during the backup
     let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let (db2, stop2) = (db.clone(), stop.clone());
     let writer = std::thread::spawn(move || {
@@ -384,9 +384,9 @@ fn backup_is_consistent_and_restorable() {
     let written = writer.join().unwrap();
     assert!(info.files > 0 && info.bytes > 0);
 
-    // 目标非空时拒绝
+    // a target that is not empty is refused
     assert_eq!(db.backup(&dest).unwrap_err().code, "invalid_argument");
-    // 备份目录通过校验，并且本身可以打开
+    // the backup passes the verification and can itself be opened
     let rep = verify_dir(&dest).unwrap();
     assert!(rep.ok(), "{:?}", rep.errors);
     let restored = out.path().join("restored");
@@ -396,16 +396,16 @@ fn backup_is_consistent_and_restorable() {
     for i in 0..4000u32 {
         assert_eq!(r.get(format!("k{:05}", i).as_bytes()).unwrap(), Some(format!("v{i}").into_bytes()));
     }
-    // live* 键是备份期间写入的：备份里是它的一个前缀（没有空洞）
+    // the live* keys were written during the backup: it holds a prefix of them (no holes)
     let live = collect(&r, b"live", Some(b"livf"));
     assert!(live.len() as u32 <= written);
     for (idx, (k, _)) in live.iter().enumerate() {
-        assert_eq!(k, format!("live{:07}", idx).as_bytes(), "备份必须是写入历史的一个前缀");
+        assert_eq!(k, format!("live{:07}", idx).as_bytes(), "a backup must be a prefix of the history of writes");
     }
-    // 源库不受影响
+    // the source database is not affected
     assert_eq!(collect(&db, b"k", Some(b"l")).len(), 4000);
 
-    // 损坏的备份拒绝恢复
+    // a damaged backup is not restored
     let sst = std::fs::read_dir(&dest).unwrap().flatten().find(|e| e.file_name().to_string_lossy().ends_with(".sst")).unwrap().path();
     let mut bytes = std::fs::read(&sst).unwrap();
     bytes[100] ^= 0xff;
@@ -436,8 +436,8 @@ fn large_values_and_many_versions() {
     assert_eq!(db.stats().sst_entries, 3);
 }
 
-/// 回归：恢复时把 WAL 刷成表文件，曾因为“没有更新版本”的哨兵值与“无快照”的 u64::MAX 相撞，
-/// 把每个键最新的版本都当成被遮住的旧版本丢掉——重启后未刷盘的写入全部消失。
+/// Regression: when recovery flushed the WAL to a table file, the marker for "there is no newer version" once collided with u64::MAX for "no snapshot".
+/// The newest version of every key was taken for a hidden old one and dropped: after a restart, all writes that had not been flushed were gone.
 #[test]
 fn regression_recovery_keeps_the_newest_version_of_every_key() {
     let d = TempDir::new("regress-sentinel");
@@ -447,13 +447,13 @@ fn regression_recovery_keeps_the_newest_version_of_every_key() {
         db.put(b"only-in-wal", b"v2").unwrap();
         db.put(b"deleted", b"x").unwrap();
         db.delete(b"deleted").unwrap();
-        assert_eq!(db.stats().sst_files, 0, "数据应当还只在 WAL 和内存表里");
+        assert_eq!(db.stats().sst_files, 0, "the data should still be only in the WAL and the memtable");
     }
     let db = Db::open(d.path(), Options::default()).unwrap();
     assert_eq!(db.recovery_info().wal_records, 4);
     assert_eq!(db.get(b"only-in-wal").unwrap().as_deref(), Some(&b"v2"[..]));
     assert_eq!(db.get(b"deleted").unwrap(), None);
-    // 恢复时每个键只保留最新版本（这里是一条值 + 一条删除标记）
+    // recovery keeps only the newest version of each key (here one value and one tombstone)
     assert_eq!(db.stats().sst_entries, 2);
 }
 
@@ -478,12 +478,12 @@ fn manifest_is_rewritten_when_it_grows_and_stays_consistent() {
     }
     db.put(b"tail", b"in-wal").unwrap();
     let now = manifests(d.path());
-    assert_eq!(now.len(), 1, "旧清单应当被删除：{now:?}");
-    assert_ne!(now, first, "清单应当已经重写过");
-    assert!(std::fs::metadata(d.path().join(&now[0])).unwrap().len() < 20_000, "清单没有被压缩");
+    assert_eq!(now.len(), 1, "the old manifest should be deleted: {now:?}");
+    assert_ne!(now, first, "the manifest should have been rewritten");
+    assert!(std::fs::metadata(d.path().join(&now[0])).unwrap().len() < 20_000, "the manifest was not compacted");
     assert_eq!(std::fs::read_to_string(d.path().join("CURRENT")).unwrap().trim(), now[0]);
     let expect = collect(&db, b"", None);
-    // “崩溃拷贝”：此刻磁盘上的状态必须能恢复出同样的内容
+    // a "crash copy": the state on the disk at this moment must recover to the same content
     let copy = TempDir::new("manifest-rotate-copy");
     for _ in 0..200 {
         if db.stats().imm_bytes == 0 && !db.stats().compaction_running {
@@ -506,7 +506,7 @@ fn manifest_is_rewritten_when_it_grows_and_stays_consistent() {
             break;
         }
     }
-    assert_eq!(copied.as_ref(), Some(&expect), "重写清单之后的崩溃恢复");
+    assert_eq!(copied.as_ref(), Some(&expect), "crash recovery after the manifest was rewritten");
     drop(db);
     assert!(verify_dir(d.path()).unwrap().ok());
     let db = Db::open(d.path(), opts).unwrap();
@@ -527,13 +527,13 @@ fn failed_manifest_rewrite_keeps_using_the_old_one() {
     for round in 0..30u32 {
         let k = format!("k{round:03}");
         db.put(k.as_bytes(), b"v").unwrap();
-        // 刷盘本身（表文件 + 清单追加）恰好够用，随后的清单重写写到一半就没有空间了
+        // the budget is just enough for the flush itself (table file and manifest entry); the rewriting of the manifest runs out of space half way
         let table_bytes = 200;
         faults.write_budget.store(if round % 2 == 0 { table_bytes + 150 } else { -1 }, Ordering::SeqCst);
         let flushed = db.flush();
         faults.write_budget.store(-1, Ordering::SeqCst);
         if flushed.is_err() {
-            // 预算连刷盘都不够：等后台重试成功
+            // the budget is not even enough for the flush: wait for the background retry
             for _ in 0..300 {
                 if db.stats().imm_bytes == 0 {
                     break;
@@ -545,7 +545,7 @@ fn failed_manifest_rewrite_keeps_using_the_old_one() {
         assert_eq!(collect(&db, b"", None), expect, "round {round}");
         assert!(db.stats().fatal_error.is_none());
     }
-    assert!(faults.failed_writes.load(Ordering::SeqCst) >= 5, "故障注入没有真正命中（{} 次）", faults.failed_writes.load(Ordering::SeqCst));
+    assert!(faults.failed_writes.load(Ordering::SeqCst) >= 5, "the fault injection hardly hit anything ({} times)", faults.failed_writes.load(Ordering::SeqCst));
     drop(db);
     let rep = verify_dir(d.path()).unwrap();
     assert!(rep.ok(), "{:?}", rep.errors);
@@ -553,5 +553,5 @@ fn failed_manifest_rewrite_keeps_using_the_old_one() {
     let db = Db::open(d.path(), opts).unwrap();
     assert_eq!(collect(&db, b"", None), expect);
     let left: Vec<String> = std::fs::read_dir(d.path()).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.starts_with("MANIFEST-") || n.ends_with(".tmp")).collect();
-    assert_eq!(left.len(), 1, "不应残留半成品：{left:?}");
+    assert_eq!(left.len(), 1, "no unfinished file should be left: {left:?}");
 }

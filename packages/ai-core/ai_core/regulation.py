@@ -65,15 +65,18 @@ def base_title(title: str) -> str:
     """「出張旅費規程_第5版（案）」 -> 「出張旅費規程」"""
     t = title.strip()
     t = re.sub(r"\.(?:md|txt|docx|pdf|xlsx|csv)$", "", t, flags=re.I)
-    t = re.sub(r"[_\s\-]*(?:第?\d+(?:\.\d+)?版|v(?:er)?\.?\s*\d+(?:\.\d+)*|\d{6,8}|\d{4}年度?版?|最新版?|改定版|改訂版|旧版|新版|来年度|案|コピー|copy|確定|\(\d+\))+", "", t, flags=re.I)
+    t = re.sub(r"[_\s\-]*(?:第?\d+(?:\.\d+)?版|(?<![A-Za-z])v(?:er)?\.?\s*\d+(?:\.\d+)*|\d{6,8}|\d{4}年度?版?|最新版?|改定版|改訂版|旧版|新版|来年度|案|コピー|copy|確定|\(\d+\))+", "", t, flags=re.I)
     if words_en.is_english(t):          # "Travel policy v5 (draft)", "Travel policy - 5th edition, from April 2027" -> "Travel policy"
         t = re.sub(r"[\s_,–—-]*[(\[][^()\[\]]*\b(?:draft|version|v\d|edition|revised|old|new|from|until|superseded|withdrawn|copy|final|20\d\d)\b[^()\[\]]*[)\]]", "", t, flags=re.I)
-        t = re.sub(r"(?:[\s_,–—-]+(?:version\s*\d+(?:\.\d+)*|v\.?\s*\d+(?:\.\d+)*|\d+(?:st|nd|rd|th) edition|edition \d+|draft|final|old|new|latest|copy|superseded|next year|FY\s?\d{2,4}|20\d\d(?:[-/]\d{2,4}){0,2}|(?:from|valid from|until) \S+ ?20\d\d))+$", "", t, flags=re.I)
+        t = re.sub(r"(?:[\s_,–—-]+(?:version\s*\d+(?:\.\d+)*|v\.?\s*\d+(?:\.\d+)*|\d+(?:st|nd|rd|th) edition|edition \d+|draft|final|old|new|latest|copy|superseded|next year|FY\s?\d{2,4}|(?:\d{1,2} )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* 20\d\d|20\d\d(?:[-/]\d{2,4}){0,2}|(?:from|valid from|until) \S+ ?20\d\d))+$", "", t, flags=re.I)
     return re.sub(r"[（(][^（）()]*(?:版|案|改定|改訂)[^（）()]*[）)]", "", t).strip(" _-　")
 
 
 def _depts(value: str) -> list[str] | None:
-    """None = everybody. 「営業部、工事部」 -> two departments."""
+    """None = everybody. 「営業部、工事部」 -> two departments. [] = nobody can tell: "All staff who drive a van" is no department, and it is not everybody either."""
+    value = re.sub(r"^\s*(?:all|every) (?:staff|employees|colleagues|members of staff) (?:in|of|from) (?:the )?", "", value, flags=re.I)
+    if re.match(r"\s*(?:all|every|any)?\s*(?:staff|employees|colleagues|people|anyone|everyone|those) (?:who|that|with|at|on)\b", value, re.I):
+        return []
     parts = [p.strip(" 　。") for p in re.split(r"[、,，/／・;；]|および|及び|と(?=[^、]{2,}部)|\s+(?:and|&)\s+(?:the )?", norm(value)) if p.strip(" 　。")]
     if not parts or any(re.fullmatch(r"全社(?:員|公開)?|社内(?:全体|公開)?|全員|全部署|全従業員|公開|社員(?:全員)?|制限なし|なし|(?:all|every)(?: (?:staff|employees?|departments|colleagues|members of staff))?|everyone|everybody|(?:the )?(?:whole|entire) company|company[- ]wide|public|unrestricted|no restrictions?|none", p, re.I) for p in parts):
         return None
@@ -195,7 +198,11 @@ def _clauses(lines: list[str]) -> list[dict]:
 
 
 def _is_heading(text: str) -> bool:
-    return len(text) <= 70 and len(text.split()) <= 10 and not re.search(r"[.;,:!?]$", text) and not re.search(r"\b(?:must|shall|may not|is|are|will|should|can|cannot|pays?|has to|have to)\b", text)
+    """"Accommodation", "Company sick pay", "Who can approve a purchase", "When you are paid": a question or a clause without a full stop is a heading, too."""
+    if len(text) > 70 or len(text.split()) > 10 or re.search(r"[.;,:!]$", text):
+        return False
+    return bool(text.endswith("?") or re.match(r"(?:Who|What|When|Where|Which|How|Why)\b", text) or re.match(r"If\b", text) and len(text.split()) <= 7
+                or not re.search(r"\b(?:must|shall|may not|is|are|will|should|can|cannot|pays|(?:you|we|they|staff|employees) pay|has to|have to)\b", text))
 
 
 def _clauses_en(lines: list[str]) -> list[dict]:
@@ -211,10 +218,9 @@ def _clauses_en(lines: list[str]) -> list[dict]:
         nonlocal now
         now = {"no": no, "heading": heading.strip(), "chapter": chapter, "page": page, "lines": [rest.strip()] if rest.strip() else []}
         out.append(now)
-    for raw in lines:
+    lines = [line for line in lines if line.strip()]
+    for raw, following in zip(lines, [*lines[1:], ""]):
         line = raw.strip()
-        if not line:
-            continue
         if m := _PAGE.match(line):
             page = int(m[1])
             continue
@@ -230,7 +236,7 @@ def _clauses_en(lines: list[str]) -> list[dict]:
         m = _PARAGRAPH.match(bare)
         if m and not re.match(r"(?:%|per cent|days?|weeks?|months?|hours?|people|pounds|years?|copies|staff|(?:January|February|March|April|May|June|July|August|September|October|November|December))\b", m[2]):
             no, rest = m[1], m[2].strip()
-            depth, heading = no.count("."), _is_heading(rest)
+            depth, heading = no.count("."), _is_heading(rest) or len(rest) <= 90 and not rest.endswith(".") and (line.startswith("#") or bool(re.match(rf"\s*#*\s*{re.escape(no)}\.1\b", following)))
             if depth or heading and (line.startswith("#") or not named) and (dotted or line.startswith("#") or rest[0].isupper()):
                 if depth == 0 and now is not None and not line.startswith("#") and not dotted and now["lines"] and re.match(r"\d", now["lines"][-1]):
                     now["lines"].append(line)          # one more step of a list
