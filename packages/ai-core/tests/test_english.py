@@ -272,6 +272,20 @@ def test_the_laptop_s_microphone_is_the_microphone_of_the_laptop():
     assert verify.support_en("Do not use the laptop's microphone", "Choose the headset, not the microphone in the laptop. Use the headset.") == 1.0
 
 
+POLICY_SOURCES = ["You can work from home once you have been with the company for one year.", "There are five ratings: A, B, C, D and E. No more than 30% of a department may be rated A or B.",
+                  "Do not lift more than 25 kg on your own. Use a trolley or ask a colleague.", "Taxis are only paid for when there is no public transport or after 10 pm.", "The offices close between Christmas and New Year. Three days of your holiday are set aside for this.", "For meetings of company staff only, the limit is £8 a head."]
+
+
+@pytest.mark.parametrize("question,text,right", [
+    ("Was I allowed to yet?", "You were not allowed to work from home because you had not been with the company for one year [1].", True), ("Can I give everybody in my team a B?", "No, you cannot give everyone in your team a B rating because no more than 30% of a department may be rated A or B [2].", True),
+    ("how heavy a box can I lift by myself", "You may lift a box weighing up to 25 kg on your own [3].", True), ("Can I take a cab?", "You can take a cab because it is after 10 pm [4].", True),
+    ("Just us for lunch, what is the budget per person?", "The budget is £8 per person [6].", True),
+    ("What happens to them in January?", "The remaining day is lost because only three days are reserved for that period [5].", False), ("Can I bring my dog?", "Dogs are welcome in the warehouse on Fridays and in the canteen [3].", False)])
+def test_answers_in_other_words_pass_and_invented_ones_do_not(question, text, right):
+    """Found in the answers of a real model to 150 questions about British policies: right answers were rejected for words such as "because" and "everyone"."""
+    assert verify.check_answer(text, POLICY_SOURCES, question)["ok"] == right, verify.check_answer(text, POLICY_SOURCES, question)
+
+
 def test_a_quote_may_differ_only_in_its_marks():
     assert verify.quote_exists("the manager’s approval – in writing", "Ask for the manager's approval - in writing.") and not verify.quote_exists("the manager's oral approval", "Ask for the manager's approval.")
 
