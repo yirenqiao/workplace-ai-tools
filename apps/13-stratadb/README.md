@@ -142,7 +142,7 @@ What they confirm:
 - The sample works as described in all three languages, whatever day you start it.
 - Every operation on the screens (PC and smartphone sizes).
 
-The 74 tests of the engine passed on Linux on 28 December 2026. The library for Windows was built on that day, but its tests were not run again, because Wine did not start on that computer. The code before the comments and messages were translated had passed under Wine.
+The 74 tests of the engine passed on Linux and on a real Windows (GitHub Actions, with a fifth of the random steps) on 28 December 2026.
 
 ## What it cannot do
 
