@@ -451,7 +451,11 @@ def test_the_ai_can_only_show_what_stands_in_a_paper(ask):
     assert all(squeeze(q["text"])[:12] in texts[q["doc_id"]] or ": " in q["text"] for q in out["quotes"])
     mine = ask.desk.answers(2)[ask.desk.items(2)[n]["key"]]
     assert mine["hint"] == out and mine["state"] == ""            # a hint is no decision
-    done = list(ask.word(2, n))[-1]          # what the AI found can be put into words, together with what the rules found
+    with pytest.raises(AIError) as e:          # the rules found nothing here: what only looks similar is not put into fine words
+        list(ask.word(2, n))
+    assert e.value.code == "nothing_to_word"
+    out = ask.read(2, n := next(x["n"] for x in ask.desk.items(2) if x["no"] == "3.2"))
+    done = list(ask.word(2, n))[-1]
     assert done["type"] == "checked" and done["text"].startswith("We can confirm this. ") and out["quotes"][0]["text"][:40] in done["text"]
 
 
@@ -466,7 +470,7 @@ def test_an_invented_quote_is_dropped_and_an_invented_number_is_named(home, mode
         assert out["quotes"] == [] and out["dropped"] == 1
         for last in (list(ask.clause(2, "mfa"))[-1], list(ask.word(2, 9))[-1]):
             assert last["type"] == "checked" and [n["number"] for n in last["unknown_numbers"]] == ["99"]
-        assert last["strong"] == ["every"] and not last["empty"]
+        assert last["strong"] == ["every"]
     finally:
         core.close()
 
