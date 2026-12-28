@@ -1,6 +1,6 @@
 # Software, models and materials used
 
-Everything that was made for this repository is under Apache-2.0. The lists below were made, with the help of generative AI, from the LICENSE file of each item (checked on 2026-12-22; for KamiZero on 2026-12-24).
+Everything that was made for this repository is under Apache-2.0. The lists below were made, with the help of generative AI, from the LICENSE file of each item (checked on 2026-12-22; for PaperZero on 2026-12-24).
 There is no code under the GPL or AGPL and no code without a licence statement.
 
 ## From earlier work of the author
@@ -11,20 +11,22 @@ There is no code under the GPL or AGPL and no code without a licence statement.
 | `packages/ai-core/ai_core/pii.py` | A demo for medical offices | Extended to find names without a heading, addresses, old dates and mobile numbers |
 | `apps/03-shirubase` (the idea of quoting by the number of the article) | PaperLens (as above) | Rewritten to quote articles instead of pages. Only `textindex.py` is used as code |
 | `apps/04-insightdesk/insightdesk/values.py`, `tables.py` | InsightDesk (same repository, 06-data-insightdesk) | Rewritten, based on its way of reading values and running SQL read-only |
-| `apps/07-hoshicheck/hoshicheck/lifecycle.csv` (the idea of a table with end-of-support dates) | A demo for medical offices | The dates were checked again on the pages of Microsoft; the table and the reading code are new |
+| `apps/07-evidencedesk/evidencedesk/lifecycle.csv` (the idea of a table with end-of-support dates) | A demo for medical offices | The dates were checked again on the pages of Microsoft; the table and the reading code are new |
 | `apps/08-logsentinel/logsentinel/web.py` (rules for attack strings) and the part of `read.py` that reads web logs | LogSentinel (same repository, 01-security-logsentinel) | The rules were moved as they are; rules for forgotten files and for instructions to an AI were added. The judgement whether an attack got through, the reading of other logs and the reports are new |
 | `apps/10-flowforge/flowforge/cron.py` (schedules), `static/diagram.js` (layout of the diagram), `flow.py` and `tokens.py` (the idea of checking flows and replacing words in names) | FlowForge (same repository, 04-platform-flowforge) | Moved from Go and JavaScript, with the end of the month and a vertical diagram. Running shell commands and HTTP were left out. Rehearsal, preview, approval and undo are new |
 | `apps/11-pulsewatch/pulsewatch/check.py` (rules of the checks), `desk.py` (the idea of judging a stop, scheduled signals and totals per hour) | PulseWatch (same repository, 07-sre-pulsewatch, Java) | Rewritten in Python; it can send only GET. Finding changes, guessing the cause, past outages, reports and the sample shop are new |
 | `apps/13-stratadb/engine` (storage engine, Rust) | StrataDB (same repository, 05-database-stratadb) | Only the storage part of the LSM tree was moved. The Redis-compatible server and the admin screen were left out; Windows support, vector search and a C interface were added |
 | `apps/14-datastory/datastory/values.py`, `read.py` (rules for reading tables) | InsightDesk AI (`apps/04-insightdesk`) | Rewritten so that the cell of each value is kept. Writing the article and checking the numbers are new |
 
-## Official material included without changes
+## Official material that is quoted
 
 | Place | Source | Conditions |
 |---|---|---|
-| `apps/07-hoshicheck/hoshicheck/official/SCS-410AP-self-assess-sheet-v1.0.1.xlsx` (unchanged; the screens quote its text as it is) | Information-technology Promotion Agency, Japan (IPA), 「SCS-410 ★3・★4 自己評価等ガイド 別紙 アセスメントシート」 v1.0.1 https://www.ipa.go.jp/security/scs/ | The copyright belongs to the IPA. **It is not covered by the Apache-2.0 licence of this repository.** It is used under the IPA's terms for its web site (quotation and reprint with the source) and Q5-1 of the FAQ of the SCS scheme (name the source, keep the text, mark changes). Checked on 2026-12-24 |
+| 45 outcomes in `apps/07-evidencedesk/evidencedesk/topics.json` (unchanged) | National Institute of Standards and Technology (2024) *The NIST Cybersecurity Framework (CSF) 2.0.* NIST CSWP 29. https://doi.org/10.6028/NIST.CSWP.29 | Republished courtesy of the National Institute of Standards and Technology. NIST does not endorse this software |
 
-The end-of-support dates in `apps/07-hoshicheck/hoshicheck/lifecycle.csv` come from the product lifecycle pages of Microsoft Learn and were put into a table for this project (checked on 2026-12-24).
+For the self-check of EvidenceDesk, *Cyber Essentials: Requirements for IT Infrastructure* v3.3 of the UK National Cyber Security Centre was consulted, not quoted (UK Crown Copyright).
+
+The end-of-support dates in `apps/07-evidencedesk/evidencedesk/lifecycle.csv` come from the product lifecycle pages of Microsoft Learn and were put into a table for this project (checked on 2026-12-24).
 
 ## Public information that was used as a source of facts
 
@@ -66,14 +68,14 @@ Downloaded from the publisher only when the user presses the button.
 
 The exact source, revision and SHA-256 of each model are in `packages/ai-core/ai_core/model_catalog.json`.
 
-KamiZero reads characters with the models below. They are not in the repository. The zip for Windows contains them unchanged; when you run from source, they are downloaded when you press the button.
+PaperZero reads characters with the models below. They are not in the repository. The zip for Windows contains them unchanged; when you run from source, they are downloaded when you press the button.
 
 | Name | Licence | Source |
 |---|---|---|
 | PP-OCRv6 small (finding and reading characters, ONNX) | Apache-2.0 (Copyright PaddlePaddle Authors) | https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx and https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx |
 | PP-LCNet_x1_0_doc_ori (direction of the paper, ONNX) | Apache-2.0 (as above) | https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori_onnx |
 
-The revisions and SHA-256 are in `apps/06-kamizero/kamizero/models.py`.
+The revisions and SHA-256 are in `apps/06-paperzero/paperzero/models.py`.
 
 ## JavaScript library (in the repository and in the packages)
 
@@ -86,13 +88,13 @@ The revisions and SHA-256 are in `apps/06-kamizero/kamizero/models.py`.
 `python scripts/third_party.py` writes this table again. The zip for Windows has the full texts in its folder `licenses`.
 The Windows version also contains Python itself (PSF License), pywin32 (PSF License; unused parts such as the LGPL adodbapi were removed) and pywin32-ctypes (BSD-3-Clause).
 
-Three licences in the Windows version of KamiZero quote the GPL. Each was read and checked. No part is inside that falls under the conditions of the GPL.
+Three licences in the Windows version of PaperZero quote the GPL. Each was read and checked. No part is inside that falls under the conditions of the GPL.
 
 - numpy: the GCC runtime library that comes with OpenBLAS. The GCC Runtime Library Exception leaves the licence of the program free.
 - Pillow: for FreeType, the FreeType License was chosen, not the GPL (Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.). Of xz, only liblzma (0BSD) is inside.
 - pypdfium2: the text about the GCC runtime library is for the musl builds for Linux and does not concern the Windows version. The PDFium inside is under BSD-3-Clause and others.
 
-The official builds of onnxruntime (MIT) are set to send usage data to Microsoft. KamiZero turns this off by setting `ORT_DISABLE_TELEMETRY=1` before loading it.
+The official builds of onnxruntime (MIT) are set to send usage data to Microsoft. PaperZero turns this off by setting `ORT_DISABLE_TELEMETRY=1` before loading it.
 
 sudachipy, used by StrataDB, has its LICENSE (Apache-2.0) in the official package. sudachidict-core (Apache-2.0) contains UniDic (BSD-3-Clause chosen) and a part of NEologd (Apache-2.0). The full text is in `apps/13-stratadb/stratadb/words/SudachiDict-LEGAL.txt`.
 `stratadb.dll` in the Windows version of StrataDB contains the Rust standard library (MIT) and the start-up code of mingw-w64 (ZPL-2.1 and others). For the parts of the GCC runtime library (libgcc), the GCC Runtime Library Exception leaves the licence of the program free. The full text is in `apps/13-stratadb/engine/THIRD_PARTY.txt`.

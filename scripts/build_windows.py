@@ -56,7 +56,7 @@ The user guides are the PDF files in the folder "manual".
 
 
 def reading_models(app: dict, module: str) -> Path | None:
-    """KamiZero reads pictures with models of 38 MB. They are not in git, but in the Windows version, so that it works without a network."""
+    """PaperZero reads pictures with models of 38 MB. They are not in git, but in the Windows version, so that it works without a network."""
     if not (ROOT / app["dir"] / module / "models.py").exists():
         return None
     sys.path[:0] = [str(ROOT / "packages/ai-core"), str(ROOT / app["dir"])]
