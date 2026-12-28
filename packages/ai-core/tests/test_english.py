@@ -13,7 +13,7 @@ TODAY = date(2026, 12, 14)          # a Monday; the business year begins in Apri
 @pytest.mark.parametrize("text", [
     "Please ask Daniel Marsh about it", "Dear Ms Whitfield,", "Hi Tom,", "Contact: Priya Nair", "Name: Whitfield, Karen", "Kind regards,\nOwen", "Dr Patel will call", "Mrs O'Neill",
     "01632 960 145", "(01632) 960145", "020 7946 0123", "+44 7700 900123", "07700 900123", "(212) 555-0123", "212-555-0123", "+1 212 555 0123",
-    "14 Mill Lane, Ashford", "Flat 3, 27 Harbour Street", "AB12 3CD", "Springfield, IL 62704", "Date of birth: 14/03/1985", "born on 3 May 1990", "DOB 1985-03-14",
+    "14 Mill Lane, Ashford", "Flat 3, 27 Harbour Street", "AB12 3CD", "Springfield, IL 62704", "Date of birth: 14/03/1985", "born on 3 May 1990", "14 March 1985", "March 14, 1985", "DOB 1985-03-14",
     "QQ 12 34 56 C", "SSN 123-45-6789", "Employee ID: 1002345", "NHS number 943 476 5919", "karen@example.com"])
 def test_personal_data_is_found_and_masked(text):
     assert pii.find_spans(text), text
@@ -23,7 +23,7 @@ def test_personal_data_is_found_and_masked(text):
 @pytest.mark.parametrize("text", [
     "Mark Invoice 14 as paid", "a Grace Period of 30 days", "Will Meeting Room 3 be free?", "The Head of Sales approves it", "Dear Team,", "Dear Sir or Madam,", "Hello everyone",
     "invoice INV-2026-0145", "a total of £1,240.00", "room 210", "from 10-12 May", "version 2.1", "14 December 2026", "2026-12-14", "14/12/2026", "Kind regards,\nThe IT team",
-    "300 forms at £1.50 each", "Sales in April and May rose by 12%", "extension 210", "Section 7.2 of the Travel Policy", "The Victoria Station office", "Order number 45120", "Q3 2026", "Thank you for your help"])
+    "300 forms at £1.50 each", "Sales in April and May rose by 12%", "The company was founded on 3 May 1985", "the policy issued on 1 April 2010", "effective from 01/04/2009", "extension 210", "Section 7.2 of the Travel Policy", "The Victoria Station office", "Order number 45120", "Q3 2026", "Thank you for your help"])
 def test_ordinary_english_is_left_alone(text):
     assert pii.find_spans(text) == [], text
 
