@@ -182,7 +182,7 @@ def test_named_sections_and_who_may_read():
 
 @pytest.mark.parametrize("title,base,rank", [
     ("Travel policy v5 (draft)", "Travel policy", 3), ("Travel Policy - 5th edition", "Travel Policy", 3), ("Remote working policy (from April 2027)", "Remote working policy", 3),
-    ("Travel_and_Expenses_Policy_2026", "Travel_and_Expenses_Policy", 3), ("Password standard", "Password standard", 2), ("Expenses policy: a short guide", "Expenses policy: a short guide", 1), ("Price list", "Price list", 0)])
+    ("Travel_and_Expenses_Policy_2026", "Travel_and_Expenses_Policy", 3), ("Password standard", "Password standard", 2), ("Partners' meeting 24 Nov 2026", "Partners' meeting", 0), ("Rev 3 checklist", "Rev 3 checklist", 1), ("Expenses policy: a short guide", "Expenses policy: a short guide", 1), ("Price list", "Price list", 0)])
 def test_titles(title, base, rank):
     assert (regulation.base_title(title), regulation.rank(title)) == (base, rank)
 
