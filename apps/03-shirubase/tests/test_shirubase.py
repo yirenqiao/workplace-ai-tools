@@ -415,6 +415,21 @@ def test_japanese_regulations_are_still_read():
     assert japanese.amounts("1泊10000円、7日以内") == {"10,000円", "7日"}
 
 
+def test_a_quote_that_the_model_changed_is_shown_as_it_stands():
+    text = "They are not taken on private journeys, whether that is the weekly shop or a day out. Fuel is paid by the company."
+    assert conflicts._as_written("The vans are not taken on private journeys, whether that is the weekly shop or a day out.", text) == "They are not taken on private journeys, whether that is the weekly shop or a day out."
+    assert conflicts._as_written("Fuel is paid by the company.", text) == "Fuel is paid by the company." and conflicts._as_written("Nobody may drive a van at night.", text) == "" == conflicts._as_written("", text)
+
+
+def test_the_examples_for_the_model_are_right():
+    """What code sees in the worked examples has to fit what they teach, and their quotes have to stand in their clauses."""
+    from shirubase import comparisons
+    for a, b, (qa, qb), _, (same, both), difference, topic in comparisons._EXAMPLES:
+        assert qa in a[1] and qb in b[1] and set(difference) == set(topic) == {"en", "ja", "zh"}, a
+        assert both == "yes" or same == "yes" and conflicts.tension(qa, qb), a
+    assert len(comparisons.messages("en")) == 2 * len(comparisons._EXAMPLES) and "休憩の長さ" in comparisons.messages("ja")[1]["content"]
+
+
 def test_topics_are_nouns_and_documents_have_names():
     a, b = {"title": TRAVEL, "topic": "Accommodation"}, {"title": CLAIM, "topic": "Hotels"}
     assert [conflicts._topic(t, a, b) for t in ("Hotel limit.", "The topic is the hotel limit", "how to claim expenses", "")] == ["Hotel limit", "The hotel limit", "Accommodation", "Accommodation"]
@@ -455,7 +470,7 @@ def test_a_difference_that_code_cannot_see_is_only_a_suspicion(smart, monkeypatc
     """The model may call two very similar clauses different. Without a visible difference that is never shown as a contradiction."""
     a, b = "Keys are kept in the blue cabinet by the door of the gatehouse.", "Keys are kept in the tall cabinet by the door of the gatehouse."
     smart.add("Key Policy", a, topic="Keeping keys"), smart.add("Key Guide", b, topic="Keeping keys")
-    monkeypatch.setattr(smart.core.gateway, "text", lambda *_a, **_k: (json.dumps({"a_rule": a, "b_rule": b, "difference": "Another cabinet.", "relation": conflicts.RELATIONS["en"][0], "topic": "Place of the keys"}), {"model": "m"}))
+    monkeypatch.setattr(smart.core.gateway, "text", lambda *_a, **_k: (json.dumps({"a_rule": a, "b_rule": b, "a_case": "keeping keys", "b_case": "keeping keys", "same_case": "yes", "both": "no", "difference": "Another cabinet.", "topic": "Place of the keys"}), {"model": "m"}))
     smart.checks.start()
     smart.checks.wait(60)
     f = smart.checks.findings("Finance")
