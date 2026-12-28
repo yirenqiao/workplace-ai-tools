@@ -900,8 +900,8 @@ class Analysis:
             got, why = "watch", [(w[0], w[1]) for w in real[:5]]
             steps += [s for s in (self.step(w[2]) for w in real[:5]) if s]
         inc = self._incident(got, kind, ranked, [], steps, why, None, len(all_))
-        inc.start, inc.end, inc.addresses = all_[0].time, all_[-1].time, len(ranked)
-        inc.who = ranked[:200]
+        inc.start, inc.end, inc.addresses = all_[0].time, all_[-1].time, sum(map(bool, ranked))
+        inc.who = [ip for ip in ranked if ip][:200]
         if any(w[0] == "log4shell" for w in weak):
             inc.unknown.append(("log4shell", {"n": sum(w[1]["n"] for w in weak if w[0] == "log4shell")}))
         inc.kinds = dict(Counter(r.category for ip in ranked for _, r, _ in self.hits.get(ip, [])))
