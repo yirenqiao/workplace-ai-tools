@@ -1,6 +1,6 @@
 """Question -> the clauses that are valid on the day in question -> answer with sources.
 
-The model only writes the answer. Which version is valid, whether it will change soon and whether another regulation
+The model only writes the answer. Which version is valid, whether it will change soon and whether another policy
 says something else is found by code and shown next to the answer.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from .library import Library
 from .search import Search
 
 FEATURE = "ask_rules"
-READ = 4            # clauses that the model reads
+READ = 6            # clauses that the model reads; the paragraphs of English policies are short
 ROLE = {"ja": "社内規程の案内係", "en": "the person who answers questions about the policies of this company"}
 SHAPE = {"ja": "2文以内で答える。最初の文で、聞かれたこと（数字、できるかどうか、だれに言うか）に答える。前置きは書かない。\n"
                "9. 質問はくだけた言葉、条文はかたい言葉で書かれている。言い方が違っても、同じことを指していれば、その条文で答える（例：「上の人」は所属長、「クルマ」は社用車）。\n"
