@@ -4,13 +4,13 @@
  "shirubase": {"dir": "apps/03-shirubase", "name": "ShiruBase", "file": "ShiruBase", "port": 8767},
  "insightdesk": {"dir": "apps/04-insightdesk", "name": "InsightDesk AI", "file": "InsightDeskAI", "port": 8768},
  "macrorescue": {"dir": "apps/05-macrorescue", "name": "MacroRescue", "file": "MacroRescue", "port": 8769},
- "paperzero": {"dir": "apps/06-paperzero", "name": "PaperZero", "file": "PaperZero", "port": 8770},
- "evidencedesk": {"dir": "apps/07-evidencedesk", "name": "EvidenceDesk", "file": "EvidenceDesk", "port": 8771},
- "logsentinel": {"dir": "apps/08-logsentinel", "name": "LogSentinel AI", "file": "LogSentinelAI", "port": 8772},
- "vulndojo": {"dir": "apps/09-vulndojo", "name": "VulnDojo", "file": "VulnDojo", "port": 8773},
+ "invoicelantern": {"dir": "apps/06-invoicelantern", "name": "InvoiceLantern", "file": "InvoiceLantern", "port": 8770},
+ "answerlantern": {"dir": "apps/07-answerlantern", "name": "AnswerLantern", "file": "AnswerLantern", "port": 8771},
+ "breachlantern": {"dir": "apps/08-breachlantern", "name": "BreachLantern", "file": "BreachLantern", "port": 8772},
+ "flawlantern": {"dir": "apps/09-flawlantern", "name": "FlawLantern", "file": "FlawLantern", "port": 8773},
  "flowforge": {"dir": "apps/10-flowforge", "name": "FlowForge AI", "file": "FlowForgeAI", "port": 8774},
  "pulsewatch": {"dir": "apps/11-pulsewatch", "name": "PulseWatch AI", "file": "PulseWatchAI", "port": 8775},
  "agentgate": {"dir": "apps/12-agentgate", "name": "AgentGate", "file": "AgentGate", "port": 8776},
  "stratadb": {"dir": "apps/13-stratadb", "name": "StrataDB", "file": "StrataDB", "port": 8777},
- "datastory": {"dir": "apps/14-datastory", "name": "DataStory", "file": "DataStory", "port": 8778}
+ "chartlantern": {"dir": "apps/14-chartlantern", "name": "ChartLantern", "file": "ChartLantern", "port": 8778}
 }

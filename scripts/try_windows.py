@@ -1,6 +1,6 @@
 """Starts a finished package the way a person does, on a real Windows, and looks whether it answers in English.
 
-    python scripts/try_windows.py logsentinel dist        (the folder that holds <App>-windows.zip)
+    python scripts/try_windows.py breachlantern dist        (the folder that holds <App>-windows.zip)
 """
 import json
 import os

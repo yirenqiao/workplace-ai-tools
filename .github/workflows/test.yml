@@ -31,7 +31,7 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: "**/pyproject.toml"
-      - run: pip install -e packages/ai-core -e apps/01-localmind -e apps/02-helpdesk -e apps/03-shirubase -e apps/04-insightdesk -e apps/05-macrorescue -e apps/06-paperzero -e apps/07-evidencedesk -e apps/08-logsentinel -e apps/09-vulndojo -e apps/10-flowforge -e apps/11-pulsewatch -e apps/12-agentgate -e apps/13-stratadb -e apps/14-datastory pytest pytest-xdist
+      - run: pip install -e packages/ai-core -e apps/01-localmind -e apps/02-helpdesk -e apps/03-shirubase -e apps/04-insightdesk -e apps/05-macrorescue -e apps/06-invoicelantern -e apps/07-answerlantern -e apps/08-breachlantern -e apps/09-flawlantern -e apps/10-flowforge -e apps/11-pulsewatch -e apps/12-agentgate -e apps/13-stratadb -e apps/14-chartlantern pytest pytest-xdist
       - if: contains('1 all', matrix.part)
         run: pytest -q -n auto packages/ai-core/tests
       - if: contains('1 all', matrix.part)
@@ -48,17 +48,17 @@ jobs:
         if: contains('2 all', matrix.part)
         with:
           path: ${{ env.GENBA_AI_MODELS }}
-          key: reading-models-${{ hashFiles('apps/06-paperzero/paperzero/models.py') }}
+          key: reading-models-${{ hashFiles('apps/06-invoicelantern/invoicelantern/models.py') }}
       - if: contains('2 all', matrix.part)
-        run: python -m paperzero.models          # 38 MB from Hugging Face, once
+        run: python -m invoicelantern.models          # 38 MB from Hugging Face, once
       - if: contains('2 all', matrix.part)
-        run: pytest -q -n auto -rs apps/06-paperzero/tests/test_paperzero.py
+        run: pytest -q -n auto -rs apps/06-invoicelantern/tests/test_invoicelantern.py
       - if: contains('2 all', matrix.part)
-        run: pytest -q -n auto -rs apps/07-evidencedesk/tests/test_evidencedesk.py
+        run: pytest -q -n auto -rs apps/07-answerlantern/tests/test_answerlantern.py
       - if: contains('2 all', matrix.part)
-        run: pytest -q -n auto -rs apps/08-logsentinel/tests/test_logsentinel.py
+        run: pytest -q -n auto -rs apps/08-breachlantern/tests/test_breachlantern.py
       - if: contains('2 all', matrix.part)
-        run: pytest -q -n auto -rs apps/09-vulndojo/tests/test_vulndojo.py
+        run: pytest -q -n auto -rs apps/09-flawlantern/tests/test_flawlantern.py
       - if: contains('3 all', matrix.part)
         run: pytest -q -n auto -rs apps/10-flowforge/tests/test_flowforge.py
       - if: contains('3 all', matrix.part)
@@ -75,15 +75,15 @@ jobs:
       - if: contains('4 all', matrix.part)
         run: pytest -q -n auto -rs apps/13-stratadb/tests/test_stratadb.py
       - if: contains('4 all', matrix.part)
-        run: pytest -q -n auto -rs apps/14-datastory/tests/test_datastory.py
+        run: pytest -q -n auto -rs apps/14-chartlantern/tests/test_chartlantern.py
       - name: The check of the PC on a real Windows
         if: runner.os == 'Windows' && matrix.part == '2'
-        run: pytest -q -s apps/07-evidencedesk/tests/test_evidencedesk.py -k real_windows
+        run: pytest -q -s apps/07-answerlantern/tests/test_answerlantern.py -k real_windows
   screen:
     strategy:
       fail-fast: false
       matrix:
-        app: [apps/01-localmind, apps/02-helpdesk, apps/03-shirubase, apps/04-insightdesk, apps/05-macrorescue, apps/06-paperzero, apps/07-evidencedesk, apps/08-logsentinel, apps/09-vulndojo, apps/10-flowforge, apps/11-pulsewatch, apps/12-agentgate, apps/13-stratadb, apps/14-datastory]
+        app: [apps/01-localmind, apps/02-helpdesk, apps/03-shirubase, apps/04-insightdesk, apps/05-macrorescue, apps/06-invoicelantern, apps/07-answerlantern, apps/08-breachlantern, apps/09-flawlantern, apps/10-flowforge, apps/11-pulsewatch, apps/12-agentgate, apps/13-stratadb, apps/14-chartlantern]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -101,12 +101,12 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
       - uses: actions/cache@v4
-        if: matrix.app == 'apps/06-paperzero'
+        if: matrix.app == 'apps/06-invoicelantern'
         with:
           path: ${{ env.GENBA_AI_MODELS }}
-          key: reading-models-${{ hashFiles('apps/06-paperzero/paperzero/models.py') }}
-      - run: python -m paperzero.models
-        if: matrix.app == 'apps/06-paperzero'
+          key: reading-models-${{ hashFiles('apps/06-invoicelantern/invoicelantern/models.py') }}
+      - run: python -m invoicelantern.models
+        if: matrix.app == 'apps/06-invoicelantern'
       - run: pytest -q -n 2 tests/test_e2e.py
         working-directory: ${{ matrix.app }}
         env:

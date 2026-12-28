@@ -4,7 +4,7 @@ Every screen is a recording of the running software. No mock-ups are used.
 The recording (`film.py`, `stills.py`), the structure (`template.html`) and the words (`lines.json`, `text.json`) of each application are in its `video` folder.
 
 ```bash
-APP=apps/02-helpdesk/video      # the others have the same form: apps/01-localmind/video, apps/03-shirubase/video, apps/04-insightdesk/video, apps/05-macrorescue/video, apps/06-paperzero/video, apps/07-evidencedesk/video, apps/08-logsentinel/video, apps/10-flowforge/video, apps/11-pulsewatch/video, apps/12-agentgate/video, apps/13-stratadb/video, apps/14-datastory/video
+APP=apps/02-helpdesk/video      # the others have the same form: apps/01-localmind/video, apps/03-shirubase/video, apps/04-insightdesk/video, apps/05-macrorescue/video, apps/06-invoicelantern/video, apps/07-answerlantern/video, apps/08-breachlantern/video, apps/10-flowforge/video, apps/11-pulsewatch/video, apps/12-agentgate/video, apps/13-stratadb/video, apps/14-chartlantern/video
 WORK=/tmp/film
 mkdir -p $WORK/raw $WORK/audio $WORK/proj $WORK/out
 python $APP/film.py $WORK                                    # the application has to be running, with a model and the sample data
