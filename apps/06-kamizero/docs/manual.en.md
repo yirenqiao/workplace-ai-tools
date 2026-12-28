@@ -98,7 +98,16 @@ If a document names an old and a new account, the new one has to be confirmed.
 
 ![Order, delivery note and invoice side by side](img/en/compared.png)
 
-If the documents carry the same order number, they are compared line by line: the article code first, otherwise the words of the name. If the number is missing on one of them, documents of the same supplier with the same goods are put together, and the page says so. Several delivery notes for one order are added up. If a line cannot be matched, it is shown as a line of its own.
+The documents belong together by the order number, wherever it is printed. If it is missing on one of them, documents of the same supplier with the same goods are put together, and the page says so. Goods that came in several parts, on one delivery note or on several, are added up.
+
+**The box at the top says how much was compared:**
+
+- **All lines compared (6): they fit.** Every line of the invoice was compared with the order and the delivery note.
+- **All lines compared (6). Lines that do not fit: 2.** They are marked in the table and described under “Noticed”.
+- **Lines compared: 4. Lines that could not be compared: 2.** Under each of these lines the reason is given, for example a quantity that was not read, with a link to the document. Correct it there, and the line is compared again.
+- **No order was found for this invoice**, or no delivery note: this part was not compared. Other orders to the same supplier are listed below, if there are any.
+
+Suppliers and customers often use different words for the same goods. The article code counts first, then the name together with quantity and price. If that is not certain, the line says **Probably the same** and shows the other name: compare the two yourself. Carriage may also stand in a sentence on the order.
 
 ### What is noticed
 
@@ -107,6 +116,7 @@ If the documents carry the same order number, they are compared line by line: th
 | bank account changed | Different from the earlier documents of this supplier | See above |
 | bank account not read | The supplier has a known account, but the one on this document could not be read, or only in part | Compare it yourself and type it in |
 | came twice | There is a document of this supplier with the same number and the same day or amount | Do not pay twice |
+| not all lines compared, a line may be missing | A name, quantity or price could not be read, or the lines do not add up to the amount of the invoice | Look at the box “Compared with order and delivery” |
 | billed more than delivered / than ordered, price higher than ordered, not on the order | The invoice does not fit the order or the delivery notes | Ask the supplier. The letter at the bottom of the page is ready |
 | tax does not add up | Not the amount times the rate, whichever way it is rounded | Look at the document. Correct a misreading, or ask the supplier |
 | tax on part of it only | The tax fits only some of the lines | Look whether the other lines are free of tax |

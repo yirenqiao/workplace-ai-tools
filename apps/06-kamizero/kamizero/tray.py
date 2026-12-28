@@ -47,6 +47,24 @@ def now() -> str:
     return dt.datetime.now().isoformat(timespec="seconds")
 
 
+def _role(o: dict, x: dict, po: str | None, supplier: str | None) -> str | None:
+    """What a paper is for the comparison. Its title is not always read or understood: then the number of the order, the prices and the two names say it."""
+    if o["kind"] in ("order", "delivery"):
+        return o["kind"]
+    priced = any((i["cells"].get(k) or {}).get("value") is not None for i in x["items"] for k in ("price", "amount"))
+    if not x["items"] or o["kind"] in ("proforma", "quote"):
+        return None
+    to = (x["fields"].get("recipient") or {}).get("value")
+    if po and match.same_number(o["number"], po) and not o["po"] and to and supplier and alike(to, supplier) > .8:
+        return "order"
+    return "delivery" if not priced and o["total"] is None and (o["kind"] == "unknown" or po and match.same_number(o["po"], po)) else None
+
+
+def _same_items(a: dict, b: dict) -> bool:
+    x, y = ([(bare((i["cells"].get("name") or {}).get("value")), (i["cells"].get("qty") or {}).get("value")) for i in r["items"]] for r in (a, b))
+    return bool(x) and x == y
+
+
 def alike(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, bare(a), bare(b)).ratio() if a and b else 0.
 
@@ -358,33 +376,73 @@ class Tray:
                 rec["findings"].append({"code": "other_company", "level": "warn", "field": "recipient", "params": {"name": to["value"]}})
 
     def _compare_order(self, r: dict, rec: dict, po: str | None, name: str | None, day: str | None) -> None:
-        """The order and the delivery notes with the same order number. If the number is missing or leads nowhere, those of the same supplier with the same goods."""
-        rows = self._rows("kind IN ('order','delivery') AND state='read' AND id<>?", (r["id"],))
-        if not rows:
+        """The order and the delivery notes of this invoice: by the number of the order, wherever it stands and however it is written, otherwise by the same goods of the same supplier.
+        rec["match"] says in every case what was found: silence must not be taken for "it fits"."""
+        rows = self._rows("kind NOT IN ('statement','credit') AND state='read' AND id<>?", (r["id"],))
+        plain, role = {}, {}
+        for o in rows:
+            x = self._plain(o)
+            kind = _role(o, x, po, name)
+            if kind:
+                plain[o["id"]], role[o["id"]] = x, kind
+        rows = [o for o in rows if o["id"] in role]
+        if not rows and not po:
             return
+        texts = [p["text"] for p in rec.get("pieces", [])]
 
-        def ours(o, x):          # on an order the supplier is the one that it is sent to
-            other = (x["fields"].get("recipient" if o["kind"] == "order" else "issuer") or {}).get("value")
-            return not name or not other or alike(other, name) > .6
         def said(o):
-            return o["number"] if o["kind"] == "order" else o["po"]
-        found = [(o, x) for o in rows if match.same_number(said(o), po) for x in [self._plain(o)] if ours(o, x)]
-        by_goods, taken = False, [x["po"] for x in self._rows("kind='invoice' AND id<>?", (r["id"],), "po")]
-        numbered = bool(found)
-        for kind in [k for k in ("order", "delivery") if k not in {o["kind"] for o, _ in found}]:
-            others = [o for o in rows if o["kind"] == kind and not any(match.same_number(said(o), n) for n in taken) and not (numbered and said(o) and difflib.SequenceMatcher(None, said(o), po).ratio() < .8)]          # one that names another order is no candidate
-            near = [o for o in others if not (day and o["day"]) or abs((dt.date.fromisoformat(day) - dt.date.fromisoformat(o["day"])).days) < 120]
-            goods = [(o, x) for o in near for x in [self._plain(o)] if ours(o, x) and match.together(rec, x)]
-            if goods and (kind == "delivery" or len(goods) == 1):          # with two orders that would fit nobody can say which one it is
-                found, by_goods = found + goods, True
-        order = next((x for x in found if x[0]["kind"] == "order"), None)
-        notes = [x for x in found if x[0]["kind"] == "delivery"]
-        if order or notes:
-            out = match.compare(rec, order[1] if order else None, [x for _, x in notes])
-            rec["match"] = {"rows": out["rows"], "order": order[0]["id"] if order else None, "notes": [o["id"] for o, _ in notes], "by_goods": by_goods}
-            rec["findings"] += out["findings"]
-        elif po:
-            rec["match"] = {"rows": [], "order": None, "notes": [], "po": po}
+            return o["number"] if o["kind"] == "order" or role[o["id"]] == "order" and not o["po"] else o["po"]
+
+        def supplier(o) -> float:          # on an order the supplier is the one that it is sent to, but sometimes the two are mixed up
+            who = [(plain[o["id"]]["fields"].get(k) or {}).get("value") for k in ("issuer", "recipient")]
+            return max((alike(w, name) for w in who if w), default=.7) if name else .7
+
+        def goods(o) -> bool:
+            return match.together(rec, plain[o["id"]])
+
+        def link(o) -> dict:
+            return {"id": o["id"], "name": o["number"] or o["name"]}
+        orders = [o for o in rows if role[o["id"]] == "order"]
+        # the number of the order: as it was read, anywhere in the text of the invoice, or with an O that was taken for a 0
+        by_number = [o for o in orders if match.same_number(said(o), po)] or [o for o in orders if supplier(o) > .6 and match.mentions(texts, said(o))] or [o for o in orders if match.near_number(said(o), po) and (supplier(o) > .6 or goods(o))]
+        by_number += [o for o in orders if not by_number and po and not said(o) and match.mentions([p["text"] for p in plain[o["id"]].get("pieces", [])], po)]
+        found = [o for o in by_number if supplier(o) > .6 or goods(o)]
+        other = [o["id"] for o in by_number if o not in found]          # the same number, but another supplier: shown, not compared
+        by_goods = False
+        near = [o for o in rows if not (day and o["day"]) or abs((dt.date.fromisoformat(day) - dt.date.fromisoformat(o["day"])).days) < 120]
+        taken = [x["po"] for x in self._rows("kind='invoice' AND id<>?", (r["id"],), "po")]
+        numbers = [n for n in (po, *(said(o) for o in found)) if n]
+
+        def free(o) -> bool:          # one that names another order is no candidate
+            return not any(match.same_number(said(o), n) for n in taken) and not (numbers and said(o) and difflib.SequenceMatcher(None, said(o), numbers[0]).ratio() < .8 and found)
+        if not found:
+            same = [o for o in near if role[o["id"]] == "order" and free(o) and supplier(o) > .6 and goods(o)]
+            if len(same) == 1:          # with two orders that would fit nobody can say which one it is
+                found, by_goods = same, True
+                numbers = [n for n in (po, said(same[0])) if n]
+        order = max(found, key=lambda o: (o["day"], o["id"]), default=None)
+        notes = [o for o in rows if role[o["id"]] == "delivery" and (any(match.same_number(o["po"], n) for n in numbers) or any(match.mentions([p["text"] for p in plain[o["id"]].get("pieces", [])], n) for n in numbers) or match.mentions(texts, o["number"]) or any(match.near_number(o["po"], n) for n in numbers)) and (supplier(o) > .6 or goods(o))]
+        if not notes:
+            notes = [o for o in near if role[o["id"]] == "delivery" and free(o) and supplier(o) > .6 and goods(o)]
+            by_goods = by_goods or bool(notes)
+        elif rec["items"]:          # one of several deliveries may lack the number: it counts if its goods are on the invoice and too few of them have come so far
+            for o in sorted((o for o in near if role[o["id"]] == "delivery" and o not in notes and not said(o) and supplier(o) > .6 and o["day"] <= (day or "9999")), key=lambda o: o["day"]):
+                if match.completes(rec, [plain[x["id"]] for x in notes], plain[o["id"]]):
+                    notes.append(o)
+                    by_goods = True
+        unique: list[dict] = []
+        for o in notes:          # the same delivery note, scanned twice, is one delivery
+            if not any(o["number"] and match.same_number(o["number"], x["number"]) or not (o["number"] and x["number"]) and o["day"] == x["day"] and _same_items(plain[o["id"]], plain[x["id"]]) for x in unique):
+                unique.append(o)
+        out = {"rows": [], "order": order["id"] if order else None, "notes": [o["id"] for o in unique], "by_goods": by_goods, "po": po, "state": None,
+               "other": [link(o) for o in by_number if o["id"] in other][:4], "near": [link(o) for o in orders if o["id"] not in other and supplier(o) > .6 and o in near and free(o)][:4] if not order else [],
+               "left": [link(o) for o in rows if role[o["id"]] == "delivery" and o not in notes and supplier(o) > .6 and o in near and free(o)][:4],          # shown, so that nobody takes "not found" for "not there"
+               "unread": len(self._rows("state<>'read' AND id<>?", (r["id"],), "id"))}
+        if order or unique:
+            got = match.compare(rec, plain[order["id"]] if order else None, [plain[o["id"]] for o in unique])
+            out.update(rows=got["rows"], state=got["state"])
+            rec["findings"] += got["findings"]
+        rec["match"] = out
 
     def _compare_account(self, r: dict, rec: dict, others: list[dict]) -> None:
         """Is it the account of last time? The answer stands in rec["account"], also when there is nothing to compare: nobody may take silence for a yes."""

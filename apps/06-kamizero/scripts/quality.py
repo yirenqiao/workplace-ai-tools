@@ -159,6 +159,11 @@ def grade(file: str, result: dict, want: dict) -> list[dict]:
     bank = want.get("bank") or {}
     for k in (*ACCOUNT, "bic", "bank", "holder"):
         got = (result["bank"].get(k) or {})
+        if k == "sort_code" and not got and bank.get(k) and re.sub(r"\D", "", str((result["bank"].get("bsb") or {}).get("value") or "")) == re.sub(r"\D", "", str(bank.get(k) or "-")):          # an Australian BSB that the answers call a sort code
+            row("bank.sort_code", bank[k], bool(result["bank"]["bsb"].get("ok")), True, bank[k])
+            continue
+        if k == "bsb" and got and not bank.get(k) and re.sub(r"\D", "", str(got.get("value"))) == re.sub(r"\D", "", str(bank.get("sort_code") or "-")):
+            continue
         if bank.get(k) or got:
             row(f"bank.{k}", got.get("value"), bool(got.get("ok")), same(f"bank.{k}", got.get("value"), bank.get(k)), bank.get(k))
     items = want.get("items") or []
@@ -271,12 +276,16 @@ def orders(folder, kept, labels: dict, show: bool, looks: dict | None = None) ->
                 found.append(d)
         m = rec.get("match") or {}
         both = bool(m.get("order")) + bool(m.get("notes"))
-        out[n] = {"want": len(want["differences"]), "found": len(found), "wrong": len(left), "compared_with": both}
+        st = m.get("state") or {}
+        fits = both == 2 and bool(st) and not (st["open"] or st["wrong"]) and st["sum"] and st["prices"]          # the green sentence at the top of the page: all lines compared, they fit
+        out[n] = {"want": len(want["differences"]), "found": len(found), "wrong": len(left), "compared_with": both, "fits": fits, "lines": st.get("lines", 0), "open": st.get("open", 0), "maybe": st.get("maybe", 0)}
         if show:
-            print(n, "found", [(d["kind"], d["line"]) for d in found], "| missed", [(d["kind"], d["line"]) for d in want["differences"] if d not in found], "| wrong", left, "| compared with", both, "of 2", "by the goods" if m.get("by_goods") else "", [x["type"] for x in t.all()], "|", want.get("note", ""))
+            print(n, "found", [(d["kind"], d["line"]) for d in found], "| missed", [(d["kind"], d["line"]) for d in want["differences"] if d not in found], "| wrong", left, "| compared with", both, "of 2", "by the goods" if m.get("by_goods") else "", st, [x["type"] for x in t.all()], "|", want.get("note", ""))
     fit = [x for x in out.values() if not x["want"]]
     print(f"differences: {sum(x['want'] for x in out.values())}   found {sum(x['found'] for x in out.values())}   wrong ones reported {sum(x['wrong'] for x in out.values())} in {sum(x['wrong'] > 0 for x in out.values())} groups")
     print(f"groups that fit: {len(fit)}   left alone {sum(not x['wrong'] and x['compared_with'] == 2 for x in fit)}   not compared with both other documents {sum(x['compared_with'] < 2 for x in fit)}")
+    print(f"what the page says: 'all lines compared, they fit' in {sum(x['fits'] for x in fit)} of the {len(fit)} groups that fit, and in {sum(x['fits'] for x in out.values() if x['want'])} of the {len(out) - len(fit)} with differences (that would be false)   "
+          f"lines of the invoices {sum(x['lines'] for x in out.values())}, of these said to be not compared {sum(x['open'] for x in out.values())}, shown as probably the same {sum(x['maybe'] for x in out.values())}   missed differences in groups where the page says that something was not compared {sum(x['want'] - x['found'] for x in out.values() if not x['fits'] and (x['open'] or x['compared_with'] < 2))}")
     print(f"groups with differences: {len(out) - len(fit)}   all of them found and no wrong one {sum(x['want'] > 0 and x['found'] == x['want'] and not x['wrong'] for x in out.values())}   not compared with both other documents {sum(x['want'] > 0 and x['compared_with'] < 2 for x in out.values())}")
     return out
 
