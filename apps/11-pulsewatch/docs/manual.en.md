@@ -104,7 +104,7 @@ Write as you always do. These things in a note help the rules most:
 
 It gets the same list with numbers and weighs it. Press a number to see the fact behind it. These answers are thrown away: no source, a number that stands nowhere, certainty about something nobody has checked.
 
-**The order above was made without AI.** Take the AI as a second opinion.
+**The order above was made without AI.** In our measurements the AI was not clearly better, and it never said that no change fits (see the README). Take it as a second opinion.
 
 ### Reports
 

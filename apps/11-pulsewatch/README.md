@@ -42,7 +42,7 @@ The browser opens `http://127.0.0.1:8775/`.
 
 ## Measured results
 
-Measured on 28 December 2026 with 50 English outage records from 5 invented British organisations, with 209 changes and 40 past outages in total. A writer who had not seen this program made them (generative AI, working only from a description of the task). **The rules were finished and committed before this set was opened, and it was run once.** Nothing was changed afterwards.
+Measured on 28 December 2026 with 50 English outage records from 5 invented British organisations, with 209 changes and 40 past outages in total. A writer who had not seen this program made them (generative AI, working only from a description of the task). **The rules were finished and committed before this set was opened, and the rules were run on it once.** They were not changed afterwards.
 
 **Guessing without AI**
 
@@ -57,11 +57,19 @@ Measured on 28 December 2026 with 50 English outage records from 5 invented Brit
 
 **The weak points**: in 5 of the 40 outages it said "nothing found" although the cause was in the record, and in 4 of 10 it blamed an unrelated change. This is why the program says "a guess", and does not treat a change as the cause until a person has confirmed it.
 
-**The same outages given to an AI (Qwen3.5 4B)**: being measured.
+**The same 50 outages given to an AI (Qwen3.5 4B)** (one of GitHub's standard Linux machines, 4 threads, 15.3 GB of memory, no GPU; 27 seconds per outage on average)
 
-- To tune the rules, I used 50 other outages from 5 other invented organisations. There it now gets 40 of 40 and 10 of 10. The gap to 28 of 40 shows how much such rules fit themselves to the notes they were made with. **The 28 is the number to go by.**
+| | Rules | AI |
+|---|---|---|
+| Right in the 40 outages that have a cause in the record | 28 | 29 |
+| Answered "none" in the 10 outages that have no cause in the record | 6 | 0 |
+| All 50 | 34 | 29 |
+
+**The AI never said that no change fits**, so it is a second opinion and does not replace the rules. In 21 outages both gave the same answer, and 19 of these were right. When the answers differed (28 outages), the rules were right in 14 and the AI in 10: check both. The AI gets the list in the order that the rules made. One answer was thrown away because it named no source. This is the second run: the first one (27 of 40, also 0 of 10) was repeated without a change to this app, because shared code of the other apps may have been mixed into it.
+
+- To tune the rules, I used 50 other outages from 5 other invented organisations. There they now get 40 of 40 and 10 of 10 (the AI 30 of 50). The gap to 28 of 40 shows how much such rules fit themselves to the notes they were made with. **The 28 is the number to go by.**
 - The records are made up, so **these numbers do not show how often the guess would be right in a real company.** In real outages, it is probably more common that the change was not recorded.
-- Japanese notes are read as well. The Japanese sets of the first version (100 outages) are still in the tests and give the same numbers as before: 31 of 40 on the set for the final measurement. Chinese notes are not measured.
+- Japanese notes are read as well. The Japanese sets of the first version (100 outages) are still in the tests and give the same numbers as before: 31 of 40 on the set for the final measurement. Not measured: notes in Chinese, answers of the AI in Japanese or Chinese, and the polishing of the reports.
 - The sample shop has eight scenarios. In the five with a cause, the right change comes first. In the three without one, the program answers that nothing was found (the automated tests really break the shop every time to confirm this). The sample is checked every 2 seconds, and the alert comes a few seconds after the stop. With the usual interval of 60 seconds, it takes 1 to 2 minutes.
 
 You can repeat the measurement with `python apps/11-pulsewatch/scripts/quality.py`. The records and the answers are included.
@@ -93,7 +101,7 @@ The way of checking, the decision that something has stopped, and the idea of gr
 
 The AI has only two jobs. The program works without either of them.
 
-- **It picks the change that fits from the list and writes the reason**: an answer is thrown away if it has no source number, contains a number that is not in the facts, or claims to be certain.
+- **It picks the change that fits from the list and writes the reason**: an answer is thrown away if it has no source number, contains a number that is not in the facts, or sounds certain. The last check is a list of words and does not catch every certain sentence; the screen calls every answer of the AI a guess.
 - **It polishes the text of the report**: the program compares the two texts, to make sure that no time, number, heading, "guess" or "possibly" has disappeared.
 
 The model is asked and answers in the language of the screen. This information shows where your systems are weak, so it is never sent to a commercial API. Only the in-house model is used.
