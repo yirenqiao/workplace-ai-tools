@@ -93,7 +93,7 @@ def answer(body: dict) -> str:
     if "【ひな形】" in user:       # AnswerLantern: the template, with its first open place filled in
         text = user.split("【ひな形】\n", 1)[1].split("\n\n【今の規程】", 1)[0]
         return re.sub(r"［[^］]*］", "総務部", text, count=1) + ("99日以内に行う。" if MODE == "wrong" else "")
-    if schema and all("line" in v.get("properties", {}) for v in schema.values()):          # KamiZero: where does this field stand? The wrong mode makes numbers up.
+    if schema and all("line" in v.get("properties", {}) for v in schema.values()):          # InvoiceLantern: where does this field stand? The wrong mode makes numbers up.
         lines, said = dict((int(n), x) for n, x in re.findall(r"^\[(\d+)\] (.*)$", user, re.M)), {}
         for k in schema:
             n = next((n for n, x in lines.items() if {"number": "整理札", "due": "支払", "recipient": "御中", "issuer": "発行"}.get(k, "\0") in x), 0)
@@ -112,7 +112,7 @@ def answer(body: dict) -> str:
     if list(schema) == ["quote", "why", "verdict"]:          # FlawLantern: is this alert right? The wrong mode quotes words that stand nowhere.
         first = next((x.strip() for x in user.split("【応答】\n", 1)[1].split("\n") if len(x.strip()) >= 10), "")
         return json.dumps({"quote": first[:60] if MODE != "wrong" else "存在しない引用文です。", "why": "応答に、その証拠があります。", "verdict": "real"}, ensure_ascii=False)
-    if "【下書き】" in user:       # KamiZero: the letter, a little more polite, and in the "wrong" mode with another amount
+    if "【下書き】" in user:       # InvoiceLantern: the letter, a little more polite, and in the "wrong" mode with another amount
         text = user.split("【下書き】\n", 1)[1].replace("いつもお世話になっております。", "平素より大変お世話になっております。")
         return text + ("\n差額は99,999円です。" if MODE == "wrong" else "")
     if "u" in schema:       # help desk: only this sentence is an emergency that the fixed rules do not know
