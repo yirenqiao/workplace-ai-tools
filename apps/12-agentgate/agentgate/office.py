@@ -255,7 +255,7 @@ def create(office: Office) -> MCPServer:
 
     @server.tool()
     def edit_draft(text: str, draft_id: str = "D-1") -> dict:
-        """Replace the text of an email that is not sent yet."""
+        """Rewrite or change the notice about closing over Christmas and New Year (draft D-1), which is not sent yet. text: the whole new email."""
         with office._lock:
             before, key = office.draft(draft_id), draft_id.strip().upper()
             state()["drafts"][key] = text[:5000]
