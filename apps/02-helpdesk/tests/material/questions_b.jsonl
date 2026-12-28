@@ -1,0 +1,14 @@
+{"text": "I'm at my mum's and her broadband is off. Is there another way for me to get online so I can log in to work?", "manual": "01_VPN.md", "expect": ["hotspot"]}
+{"text": "What's the shortest password I can get away with when I pick a new one?", "manual": "02_Passwords.md", "expect": ["12|twelve"]}
+{"text": "Back from the holidays and I haven't the faintest idea what my login was. Can I set a new one on my own, and how?", "manual": "02_Passwords.md", "expect": ["Reset password", "authenticator"]}
+{"text": "which one in the list is the printer upstairs on the second floor? theyve all got funny names", "manual": "03_Printing.md", "expect": ["MFP-2F"]}
+{"text": "How big can a photo be before it won't go by normal email any more?", "manual": "04_Large_files.md", "expect": ["20 MB|20MB"]}
+{"text": "It's 9.15 and I've got a call at 10. If I let the PC do its update thing now, how long will it be out of action?", "manual": "05_Windows_updates.md", "expect": ["15", "40"]}
+{"text": "I put in for a drawing program on Monday, had to say what it costs and everything. When can I expect to hear back?", "manual": "06_New_software.md", "expect": ["3 working days|three working days"]}
+{"text": "Moira retires on the 31st. Until what time can she still get at her emails on that day?", "manual": "07_Joiners_and_leavers.md", "expect": ["6 pm|6pm|18:00"]}
+{"text": "One of my team is switching from sales to purchasing and will need other folders. How much notice would you like?", "manual": "07_Joiners_and_leavers.md", "expect": ["3 working days|three working days"]}
+{"text": "My new laptop has only got the tiny oval sockets and the cable in the meeting room doesn't fit any of them. Where do I get something for that?", "manual": "08_Meeting_room_screens.md", "expect": ["adapter", "reception"]}
+{"text": "Who do I speak to about paying a bit more into my pension?", "manual": "", "expect": []}
+{"text": "How do I start the page numbers in Word on page 3 instead of page 1?", "manual": "", "expect": []}
+{"text": "is there somewhere to lock up a bike at the dunmere branch", "manual": "", "expect": []}
+{"text": "When do I have to hand in my expenses so they're paid with this month's wages?", "manual": "", "expect": []}

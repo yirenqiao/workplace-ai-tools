@@ -18,9 +18,10 @@ from .read import Event, is_inside
 HOUR, DAY = timedelta(hours=1), timedelta(days=1)
 ORDER = {"yes": 0, "maybe": 1, "watch": 2, "no": 3}
 _LOGIN_PATH = re.compile(r"(?i)log[-_]?in|sign[-_]?in|logon|wp-login|xmlrpc\.php|(?<![a-z])auth(?:enticate)?(?![a-z])|(?<![a-z])sessions?(?![a-z])|/owa/auth|(?<![a-z])admin/?$")
+_RESET = re.compile(r"(?i)(?:reset|forgot(?:ten)?|recover|lost)[-_]?(?:my[-_]?)?(?:pass(?:word|wd)?|pwd)?(?:\.\w+)?/?$")
 _SCRIPT = re.compile(r"(?i)\.(?:php\d?|phtml|phar|jspx?|aspx?|ashx|asmx|cgi|pl|py|cfm)$")
 _UPLOAD = re.compile(r"(?i)/(?:uploads?|upfiles?|user_?files|attachments?|images?|img|avatars?|tmp|temp|gallery|photos?)/")
-_TESTISH = re.compile(r"(?i)^(?:test|guest|demo|admin|administrator|root|user\d*|temp|tmp|backup|scan(?:ner)?|support|oracle|postgres|mysql|ftp|pi|ubuntu|vpn(?:user|test)?|kensyu|sample)\d*$")
+_TESTISH = re.compile(r"(?i)^(?:test|guest|demo|admin|administrator|root|user\d*|temp|tmp|backup|scan(?:ner)?|support|oracle|postgres|mysql|ftp|pi|ubuntu|vpn(?:user|test)?|training|trainee|intern|kiosk|scans?|printer|copier|reception|office|shared|kensyu|sample)\d*$")
 _WEB_USER = re.compile(r"(?i)^(?:www-data|apache|nginx|httpd|www|http|daemon|nobody|iusr|defaultapppool)$")
 _PACKED = re.compile(r"(?i)\.(?:zip|7z|rar|tar|tgz|gz|bz2|xz|sql|bak|dump|dmp|mdb|sqlite3?|db|csv|xlsx?|pst|old|orig)$")
 _SERVER_PROGRAM = re.compile(r"(?i)(?:^|\\|/)(?:w3wp|httpd|apache2?|nginx|php-cgi|php|tomcat\d*|java|sqlservr|mysqld)(?:\.exe)?$")
@@ -106,12 +107,13 @@ def _near(a: int, b: int, share: float = .03, least: int = 24) -> bool:
 class Analysis:
     def __init__(self, names: list[str], events: list[Event], known: set[str] = frozenset(), zone=None):
         self.names, self.known, self.zone = names, known, zone
-        events.sort(key=lambda e: (e.time, e.file, e.line))
+        events.sort(key=lambda e: (e.time, e.file))          # within a second: as the file has it
         self.events = [e for e in _once(events) if e.ip not in known]
         self.left_out = sum(e.ip in known for e in events) if known else 0
         self.sites: dict[str, Site] = defaultdict(Site)
         self.hits: dict[str, list] = defaultdict(list)          # ip -> [(event, rule, evidence)]
         self.by_ip: dict[str, list[Event]] = defaultdict(list)
+        self.for_ai: dict[str, list[Event]] = defaultdict(list)          # text for an AI in a login name or a file name
         self.requests = Counter()
         self.entries: list[Incident] = []
         self._off = None
@@ -120,12 +122,97 @@ class Analysis:
         self.by_server: set[int] = set()          # commands that a web server or database started
         self.taken: set[int] = set()          # events that already belong to the story of an intruder
         self.incidents: list[Incident] = []
-        names_of = {e.data["sid"]: e.data["name"] for e in self.events if e.what == "user_added" and e.data.get("sid") and e.data.get("name")}
+        names_of = {e.data["sid"]: e.data.get("name") or e.user for e in self.events if e.data.get("sid")}
         for e in self.events if names_of else ():          # Windows often writes only the number of a member
             if e.what == "group_added" and e.data.get("name") in names_of:
                 e.data["name"] = names_of[e.data["name"]]
+        self.machines: dict[str, set[str]] = defaultdict(set)          # name -> its addresses inside: Windows notes both when another machine logs in
+        self.resets: dict[str, list[Event]] = defaultdict(list)
+        for e in self.events:
+            if e.what == "login_ok" and e.kind == "windows" and e.data.get("from") and is_inside(e.ip):
+                self.machines[e.data["from"].lower()].add(e.ip)
+            elif e.what == "password_reset":
+                self.resets[e.data.get("name", "").lower()].append(e)
         self._times = [e.time for e in self.events]
+        self._tunnels()
         self._run()
+
+    def _tunnels(self) -> None:
+        """Who had which address of the VPN pool, and when. Such an address is no place: the next day it belongs to somebody else."""
+        self.pool: dict[str, list[list]] = defaultdict(list)          # address -> [from, to, the login behind it]
+        logins: dict[tuple, Event] = {}
+        for e in self.events:
+            if e.kind != "vpn":
+                continue
+            who = (e.ip, e.user.lower())
+            if e.what == "login_ok":
+                logins[who] = e
+            if (t := e.data.get("tunnelip")) and e.what in ("login_ok", "tunnel"):
+                if self.pool[t] and self.pool[t][-1][2] is logins.get(who):
+                    continue
+                if self.pool[t]:
+                    self.pool[t][-1][1] = min(self.pool[t][-1][1], e.time)
+                self.pool[t].append([e.time, e.time + 7 * DAY, logins.get(who, e)])
+            elif e.what == "logout":
+                for s in (s for spans in self.pool.values() for s in spans[-1:] if (s[2].ip, s[2].user.lower()) == who and s[1] > e.time):
+                    s[1] = e.time
+        self._relays: dict[str, bool] = {}
+        self._names = None
+        # which machine has which address inside? The firewall saw a visit to an address, and at that time this machine noted a login from the visitor
+        came = defaultdict(list)
+        for e in self.events:
+            if e.kind == "windows" and e.what == "login_ok" and is_inside(e.ip):
+                came[e.ip].append(e)
+        for x in self.events:
+            if x.what == "traffic" and x.data.get("dstport") in ("3389", "445") and x.data.get("duration", "").isdigit() and is_inside(x.data.get("dstip", "")):
+                begin = x.time - timedelta(seconds=int(x.data["duration"]))
+                hosts = {e.host.lower() for e in came.get(x.data.get("srcip", ""), ()) if abs(e.time - begin) < timedelta(minutes=2)}
+                if len(hosts) == 1:
+                    self.machines[hosts.pop()].add(x.data["dstip"])
+
+    def _behind(self, e: Event) -> Event | None:
+        """The VPN login behind a login that came from an address of the pool."""
+        late = timedelta(minutes=10)          # clocks of two machines rarely agree
+        return next((s[2] for s in reversed(self.pool.get(e.ip, ())) if s[0] - late <= e.time <= s[1] + late), None) if e.kind != "vpn" else None
+
+    def _place(self, e: Event) -> str:
+        return v.ip if (v := self._behind(e)) else e.ip
+
+    def _sessions(self, e: Event) -> list[tuple[str, datetime, datetime]]:
+        """The addresses that the gate gave to this visitor, and for how long."""
+        return [(t, s[0], s[1]) for t, spans in self.pool.items() for s in spans if (s[2].ip, s[2].user) == (e.ip, e.user) and abs(s[0] - e.time) < HOUR / 6]
+
+    def _other_name(self, e: Event, user: str) -> str:
+        """In through the gate as one person, on to a machine as another: whom does this person never use otherwise?"""
+        if self._names is None:
+            self._names = defaultdict(set)
+            for x in self.events:
+                if x.kind == "windows" and x.what == "login_ok" and x.user and (v := self._behind(x)):
+                    self._names[v.user.lower(), x.user.lower()].add(id(v))
+        found = [(x.time, x.user) for t, a, b in self._sessions(e) for x in self.by_ip[t] if x.kind == "windows" and x.what == "login_ok" and a <= x.time <= b and x.user.lower() != user and len(self._names[user, x.user.lower()]) == 1]
+        return min(found)[1] if found else ""
+
+    def _days(self, logins: list[Event], place: str) -> int:
+        return len({s.time.date() for s in logins if self._place(s) == place})
+
+    def _relay(self, ip: str) -> bool:
+        """Many people behind one address: a gateway inside, or an office whose people mistype and get in in the end. Whoever guesses fails with most names."""
+        if ip in self.pool:          # one after the other, not together
+            return False
+        if ip not in self._relays:
+            days = defaultdict(set)
+            for x in self.by_ip[ip]:
+                if x.what == "login_ok" and x.user:
+                    days[x.user.lower()].add(x.time.date())
+            good, bad = set(days), {x.user.lower() for x in self.by_ip[ip] if x.what == "login_fail" and x.user}
+            self._relays[ip] = len(good) >= 3 and (is_inside(ip) or len(bad - good) <= .4 * len(bad)) or sum(len(d) >= 2 for d in days.values()) >= 2 and bad <= good
+        return self._relays[ip]
+
+    def _visited(self, e: Event) -> list[tuple[str, datetime, datetime]]:
+        """Machines on which a VPN visitor sat, as the firewall saw it: (name, from, to)."""
+        mine = {t for t, _, _ in self._sessions(e)}
+        return [(name, x.time - timedelta(seconds=int(x.data["duration"])), x.time) for x in self._between(e.time, e.time + DAY) if x.what == "traffic" and x.data.get("srcip") in mine and x.data.get("dstport") in ("3389", "22") and x.data.get("duration", "").isdigit()
+                for name, own in self.machines.items() if x.data.get("dstip") in own] if mine else []
 
     def site(self, e: Event) -> Site:
         return self.sites[e.host or re.sub(r"(?:[.-]\d+|[.-]\d{8}|\.gz)+$", "", self.names[e.file])]
@@ -135,6 +222,8 @@ class Analysis:
             if e.ip:
                 self.by_ip[e.ip].append(e)
             if e.kind != "web":
+                if e.what in ("login_fail", "probe", "too_many", "share", "utm", "process", "sudo", "script") and web.talks_to_ai(f"{e.user} {e.data.get('file', '')} {e.data.get('cmd', '')}".strip()):
+                    self.for_ai[e.ip].append(e)
                 continue
             self.requests[e.ip] += 1
             d = e.data
@@ -183,6 +272,11 @@ class Analysis:
         before = [x for x in self.by_ip[ip] if x.time < start - 3 * HOUR and not self._odd(x) and x.what in ("request", "login_ok")]
         return len(before) >= 50 or len({x.user for x in before if x.what == "login_ok"}) >= 3
 
+    def _daily(self, e: Event) -> bool:
+        """The same login at the same time on other days: a job that runs every night."""
+        clock = lambda t: t.hour * 60 + t.minute          # noqa: E731
+        return any(s.ip == e.ip and s.host == e.host and s.time.date() != e.time.date() and abs(clock(s.time) - clock(e.time)) <= 30 for s in self.usual_places.get(e.user.lower(), []))
+
     def _hour(self, t: datetime) -> int:
         return (t.astimezone(self.zone) if self.zone else t).hour
 
@@ -203,18 +297,28 @@ class Analysis:
                     fails_of_user[e.user.lower()].append(e)
         for user, logins in ok.items():
             seen: list[Event] = []
+            strange: list[tuple[Event, list]] = []          # new places that alone are no alarm
             for e in logins:
                 score, why, tries = self._weigh(e, user, seen, bad.get(e.ip, []), fails_of_user.get(user, []), logins)
-                if score >= 2.5 and not any(s.ip == e.ip and i.entry and i.entry.time <= e.time <= i.end + DAY for i in self.entries for s in (e,) if e.ip in i.who):
+                if score >= 2.5 and not any(s.ip == e.ip and i.entry and i.entry.time <= e.time <= i.end + DAY for i in self.entries for s in (e,) if e.ip in i.who and i.got != "watch"):
+                    if (root := self._behind(e)) and root.ip:          # the story begins at the gate, not at the first machine inside
+                        e = root
                     story = self._follow(e)
                     score += self._after_score(story)
                     if max((s.weight for s in story), default=0) >= 6:
                         why.append(("then_acted", {}))
-                    if score >= 4:
+                    # people travel: a hotel, perhaps some wrong passwords, and nothing serious afterwards. In the evening that is life; deep in the night, or from two places at once, somebody should ask
+                    guest = {w[0] for w in why} <= {"new_place", "odd_hour", "guessed", "two_places"} and self._by_hand(e, user)
+                    if score >= 4 and guest and (0 <= self._hour(e.time) < 5 or "two_places" in {w[0] for w in why} or tries >= 5 and len(seen) < 2):
+                        self._entry(e, "watch", why, story)
+                        continue
+                    if score >= 4 and not guest:
                         hard = any(w[0] in ("guessed", "same_as_web", "many_tried") for w in why)
                         self._entry(e, "yes" if score >= (5.5 if hard else 6.5) else "maybe", why, story)
                         continue
                 codes = {w[0] for w in why}
+                if "new_place" in codes and not is_inside(e.ip) and self._days(logins, e.ip) < 3:
+                    strange.append((e, why))
                 if tries >= 3 and any(s.ip == e.ip or _same_net(s.ip, e.ip) for s in logins if s is not e):
                     self._harmless("mistyped", e, n=tries)
                 elif score >= 2.5 and "new_place" in codes:
@@ -222,6 +326,19 @@ class Analysis:
                 elif "odd_hour" in codes and any(s.ip == e.ip for s in seen) and (self._hour(e.time) >= 22 or self._hour(e.time) < 5):
                     self._harmless("late", e, hour=self._hour(e.time))
                 seen.append(e)
+            for i in [i for i in self.entries if i.kind == "stolen_account" and i.entry and str(i.entry.params.get("user", "")).lower() == user]:          # this account is in other hands: its earlier visits from strange places are looked at again
+                for e, why in strange:
+                    if timedelta() < i.entry.time - e.time < 4 * DAY and e.ip not in i.who:
+                        story = [s for s in self._follow(e, days=1) if s.time < i.entry.time]
+                        while_here = i.entry.time - e.time < DAY and any(is_inside(self._place(s)) and abs(s.time - e.time) < 3 * HOUR for s in logins)          # the owner sat in the office at that time
+                        if max((s.weight for s in story), default=0) >= (3 if while_here else 6):
+                            self._entry(e, i.got, [*why, ("then_acted", {})], story)
+
+    def _by_hand(self, e: Event, user: str) -> bool:
+        """Wrong passwords for one's own name at the pace of a person who types."""
+        before = [f for f in self.bad.get(e.ip, []) if timedelta() <= e.time - f.time < DAY and (f.user.lower() == user or not self._relay(e.ip))]
+        gaps = sorted((b.time - a.time).total_seconds() for a, b in zip(before, before[1:]))
+        return len(before) < 15 and all(f.user.lower() in ("", user) for f in before) and (not gaps or gaps[len(gaps) // 2] >= 8)
 
     def _harmless(self, code: str, e: Event, **p) -> None:
         if len(self.calm) < 200 and not any(c["code"] == code and c["params"]["user"] == e.user and e.time - c["time"] < DAY / 2 for c in self.calm):
@@ -230,10 +347,18 @@ class Analysis:
     def _weigh(self, e: Event, user: str, seen: list[Event], fails: list[Event], fails_user: list[Event], logins: list[Event]) -> tuple[float, list, int]:
         score, why = 0., []
         usual = [s for s in seen if s.time < e.time - HOUR]
-        relay = is_inside(e.ip) and len({x.user.lower() for x in self.by_ip[e.ip] if x.what == "login_ok"}) >= 3          # a gateway that asks for many people
+        here, relay, first = self._place(e), self._relay(e.ip), not usual
+        if len(usual) < 2 and here and not is_inside(here) and not 5 <= self._hour(e.time) < 22 and self._days(logins, here) < 2:          # the log may begin with the break-in: then the days after it show what is usual
+            usual += [s for s in logins if s.time > e.time + 3 * HOUR and self._place(s) != here]
         before = [f for f in fails if e.time - DAY <= f.time <= e.time and (not relay or f.user.lower() == user and e.time - f.time < HOUR)]
         tries, users = sum(f.data.get("times", 1) for f in before), {f.user.lower() for f in before if f.user}
-        own = len(users) <= 1 and any(s.ip == e.ip for s in usual)          # somebody who mistypes at the usual place
+        if before and len(users) <= 1 and any(before[-1].time <= r.time <= e.time and r.user.lower() != user for r in self.resets[user]):
+            before, tries = [], 0          # forgotten: a colleague gave out a new password
+        if is_inside(e.ip) and len(users) == 1 and len(before) >= 3 and {x.user.lower() for x in self.by_ip[e.ip] if x.user} == {user}:
+            gaps = sorted((b.time - a.time).total_seconds() for a, b in zip(before, before[1:]))
+            if gaps[len(gaps) // 2] >= 300:
+                before, tries = [], 0          # a copier or a tablet that still has the old password asks again and again
+        own = len(users) <= 1 and any(self._place(s) == here for s in usual)          # somebody who mistypes at the usual place
         if (tries >= 8 or tries >= 5 and len(users) >= 3) and not (own and tries < 40):
             score += 5
             why.append(("guessed", {"n": tries, "users": len(users)}))
@@ -245,14 +370,14 @@ class Analysis:
         if near and not self.shared(e.ip, near[0][0].time):
             score += 4 if len(near) >= 3 or any(h[1].severity in ("high", "critical") for h in near) else 2
             why.append(("same_as_web", {"n": len(near)}))
-        outside = not is_inside(e.ip) and bool(e.ip)
-        if e.ip and usual and not any(s.ip == e.ip or _same_net(s.ip, e.ip) for s in usual) and len({s.time.date() for s in usual}) >= 1 and len(usual) >= 2:
+        outside = not is_inside(here) and bool(here)
+        if e.ip and len(usual) >= 2 and not (relay and is_inside(e.ip)) and not any(self._place(s) == here or _same_net(s.ip, e.ip) and here == e.ip for s in usual):
             score += 1 if not outside and not any(is_inside(s.ip) for s in usual) or len(usual) < 5 else 2
             why.append(("new_place", {"n": len({s.ip for s in usual})}))
         hours = {self._hour(s.time) for s in usual}
         h = self._hour(e.time)
         night = h >= 22 or h < 5
-        if len(usual) >= 3 and all(min((h - x) % 24, (x - h) % 24) > 2 for x in hours) or not usual and night and outside:
+        if len(usual) >= 3 and all(min((h - x) % 24, (x - h) % 24) > 2 for x in hours) or first and night and outside:
             score += 1.5 if night else .5
             why.append(("odd_hour", {"hour": h}))
         elif night:
@@ -260,8 +385,11 @@ class Analysis:
         if outside and _TESTISH.match(user):
             score += 1
             why.append(("test_account", {"user": e.user}))
-        others = [s for s in logins if s.ip and s.ip != e.ip and abs(s.time - e.time) < HOUR and not is_inside(s.ip)]
-        if outside and others and not _same_net(others[0].ip, e.ip):
+        if outside and e.kind == "vpn" and (other := self._other_name(e, user)):
+            score += 1.5
+            why.append(("other_account", {"user": e.user, "as": other}))
+        others = [s for s in logins if s.ip and self._place(s) != here and abs(s.time - e.time) < HOUR and not is_inside(s.ip)]
+        if outside and others:
             score += 1
             why.append(("two_places", {"ip": others[0].ip}))
         if 1 <= tries < 8 and outside and not any(s.ip == e.ip for s in seen):
@@ -279,7 +407,9 @@ class Analysis:
         start, late = e.time, timedelta(minutes=10)          # clocks of two machines rarely agree
         ips = {ip: (start, start + days * DAY) for ip in (ips or {e.ip}) if ip}
         homes = {s.ip for s in self.usual_places.get(e.user.lower(), []) if s.time < start} if e.kind != "web" and e.user else None
-        mixed = {ip for ip in ips if self.shared(ip, start)}
+        mixed = {ip for ip in ips if self.shared(ip, start) or is_inside(ip) and self._relay(ip)}
+        rooms = self._visited(e) if e.kind == "vpn" else []
+        named: dict[str, datetime] = {}          # who the web server says it is: the machine behind the gateway sees only the gateway's address
         sessions = {(e.host, e.data["session"])} if e.data.get("session") else set()
         reach = 3 * HOUR
         active: dict[tuple, datetime] = {}          # (host, user) on Linux -> until when what this user does counts as the intruder's
@@ -290,6 +420,8 @@ class Analysis:
         daily = Counter((x.host, x.user, x.data.get("cmd")) for x in self.events if x.time < start and x.what in ("sudo", "cron", "process") and (x.host, x.user) in (users or ()))
         pids = {(e.host, e.data.get("pid"))} if e.kind == "login" else set()
         made: set[str] = set()
+        packed: set[str] = set()          # files that the intruder's commands name
+        planted: set[str] = set()          # programs behind the tasks and services the intruder left
         belongs: set[int] = set()
         out: list[Step] = []
         if e.data.get("tunnelip"):
@@ -302,7 +434,7 @@ class Analysis:
         for x in self._between(start - late, start + days * DAY):
             if x is e:
                 continue
-            mine = False
+            mine = from_there = False
             if x.time < start and not (x.ip in ips and ips[x.ip][0] <= x.time):
                 continue
             if x.ip and x.ip in ips and ips[x.ip][0] <= x.time <= ips[x.ip][1]:
@@ -327,14 +459,26 @@ class Analysis:
                 mine = True
             elif x.kind == "windows" and not x.user and x.host in servers_seen and x.what in ("service_installed", "log_cleared", "defender_off", "malware") and x.time - last < HOUR / 2:
                 mine = True          # Windows names nobody here; the intruder is at work on this machine
+            elif x.kind == "windows" and x.what == "login_ok" and is_inside(x.ip) and (x.ip in mixed and x.user.lower() in acting and x.time - last < 2 * HOUR or timedelta() <= x.time - named.get(x.user.lower(), x.time - DAY) < HOUR):
+                mine = from_there = True          # the same person through a gateway that everybody uses
+            elif x.kind == "windows" and any(h == x.host.lower() and a <= x.time <= b for h, a, b in rooms) and x.what in ("log_cleared", "defender_off", "user_added", "group_added", "service_installed", "task_created", "password_reset"):
+                mine = True
+            elif x.kind == "windows" and x.what in ("login_ok", "login_fail") and x.ip and not self._daily(x) and (any(x.ip in self.machines.get(h.lower(), ()) and x.time <= t for (h, _), t in active.items()) or any(x.ip in self.machines.get(h, ()) and a <= x.time <= b for h, a, b in rooms)):
+                mine = from_there = True          # from the Linux machine on which the intruder is at work, on to a Windows machine
+            elif x.kind == "web" and x.data["status"] in (200, 206) and (name := web.path_of(x.data["target"]).split("/")[-1].lower()) in packed:
+                mine = True          # what was packed is fetched, perhaps from another address
+            elif x.what == "process" and planted and any(c in (x.data.get("cmd", "") + " " + x.data.get("file", "")).lower() for c in planted):
+                mine = True
             elif x.what == "traffic" and not x.data.get("denied") and _sent(x) > 200_000_000:          # much data left while the intruder was on that machine
                 near = [s for s in out if s.weight >= 3 and abs((s.end or s.time) - x.time) < 2 * HOUR]
-                name = x.data.get("srcname", "").split(".")[0].lower()
+                name = x.data.get("srcname", "").split(".")[0].lower() or next((h for h, own in self.machines.items() if x.data.get("srcip") in own), "")
                 mine = any(name and name == str(s.params.get("host", "")).lower() for s in near) or not name and bool(near)
             if not mine:
                 continue
             belongs.add(id(x))
             last = max(last, x.time)
+            if x.kind == "web" and x.user:
+                named[x.user.split("\\")[-1].lower()] = x.time
             if x.kind == "windows":
                 servers_seen.add(x.host)
             if x.what in ("login_ok", "user_added") and x.kind == "windows":
@@ -347,7 +491,7 @@ class Analysis:
                 if x.kind == "login":
                     active[x.host, x.user] = x.time + reach
                     pids.add((x.host, x.data.get("pid")))
-                if x.ip and x.ip not in ips:
+                if x.ip and x.ip not in ips and not from_there:          # the machine itself goes on with its own work beside the intruder's
                     ips[x.ip] = (x.time, x.time + DAY)
             if x.data.get("tunnelip") and x.what in ("login_ok", "tunnel"):
                 ips[x.data["tunnelip"]] = (x.time, x.time + DAY)
@@ -357,10 +501,18 @@ class Analysis:
                 active[x.host, x.user] = x.time + timedelta(minutes=1)
             if x.kind == "vpn" and x.what == "logout" and x.data.get("tunnelip") in ips:
                 ips[x.data["tunnelip"]] = (ips[x.data["tunnelip"]][0], x.time)
-            if x.what == "user_added" and x.data.get("name"):
+            if x.what in ("user_added", "user_enabled", "password_reset") and x.data.get("name"):          # new, or taken over
                 made.add(x.data["name"].lower())
+            if x.kind == "web" and x.ip not in ips:
+                ips[x.ip] = (x.time, x.time + DAY)
+            if x.what in ("task_created", "service_installed") and (program := re.search(r"[\w-]{3,}\.(?:exe|cmd|bat|ps1|vbs|dll)\b", x.data.get("cmd", ""), re.I)) and program[0].lower() not in ("cmd.exe", "powershell.exe", "wscript.exe", "cscript.exe", "rundll32.exe", "mshta.exe"):
+                planted.add(program[0].lower())
             step = self.step(x)
+            if not step and x.what == "process" and planted and mine:
+                step = Step(x.time, "cmd", x.file, x.line, {"deed": "run_script", "cmd": x.data.get("cmd", ""), "user": x.user, "host": x.host, "how": x.what}, 4)
             if step:
+                if step.code == "cmd":
+                    packed |= {f.lower() for f in re.findall(r"[\w-]{3,}\.(?:zip|7z|rar|tar|tgz|gz|bz2|sql|bak|csv|dmp)\b", step.params["cmd"])}
                 out.append(step)
                 if x.kind == "login" and (step.code == "su" and x.data.get("as") == "root" or step.params.get("deed") == "become_root" and not step.params.get("failed") or step.code in ("user_added", "group_added") and root_at):
                     root_at = x.time          # a root shell is open; what follows on this machine without a name is most likely done in it
@@ -390,8 +542,10 @@ class Analysis:
         user = x.user
         if code in ("login_ok", "login_fail", "logout", "session_close", "session_open"):
             p, w = {"user": user, "ip": x.ip, "host": x.host, "type": d.get("type", ""), "tunnel": d.get("tunnelip", "")}, 3 if code == "login_ok" else 0
-            if code in ("session_open", "session_close") and x.kind == "login":
-                return None
+            if code in ("session_open", "session_close"):
+                if x.kind == "login":
+                    return None
+                code = "login_ok" if code == "session_open" else "logout"          # remote desktop, back to a session that was already there
             if code == "logout" and x.kind == "vpn" and _sent(x) > 50_000_000:
                 code, p["bytes"], w = "logout_bytes", _sent(x), 6 if _sent(x) > 500_000_000 else 3
         elif code in ("sudo", "process", "script", "cron", "sudo_fail"):
@@ -404,9 +558,10 @@ class Analysis:
                 return None
             code, p, w = "cmd", {"deed": deed, "cmd": hidden or cmd, "user": user, "host": x.host, "as": d.get("as", ""), "how": code, "failed": code == "sudo_fail"}, deeds.WEIGHT.get(deed, 2)
         elif code in ("user_added", "group_added", "password_reset", "password_changed", "user_enabled", "user_deleted", "user_disabled", "user_changed"):
-            admin = code == "group_added" and re.search(r"(?i)admin|sudo|wheel|root|管理者|remote desktop|backup operators", d.get("group", ""))
+            admin = code == "group_added" and re.search(r"(?i)admin|sudo|wheel|root|管理者", d.get("group", ""))
+            strong = code == "group_added" and re.search(r"(?i)remote desktop|backup operators", d.get("group", ""))
             p = {"user": user, "name": d.get("name", ""), "group": d.get("group", ""), "host": x.host}
-            w = 8 if code == "user_added" or admin else 6 if code in ("password_reset", "password_changed", "user_enabled") else 4 if code == "group_added" else 3
+            w = 8 if code == "user_added" or admin else 6 if strong or code in ("password_reset", "password_changed", "user_enabled") else 4 if code == "group_added" else 3
             if code == "group_added" and not admin:
                 p["plain"] = 1
         elif code in ("service_installed", "task_created", "cron_edit"):
@@ -417,6 +572,8 @@ class Analysis:
             p, w = {"user": user, "name": re.sub(r"^\\\\\*\\", "", d.get("share") or d.get("name", "")), "file": d.get("file", ""), "host": x.host}, 4
             if re.search(r"(?i)(?:^|\\)(?:ipc|print)\$$", p["name"]) or p["file"] == "\\":
                 w = 1
+            elif re.search(r"(?i)^(?:[a-z]|admin)\$$", p["name"]):          # a whole drive, over the share for administrators
+                w = 5
         elif code == "su":
             p, w = {"user": user, "as": d.get("as", ""), "host": x.host}, 5
         elif code == "config_changed":
@@ -432,7 +589,7 @@ class Analysis:
             p, w = {"user": user, "host": x.host, "ip": x.ip}, 1
         else:
             return None
-        return Step(x.time, code, x.file, x.line, {k: v for k, v in p.items() if v not in ("", None, False)}, w)
+        return Step(x.time, code, x.file, x.line, {k: v for k, v in p.items() if v not in ("", None, False)}, w, more=[d["also"]] if "also" in d else [])
 
     def _entry(self, e: Event, got: str, why: list, story: list[Step]) -> None:
         self.taken.add(id(e))
@@ -452,7 +609,7 @@ class Analysis:
         self.entries.append(self._incident(got, kind, ips, [e.user, *self._made], steps, why, first, len(lead) + 1 + sum(s.count for s in story)))
 
     def _incident(self, got, kind, ips, accounts, steps, why, entry, lines) -> Incident:
-        steps.sort(key=lambda s: (s.time, s.file, s.line))
+        steps.sort(key=lambda s: s.time)
         unknown = [("clock", {"min": max(1, round(self._off.total_seconds() / 60))})] if self._off else []
         self._off = None
         ips = list(dict.fromkeys(ip for ip in ips if ip))
@@ -472,7 +629,7 @@ class Analysis:
                 path, site = web.path_of(e.data["target"]), self.site(e)
                 cmds = deeds.commands(e.data["target"])
                 rare = len(site.visitors[path]) <= 3 and site.count[path] <= 500
-                if rare and (cmds and e.data["status"] == 200 or _UPLOAD.search(path) and not site.same_for_all(e.data["size"]) and e.data["status"] == 200 and e.data["size"] != 0):
+                if rare and (cmds and e.data["status"] == 200 and not site.same_for_all(e.data["size"]) or _UPLOAD.search(path) and not site.same_for_all(e.data["size"]) and e.data["status"] == 200 and e.data["size"] != 0):
                     shells[path].append(e)
         for path, es in shells.items():
             cmds = [c for e in es for c in deeds.commands(e.data["target"])]
@@ -631,14 +788,21 @@ class Analysis:
         for (_ip, path), es in groups.items():
             if len(es) < 6:
                 few[path][about(es[-1])] += 1          # how it ends for ordinary people: they are in
+        nets: dict[tuple, dict[str, list[Event]]] = defaultdict(dict)          # a few tries from each of many neighbours: together they are a guesser too
+        for (ip, path), es in groups.items():
+            if ip.count(".") == 3 and not is_inside(ip) and all(x.data["status"] not in (302, 303) for x in es) and Counter(map(about, es)).most_common(1)[0][1] >= .9 * len(es):
+                nets[ip.rsplit(".", 1)[0], path][ip] = es
+        for who in nets.values():
+            if len(who) >= 4 and sum(map(len, who.values())) >= 30:
+                self.web_guess |= who
         for (ip, path), es in groups.items():
             burst, at = max(((sum(1 for x in es[i:i + 400] if x.time - es[i].time <= HOUR), -i) for i in range(0, len(es), 5)), default=(0, 0))
             if burst < 10:
                 continue
             begin = es[-at].time
             normal = sum(1 for x in self.by_ip[ip] if begin <= x.time <= begin + HOUR and x.kind == "web" and not self._odd(x) and web.path_of(x.data["target"]) != path)
-            if normal >= 2 * burst:
-                continue          # people who log in go on to read something: many of them behind one address, no machine that guesses
+            if normal >= 2 * burst or len(es) < 30 and any(x.kind == "web" and x.data["status"] < 400 and _RESET.search(web.path_of(x.data["target"])) and es[0].time <= x.time <= es[-1].time for x in self.by_ip[ip]):
+                continue          # people who log in go on to read something: many of them behind one address, no machine that guesses. And who asks for a new password has forgotten the old one
             mostly = Counter(about(x) for x in es).most_common(1)[0][0]
             if sum(few[path].values()) >= 5 and few[path].most_common(1)[0][0] == mostly and mostly[0] in (302, 303):
                 continue          # an office behind one address: most of these logins succeed
@@ -675,8 +839,10 @@ class Analysis:
             self.taken.add(id(e))
         for g in groups:
             top = max(s.weight for s in g)
-            many = len({s.code + s.params.get("deed", "") for s in g if s.weight >= 8})
-            got = "maybe" if many >= 2 or any(s.code in ("log_cleared", "defender_off") for s in g) else "watch"
+            # new accounts, tasks and services are the daily work of whoever looks after the machines, also late in the evening; hiding traces is not
+            many = len({s.code + s.params.get("deed", "") for s in g if s.weight >= 8 and s.code not in ("user_added", "group_added", "service_installed", "task_created")})
+            work = all(s.time.weekday() < 5 and 8 <= self._hour(s.time) < 18 for s in g)
+            got = "maybe" if many >= 2 or not work and any(s.code in ("log_cleared", "defender_off") for s in g) else "watch"
             self.entries.append(self._incident(got, "inside", [], [s.params.get("user", "") for s in g] + [s.params.get("name", "") for s in g if s.code == "user_added"], _fold(g), [("strange_deeds", {"n": len(g)})], max(g, key=lambda s: s.weight), len(g)))
             del top
 
@@ -686,12 +852,15 @@ class Analysis:
         done = {ip for i in self.entries for ip in i.who if i.got in ("yes", "maybe")}
         for ip, found in self.hits.items():
             if ip in done:
+                self.for_ai[ip] += [e for e in {id(e): e for e, r, _ in found if r.category == "ai"}.values()]
                 continue
             cats = Counter(r.category for _, r, _ in found)
             if not (len(found) >= 3 or set(cats) & {"sqli", "rce", "traversal", "ssrf", "ai"} or any(r.severity in ("high", "critical") for _, r, _ in found) or cats):
                 continue
             cat = "ai_text" if "ai" in cats else "web_attack" if set(cats) & {"sqli", "rce", "traversal", "ssrf", "xss"} else "probe"
             groups[cat][ip] = list({id(e): e for e, _, _ in found}.values())
+        for ip, es in ((ip, es) for ip, es in self.for_ai.items() if es):          # an alarm of its own, also beside an incident with the same address
+            groups["ai_text"][ip] = [*groups["ai_text"].get(ip, []), *es]
         for ip, es in self.by_ip.items():
             if ip in done:
                 continue
@@ -721,7 +890,7 @@ class Analysis:
         ranked = sorted(who, key=lambda ip: -len(who[ip]))
         all_ = sorted((e for es in who.values() for e in es), key=lambda e: e.time)
         steps = [Step(who[ip][0].time, "tries" if kind.endswith("guess") else "looked_for_holes", who[ip][0].file, who[ip][0].line,
-                      {"ip": ip, "n": sum(e.data.get("times", 1) for e in who[ip]), **({"users": len({e.user for e in who[ip]})} if kind.endswith("guess") else {"cats": [c for c, _ in Counter(r.category for _, r, _ in self.hits.get(ip, [])).most_common(3)]})}, 1, len(who[ip]), who[ip][-1].time) for ip in ranked[:12]]
+                      {"ip": ip, "n": sum(e.data.get("times", 1) for e in who[ip]), **({"users": len({e.user for e in who[ip]})} if kind.endswith("guess") else {"cats": [c for c, _ in Counter(r.category for _, r, _ in self.hits.get(ip, [])).most_common(3)] or (["ai"] if kind == "ai_text" else [])})}, 1, len(who[ip]), who[ip][-1].time) for ip in ranked[:12]]
         weak = [w for ip in ranked for w in self.weak.get(ip, [])] if not kind.endswith("guess") else []
         why, got = [("nothing_through", {})], "no"
         if kind == "firewall" and (let := [e for e in all_ if not e.data.get("denied")]):
@@ -731,8 +900,8 @@ class Analysis:
             got, why = "watch", [(w[0], w[1]) for w in real[:5]]
             steps += [s for s in (self.step(w[2]) for w in real[:5]) if s]
         inc = self._incident(got, kind, ranked, [], steps, why, None, len(all_))
-        inc.start, inc.end, inc.addresses = all_[0].time, all_[-1].time, len(ranked)
-        inc.who = ranked[:200]
+        inc.start, inc.end, inc.addresses = all_[0].time, all_[-1].time, sum(map(bool, ranked))
+        inc.who = [ip for ip in ranked if ip][:200]
         if any(w[0] == "log4shell" for w in weak):
             inc.unknown.append(("log4shell", {"n": sum(w[1]["n"] for w in weak if w[0] == "log4shell")}))
         inc.kinds = dict(Counter(r.category for ip in ranked for _, r, _ in self.hits.get(ip, [])))
@@ -750,7 +919,7 @@ class Analysis:
                 same = named or set(i.who) & set(o.who) or i.accounts[:1] and i.accounts[0] in o.accounts and i.kind != "inside" and abs(i.start - o.start) < 3 * DAY and i.got != "watch"
                 if same or i.kind == "inside" and o.got in ("yes", "maybe") and set(i.hosts) & set(o.hosts) and (o.start <= i.start <= o.end + 6 * HOUR or o.start <= i.start <= o.end + 3 * DAY and set(i.accounts) & (set(o.accounts) | {u for h in o.hosts for u in self.server_users[h]})):
                     seen = {(s.file, s.line, s.time, s.code) for s in o.steps}
-                    o.steps = sorted([*o.steps, *(s for s in i.steps if (s.file, s.line, s.time, s.code) not in seen)], key=lambda s: (s.time, s.file, s.line))
+                    o.steps = sorted([*o.steps, *(s for s in i.steps if (s.file, s.line, s.time, s.code) not in seen)], key=lambda s: s.time)
                     o.who, o.accounts, o.hosts = (list(dict.fromkeys([*a, *b])) for a, b in ((o.who, i.who), (o.accounts, i.accounts), (o.hosts, i.hosts)))
                     o.reasons += [w for w in i.reasons if w not in o.reasons]
                     if i.entry and o.entry and i.entry.time < o.entry.time and i.got == "yes" and i.kind != "inside":
