@@ -154,7 +154,11 @@ October, November and December|2026-10-01 2027-01-01
 Last month but one|2026-10-01 2026-11-01
 Sales last month against the one before|2026-11-01 2026-12-01 previous
 The last 30 days compared with the 30 days before|2026-11-15 2026-12-15 previous
+Sales in the last three months against the three before|2026-10-01 2027-01-01 previous
 Sales in November on the year before|2026-11-01 2026-12-01 prev_year
+Sales in November compared with this time last year|2026-11-01 2026-12-01 prev_year
+Sales in November v last year|2026-11-01 2026-12-01 prev_year
+Orders on 1, 2 and 3 December|2026-12-01 2026-12-04
 Spring water sales|None
 Paper towels 3,000 at 24.60|None
 Sales up to 5 people|None"""

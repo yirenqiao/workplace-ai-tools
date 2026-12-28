@@ -8,12 +8,12 @@ from .words_en import MONTH, SMALL, TENS, month
 
 _N = r"(?:\d{1,3}|an?|" + "|".join([*list(SMALL)[1:], *TENS]) + ")"
 _COUNTED = r"(?:days|weeks|months|quarters|years)"
-_SAME = r"(?:the )?(?:same|corresponding|equivalent) (?:month|period|quarter|time|week|day|half|days|weeks|months)(?: (?:of|in|the))*"
-_AGAINST = r"(?:compared? (?:to|with|against)|against|versus|vs\.?|relative to|from|than|on|over)"
+_SAME = r"(?:(?:the )?(?:same|corresponding|equivalent) (?:month|period|quarter|time|week|day|half|days|weeks|months)(?: (?:of|in|the))*|this time)"
+_AGAINST = r"(?:compared? (?:to|with|against)|against|versus|vs?\.?|relative to|from|than|on|over)"
 COMPARE = [
     ("prev_year", rf"\b(?:year[- ]on[- ]year|year[- ]over[- ]year|yo?y|{_AGAINST} (?:{_SAME} )?(?:(?:last|the previous|the prior|the preceding|a|previous|prior) year(?: (?:ago|earlier|before))?|the year before|LY\b)|{_SAME} (?:last|the previous|the prior|a) year(?: (?:ago|earlier|before))?|a year (?:ago|earlier|before))"),
     ("previous", rf"\b(?:month[- ](?:on|over)[- ]month|quarter[- ](?:on|over)[- ]quarter|week[- ](?:on|over)[- ]week|mom|qoq|wow|{_AGAINST} (?:{_SAME} )?(?:last|the previous|the prior|the preceding|the) (?:month|quarter|period|week|half|day|financial year|fiscal year)(?: before)?"
-                 rf"|{_AGAINST} the one before|(?:compared? (?:to|with|against)|against|versus|vs\.?|than) (?:the )?(?:(?:previous|prior|preceding) {_N} {_COUNTED}|{_N} {_COUNTED} before(?: that| then)?))")]
+                 rf"|{_AGAINST} the one before|(?:compared? (?:to|with|against)|against|versus|vs?\.?|than) (?:the )?(?:(?:previous|prior|preceding) {_N} {_COUNTED}|{_N}(?: {_COUNTED})? before(?: that| then)?))")]
 _WORD = r"(?:last|previous|prior|past)"
 _BUSINESS = r"(?:financial|fiscal|business) year|FY"
 _HALF = r"(?:(?P<h1>first half|H1|1H)|(?P<h2>second half|H2|2H)|(?:Q(?P<q>[1-4])|(?P<q2>[1-4])Q|(?P<qw>first|second|third|fourth|last|1st|2nd|3rd|4th) quarter))"
@@ -51,7 +51,7 @@ def find(q: str, today: date, first: int) -> dict | None:
         a, b = built(*map(int, m[1].split("-"))), built(*map(int, m[2].split("-")))
         if a and b and a <= b:
             return result(m, a, b + day)
-    if m := search(rf"(?:from |between )?(?:the )?(\d{{1,2}})(?:st|nd|rd|th)?{_TO}(\d{{1,2}})(?:st|nd|rd|th)?(?: of)? ({MONTH})(?:,? (\d{{4}}))?"):
+    if m := search(rf"(?:from |between )?(?:the )?(\d{{1,2}})(?:st|nd|rd|th)?(?:, \d{{1,2}}(?:st|nd|rd|th)?)*,?{_TO}(\d{{1,2}})(?:st|nd|rd|th)?(?: of)? ({MONTH})(?:,? (\d{{4}}))?"):
         mo = month(m[3])
         y = int(m[4] or 0) or _year_of(mo, today)
         a, b = built(y, mo, int(m[1])), built(y, mo, int(m[2]))
