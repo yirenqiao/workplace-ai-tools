@@ -1,0 +1,1186 @@
+{
+ "SMI Third Party Security Checklist v3.2.xlsx": {
+  "country": "Singapore",
+  "questions": [
+   {
+    "at": "Tab 1!D6",
+    "answer": "Tab 1!E6",
+    "comment": "Tab 1!F6",
+    "question": "Is there an information security policy that is endorsed by management and made known to all staff?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "wiki - Start here.md",
+     "wiki - Computers and logins.md",
+     "wiki - Client files - where they go.md"
+    ],
+    "quote": "The client's text is the client's.",
+    "note": "There are house rules on the team wiki that everybody reads, but no information security policy as such that was formally approved.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D7",
+    "answer": "Tab 1!E7",
+    "comment": "Tab 1!F7",
+    "question": "Has the vendor assigned a person to be responsible for IT security matters?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "wiki - Start here.md"
+    ],
+    "quote": "Quotes over £5k, anything to do with computers, the Synology, the wifi, the insurance.",
+    "note": "Yes: Ingrid Palfreyman, the owner; Samir Haddow stands in for her.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D8",
+    "answer": "Tab 1!E8",
+    "comment": "Tab 1!F8",
+    "question": "Does the vendor hold any recognised cyber security certification (e.g. Cyber Essentials, Cyber Trust mark, ISO 27001)?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Team meeting 2026-12-01.md",
+     "Ingrid evening IT list.md",
+     "facts for tenders.md"
+    ],
+    "quote": "The Singapore insurance people asked whether we have Cyber Essentials or anything like it.",
+    "note": "No certificate; the owner will find out in January what Cyber Essentials would take.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D9",
+    "answer": "Tab 1!E9",
+    "comment": "Tab 1!F9",
+    "question": "Is a cyber risk assessment carried out at least yearly?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers do not mention a risk assessment.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D10",
+    "answer": "Tab 1!E10",
+    "comment": "Tab 1!F10",
+    "question": "Does the vendor have cyber insurance? Kindly indicate the sum insured.",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Mail - insurance renewal.txt",
+     "Team meeting 2026-12-01.md"
+    ],
+    "quote": "The cyber policy for £1,900 I'll leave for this year, it's a lot of money for a firm our size.",
+    "note": "No: the cyber policy was turned down in October 2026; there is only professional indemnity of GBP 1 million.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D11",
+    "answer": "Tab 1!E11",
+    "comment": "Tab 1!F11",
+    "question": "Is there a procedure for approving and testing changes to IT systems before they go live?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers say nothing about such a procedure.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D12",
+    "answer": "Tab 1!E12",
+    "comment": "Tab 1!F12",
+    "question": "Do all staff attend security awareness training at least once a year, and is the attendance recorded?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "phishing talk 19 May 2026 - notes.txt",
+     "Team meeting 2026-12-01.md",
+     "Ingrid evening IT list.md"
+    ],
+    "quote": "Not there: Clémence (holiday), Renske + Dafydd (screen didn't work), + me talking",
+    "note": "A first talk was held in May 2026 with a list of who was there, but three were missing and one person has started since.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D13",
+    "answer": "Tab 1!E13",
+    "comment": "Tab 1!F13",
+    "question": "Have all staff and freelance translators signed a confidentiality undertaking?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "freelancers - agreements.xlsx",
+     "Team meeting 2026-12-01.md",
+     "wiki - Freelancers.md",
+     "Kit - leaving list.md"
+    ],
+    "quote": "sent it twice, never came back. Already did 4 jobs",
+    "note": "Staff have it in their contract, but for some freelancers the agreement is missing or very old.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D14",
+    "answer": "Tab 1!E14",
+    "comment": "Tab 1!F14",
+    "question": "When a staff member resigns, is his or her access to systems removed promptly?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Kit - leaving list.md",
+     "slack - tech-help - Sept to Dec 2026.txt"
+    ],
+    "quote": "Shared passwords Kit knew: change them (portal of the hospital trust, portal of the bank)",
+    "note": "The last leaver was closed off on his last day, but shared passwords he knew were not changed and an intern was forgotten for three months.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D15",
+    "answer": "Tab 1!E15",
+    "comment": "Tab 1!F15",
+    "question": "Is two-factor authentication enabled for all users of email and cloud storage?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "slack - tech-help - Sept to Dec 2026.txt",
+     "wiki - Computers and logins.md",
+     "Ingrid evening IT list.md"
+    ],
+    "quote": "But Nuala we have to find something for you, you've got payroll in there.",
+    "note": "Switched on for the whole company in March 2026, but one person is on the exception list because of her phone.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D16",
+    "answer": "Tab 1!E16",
+    "comment": "Tab 1!F16",
+    "question": "Is access to our documents limited to staff with a need to know?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "wiki - Client files - where they go.md"
+    ],
+    "quote": "General clients: all of us can open the folder.",
+    "note": "Only folders of clients marked [R] are limited to a few people; the insurer would have to be marked like that.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D17",
+    "answer": "Tab 1!E17",
+    "comment": "Tab 1!F17",
+    "question": "Are administrator rights limited to those who require them for their job?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Ingrid evening IT list.md",
+     "laptops and phones.xlsx"
+    ],
+    "quote": "take Hal off the admins in Google, he only needed it for the big move",
+    "note": "The owner is the administrator, but a colleague still has admin rights he no longer needs.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D18",
+    "answer": "Tab 1!E18",
+    "comment": "Tab 1!F18",
+    "question": "Is system access of temporary staff, interns and leavers terminated by their last day of service?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "slack - tech-help - Sept to Dec 2026.txt",
+     "Kit - leaving list.md"
+    ],
+    "quote": "Account was still active.",
+    "note": "Done on the last day for the employee who left in October, but the account of the summer intern stayed open until 24 November 2026.",
+    "same_as": "Tab 1!D14"
+   },
+   {
+    "at": "Tab 1!D19",
+    "answer": "Tab 1!E19",
+    "comment": "Tab 1!F19",
+    "question": "Is there an up-to-date list of all computers and mobile devices used for work?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "laptops and phones.xlsx",
+     "Ingrid evening IT list.md"
+    ],
+    "quote": "macOS / Windows (seen 22 Nov 2026)",
+    "note": "Yes: a list of all computers and of the phones with work mail, computers last checked on 22 November 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D20",
+    "answer": "Tab 1!E20",
+    "comment": "Tab 1!F20",
+    "question": "Is full-disk encryption turned on for all computers that hold customer information?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "laptops and phones.xlsx",
+     "wiki - Computers and logins.md"
+    ],
+    "quote": "slow with FileVault, says Tomasz",
+    "note": "All MacBooks are encrypted, but the iMac of accounts and the two subtitling iMacs are not.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D21",
+    "answer": "Tab 1!E21",
+    "comment": "Tab 1!F21",
+    "question": "Are all operating systems within vendor support and up to date with security patches?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "laptops and phones.xlsx",
+     "Ingrid evening IT list.md",
+     "slack - tech-help - Sept to Dec 2026.txt"
+    ],
+    "quote": "12.7.6 (Monterey) - end of the line",
+    "note": "Most Macs are up to date, but one MacBook and one Windows 10 PC get no more updates and one Mac is behind.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D22",
+    "answer": "Tab 1!E22",
+    "comment": "Tab 1!F22",
+    "question": "Is anti-malware software installed on all endpoints?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "slack - tech-help - Sept to Dec 2026.txt",
+     "laptops and phones.xlsx"
+    ],
+    "quote": "On the Macs only what Apple builds in.",
+    "note": "The Macs have only the protection built in by Apple, the one Windows PC has Defender; nothing else was bought.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D23",
+    "answer": "Tab 1!E23",
+    "comment": "Tab 1!F23",
+    "question": "Is the office network protected by a firewall that blocks unsolicited incoming traffic?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "router and wifi.txt",
+     "Ingrid evening IT list.md"
+    ],
+    "quote": "firewall on, nothing comes in from outside.",
+    "note": "Yes: the office router lets nothing in from outside, and remote administration is off.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D24",
+    "answer": "Tab 1!E24",
+    "comment": "Tab 1!F24",
+    "question": "Can the vendor remotely wipe a mobile phone that has been lost or stolen?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Mail - Greta's phone.txt",
+     "laptops and phones.xlsx",
+     "Ingrid evening IT list.md",
+     "wiki - Computers and logins.md"
+    ],
+    "quote": "I've just told Google to wipe the work account from the phone",
+    "note": "Yes: the work account can be wiped through Google, and this was done with a lost phone in July 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 1!D25",
+    "answer": "Tab 1!E25",
+    "comment": "Tab 1!F25",
+    "question": "Are USB ports disabled or controlled to prevent copying of customer information?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers do not mention USB ports.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D6",
+    "answer": "Tab 2!E6",
+    "comment": "Tab 2!F6",
+    "question": "For how long is customer information retained, and is it securely deleted after that period?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "wiki - Client files - where they go.md",
+     "Team meeting 2026-09-07.md",
+     "privacy notice (website).md"
+    ],
+    "quote": "Jobs are deleted 24 months after the last invoice.",
+    "note": "The wiki says 24 months and the website 12, and in fact nothing has been cleared out for years.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D7",
+    "answer": "Tab 2!E7",
+    "comment": "Tab 2!F7",
+    "question": "In which countries is customer information stored or processed, including by sub-contractors?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "tools we pay for.csv",
+     "freelancers - agreements.xlsx",
+     "privacy notice (website).md",
+     "laptops and phones.xlsx"
+    ],
+    "quote": "Slack,chat,everyone,88,monthly,USA,yes (online),",
+    "note": "The website says nothing leaves the EEA, but some tools are in the USA, for some the place is not known, and freelancers live as far away as Brazil and India.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D8",
+    "answer": "Tab 2!E8",
+    "comment": "Tab 2!F8",
+    "question": "Will the vendor need a direct network connection to the systems of SMI, and how would it be secured?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "Probably not needed, but the papers say nothing about it.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D9",
+    "answer": "Tab 2!E9",
+    "comment": "Tab 2!F9",
+    "question": "Are machine translation or generative AI tools used on customer documents? Describe the safeguards.",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "AI and free translators - DRAFT.md",
+     "tools we pay for.csv",
+     "slack - tech-help - Sept to Dec 2026.txt"
+    ],
+    "quote": "Allowed: DeepL Pro (we've 5 seats), the machine translation inside Lingorail.",
+    "note": "Paid machine translation is used and free tools are forbidden, but the rules are only an unfinished draft.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D10",
+    "answer": "Tab 2!E10",
+    "comment": "Tab 2!F10",
+    "question": "Is there a contact person for personal data matters whose details are published?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "privacy notice (website).md",
+     "wiki - Start here.md"
+    ],
+    "quote": "Questions about your data: Martin Palfreyman, office@quillmere.example.",
+    "note": "The published notice names Martin Palfreyman, while the wiki says it is Ingrid; the notice has to be corrected.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D11",
+    "answer": "Tab 2!E11",
+    "comment": "Tab 2!F11",
+    "question": "Are paper documents with customer information shredded or otherwise destroyed securely?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "office and keys.txt",
+     "slack - general - November 2026.txt"
+    ],
+    "quote": "ShredWell empty it every 4 weeks and leave a certificate (ring binder, shelf 2).",
+    "note": "Yes: a shredding firm empties the locked bin every four weeks and leaves a certificate.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D12",
+    "answer": "Tab 2!E12",
+    "comment": "Tab 2!F12",
+    "question": "Does the vendor store or process payment card data?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "facts for tenders.md"
+    ],
+    "quote": "We don't take cards",
+    "note": "No: payment is by bank transfer only, cards are not taken.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D13",
+    "answer": "Tab 2!E13",
+    "comment": "Tab 2!F13",
+    "question": "Are all systems holding customer information backed up regularly, with one copy kept off-site?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "Synology backup notes.txt",
+     "Ingrid evening IT list.md"
+    ],
+    "quote": "NOT in here: Google Drive, mail, Lingorail.",
+    "note": "The storage server is backed up every night with a disk kept off-site, but Google Drive and mail are not backed up.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D14",
+    "answer": "Tab 2!E14",
+    "comment": "Tab 2!F14",
+    "question": "Is restoration from backup tested at least annually?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Synology backup notes.txt",
+     "Ingrid evening IT list.md"
+    ],
+    "quote": "23 Feb 2025: got back a whole job (Lakeside, 38 GB) from disk B onto my own Mac.",
+    "note": "The last restore test was in February 2025, more than a year ago.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D15",
+    "answer": "Tab 2!E15",
+    "comment": "Tab 2!F15",
+    "question": "Are security logs and alerts reviewed regularly?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "Ingrid evening IT list.md",
+     "slack - tech-help - Sept to Dec 2026.txt"
+    ],
+    "quote": "look at Google admin > alerts.",
+    "note": "The owner looks at the Google alerts about once a month; other systems and logs are not mentioned.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D16",
+    "answer": "Tab 2!E16",
+    "comment": "Tab 2!F16",
+    "question": "What is the tier rating of the data centre operated by the vendor?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The company has no data centre as far as one can see, but the papers do not say so.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D17",
+    "answer": "Tab 2!E17",
+    "comment": "Tab 2!F17",
+    "question": "Is a penetration test of the vendor's systems performed annually by an independent party?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers do not mention a penetration test.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D18",
+    "answer": "Tab 2!E18",
+    "comment": "Tab 2!F18",
+    "question": "Can the vendor show that data was successfully recovered from a backup within the last 12 months?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "Synology backup notes.txt",
+     "Ingrid evening IT list.md"
+    ],
+    "quote": "23 Feb 2025: got back a whole job (Lakeside, 38 GB) from disk B onto my own Mac.",
+    "note": "No proof within the last 12 months: the last successful restore was on 23 February 2025.",
+    "same_as": "Tab 2!D14"
+   },
+   {
+    "at": "Tab 2!D19",
+    "answer": "Tab 2!E19",
+    "comment": "Tab 2!F19",
+    "question": "Do staff know whom to inform when something goes wrong, and will affected customers be notified within 24 hours?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "wiki - Start here.md",
+     "Mail - wrong file to the wrong client.txt",
+     "if it all goes wrong.md"
+    ],
+    "quote": "Ring Ingrid straight away, 07700 900631, any time.",
+    "note": "Staff know whom to ring, but no time for telling clients is laid down, although it was done the same day in the last case.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D20",
+    "answer": "Tab 2!E20",
+    "comment": "Tab 2!F20",
+    "question": "Has the vendor experienced any data breach or loss of customer information in the last three years?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Mail - wrong file to the wrong client.txt",
+     "Mail - Greta's phone.txt",
+     "slack - tech-help - Sept to Dec 2026.txt",
+     "AI and free translators - DRAFT.md"
+    ],
+    "quote": "Wed 19 Nov, 15.10: I sent the finished contract for Harcombe Solicitors to Harcourt Dental.",
+    "note": "Yes, three: a file sent to the wrong client in November 2025, a lost phone in July 2026 that was wiped, and client text put into a free translator in autumn 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D21",
+    "answer": "Tab 2!E21",
+    "comment": "Tab 2!F21",
+    "question": "Is there a business continuity plan, and is it reviewed and tested every year?",
+    "about": "security",
+    "status": "partly",
+    "why": "old",
+    "files": [
+     "if it all goes wrong.md"
+    ],
+    "quote": "Samir, written after the second lockdown, last touched 8 February 2023",
+    "note": "There is a short note on emergencies, but it has not been touched since February 2023 and was never tested as a plan.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D22",
+    "answer": "Tab 2!E22",
+    "comment": "Tab 2!F22",
+    "question": "Kindly provide the registered address and the year of establishment.",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "facts for tenders.md"
+    ],
+    "quote": "3a Market Row, Kestle Bridge ZZ99 1AB, England",
+    "note": "3a Market Row, Kestle Bridge ZZ99 1AB, England; founded in 2004.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D23",
+    "answer": "Tab 2!E23",
+    "comment": "Tab 2!F23",
+    "question": "How many permanent staff and how many freelance translators does the vendor engage?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "facts for tenders.md",
+     "wiki - Start here.md",
+     "Mail - insurance renewal.txt"
+    ],
+    "quote": "14 employed (3 part-time), about 60 regular freelancers",
+    "note": "14 employees, three of them part-time, and about 60 regular freelancers.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D24",
+    "answer": "Tab 2!E24",
+    "comment": "Tab 2!F24",
+    "question": "What is the turnaround time for a document of 5,000 words?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "facts for tenders.md"
+    ],
+    "quote": "up to 10,000 words: 6 working days",
+    "note": "Six working days (up to 10,000 words); rush jobs cost 40 per cent more.",
+    "same_as": ""
+   },
+   {
+    "at": "Tab 2!D25",
+    "answer": "Tab 2!E25",
+    "comment": "Tab 2!F25",
+    "question": "Is the vendor able to translate into Bahasa Melayu and Tamil?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers name neither Malay nor Tamil; ask the vendor manager.",
+    "same_as": ""
+   }
+  ]
+ },
+ "Fjallstrand security questions suppliers.docx": {
+  "country": "Sweden",
+  "questions": [
+   {
+    "at": "T2R3C2",
+    "answer": "T2R3C3",
+    "comment": "T2R3C4",
+    "question": "Who at your company is responsible for security, and who takes over when this person is away?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "wiki - Start here.md"
+    ],
+    "quote": "Stands in for Ingrid when she's away.",
+    "note": "Ingrid Palfreyman, the owner; Samir Haddow stands in for her.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R4C2",
+    "answer": "T2R4C3",
+    "comment": "T2R4C4",
+    "question": "Do you have written rules for how your staff shall handle material from customers? Where can they read them?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "wiki - Client files - where they go.md",
+     "wiki - Start here.md",
+     "wiki - Computers and logins.md"
+    ],
+    "quote": "Files go to the client and to freelancers through Lingorail.",
+    "note": "Yes: on the team wiki, which every new person reads first.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R5C2",
+    "answer": "T2R5C3",
+    "comment": "T2R5C4",
+    "question": "Have all persons who will see our material, also freelancers, signed a confidentiality agreement?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "freelancers - agreements.xlsx",
+     "Team meeting 2026-12-01.md",
+     "wiki - Freelancers.md",
+     "Kit - leaving list.md"
+    ],
+    "quote": "sent it twice, never came back. Already did 4 jobs",
+    "note": "Staff have it in their contract, but some freelancers have not signed or have only an old version.",
+    "same_as": ""
+   },
+   {
+    "at": "T2R6C2",
+    "answer": "T2R6C3",
+    "comment": "T2R6C4",
+    "question": "Do you request an extract from the criminal records before somebody works with unreleased material?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers do not mention criminal record checks.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R3C2",
+    "answer": "T3R3C3",
+    "comment": "T3R3C4",
+    "question": "Is there a separate room which can be locked for work with unreleased films and series?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "Team meeting 2026-12-01.md",
+     "office and keys.txt"
+    ],
+    "quote": "Tomasz: the small room has a lock, we could use that.",
+    "note": "Not yet: the small room with the lock is to be ready by 8 January 2027; today it is usually open because of the copier.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R4C2",
+    "answer": "T3R4C3",
+    "comment": "T3R4C4",
+    "question": "Are mobile phones and cameras forbidden in the room where our material is shown?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "Team meeting 2026-12-01.md"
+    ],
+    "quote": "They want only named people to touch it, a separate room, and no phones near the screen.",
+    "note": "Not yet a rule: it was talked about on 1 December 2026 as something to be ready for the start.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R5C2",
+    "answer": "T3R5C3",
+    "comment": "T3R5C4",
+    "question": "How do you receive visitors in your office?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "office and keys.txt"
+    ],
+    "quote": "We don't have a book.",
+    "note": "Few visitors come; whoever lets them in looks after them, and there is no visitor book.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R6C2",
+    "answer": "T3R6C3",
+    "comment": "T3R6C4",
+    "question": "Do you know who has every key to your office?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "office and keys.txt",
+     "Kit - leaving list.md"
+    ],
+    "quote": "??? - had it been Martin's? Not found.",
+    "note": "There is a list of ten keys, but key number 9 cannot be found.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R7C2",
+    "answer": "T3R7C3",
+    "comment": "T3R7C4",
+    "question": "Is the office protected by a burglar alarm when nobody is there?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "office and keys.txt"
+    ],
+    "quote": "the landlord's, covers the whole house.",
+    "note": "Yes: the alarm of the landlord covers the whole house.",
+    "same_as": ""
+   },
+   {
+    "at": "T3R8C2",
+    "answer": "T3R8C3",
+    "comment": "T3R8C4",
+    "question": "Are papers with information from customers locked in when the working day is over?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Team meeting 2026-09-07.md",
+     "slack - general - November 2026.txt",
+     "office and keys.txt"
+    ],
+    "quote": "Also too many client papers lying about after six.",
+    "note": "Not reliably: papers were lying about in the evening, and in November a passport copy lay on the floor; there is a locked cabinet for them.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R3C2",
+    "answer": "T4R3C3",
+    "comment": "T4R3C4",
+    "question": "Are the hard disks encrypted in all computers where our material is handled?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "laptops and phones.xlsx",
+     "wiki - Computers and logins.md"
+    ],
+    "quote": "slow with FileVault, says Tomasz",
+    "note": "The MacBooks are encrypted, but the two subtitling iMacs are not.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R4C2",
+    "answer": "T4R4C3",
+    "comment": "T4R4C4",
+    "question": "Are the computers used for subtitling disconnected from the internet?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "laptops and phones.xlsx",
+     "router and wifi.txt"
+    ],
+    "quote": "off when not used. On the office wifi",
+    "note": "No: the subtitling machines are on the office network.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R5C2",
+    "answer": "T4R5C3",
+    "comment": "T4R5C4",
+    "question": "How do your employees keep their passwords, and how long are the passwords?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "wiki - Computers and logins.md",
+     "Ingrid evening IT list.md"
+    ],
+    "quote": "Let it make the passwords up, they come out at 20 characters and you never have to know them.",
+    "note": "In 1Password, which makes up passwords of 20 characters; its own password has at least four words.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R6C2",
+    "answer": "T4R6C3",
+    "comment": "T4R6C4",
+    "question": "Is two-step login used for the systems where our scripts and video files are stored?",
+    "about": "security",
+    "status": "partly",
+    "why": "not_all",
+    "files": [
+     "wiki - Computers and logins.md",
+     "slack - tech-help - Sept to Dec 2026.txt"
+    ],
+    "quote": "Lingorail, Slack and Xero: turn it on yourself in the settings, please, they don't force you.",
+    "note": "Forced for Google with one exception, left to each person in Lingorail, and nothing is said about the storage server with the video.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R7C2",
+    "answer": "T4R7C3",
+    "comment": "T4R7C4",
+    "question": "Is the wireless network for guests separated from the network where our files are?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "router and wifi.txt"
+    ],
+    "quote": "Can't see the other one.",
+    "note": "Yes: visitors have their own network that cannot see the office network.",
+    "same_as": ""
+   },
+   {
+    "at": "T4R8C2",
+    "answer": "T4R8C3",
+    "comment": "T4R8C4",
+    "question": "Can a visitor with his own telephone reach your file server through the wifi?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "router and wifi.txt"
+    ],
+    "quote": "Can't see the other one.",
+    "note": "No: the guest network cannot reach the storage server.",
+    "same_as": "T4R7C2"
+   },
+   {
+    "at": "T5R3C2",
+    "answer": "T5R3C3",
+    "comment": "T5R3C4",
+    "question": "How are scripts and other files sent between us, you and your freelancers?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "wiki - Client files - where they go.md",
+     "wiki - Freelancers.md"
+    ],
+    "quote": "Files go to the client and to freelancers through Lingorail.",
+    "note": "Through the portal Lingorail, otherwise by a Drive link for named people with an end date, not as an attachment.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R4C2",
+    "answer": "T5R4C3",
+    "comment": "T5R4C4",
+    "question": "Which persons can open the folder with video files?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "wiki - Client files - where they go.md"
+    ],
+    "quote": "The folder \"Masters\" is for Tomasz, Hal and Ingrid only.",
+    "note": "Only Tomasz, Hal and Ingrid.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R5C2",
+    "answer": "T5R5C3",
+    "comment": "T5R5C4",
+    "question": "When do you delete our material after the last delivery, and how do you confirm this to us?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "wiki - Client files - where they go.md",
+     "Team meeting 2026-09-07.md",
+     "privacy notice (website).md",
+     "Synology backup notes.txt"
+    ],
+    "quote": "Jobs are deleted 24 months after the last invoice.",
+    "note": "The wiki says 24 months and the website 12, but the storage server goes back to 2016; nothing is said about a confirmation.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R6C2",
+    "answer": "T5R6C3",
+    "comment": "T5R6C4",
+    "question": "Do you put visible or invisible watermarks on working copies?",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers do not mention watermarks.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R7C2",
+    "answer": "T5R7C3",
+    "comment": "T5R7C4",
+    "question": "Is material from customers put into AI services or automatic translation?",
+    "about": "security",
+    "status": "partly",
+    "why": "planned",
+    "files": [
+     "AI and free translators - DRAFT.md",
+     "tools we pay for.csv",
+     "slack - tech-help - Sept to Dec 2026.txt"
+    ],
+    "quote": "If a client says no machine translation, it's no machine translation.",
+    "note": "Paid machine translation is used, not if the client forbids it, but the rules are only a draft.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R8C2",
+    "answer": "T5R8C3",
+    "comment": "T5R8C4",
+    "question": "Will anybody outside the EU/EEA work with our material?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "facts for tenders.md",
+     "freelancers - agreements.xlsx",
+     "wiki - Start here.md"
+    ],
+    "quote": "3a Market Row, Kestle Bridge ZZ99 1AB, England",
+    "note": "The office itself is in England and so outside the EEA, and some freelancers live further away; who will work on the series is not said.",
+    "same_as": ""
+   },
+   {
+    "at": "T5R9C2",
+    "answer": "T5R9C3",
+    "comment": "T5R9C4",
+    "question": "How many months after the end of a project are video files and scripts removed from your systems?",
+    "about": "security",
+    "status": "partly",
+    "why": "contradiction",
+    "files": [
+     "wiki - Client files - where they go.md",
+     "Team meeting 2026-09-07.md",
+     "privacy notice (website).md",
+     "Synology backup notes.txt"
+    ],
+    "quote": "Jobs are deleted 24 months after the last invoice.",
+    "note": "24 months by the wiki, 12 by the website, and in fact old jobs have not been removed.",
+    "same_as": "T5R5C2"
+   },
+   {
+    "at": "T6R3C2",
+    "answer": "T6R3C3",
+    "comment": "T6R3C4",
+    "question": "May your employees work with our material at home? Which rules apply?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "wiki - Computers and logins.md",
+     "Synology backup notes.txt"
+    ],
+    "quote": "Everything we use is on the web anyway, and the Synology can only be reached from the office.",
+    "note": "Yes, on the company Mac and on safe wifi only, no printing; video files can only be reached from the office.",
+    "same_as": ""
+   },
+   {
+    "at": "T6R4C2",
+    "answer": "T6R4C3",
+    "comment": "T6R4C4",
+    "question": "How do you check that freelancers follow your security rules?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "wiki - Freelancers.md"
+    ],
+    "quote": "We don't check any of this, we ask them to say yes to it in the agreement.",
+    "note": "It is not checked; freelancers only agree to the rules in their agreement.",
+    "same_as": ""
+   },
+   {
+    "at": "T7R3C2",
+    "answer": "T7R3C3",
+    "comment": "T7R3C4",
+    "question": "How, and how fast, will you tell us if our material has leaked?",
+    "about": "security",
+    "status": "partly",
+    "why": "incomplete",
+    "files": [
+     "if it all goes wrong.md",
+     "Mail - wrong file to the wrong client.txt"
+    ],
+    "quote": "the project manager of the job. By phone first.",
+    "note": "The project manager rings the client, but no time is laid down.",
+    "same_as": ""
+   },
+   {
+    "at": "T7R4C2",
+    "answer": "T7R4C3",
+    "comment": "T7R4C4",
+    "question": "Has material from a customer come into the wrong hands during the last three years?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "Mail - wrong file to the wrong client.txt",
+     "slack - tech-help - Sept to Dec 2026.txt",
+     "AI and free translators - DRAFT.md",
+     "Mail - Greta's phone.txt"
+    ],
+    "quote": "Wed 19 Nov, 15.10: I sent the finished contract for Harcombe Solicitors to Harcourt Dental.",
+    "note": "Yes: a contract went to the wrong client in November 2025, and in autumn 2026 pages of a client were put into a free translator; the clients were told.",
+    "same_as": ""
+   },
+   {
+    "at": "T7R5C2",
+    "answer": "T7R5C3",
+    "comment": "T7R5C4",
+    "question": "Do you have an insurance which covers data breaches?",
+    "about": "security",
+    "status": "no",
+    "why": "",
+    "files": [
+     "Mail - insurance renewal.txt",
+     "Team meeting 2026-12-01.md"
+    ],
+    "quote": "The cyber policy for £1,900 I'll leave for this year, it's a lot of money for a firm our size.",
+    "note": "No: cyber cover was turned down in October 2026.",
+    "same_as": ""
+   },
+   {
+    "at": "T7R6C2",
+    "answer": "T7R6C3",
+    "comment": "T7R6C4",
+    "question": "What happens with our deliveries if your storage server breaks down, and how long does it take until you can work again?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "if it all goes wrong.md",
+     "Synology backup notes.txt"
+    ],
+    "quote": "new one from the shop, then get everything back from the USB disk at Ingrid's.",
+    "note": "A new one is bought and filled from the USB disk; the company reckons with two or three days.",
+    "same_as": ""
+   },
+   {
+    "at": "T8R3C1",
+    "answer": "T8R3C2",
+    "comment": "",
+    "question": "What is your delivery time for subtitles for one hour of film?",
+    "about": "other",
+    "status": "full",
+    "why": "",
+    "files": [
+     "facts for tenders.md"
+    ],
+    "quote": "subtitles: 5 working days per hour of film",
+    "note": "Five working days per hour of film.",
+    "same_as": ""
+   },
+   {
+    "at": "T8R4C1",
+    "answer": "T8R4C2",
+    "comment": "",
+    "question": "In which file formats can you deliver subtitles (for example SRT, TTML, STL)?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers do not name the file formats; ask the subtitling lead.",
+    "same_as": ""
+   },
+   {
+    "at": "T8R5C1",
+    "answer": "T8R5C2",
+    "comment": "",
+    "question": "What is your VAT number?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The VAT number is not in the papers.",
+    "same_as": ""
+   },
+   {
+    "at": "T8R6C1",
+    "answer": "T8R6C2",
+    "comment": "",
+    "question": "Is your company bound by a collective agreement?",
+    "about": "other",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers say nothing about it.",
+    "same_as": ""
+   },
+   {
+    "at": "T8R7C1",
+    "answer": "T8R7C2",
+    "comment": "",
+    "question": "Do you develop your own subtitling software? If yes, how do you test its security?",
+    "about": "security",
+    "status": "full",
+    "why": "",
+    "files": [
+     "facts for tenders.md"
+    ],
+    "quote": "write software, build websites, voice-over (we know people).",
+    "note": "Not relevant: the company does not write software.",
+    "same_as": ""
+   },
+   {
+    "at": "T8R8C1",
+    "answer": "T8R8C2",
+    "comment": "",
+    "question": "Do you have an own server hall? If yes, describe the protection against fire and power failure.",
+    "about": "security",
+    "status": "none",
+    "why": "",
+    "files": [],
+    "quote": "",
+    "note": "The papers do not mention a server hall, only one storage server on a shelf.",
+    "same_as": ""
+   }
+  ]
+ }
+}

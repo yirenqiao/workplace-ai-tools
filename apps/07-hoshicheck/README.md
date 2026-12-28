@@ -1,32 +1,27 @@
 # HoshiCheck
 
-**Helps a company with its security self-assessment when a customer asks it to get a "★" (star) rating.** HoshiCheck reads the rules, lists and records that the company already has. For each of the 107 checks of ★3 (three stars), it shows the sentences that count as evidence and what is missing. At the end it fills in the official sheet.
-
-HoshiCheck is built for one Japanese scheme: the SCS security rating of Japan's Ministry of Economy, Trade and Industry (METI) and the Information-technology Promotion Agency (IPA). The interface is in English, Japanese and Chinese. The official criteria, the official sheet and the sample papers are Japanese.
+**Finds the answers to a customer's security questionnaire in the company's own documents, and shows the sentence. A person decides.** A customer sends an Excel, Word or CSV file with a hundred questions: "Is multi-factor authentication used for all cloud services?" "When was a backup last restored?" HoshiCheck finds the questions and the answer cells, searches the policies, lists and records that the company already has, and shows the sentence with its document and section. After a person has decided, only the answer cells of the customer's file are filled in.
 
 日本語: [README.ja.md](README.ja.md)
 
-![One check: the rule on confidentiality does not cover officers, temporary staff and seconded staff](docs/img/en/check.png)
+![One question: multi-factor authentication is on for only three of four cloud services](docs/img/en/question.png)
 
 Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF files are in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
-> This is not official software of IPA or METI. People decide whether a check is met. The app does not guarantee that a company gets a ★.
-
-## What ★3 is
-
-★3 is one level of SCS, Japan's national security evaluation scheme for stronger supply chains (サプライチェーン強化に向けたセキュリティ対策評価制度). It has 26 requirements, 81 criteria and 107 checks. A company can register when it meets all of them and an SCS security expert has confirmed this. Applications are planned to open in March 2027, and a registration is planned to be valid for one year. Getting a ★ is voluntary, and no particular product has to be bought (checked on [IPA's site](https://www.ipa.go.jp/security/scs/) on December 24, 2026).
+> **Why it never proposes a "yes"**: on companies it had not seen, the right document was on the screen for 9 of 10 questions (with AI). But where it took the answer for fully shown, that was wrong in 4 of 10 cases, and a wrong "yes" in such a questionnaire can become a breach of contract. So it shows the place, and a person reads and decides. It gives no certificate, and it does not say that a company is secure.
 
 ## What it does
 
-1. **Looks for evidence.** It reads Word, Excel, PDF, CSV and text files (including copies of emails, chats and notice boards). It splits them into clauses, table rows and single messages. It looks separately at four questions: Is there a rule? Was it really done? Was it done within the last year? Does it cover everybody? So it can say "there is a rule but no record" or "last done 406 days ago".
-2. **Also looks for evidence against a check.** Examples are an administrator ID of a person who has left, or a network permission for a company that is no longer a business partner. These come first, marked with a red line.
-3. **Reviews the answers like the expert ("Reviewer's look").** It uses the four points of view of the expert: complete, exact, in time, consistent. It looks for contradictions such as "the rule says 8 characters or more, but the PCs are set to 6" or "the answer says there are no servers, but the list has 2".
-4. **Makes a plan.** It groups what is missing into pieces of work that can be done together, and calculates the order and the end date. You can download the plan as a Word file. There are also 57 draft clauses for missing rules.
-5. **Fills in the official sheet.** It changes only the cells meant for answers in IPA's Excel file. The formatting and the other sheets stay as they are. The signature fields stay empty.
-6. **Uses results of the other apps as evidence.** Through MCP it takes in results from apps running on the same PC, such as ShiruBase (rules in force) and MacroRescue (whether a macro contains a password).
-7. **Reads the settings of PCs.** A script is included that only reads the settings for locking, password length, virus protection, autorun and updates. It changes nothing and does not collect user names.
+1. **Finds the questions.** It reads `.xlsx`, `.docx` and `.csv` files, finds the columns for questions, answers and comments, and the customer's own choices ("Yes / Partially / No"). If it is wrong, a person corrects the columns.
+2. **Looks for evidence.** It reads Word, Excel, PDF, CSV and text files, also mails, chats and notes. It asks four things separately: Is there a rule? Was it really done? Was it done recently? Does it hold for everybody? So it can say "there is a rule but no record", "last done 431 days ago" or "only 14 of 15 computers".
+3. **Says what has to be read.** Three states stand at the top. *Passage found*: a rule for the topic and a word search that knows no topic lead to the same document; with AI, the model reads the closest passages as well, and its "yes" counts only where the rules have no objection. Beside it stand the closest passages from three other documents, because the exception is mostly written there. *Needs a look*: a part is missing, old, or was found in one way only. *Nothing recognised*: the closest passages are shown all the same. Nothing is green, and nothing is proposed as a "yes", before a person has decided.
+4. **Remembers earlier answers.** When another customer asks the same, the earlier answer is offered again. If the document behind it has changed or the record has become too old, the app says so, and it has to be confirmed again.
+5. **Takes a last look before sending.** It finds what a careful customer would notice: an answer that names version 2.0 of a policy that is now 3.0, two different answers to the same question, "yes" for supported systems with a Windows 10 computer in the list, a rule of 12 characters and a computer set to 8.
+6. **Fills in the customer's file.** Only the cells for answers and comments change. All other cells, formats, formulas and drop-down lists stay as they came. A test compares them.
+7. **Has a self-check of its own.** 59 short questions that nearly every customer asks in some form, in the order of the six functions of the NIST Cybersecurity Framework 2.0. It shows the gaps before a customer does, with a plan, dates, people and 48 drafts for missing rules.
+8. **Reads the settings of PCs** (Windows) with a script that changes nothing, and takes in results of the other apps of this series on the same PC (rules in force from ShiruBase, passwords in macros from MacroRescue).
 
-![Reviewer's look: remarks about old records and about contradictions between answers and papers](docs/img/en/review.png)
+![A passage was found: the sentence, and passages from other documents that may name an exception](docs/img/en/found.png)
 
 ## Running it
 
@@ -39,107 +34,117 @@ pip install -e packages/ai-core -e apps/07-hoshicheck
 python -m hoshicheck
 ```
 
-The browser opens `http://127.0.0.1:8771/`. 19 papers of a fictional company are included, so you can try it at once.
+The browser opens `http://127.0.0.1:8771/`. 24 documents of a made-up company, one open questionnaire and one that was answered earlier are included, so you can try it at once.
 
 ## Measured results
 
-Measured on December 24, 2026, on a cloud computer without a GPU (4 cores, 15.7 GB of memory).
-A generative AI that had not seen the program wrote the papers of 4 fictional companies (63 files in total) and the correct answer for each of the 107 checks (evidence complete, incomplete, or missing). Two companies were used for tuning during development. The other two were used only once, after the rules were fixed.
+Measured on 28 December 2026. The model ran on GitHub's standard Linux machine (4 threads, 15.3 GB of memory, no GPU) with Qwen3.5 4B, and EmbeddingGemma for the search by meaning.
 
-**Result of that one final run** (the 2 companies not used for tuning, 214 checks, without AI):
+**The material.** Generative AI that had not seen the program wrote six made-up companies with two questionnaires each (140 documents, 467 questions: policies, chats, lists, mails, notes, in the wording of customers from several countries). For each question it noted what the documents show ("full", "partly", "no", "none"), and in which file. Set A (2 companies) was used for tuning. Set B was opened once, after the rules had been declared final. It went badly, so the program was rebuilt, with A and B for tuning. Set C (2 companies by a new writer, 155 questions) was opened once after that, and nothing in the rules or the prompts was changed afterwards, only what the screens say about the results.
 
-| | Result |
-|---|---|
-| Same answer as the correct one, out of three (evidence found, incomplete, nothing found) | 138 of 214 (64%) |
-| Evidence was really complete, among the checks shown as "evidence found" | 84 of 125 (67%) |
-| Noticed that evidence was incomplete or missing | 69 of 110 (63%) |
-| Showed at least one related sentence, among the checks where the papers contain something | 160 of 181 (88%) |
+**The one run on set C:**
 
-- **One third of the "evidence found" results were wrong.** Of these 41 errors, 36 were checks where the correct answer was "incomplete" (only a part exists). In 5 cases the app said "evidence found" although there was nothing. For this reason the app never marks a check as met by itself. It always shows the sentences it found, and a person reads them and decides.
-- Even for a company used for tuning, only 50% were right at the first reading. That company passes on its rules in chats and an internal wiki, not in formal documents.
-- After seeing the results, the weak points that were found were fixed. With the current version, the 4 companies match at 93%, 85%, 75% and 64%. These numbers were measured after seeing the answers, so they do not show how well the app works for a company it has never seen.
-- Judging the 107 checks of one company takes less than 1 second.
+| 155 questions | without AI | with AI |
+|---|---|---|
+| Question and answer cells found | 155 of 155 | – |
+| Same status as noted with the material (full, partly, no, none) | 74 (48%) | 95 (61%) |
+| Same answer to "is it fully shown, or not?" | 103 (66%) | 110 (71%) |
+| "Passage found", but the documents do not show the whole answer | 8 of 16 | 13 of 33 |
+| "Nothing recognised", but the documents say something | 36 of 60 | 5 of 26 |
+| The right document stands on the screen, among the evidence or the closest passages (130 questions with evidence) | 109 (84%) | 118 (91%) |
 
-**When the AI read the papers again** (Qwen3.5 4B, one try for each of the 48 checks of these 2 companies where the rules had found nothing):
+- **A passage that was found is often not the whole answer**: in half of the cases without AI, in four of ten with AI. In 11 of the 13 cases with AI, the right answer was "partly": the sentence shown was real, but mostly another document told of an exception ("one leaver was forgotten for three weeks"). For this reason the closest passages from three other documents stand beside it. Looked up afterwards on the same set, the evidence and these passages together held all the documents noted for the answer in 3 of 7 such cases without AI and in 7 of 12 with AI (in one more case each, no document was noted). So they help, and they do not replace knowing one's own company.
+- What works well is finding the place: for nine of ten questions the right document is on the screen, with the sentence.
+- The model took 35 seconds for a question on average. 23 sentences that it "quoted" stood in no document and were dropped.
+- Suggestions of the AI for the wording of an answer were tried as well: 10 of 21, compared one by one with the noted answers with the help of generative AI, had a mistake, so this was taken out.
+- One of the four runs with the model broke off after 20 questions because of a fault in the measuring script. The other 20 questions were run afterwards with the same rules and prompts.
 
-| | Result |
-|---|---|
-| Found a related sentence, where the papers contain something | 13 of 21 (62%) |
-| Answered "nothing", where the papers contain nothing | 14 of 27 (52%) |
+**The first run on set B**, before the rebuilding (154 questions, without AI): same status 54 (35%), 13 of 24 answers taken for fully shown were not, right document named for 50 of 125 (40%). On set A, which the rules had been tuned with, it had been 114 of 158 (72%) and 3 of 42. The rules had learnt the wording of set A. What changed after that: every question is searched for without needing a topic, a question that somebody asks in a document is no evidence, "passage found" needs two signs, and with AI the model reads every question.
 
-- For half of the checks where there was nothing, it gave sentences that have little to do with the check. So sentences from the AI are only shown as candidates and are not used to judge a check.
-- One check takes 20 to 50 seconds. In 1 of the 48 tries, the answer became too long and was cut off. (After that, the app was changed to use the sentences before the cut.)
-- The program drops sentences that are not in the papers. Every sentence it showed is in the papers.
+**The present program on the sets it was tuned with** (no independent figures; the model read A and B shortly before the last change to the search):
 
-You can repeat the measurement with `scripts/quality.py`. The papers of the 4 companies and the correct answers are in `tests/companies`.
+| | A without AI | A with AI | B without AI | B with AI |
+|---|---|---|---|---|
+| Same status | 103 of 158 (65%) | 114 of 158 (72%) | 61 of 154 (40%) | 97 of 154 (63%) |
+| "Passage found", but not the whole answer | 1 of 28 | 2 of 38 | 1 of 10 | 5 of 30 |
+
+**The customer's files.** All 467 questions of the 12 questionnaires (6 Excel, 3 Word, 3 CSV files) were found with the right answer cells. After filling in every answer cell, nothing else in the files was different.
+
+**What to keep in mind**
+
+- The companies are made up, and the same writer wrote the documents and the questions of a company, so the wording may be closer than in real life. What is "partly" and what is "full" was decided once, by the writer; borderline cases could be seen one step differently. For set C, about ten questions were changed after the work on the answers had begun.
+- Not measured: documents of real companies, documents and questionnaires that are not in English, larger models, and how much time the program saves.
+
+The measurement can be repeated with `scripts/quality.py`. The companies and the noted answers are in `tests/companies`.
 
 ## How it works
 
 ```
-rules, lists, records ─ split into clauses, table rows, single mails ─┐
-results of the PC check ──────────────────────────────────────────────┤
-other apps (MCP, 127.0.0.1 only) ─────────────────────────────────────┤
-                                                                      │
-  ┌───────────────────────────────────────────────────────────────────┘
+the customer's file (.xlsx .docx .csv) ─ questions, answer cells, choices ─┐
+policies, lists, records, mails ─ split into clauses, rows, messages ──────┤
+results of the PC check, other apps (MCP, 127.0.0.1 only) ─────────────────┤
+                                                                           │
+  ┌────────────────────────────────────────────────────────────────────────┘
+for every question: a search by words (and by meaning, with AI) and the rules of its topic
   │
-rules for the 107 checks (no AI)
+two signs agree: passage found / one sign: needs a look / nothing recognised
   │
-  ├─ evidence found / incomplete / nothing found, with the sentence and its place
-  ├─ reviewer's look (four points of view)
-  ├─ plan, draft clauses (Word)
+  ├─ draft with its sentence, file and section  ├─ earlier answers, checked again
+  ├─ last look before sending                   ├─ plan, drafts for missing rules (Word)
   │
-a person decides ─ official sheet of IPA (Excel)
+a person decides ─ only the answer cells of the customer's file are filled in
 
-AI: looks for sentences that the rules did not find.
-    Sentences that are not in the papers are dropped.
+AI (if switched on): reads the closest passages for every question and says how far
+    they answer it. Sentences that stand in no document are dropped.
 ```
 
-- **Why the AI does not judge**: the same papers must always give the same result. The company must also be able to tell the expert which sentence an answer is based on. The AI does only three things. It looks for sentences, adapts draft clauses to the wording of the company's rules, and writes explanatory text.
-- **Different kinds of sentences are kept apart**: "must" (a rule), "was done" (a record), and "is desirable" or "is planned" (not decided yet). Rules marked as "案" (draft) do not count.
-- **Checking what the AI quotes**: the program checks whether each sentence from the AI is in the papers word for word. If not, it drops the sentence. In draft clauses, it points out numbers that are neither in the original draft nor in the company's rules, and places that the AI filled in by itself.
-- **The text of the criteria** comes from the Excel file that IPA publishes. The file is included unchanged and is read each time the app runs. If you load a newer version of the sheet, the app shows which checks changed. The short headings, the advice on how to fix something, the assumed hours and the draft clauses were written for this app. The screen shows them separately from the official text.
-- **Confidentiality**: the papers show the weak points of a company. With the initial settings, nothing is sent outside the PC. Other software can get only the number and the state of each check through MCP.
+- **Why the AI does not decide alone**: a small model says "yes" too easily, and rules do not understand unusual words. So the "yes" of the model counts only where the rules have no objection, and a person confirms it. What the model read before a document changed does not count any more.
+- **When in doubt, "partly"**: a wrong "yes" in a questionnaire can become a breach of contract. So the rules lean towards "needs a look".
+- **Different kinds of sentences are kept apart**: "must" (a rule), "was done" (a record), "should" and "is planned" (not decided). A draft of a policy does not count.
+- **The AI writes nothing that goes to a customer**: a draft consists of sentences and figures copied from the documents. A sentence that the model quotes is compared with the document word for word and dropped if it is not there. The only text it writes is a short note for the management, made from counted figures; numbers in it that are not among them are pointed out.
+- **Confidentiality**: such documents show the weak points of a company. With the first settings nothing leaves the PC. Other software gets only numbers and topics over MCP, never the text of a document or the name of a customer.
 
 ## Tests
 
 ```bash
 pip install pytest playwright && playwright install chromium
 pytest packages/ai-core/tests apps/07-hoshicheck/tests
-python apps/07-hoshicheck/scripts/quality.py apps/07-hoshicheck/tests/companies/b1
+python apps/07-hoshicheck/scripts/quality.py apps/07-hoshicheck/tests/companies/c1 apps/07-hoshicheck/tests/companies/c2
 ```
 
-The tests check:
+The tests check among other things:
 
-- the number of checks in the official sheet, and that filling it in changes nothing else
-- that all 107 checks have rules and texts
-- the difference between rules and records, how one year is counted, and the end of support
-- that the results for the 4 companies do not get worse than before
-- that the sentences given as evidence are in the papers
-- that sentences invented by the AI are dropped
-- that confidential papers are not sent outside
-- that no answer is lost when several are written at the same time
-- that the texts in the three languages are complete
-- every operation on the screen
+- that only the answer cells of a file are changed: every other cell, format, formula and part of the file is compared
+- that a company without documents gets no "yes" for any of 467 questions
+- the difference between rules, records, wishes and drafts, and the counting of days
+- that the results for the six test companies do not get worse than before, and that every sentence shown stands in a document
+- that an earlier answer is marked when the document behind it changes
+- that a passage that was found is never proposed as a "yes", and that passages from other documents stand beside it
+- that sentences invented by the AI are dropped, and that numbers it invents in the note for the management are pointed out
+- that confidential documents are not sent outside, and that what is shown before sending is what is sent
+- that no answer is lost when several are written at the same time, or while somebody is typing
+- that the texts in English, Japanese and Chinese are complete
+- every operation on the screen, on a PC and on a phone
 
-The PC check is also run on a real Windows (GitHub Actions).
-
-You can make the sample papers again with `scripts/make_samples.py`.
+The PC check is also run on a real Windows (GitHub Actions). `scripts/make_samples.py` makes the sample files again.
 
 ## What it cannot do
 
-- It cannot decide whether a company meets the criteria, guarantee a ★, or replace the confirmation by an expert.
-- It misses and misreads things. As measured above, one third of the "evidence found" results were wrong.
-- The companies used for the measurement are fictional and were written by generative AI. It has not yet been tried on papers of a real company.
-- It only sees the papers you add and the results of the PC check. It cannot know whether people really do what is written.
-- It does not cover ★4.
-- It cannot read PDF files that contain only images, old Word and Excel files (`.doc`, `.xls`) or photos.
-- It knows the end of support only for Windows, Windows Server and Office.
-- The hours of work and the savings are estimates, calculated from assumptions.
+- It cannot know whether people really do what is written. It only sees the documents you add and the results of the PC check.
+- It misses and misreads things, and it often does not notice that a second document contradicts the first. The numbers above show how often. Read the sentence and the closest passages before you confirm.
+- Its rules read English. The screen is also in Japanese and Chinese, but documents and questionnaires in other languages are not understood without the AI, and that was not measured.
+- It does not open questionnaires in online portals, in PDF files or in the old formats `.doc` and `.xls`, and it does not see pictures or scans.
+- Questions about finance, quality or the environment are only searched for, not judged.
+- It knows the end of support only for Windows, Windows Server and Office (checked on 24 December 2026).
+- The hours in the plan and the savings are assumptions.
 - It is meant for one person on one computer. There is no login and there are no permissions for different users.
-- No SCS security expert has reviewed it.
-- The double-click version has only been checked with Wine on Linux. The check of the screens on a real Windows is still to be done.
+- It has not yet been tried with documents of a real company, and no security expert has reviewed it.
+- The double-click version has only been checked with Wine on Linux.
 
 ## Sources and licence
 
-- Text of the criteria: Information-technology Promotion Agency, Japan (IPA), 「SCS-410 ★3・★4 自己評価等ガイド 別紙 アセスメントシート」 (SCS-410, guide to self-assessment for ★3 and ★4, attached assessment sheet), v1.0.1. IPA holds the copyright, and the text is not covered by the Apache-2.0 licence of this repository. The conditions are in [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md).
-- All other code and texts are under Apache-2.0. This is a personal project, and much of the code was written with generative AI.
+- The 45 outcomes shown under "Where this comes from" are quoted unchanged from: National Institute of Standards and Technology (2024) *The NIST Cybersecurity Framework (CSF) 2.0.* NIST CSWP 29. https://doi.org/10.6028/NIST.CSWP.29. Republished courtesy of the National Institute of Standards and Technology. The Japanese and Chinese names of the functions, the questions and all explanations are not NIST's.
+- For the questions of the self-check, the UK National Cyber Security Centre's [*Cyber Essentials: Requirements for IT Infrastructure* v3.3](https://www.ncsc.gov.uk/sites/default/files/2026-11/Cyber-Essentials-Requirements-for-IT-Infrastructure-v3-3.pdf) (April 2026) was consulted, not quoted; UK Crown Copyright. All questions and explanations were written for this app.
+- HoshiCheck has nothing to do with NIST or the NCSC, is not endorsed by them, and passing its self-check is no certification of any kind.
+- All companies, people and customers in the samples and tests are made up.
+- Code and texts are under Apache-2.0. This is a personal project, and much of the code was written with generative AI.

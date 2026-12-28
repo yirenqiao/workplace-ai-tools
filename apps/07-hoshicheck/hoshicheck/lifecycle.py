@@ -1,6 +1,6 @@
 """Until when Microsoft supports its systems. Read from Microsoft's own pages on 2026-12-24 (sources in lifecycle.csv).
 
-Only what the list of the company really says is looked up. 「Windows 11」 without a version has no date, and none is guessed.
+Only what the list of the company really says is looked up. "Windows 11" without a version has no date, and none is guessed.
 """
 from __future__ import annotations
 
@@ -19,11 +19,11 @@ def table() -> list[dict]:
 
 
 def end_of(text: str) -> date | None:
-    """「Windows 11 Pro 24H2」 -> 2026-10-13"""
+    """"Windows 11 Pro 24H2" -> 2026-10-13"""
     t = unicodedata.normalize("NFKC", text).lower()
     if re.search(r"windows\s*(?:7|8|xp|vista|2000)(?![\d.])", t):
         return max(r["end"] for r in table() if r["product"] == "Windows 8.1")
-    server = re.search(r"(?:windows\s*)?(?:server|サーバー?)\s*(20\d\d)\s*(r2)?", t)
+    server = re.search(r"(?:windows\s*)?server\s*(20\d\d)\s*(r2)?", t)
     if server:
         name = f"Windows Server {server[1]}{' R2' if server[2] else ''}"
         return next((r["end"] for r in table() if r["product"] == name), None)

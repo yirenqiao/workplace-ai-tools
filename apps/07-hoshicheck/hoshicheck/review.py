@@ -1,168 +1,118 @@
-"""Looks at the finished sheet the way the person who has to confirm it does, before it is handed to them.
+"""Looks at the finished answers the way a careful customer does, before they are sent.
 
-The guide of the scheme names four points of view (SCS-410, chapter 4, table 3): 網羅性 complete, 正確性 exact, 適時性 in time,
-一貫性 consistent. Everything here is plain code; every remark names the check it is about and the reason.
+Four points of view: complete, exact, in time, consistent. Everything here is plain code; every remark names the question it is
+about and the reason.
 """
 from __future__ import annotations
 
 import re
 from datetime import date, timedelta
 
-from . import draft
-from .judge import YEAR, Material, norm
-from .reading import days
+from ai_core.textindex import tokenize
+
+from . import lifecycle
+from .asked import _SPOKEN, limits
+from .judge import MET, NO, NONE, PARTLY, YEAR, Material, unsure
+from .reading import days, norm
 
 VIEWS = ("complete", "exact", "timely", "consistent")
-_EMPTY = re.compile(r"^(?:別途|適宜|検討中|確認中|調整中|未定|なし|特になし|不明|後日|同上|予定|対応済み?|実施済み?|OK|はい|あり|有|-|―|ー)[。.]?$", re.I)
-_HOLE = re.compile(r"［[^］]*］|\[\s*(?:記入|要確認|TODO)[^\]]*\]|記入してください|〇〇|○○|xx+", re.I)
-_VERSION = re.compile(r"([^\s「」（）()、。\n]{3,30}?(?:規程|規則|細則|方針|基準|手順書?|要領|マニュアル|ガイドライン|計画|台帳))\s*[（(]\s*((?:第)?\s*[\d.]+\s*版|Ver\.?\s*[\d.]+)\s*[）)]", re.I)
-_PASSWORDLESS = ("4-1-5-2①", "4-1-5-3①", "4-1-5-3②", "4-1-5-4①", "4-1-5-5①", "4-1-6-1①", "4-1-6-2①", "4-1-6-2②", "4-1-6-3①")
-# the official conditions for leaving a criterion out (SCS-410, annex); for all others 「該当なし」
-CONDITIONS = {
-    "2-1-1-1": "自社以外の組織（顧客・子会社・関係会社・クラウドサービス提供者を含む取引先）が管理・提供し、自社の資産が接続しているシステムが存在し得ない場合",
-    "2-1-1-2": "自社以外の組織（顧客・子会社・関係会社・クラウドサービス提供者を含む取引先）が管理・提供し、自社の資産が接続しているシステムが存在し得ない場合",
-    "2-1-2-1": "自社の機密情報を共有する子会社又は取引先が存在しない場合", "2-1-4-1": "自社の機密情報を共有する子会社又は取引先が存在しない場合",
-    "3-1-1-2": "自社オンプレミスサーバを開発、保有していない場合", "4-1-3-2": "重要な機密情報をクラウドサービス上で取り扱っていない場合", "4-1-3-4": "多要素認証においてパスワードを利用していない場合は対象外",
-    **{no: "ユーザ認証にパスワードを利用しない場合" for no in ("4-1-5-2", "4-1-5-3", "4-1-5-4", "4-1-5-5", "4-1-6-1", "4-1-6-2", "4-1-6-3")}, "7-1-1-1": "事業継続上重要なシステムが存在しない場合",
-}
+_EMPTY = re.compile(r"^(?:yes|no|ok|n/?a|tbc|tbd|to be confirmed|as (?:needed|required|appropriate|agreed)|see (?:above|policy|attached)|in progress|planned|unknown|various|done|partly|-+|\?+)[.! ]*$", re.I)
+_HOLE = re.compile(r"\[[^\]]*\]|\bTODO\b|\bxx+\b|\?\?+|lorem ipsum", re.I)
+_VERSION = re.compile(r"([A-Z][\w &'-]{3,50}?(?: [Pp]olicy| [Pp]rocedure| [Ss]tandard| [Hh]andbook| [Pp]lan| [Rr]ules)[\w &-]{0,30}?),? \(?(?:[Vv]ersion|v\.?) ?(\d+(?:\.\d+)*)\)?")
+_BAD = {"low", "count", "expired", "says_no", "late", "late_removal", "concern", "shared"}
 
 
-def _need(q: dict, found: dict) -> str:
-    return draft.kind(q["text"])
-
-
-def look(project: dict, checks: list[dict], findings: dict[str, dict], answers: dict[str, dict], scope: list[dict], m: Material, target: date | None = None) -> list[dict]:
-    """[{"view", "code", "key", "params", "level": high/mid}]"""
+def look(form: dict, items: list[dict], findings: list[dict], answers: dict[str, dict], m: Material, target: date | None = None) -> list[dict]:
+    """[{"view", "code", "n": question or -1, "params", "level": high / mid}]"""
     out: list[dict] = []
 
-    def say(view: str, code: str, key: str, level: str = "mid", **params) -> None:
-        out.append({"view": view, "code": code, "key": key, "level": level, "params": params})
-    state = {c["key"]: (answers.get(c["key"]) or {}).get("state", "") for c in checks}
-    said = {c["key"]: (answers.get(c["key"]) or {}).get("answers", {}) for c in checks}
-    everything = {key: "\n".join(v.values()) for key, v in said.items()}
-    names = [norm(p.title) for p in m.papers] + [norm(re.sub(r"\.\w+$", "", p.name)) for p in m.papers]
+    def say(view: str, code: str, n: int, level: str = "mid", **params) -> None:
+        out.append({"view": view, "code": code, "n": n, "level": level, "params": params})
+    state = [(answers.get(x["key"]) or {}).get("state", "") for x in items]
+    text = [norm((answers.get(x["key"]) or {}).get("text", "")).strip() for x in items]
+    titles = {norm(p.title).lower() for p in m.papers} | {norm(re.sub(r"\.\w+$", "", p.name)).lower() for p in m.papers}
 
     # ---- complete
-    empty = [c["key"] for c in checks if not state[c["key"]]]
-    if empty:
-        say("complete", "undecided", empty[0], count=len(empty), keys=empty[:8])
-    for q in scope:
-        if re.match(r"^\d+-", q["no"]):
-            choice = norm(project["scope"].get("1", "")).lower()
-            if not (q["no"] == "1-1" and re.search(r"\bb\b|一部|事業部", choice) or q["no"] in ("1-2", "1-3") and re.search(r"\bc\b|グループ|複数", choice)):
-                continue
-        if not project["scope"].get(q["no"], "").strip():
-            say("complete", "scope_empty", "", q=q["no"])
-    for c in checks:
-        key, a = c["key"], answers.get(c["key"]) or {}
-        if state[key] == "out":
-            if not a.get("reason", "").strip():
-                say("complete", "no_reason", key, "high")
-            if c["no"] not in CONDITIONS:
-                say("exact", "no_condition", key, "high")
-            continue
-        if state[key] == "ok":
-            for q in c["questions"]:
-                text = said[key].get(str(q["row"]), "").strip()
-                if not text:
-                    say("complete", "no_answer", key, "high")
-                    break
+    open_ = [x["n"] for x, s in zip(items, state) if not s]
+    if open_ and any(state):
+        say("complete", "undecided", open_[0], count=len(open_), items=open_[:8])
+    for x, f, s, t in zip(items, findings, state, text):
+        if s and not t and (f["open"] and form["kind"] == "file" or s in ("partly", "no", "out")):
+            say("complete", "no_text", x["n"], "high" if f["open"] else "mid")
 
     # ---- exact
-    for c in checks:
-        key = c["key"]
-        if state[key] != "ok":
+    for x, f, s, t in zip(items, findings, state, text):
+        n = x["n"]
+        if not s:
             continue
-        found = findings.get(key) or {"status": "none", "why": [], "facts": {}}
-        for q in c["questions"]:
-            text = norm(said[key].get(str(q["row"]), "")).strip()
-            if not text:
-                continue
-            want = draft.kind(q["text"])
-            if hole := _HOLE.search(text):
-                say("exact", "hole", key, "high", text=hole.group()[:30])
-            elif _EMPTY.match(text):
-                say("exact", "empty_words", key, "high", text=text[:30])
-            elif want == "cycle":
-                if not days(text):
-                    say("exact", "no_date", key, "high")
-                if not re.search(r"年|月|週|日ごと|四半期|半期|随時|毎", re.sub(r"\d{4}年\d{1,2}月(?:\d{1,2}日)?", "", text)):
-                    say("exact", "no_cycle", key)
-            elif want == "digits" and not re.search(r"\d", text):
-                say("exact", "no_number", key, "high")
-            elif want == "name" and m.papers and not any(n == text or len(n) >= 4 and n in text or len(n) > 6 and n[:6] in text for n in names):
-                say("exact", "unknown_paper", key, text=text.split("\n")[0][:40])
-        if found["status"] == "partly":
-            code = found["why"][0][0] if found["why"] else "missing"
-            say("exact", "evidence_short", key, "high" if code in ("low", "count", "expired", "says_no", "late") else "mid", why=found["why"][:2])
-        elif found["status"] == "none" and m.papers:
-            say("exact", "no_evidence", key)
+        if hole := _HOLE.search(t):
+            say("exact", "hole", n, "high", text=hole.group()[:30])
+        elif t and f["open"] and _EMPTY.match(t):
+            say("exact", "empty_words", n, "high", text=t[:30])
+        elif t and s == "yes" and f["wants"] in _SPOKEN and not re.search(_SPOKEN[f["wants"]], t):
+            say("exact", "not_said", n, what=f["wants"])
+        if s == "yes" and f["status"] in (PARTLY, NO) and not unsure(f):
+            code = f["why"][0][0] if f["why"] else "missing"
+            say("exact", "evidence_short", n, "high" if code in _BAD or f["status"] == NO else "mid", why=f["why"][:2])
+        elif s == "yes" and f["status"] == NONE and f["topic"] and m.papers:
+            say("exact", "no_evidence", n, "high")
+        for name, _ in _VERSION.findall(t):
+            if titles and not any(norm(name).lower() in x or x in norm(name).lower() for x in titles):
+                say("exact", "unknown_paper", n, text=name[:60])
 
     # ---- in time
-    for c in checks:
-        key = c["key"]
-        if state[key] not in ("ok", ""):
+    for x, f, s, t in zip(items, findings, state, text):
+        if s not in ("yes", "partly"):
             continue
-        last = None
-        for q in c["questions"]:
-            if draft.kind(q["text"]) == "cycle":
-                last = max([d for d in days(said[key].get(str(q["row"]), ""))], default=None)
-        fact = (findings.get(key) or {}).get("facts", {}).get("last")
-        if last is None and fact and re.search(r"年1回|年１回", norm(c["met"] + c["criterion"])):
-            last = date.fromisoformat(fact)
-        if last is None:
-            continue
-        if last > m.base:
-            say("timely", "future", key, "high", day=last.isoformat())
-        elif (m.base - last).days > YEAR:
-            say("timely", "too_old", key, "high", day=last.isoformat(), days=(m.base - last).days)
-        elif target and (target - last).days > YEAR:
-            say("timely", "will_expire", key, day=last.isoformat(), until=(last + timedelta(days=YEAR - 1)).isoformat(), target=target.isoformat())
+        last = date.fromisoformat(f["facts"]["last"]) if f["facts"].get("last") else None
+        said = [d for d in days(t) if d > m.base + timedelta(days=1)]
+        if said and re.search(r"\b(?:was|were|did|done|completed|tested|reviewed|held|took place)\b", t, re.I) and not re.search(r"\b(?:until|valid|next|by|expires?|planned|due)\b", t, re.I):
+            say("timely", "future", x["n"], "high", day=min(said).isoformat())
+        most = limits(x["text"]).get("age", YEAR) if form["kind"] == "file" else YEAR
+        if last and s == "yes" and (m.base - last).days <= most and target and (target - last).days > most:
+            say("timely", "will_expire", x["n"], day=last.isoformat(), target=target.isoformat(), until=(last + timedelta(days=int(most) - 1)).isoformat())
+    if soon := _ends_soon(m, target or m.base + timedelta(days=90)):
+        n = next((x["n"] for x, f in zip(items, findings) if f["topic"] in ("supported", "retire")), -1)
+        say("timely", "support_ends", n, name=soon[0], day=soon[1].isoformat())
     for p in m.pcs:
-        if (m.base - date.fromisoformat(p["checked"])).days > 90:
-            say("timely", "pc_old", "4-1-4-1①", name=p["name"], day=p["checked"])
+        if (m.base - date.fromisoformat(p["checked"])).days > 60:
+            say("timely", "pc_old", -1, name=p["name"], day=p["checked"])
             break
 
     # ---- consistent
-    versions: dict[str, dict[str, list[str]]] = {}
-    for key, text in everything.items():
-        for name, version in _VERSION.findall(norm(text)):
-            versions.setdefault(name.strip(), {}).setdefault(re.sub(r"\s", "", version), []).append(key)
-    for p in m.papers:
-        if p.version:
-            for name, found_ in versions.items():
-                if norm(p.title) == name and norm(p.version).replace(" ", "") not in found_:
-                    v, keys = next(iter(found_.items()))
-                    say("consistent", "old_version", keys[0], "high", paper=p.title, said=v, now=p.version)
-    for name, found_ in versions.items():
-        if len(found_) > 1:
-            say("consistent", "two_versions", next(iter(found_.values()))[0], "high", paper=name, versions="、".join(found_), keys=[k for v in found_.values() for k in v][:6])
-    for c in checks:          # ② builds on ①
-        if c["key"].endswith("①") or state[c["key"]] != "ok":
-            continue
-        first = c["no"] + "①"
-        if state.get(first) == "ng":
-            say("consistent", "second_without_first", c["key"], "high", first=first)
-    out_ = [k for k in _PASSWORDLESS if state.get(k) == "out"]
-    if out_ and len(out_) < len([k for k in _PASSWORDLESS if k in state]):
-        say("consistent", "password_half", out_[0], "high", keys=[k for k in _PASSWORDLESS if state.get(k) not in ("out", None)][:6])
-    if state.get("4-1-3-2①") == "out" and re.search(r"クラウド|Microsoft|Google|SaaS|kintone|Box|Dropbox|AWS|Azure|freee|マネーフォワード|サービス", project["scope"].get("11", "") + project["scope"].get("8", ""), re.I):
-        say("consistent", "cloud_said", "4-1-3-2①", "high", text=project["scope"].get("11", "")[:60])
-    if state.get("3-1-1-2①") == "out" and (findings.get("3-1-1-2①") or {}).get("facts", {}).get("rows"):
-        say("consistent", "server_found", "3-1-1-2①", "high", rows=findings["3-1-1-2①"]["facts"]["rows"])
-    rule = (findings.get("4-1-5-3①") or {}).get("facts", {}).get("length")
-    set_ = [p["min_password"] for p in m.pcs if p.get("min_password") is not None and not p.get("server")]
-    if rule and set_ and min(set_) < rule:
-        say("consistent", "rule_and_setting", "4-1-5-3②", "high", rule=rule, setting=min(set_), names=[p["name"] for p in m.pcs if p.get("min_password") == min(set_)][:4])
-    pcs = (findings.get("3-1-1-1①") or {}).get("facts", {}).get("rows")
-    av = (findings.get("4-4-5-1①") or {}).get("facts", {}).get("rows")
-    servers = (findings.get("3-1-1-2①") or {}).get("facts", {}).get("rows") or 0
-    if pcs and av and av not in (pcs, pcs + servers) and av < pcs + servers:
-        say("consistent", "counts", "4-4-5-1①", "high", ledger=pcs + servers, protected=av)
-    unit = norm(project["scope"].get("1", "")).lower()
-    if re.search(r"\ba\b|法人全体", unit):
-        for p in m.papers:
-            if (limit := re.search(r"(?:本社|[^\s。、]{1,10}(?:部|事業所|支店|工場|営業所))(?:のみ|だけ|に限)", norm(p.people))) and not p.draft:
-                say("complete", "paper_scope", "", "high", paper=p.title, text=limit.group())
+    now = {norm(p.title).lower(): p for p in m.papers if p.version}
+    for x, t in zip(items, text):
+        for name, version in _VERSION.findall(t):
+            p = next((p for k, p in now.items() if k == norm(name).strip().lower() or k in norm(name).lower()), None)
+            if p and norm(p.version).lstrip("vV") != version:
+                say("consistent", "old_version", x["n"], "high", paper=p.title, said=version, now=p.version)
+    words = [frozenset(tokenize(norm(x["text"] if isinstance(x["text"], str) else ""))) for x in items]
+    for i, x in enumerate(items):          # the same question twice, and two different answers
+        for j in range(i):
+            if form["kind"] == "file" and findings[i]["topic"] and findings[i]["topic"] == findings[j]["topic"] and state[i] and state[j] and state[i] != state[j] and findings[i]["open"] == findings[j]["open"] and len(words[i] & words[j]) >= 2:
+                say("consistent", "two_answers", x["n"], "high", other=j)
+                break
+    by = {f["topic"]: (x, f, s) for x, f, s in reversed(list(zip(items, findings, state))) if f["topic"]}
+    for x, f, s in zip(items, findings, state):
+        if s == "out" and f["evidence"] and f["topic"] and f["status"] in (MET, PARTLY) and not f["facts"].get("not_here"):
+            e = next((e for e in f["evidence"] if e["need"] != "concern"), f["evidence"][0])
+            say("consistent", "out_but_found", x["n"], "high", paper=e["name"], text=e["quote"][:120])
+        if f["before"] and s and f["before"]["state"] != s and "changed" not in {c for c, _ in f["before"]["stale"]}:
+            say("consistent", "other_customer", x["n"], customer=f["before"]["customer"], said=f["before"]["state"])
+    if "password-length" in by:
+        x, f, s = by["password-length"]
+        rule, real = f["facts"].get("rule"), [p["min_password"] for p in m.pcs if p.get("min_password") is not None and not p.get("server")]
+        if rule and real and min(real) < rule:
+            say("consistent", "rule_and_setting", x["n"], "high", rule=rule, setting=min(real), names=[p["name"] for p in m.pcs if p.get("min_password") == min(real)][:4])
+    if "malware" in by:
+        x, f, s = by["malware"]
+        if f["facts"].get("devices") and f["facts"]["devices"] > f["facts"].get("rows", 0) > 0:
+            say("consistent", "counts", x["n"], "high", ledger=f["facts"]["devices"], protected=f["facts"]["rows"])
     order = {"high": 0, "mid": 1}
-    return sorted(out, key=lambda x: (VIEWS.index(x["view"]), order[x["level"]]))
+    return sorted(out, key=lambda r: (VIEWS.index(r["view"]), order[r["level"]], r["n"]))
+
+
+def _ends_soon(m: Material, until: date) -> tuple[str, date] | None:
+    """The next system in the lists whose support ends before the answers are due (or in the next three months)."""
+    found = [(e, first) for u in m.units if u.rows and not u.draft for x in u.rows if (e := lifecycle.end_of(norm(" ".join(x)))) and m.base <= e <= until for first in [next((c for c in x if c), "")]]
+    return (min(found)[1], min(found)[0]) if found else None

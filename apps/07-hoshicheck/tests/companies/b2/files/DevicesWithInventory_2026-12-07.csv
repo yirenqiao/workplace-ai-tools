@@ -1,0 +1,41 @@
+Device name,Managed by,Ownership,Compliance,OS,OS version,Last check-in,Primary user UPN,Model
+HRS-LT-01,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:33,marian.hobley@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-02,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:38,cormac.rudge@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-03,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:31,stephen.oakes@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-04,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:04,niall.egan@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-05,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:48,aisling.crean@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-06,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:38,rhona.bell@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-07,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:57,eoin.garrity@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-08,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 08:20,yusuf.demir@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-09,Intune,Corporate,Not evaluated,Windows,10.0.26100.8524,02/10/2026 16:48,kieran.moran@hobleyrudge.example,Dell Latitude 5440
+HRS-LT-10,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 08:06,gwen.tranter@hobleyrudge.example,Dell Latitude 5450
+HRS-LT-11,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 08:39,malachy.firth@hobleyrudge.example,Dell Latitude 5450
+HRS-LT-12,Intune,Corporate,Compliant,Windows,10.0.26100.8655,07/12/2026 08:23,hannah.sheehan@hobleyrudge.example,Dell Latitude 5450
+HRS-LT-13,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:58,lorna.duggan@hobleyrudge.example,Dell Latitude 5450
+HRS-LT-14,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:53,eimear.prunty@hobleyrudge.example,Dell Latitude 5450
+HRS-LT-15,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:06,iseult.aherne@hobleyrudge.example,Dell Latitude 5450
+HRS-LT-16,Intune,Corporate,Compliant,Windows,10.0.26200.8737,04/12/2026 16:05,raj.thandi@hobleyrudge.example,Dell Latitude 5450
+HRS-LT-17,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:03,lewis.hart@hobleyrudge.example,Dell Latitude 5450
+HRS-PC-01,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 08:24,priti.vaghela@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-02,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 08:08,jo.ransome@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-03,Intune,Corporate,Compliant,Windows,10.0.26200.8737,04/12/2026 15:36,sandeep.gill@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-04,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:44,barry.nolan@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-05,Intune,Corporate,Compliant,Windows,10.0.26200.8737,04/12/2026 13:55,victor.samuels@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-06,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:54,carmel.tobin@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-07,Intune,Corporate,Compliant,Windows,10.0.26100.8655,07/12/2026 08:13,wendy.lambe@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-08,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:02,declan.power@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-09,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:31,goodsin@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-10,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:26,tariq.mahmood@hobleyrudge.example,Dell OptiPlex 7010
+HRS-PC-11,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:58,una.collins@hobleyrudge.example,Dell OptiPlex 7010
+HRS-SF-01,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:52,shopfloor@hobleyrudge.example,"Dell OptiPlex 3000 thin, touch screen"
+HRS-SF-02,Intune,Corporate,Compliant,Windows,10.0.26200.8737,07/12/2026 07:30,shopfloor@hobleyrudge.example,"Dell OptiPlex 3000 thin, touch screen"
+HRS-SF-03,Intune,Corporate,Compliant,Windows,10.0.26200.8737,04/12/2026 15:20,shopfloor@hobleyrudge.example,"Dell OptiPlex 3000 thin, touch screen"
+HRS-MAC-01,Intune,Corporate,Compliant,macOS,27.1,04/12/2026 12:45,tess.wilding@hobleyrudge.example,MacBook Pro 14
+HRS-MB-01,Intune,Corporate,Compliant,iOS,27.1,07/12/2026 07:40,marian.hobley@hobleyrudge.example,iPhone 16
+HRS-MB-02,Intune,Corporate,Compliant,iOS,27.1,07/12/2026 07:43,cormac.rudge@hobleyrudge.example,iPhone 16
+HRS-MB-03,Intune,Corporate,Compliant,Android,16,04/12/2026 10:34,aisling.crean@hobleyrudge.example,Galaxy A56
+HRS-MB-04,Intune,Corporate,Compliant,Android,16,07/12/2026 07:14,rhona.bell@hobleyrudge.example,Galaxy A56
+HRS-MB-05,Intune,Corporate,Compliant,Android,16,07/12/2026 07:24,phil.daly@hobleyrudge.example,Galaxy XCover7
+HRS-MB-06,Intune,Corporate,Compliant,Android,16,07/12/2026 08:41,raj.thandi@hobleyrudge.example,Galaxy XCover7
+HRS-TB-01,Intune,Corporate,Compliant,iPadOS,27.1,07/12/2026 07:28,declan.power@hobleyrudge.example,iPad 11
+HRS-TB-02,Intune,Corporate,Compliant,iPadOS,27.1,07/12/2026 07:13,malachy.firth@hobleyrudge.example,iPad 11
