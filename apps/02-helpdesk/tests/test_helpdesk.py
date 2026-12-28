@@ -292,7 +292,7 @@ def test_one_answer_makes_the_next_inquiry_unnecessary(core, desk, model):
 def test_added_content_is_pointed_out(core, desk, model, monkeypatch):
     monkeypatch.setenv("FAKE_LLAMA", "wrong")
     ready(core, model())
-    t = next(t for t in desk.tickets("answered") if "online meetings" in t["text"])
+    t = next(t for t in desk.tickets("answered") if "Teams meetings" in t["text"])
     info = drafts.make(core, desk, [t["id"]])["info"]
     assert info["doubtful"] == ["Pay the administrator £39.80."] and info["unknown_numbers"] == [{"number": "39.80"}]
 
@@ -325,7 +325,7 @@ def test_the_draft_of_a_reply_is_in_the_language_of_the_question(core, desk, mon
 
 
 def test_draft_without_ai(core, desk):
-    t = next(t for t in desk.tickets("answered") if "online meetings" in t["text"])
+    t = next(t for t in desk.tickets("answered") if "Teams meetings" in t["text"])
     m = drafts.make(core, desk, [t["id"]])
     assert not m["info"]["ai"] and m["info"]["reason"]["code"] == "no_model" and '1. In Teams open "Device settings"' in m["body"] and m["body"].startswith("## When to use this\n")
 

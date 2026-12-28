@@ -62,7 +62,7 @@
 5|15:38|Aisha Khan|account|self||02_Passwords|It says my account is locked|
 4|09:27|Megan Shaw|device|self||08_Meeting_room_screens|My laptop only has USB-C, how do I get it on the big screen?|
 4|14:06|Ben Okafor|software|self||06_New_software|"You need administrator permission", so I can't install it|
-4|16:40|Owen Price|mail|answered|Liam Doyle||My microphone is the only one not working in online meetings|In Teams open "Device settings" and set the microphone to your headset. You can check it with "Make a test call".
+4|16:40|Owen Price|mail|answered|Liam Doyle||My microphone doesn't work in Teams meetings|In Teams open "Device settings" and set the microphone to your headset. You can check it with "Make a test call".
 1|09:36|Karen Whitfield|account|self||07_Joiners_and_leavers|When does the account of someone who leaves get switched off?|
 1|11:02|Callum Reid|network|self||01_VPN|VPN error 809, what does that mean?|
 1|15:22|Karen Whitfield|device|doing|Daniel Marsh||The screen on the PC at reception goes black every now and then|

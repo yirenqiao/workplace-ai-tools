@@ -52,7 +52,7 @@ with sync_playwright() as p:
             alarm = page.request.get(BASE + "api/pulse").json()["urgent"][0]["id"]
             page.request.delete(BASE + f"api/tickets/{alarm}")
         if not ONLY or "ticket" in ONLY:
-            voice = next(x for x in page.request.get(BASE + "api/tickets?view=answered").json() if "online meetings" in x["text"])
+            voice = next(x for x in page.request.get(BASE + "api/tickets?view=answered").json() if "Teams meetings" in x["text"])
             page.request.put(BASE + f"api/tickets/{voice['id']}", data={"version": voice["version"], "status": "doing"})      # as if it were waiting
             page.goto(BASE + f"#inbox/{voice['id']}")
             button(t["ticket.make_draft"]).click()
