@@ -44,7 +44,7 @@ class Answer:
 class Range:
     def __init__(self, folder: Path):
         folder.mkdir(parents=True, exist_ok=True)
-        self.log = folder / "minato_access.log"
+        self.log = folder / "harbour_access.log"
         self.log.touch()
         self.fixed: set[str] = set()
         self.marker = ""
