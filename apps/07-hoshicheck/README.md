@@ -72,15 +72,15 @@ AI (if switched on): reads the closest passages for every question, says how far
 ```bash
 pip install pytest playwright && playwright install chromium
 pytest packages/ai-core/tests apps/07-hoshicheck/tests
-python apps/07-hoshicheck/scripts/quality.py apps/07-hoshicheck/tests/companies/b1 apps/07-hoshicheck/tests/companies/b2
+python apps/07-hoshicheck/scripts/quality.py apps/07-hoshicheck/tests/companies/c1 apps/07-hoshicheck/tests/companies/c2
 ```
 
 The tests check among other things:
 
 - that only the answer cells of a file are changed: every other cell, format, formula and part of the file is compared
-- that a company without papers gets no "yes" for any of 158 questions
+- that a company without papers gets no "yes" for any of 467 questions
 - the difference between rules, records, wishes and drafts, and the counting of days
-- that the results for the four test companies do not get worse than before, and that every sentence shown stands in a paper
+- that the results for the six test companies do not get worse than before, and that every sentence shown stands in a paper
 - that an earlier answer is marked when the paper behind it changes
 - that sentences and numbers invented by the AI are dropped or pointed out
 - that confidential papers are not sent outside
