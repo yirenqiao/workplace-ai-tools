@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ai_core import answer, dates, periods, pii, regulation, sensitivity, textindex, verify, words_en
+from ai_core import answer, dates, files, periods, pii, regulation, sensitivity, textindex, verify, words_en
 
 TODAY = date(2026, 12, 14)          # a Monday; the business year begins in April
 
@@ -133,6 +133,12 @@ def test_periods(row):
     assert not found or found["words"] in question
 
 
+@pytest.mark.parametrize("text,code", [("Date,Net amount\n01/11/2026,£1,284.00\n", "cp1252"), ("Hollowbrook Café – “hot cups” at £5", "cp1252"), ("Hôtel,£5", "cp1252"), ("£5 café", "utf-8"), ("日付,店,金額\n2026/11/1,東京,900", "cp932"),
+                                       ("日,店,額\n1,東,900", "cp932"), ("ﾄｳｷｮｳ,1", "cp932"), ("Date,Amount", "ascii")])
+def test_text_files_of_a_british_and_of_a_japanese_pc(text, code):
+    assert files.decode(text.encode(code)) == text
+
+
 # ---------------------------------------------------------------- regulations
 POLICY = """# Travel and Expenses Policy v5
 
@@ -207,6 +213,10 @@ def test_a_wrong_answer_is_marked(text, why):
     assert got[why] and not got["ok"]
 
 
+def test_the_laptop_s_microphone_is_the_microphone_of_the_laptop():
+    assert verify.support_en("Do not use the laptop's microphone", "Choose the headset, not the microphone in the laptop. Use the headset.") == 1.0
+
+
 def test_a_quote_may_differ_only_in_its_marks():
     assert verify.quote_exists("the manager’s approval – in writing", "Ask for the manager's approval - in writing.") and not verify.quote_exists("the manager's oral approval", "Ask for the manager's approval.")
 
@@ -241,6 +251,16 @@ def test_search_finds_everyday_words():
 @pytest.mark.parametrize("words", ["travel travels travelled travelling", "policy policies", "expense expenses", "claim claims claimed claiming", "plan planned planning", "approve approved approving", "store stored storing"])
 def test_word_forms_count_as_one_word(words):
     assert len({words_en.stem(w) for w in words.split()}) == 1, [words_en.stem(w) for w in words.split()]
+
+
+def test_the_model_is_only_asked_for_search_words_when_they_are_needed():
+    class Gateway:
+        def text(self, messages, *a, **k):
+            return "public wifi café", {}
+    texts = ["Do not use public Wi-Fi, for example in a café."]
+    ask = lambda q, **k: answer.same_language(Gateway(), q, texts, **k)  # noqa: E731
+    assert ask("Is a coffee shop all right?") == "Is a coffee shop all right?" and ask("Is a coffee shop all right?", always=True) == ask("喫茶店で仕事をしてもいい？") == "public wifi café"
+    assert answer.same_language(Gateway(), "Is a coffee shop all right?", [], always=True) == "Is a coffee shop all right?"
 
 
 # ---------------------------------------------------------------- the shared texts of the pages

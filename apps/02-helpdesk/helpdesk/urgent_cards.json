@@ -1,62 +1,137 @@
 {
  "lost": {
-  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "contact": {"name": "IT help desk", "phone": "ext. 210", "night": "IT on call, 01632 960 210"},
   "steps": {
-   "ja": ["今すぐ電話してください。探すのは、そのあとです。", "最後に使った場所と時刻を思い出してください。", "駅、お店、タクシーに忘れたときは、そこにも電話してください。"],
-   "zh": ["请立刻打电话。先打电话，再去找。", "回想最后使用的地点和时间。", "如果忘在车站、店里或出租车上，也请给那里打电话。"],
-   "en": ["Call now. Look for it after the call.", "Remember where and when you used it last.", "If you left it at a station, in a shop or in a taxi, call them too."]},
+   "en": ["Call now and go on looking afterwards. Nobody gets into trouble for reporting a loss.", "Think back: where and when did you last have it?", "Left on a train, in a taxi or in a café? Ring them as well. If it was stolen, tell the police too: 101, or 999 if it is happening now."],
+   "ja": ["今すぐ電話してください。探すのは、そのあとです。届け出たことで責められることはありません。", "最後に持っていた場所と時刻を思い出してください。", "電車、タクシー、カフェに忘れたときは、そこにも電話してください。盗まれたときは警察にも連絡してください（101番、今まさに起きているときは999番）。"],
+   "zh": ["请立刻打电话，然后再去找。报告丢失不会受到责备。", "回想最后拿着它的地点和时间。", "如果忘在火车、出租车或咖啡馆，也请给那里打电话。如果被偷，还要报警：101，正在发生时打 999。"]},
   "tell": {
-   "ja": ["なくした物（分かれば資産番号）", "気づいた時刻と、最後に見た場所", "お客様や社員の情報が入っているか"],
-   "zh": ["丢失的物品（知道的话，请报资产编号）", "发现的时间和最后看到的地点", "里面有没有客户或员工的信息"],
-   "en": ["What is missing (asset number if you know it)", "When you noticed, and where you saw it last", "Whether it holds information about customers or staff"]}},
+   "en": ["What is missing (asset number if you know it)", "When you noticed, and where you had it last", "Whether it holds details of customers or staff"],
+   "ja": ["なくした物（分かれば資産番号）", "気づいた時刻と、最後に持っていた場所", "お客様や社員の情報が入っているか"],
+   "zh": ["丢失的物品（知道的话，请报资产编号）", "发现的时间和最后拿着它的地点", "里面有没有客户或员工的信息"]},
+  "after": {
+   "en": ["Lock or wipe the device remotely, block the pass or change the lock, and end all sessions of the account.", "If the details of people may be in the wrong hands: decide at once whether the Information Commission (ICO) has to be told. The limit is 72 hours after the company became aware of it."],
+   "ja": ["端末を遠隔でロックするか消去し、入館証を無効にするか鍵を替え、アカウントのサインインをすべて切ってください。", "個人情報が他人に渡ったおそれがあるときは、情報コミッション（ICO）に届け出るかをすぐに決めてください。期限は、会社が知ってから72時間です。"],
+   "zh": ["远程锁定或清除设备，停用门卡或更换门锁，并结束该账号的所有登录。", "如果个人信息可能落入他人手中，请立即决定是否要向信息委员会（ICO）报告。期限是公司得知后的72小时内。"]},
+  "sources": [{"name": "NCSC: advice for people who use work devices", "url": "https://www.ncsc.gov.uk/guidance/end-user-devices-advice-end-users"}, {"name": "GOV.UK: Contact the police", "url": "https://www.gov.uk/contact-police"}, {"name": "UK GDPR, Article 33", "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"}]},
  "phishing": {
-  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "contact": {"name": "IT help desk", "phone": "ext. 210", "night": "IT on call, 01632 960 210"},
   "steps": {
-   "ja": ["添付ファイルとリンクは開かないでください。", "開いた、または入力したときは、Wi-Fiを切り、LANケーブルを抜いてください。電源は切らないでください。", "メールは消さずに残し、今すぐ電話してください。"],
-   "zh": ["不要打开附件和链接。", "如果已经打开或输入了内容，请关闭 Wi-Fi 并拔掉网线，不要关机。", "不要删除邮件，请立刻打电话。"],
-   "en": ["Do not open the attachment or the link.", "If you opened it or typed something in, turn off Wi-Fi and unplug the network cable. Do not shut the PC down.", "Keep the e-mail and call now."]},
+   "en": ["Do not click, reply or call back. If the caller is still on the phone, hang up.", "Did you click, open or type anything? Then turn off the Wi-Fi and unplug the network cable. Leave the PC switched on.", "Keep the message and call now. You are not in trouble."],
+   "ja": ["クリック、返信、折り返しの電話をしないでください。相手と電話中なら切ってください。", "クリックした、開いた、入力したときは、Wi-Fiを切り、LANケーブルを抜いてください。電源は切らないでください。", "メッセージは消さずに残し、今すぐ電話してください。責められることはありません。"],
+   "zh": ["不要点击、回复或回拨。如果对方还在电话上，请挂断。", "如果已经点击、打开或输入了内容，请关闭 Wi-Fi 并拔掉网线，不要关机。", "保留这条信息，请立刻打电话。不会责备您。"]},
   "tell": {
-   "ja": ["差出人と件名", "開いたか、何か入力したか", "その時刻"],
-   "zh": ["发件人和标题", "有没有打开，有没有输入内容", "时间"],
-   "en": ["Sender and subject", "Whether you opened it or typed anything in", "The time"]}},
+   "en": ["Who it seems to be from, and the subject", "Whether you clicked, opened, typed or told them anything (a password, a card number)", "The time"],
+   "ja": ["差出人や名乗った名前と、件名", "クリックした、開いた、入力した、教えたものがあるか（パスワード、カード番号など）", "その時刻"],
+   "zh": ["对方自称是谁，标题是什么", "有没有点击、打开、输入或告诉对方什么（密码、卡号等）", "时间"]},
+  "after": {
+   "en": ["Was a password typed in? Change it, end all sessions, and change it wherever it was used as well.", "Find out who else got the same message, and block it.", "Report it: forward e-mails to report@phishing.gov.uk and text messages to 7726 (free).", "Were bank or card details given away? Call the bank, then Report Fraud: https://www.reportfraud.police.uk, 0300 123 2040 (Scotland: police, 101)."],
+   "ja": ["パスワードを入力していたら、変更してサインインをすべて切り、同じパスワードを使っているところもすべて変えてください。", "同じメッセージが届いた人を調べ、受信を止めてください。", "届け出：メールは report@phishing.gov.uk へ、SMSは7726へ転送してください（無料）。", "口座やカードの情報を教えていたら、銀行に電話し、そのあと Report Fraud（https://www.reportfraud.police.uk 、0300 123 2040。スコットランドは警察101番）に届け出てください。"],
+   "zh": ["如果输入过密码：修改密码，结束所有登录，其他使用同一密码的地方也要改。", "查清还有谁收到同样的信息，并加以拦截。", "举报：把邮件转发到 report@phishing.gov.uk，把短信转发到 7726（免费）。", "如果泄露了银行或卡的信息：先给银行打电话，再向 Report Fraud 报告：https://www.reportfraud.police.uk ，0300 123 2040（苏格兰：警察 101）。"]},
+  "sources": [{"name": "GOV.UK: Report internet scams and phishing", "url": "https://www.gov.uk/report-suspicious-emails-websites-phishing"}, {"name": "NCSC: What to do after a scam message", "url": "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do"}]},
  "malware": {
-  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "contact": {"name": "IT help desk", "phone": "ext. 210", "night": "IT on call, 01632 960 210"},
   "steps": {
-   "ja": ["Wi-Fiを切り、LANケーブルを抜いてください。電源は切らないでください。", "画面に出ている電話番号には、かけないでください。お金も払わないでください。", "別の電話で、今すぐ連絡してください。"],
-   "zh": ["关闭 Wi-Fi 并拔掉网线，不要关机。", "不要拨打画面上显示的电话号码，也不要付钱。", "请用别的电话立刻联系。"],
-   "en": ["Turn off Wi-Fi and unplug the network cable. Do not shut the PC down.", "Do not call the number on the screen and do not pay.", "Use another phone and call now."]},
+   "en": ["Turn off the Wi-Fi and unplug the network cable at once. Leave the PC switched on.", "Do not call a number that is on the screen, and do not pay. If somebody from “support” is on the phone, hang up.", "Call now, from a phone and not from the PC."],
+   "ja": ["すぐにWi-Fiを切り、LANケーブルを抜いてください。電源は切らないでください。", "画面に出ている番号には電話せず、お金も払わないでください。「サポート」を名乗る人と電話中なら切ってください。", "今すぐ、パソコンではなく電話から連絡してください。"],
+   "zh": ["立刻关闭 Wi-Fi 并拔掉网线，不要关机。", "不要拨打屏幕上的号码，也不要付钱。如果自称“技术支持”的人还在电话上，请挂断。", "请立刻用电话联系，不要用这台电脑。"]},
   "tell": {
-   "ja": ["画面に出ている文章（スマートフォンで撮影）", "その直前にしたこと", "ほかのパソコンでも起きているか"],
-   "zh": ["画面上的文字（用手机拍下来）", "在那之前做了什么", "其他电脑有没有同样的情况"],
-   "en": ["The text on the screen (take a photo)", "What you did just before", "Whether other PCs show the same"]}},
+   "en": ["What the screen says (take a photo)", "What you did just before: a file, a USB stick, a phone call", "Whether other PCs show the same"],
+   "ja": ["画面に出ている文章（写真を撮る）", "その直前にしたこと（ファイル、USBメモリ、電話など）", "ほかのパソコンでも起きているか"],
+   "zh": ["屏幕上的文字（拍照）", "在那之前做了什么：文件、U盘、电话", "其他电脑有没有同样的情况"]},
+  "after": {
+   "en": ["Keep the PC off every network. If more than one is affected, disconnect the shared drives as well.", "Restore nothing before you know that the backup is clean. The NCSC does not encourage or endorse paying a ransom.", "GOV.UK shows whom to tell about a cyber incident: https://www.gov.uk/report-cyber. Personal details that are locked or gone count as a breach too: 72 hours for the Information Commission (ICO)."],
+   "ja": ["そのパソコンをどのネットワークにもつながないでください。2台以上なら、共有ドライブも切り離してください。", "バックアップが安全だと分かるまで、何も戻さないでください。NCSCは身代金の支払いを勧めていません。", "サイバー攻撃の届け出先は https://www.gov.uk/report-cyber で確かめられます。個人情報が読めなくなった、消えたときも漏えいと同じ扱いです。情報コミッション（ICO）への届け出は72時間以内です。"],
+   "zh": ["让这台电脑脱离所有网络。如果不止一台受影响，也要断开共享盘。", "在确认备份干净之前，不要恢复任何数据。NCSC 不赞成支付赎金。", "网络事件该通知谁，见 https://www.gov.uk/report-cyber 。个人信息被锁住或丢失也算泄露事件：72小时内向信息委员会（ICO）报告。"]},
+  "sources": [{"name": "NCSC: Ransomware attack", "url": "https://www.ncsc.gov.uk/section/respond-recover/sole-ransomware-attack"}, {"name": "NCSC: What to do when cyber attacks disrupt your organisation", "url": "https://www.ncsc.gov.uk/sites/default/files/2026-07/NCSC-What-to-do-when-cyber-attacks-disrupt-your-organisation.pdf"}, {"name": "GOV.UK: Report a cyber incident", "url": "https://www.gov.uk/report-cyber"}, {"name": "UK GDPR, Article 33", "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"}]},
  "leak": {
-  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "contact": {"name": "IT help desk", "phone": "ext. 210", "night": "IT on call, 01632 960 210"},
   "steps": {
-   "ja": ["今すぐ電話してください。早いほど、被害を小さくできます。", "送ったメールや共有したファイルは、消さずに残してください。", "相手への連絡は、担当者と相談してからにしてください。"],
-   "zh": ["请立刻打电话，越早越能减少损失。", "保留已发送的邮件和共享的文件，不要删除。", "联系对方之前，请先和负责人商量。"],
-   "en": ["Call now. The sooner, the smaller the damage.", "Keep the e-mail you sent or the file you shared.", "Talk to the person in charge before you contact the recipient."]},
+   "en": ["Call now. The sooner we know, the more we can still stop.", "Leave everything as it is: do not delete the e-mail, the post or the file.", "Do not write to the recipient before you have agreed with us what to say."],
+   "ja": ["今すぐ電話してください。早いほど、止められることが多くなります。", "そのままにしてください。メール、投稿、ファイルを消さないでください。", "相手に連絡する前に、何と言うかを担当者と決めてください。"],
+   "zh": ["请立刻打电话。知道得越早，能挽回的就越多。", "保持原样：不要删除邮件、帖子或文件。", "在和我们商量好说法之前，不要联系对方。"]},
   "tell": {
-   "ja": ["だれに、何を送ったか", "何人分の情報が入っていたか", "送った時刻"],
-   "zh": ["把什么发给了谁", "里面有多少人的信息", "发送时间"],
-   "en": ["What you sent, and to whom", "How many people the information is about", "When it was sent"]}},
+   "en": ["What went where, and who can see it", "Whose details are in it, and how many people that is", "When it happened"],
+   "ja": ["何が、だれに渡ったか。だれに見えているか", "だれの情報が、何人分入っていたか", "いつ起きたか"],
+   "zh": ["什么内容到了哪里，谁能看到", "里面有谁的信息，有多少人", "什么时候发生的"]},
+  "after": {
+   "en": ["Stop the sharing, and ask the recipient in writing to delete it and to confirm that.", "Write down what happened, when, and what was done. The law asks for this record even if nothing has to be reported.", "If the details of people may be in the wrong hands: decide at once whether the Information Commission (ICO) has to be told. The limit is 72 hours after the company became aware of it.", "If the danger for these people is high, tell them as well, without delay."],
+   "ja": ["共有を止め、相手に削除とその確認を書面で頼んでください。", "何が、いつ起き、何をしたかを書き残してください。届け出が要らないときも、法律でこの記録が求められています。", "個人情報が他人に渡ったおそれがあるときは、情報コミッション（ICO）に届け出るかをすぐに決めてください。期限は、会社が知ってから72時間です。", "本人への危険が大きいときは、本人にもすぐに知らせてください。"],
+   "zh": ["停止共享，并书面要求对方删除并确认。", "记录发生了什么、什么时候、做了什么。即使不需要报告，法律也要求保留这份记录。", "如果个人信息可能落入他人手中，请立即决定是否要向信息委员会（ICO）报告。期限是公司得知后的72小时内。", "如果对当事人的风险很高，也要立即告知本人。"]},
+  "sources": [{"name": "UK GDPR, Article 33", "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"}, {"name": "UK GDPR, Article 34", "url": "https://www.legislation.gov.uk/eur/2016/679/article/34"}]},
  "intrusion": {
-  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "contact": {"name": "IT help desk", "phone": "ext. 210", "night": "IT on call, 01632 960 210"},
   "steps": {
-   "ja": ["届いた通知は「承認」しないでください。", "今すぐ電話してください。担当者がアカウントを止めます。", "パスワードは、担当者の案内を聞いてから変えてください。"],
-   "zh": ["不要对收到的通知点“批准”。", "请立刻打电话，负责人会停用账号。", "听负责人说明后再修改密码。"],
-   "en": ["Do not approve the request you received.", "Call now. The person in charge will lock the account.", "Change the password after they have told you how."]},
+   "en": ["Do not approve the request. Choose “Deny” or “It’s not me”.", "Call now. We lock the account and end every session.", "Change the password together with us, and everywhere else where you use the same one."],
+   "ja": ["届いた要求を承認しないでください。「拒否」か「自分ではない」を選んでください。", "今すぐ電話してください。担当者がアカウントを止め、サインインをすべて切ります。", "パスワードは担当者と一緒に変えてください。同じものを使っているところも、すべて変えてください。"],
+   "zh": ["不要批准该请求。请选择“拒绝”或“不是我”。", "请立刻打电话。我们会锁定账号并结束所有登录。", "和我们一起修改密码，其他使用同一密码的地方也要改。"]},
   "tell": {
-   "ja": ["どのサービスの、どんな通知か", "通知が来た時刻", "承認したかどうか"],
-   "zh": ["是哪个服务的什么通知", "收到通知的时间", "有没有批准"],
-   "en": ["Which service, and what the message says", "When it arrived", "Whether you approved it"]}},
+   "en": ["Which service it is, and what the message says", "When it came", "Whether you approved it, or typed a code in"],
+   "ja": ["どのサービスで、何と書いてあるか", "いつ来たか", "承認したか、コードを入力したか"],
+   "zh": ["是哪个服务，信息写了什么", "什么时候来的", "有没有批准，或输入过验证码"]},
+  "after": {
+   "en": ["Set a new password and end all sessions.", "Look for forwarding rules and for sign-in methods that the person did not add.", "Warn those who got mail from this account. If the details of people may be in the wrong hands: decide at once whether the Information Commission (ICO) has to be told. The limit is 72 hours after the company became aware of it."],
+   "ja": ["新しいパスワードを設定し、サインインをすべて切ってください。", "本人が追加していない転送ルールやサインイン方法がないか調べてください。", "このアカウントからメールを受け取った人に知らせてください。個人情報が他人に渡ったおそれがあるときは、情報コミッション（ICO）に届け出るかをすぐに決めてください。期限は、会社が知ってから72時間です。"],
+   "zh": ["设置新密码并结束所有登录。", "检查有没有本人没添加过的转发规则和登录方式。", "提醒收到该账号邮件的人。如果个人信息可能落入他人手中，请立即决定是否要向信息委员会（ICO）报告。期限是公司得知后的72小时内。"]},
+  "sources": [{"name": "NCSC: Hacked accounts", "url": "https://www.ncsc.gov.uk/section/respond-recover/hacked-accounts"}, {"name": "UK GDPR, Article 33", "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"}]},
  "outage": {
-  "contact": {"name": "情報システム課", "phone": "内線 555", "night": "警備室 内線 900"},
+  "contact": {"name": "IT help desk", "phone": "ext. 210", "night": "IT on call, 01632 960 210"},
   "steps": {
+   "en": ["Call now. One person per room is enough.", "Leave routers and switches on until you are told otherwise.", "Write urgent orders down on paper meanwhile."],
    "ja": ["今すぐ電話してください。同じ部屋で1人だけ、かけてください。", "ルーターやスイッチの電源は、案内があるまで切らないでください。", "急ぎの受付は、紙に書いて続けてください。"],
-   "zh": ["请立刻打电话，同一个房间派一个人打就可以。", "在得到说明之前，不要关闭路由器和交换机。", "紧急的业务请先用纸记录。"],
-   "en": ["Call now. One person per room is enough.", "Leave routers and switches on until you are told otherwise.", "Write urgent orders down on paper meanwhile."]},
+   "zh": ["请立刻打电话，同一个房间派一个人打就可以。", "在得到说明之前，不要关闭路由器和交换机。", "紧急的业务请先用纸记录。"]},
   "tell": {
+   "en": ["Where you are and how many people are affected", "When it stopped", "What does not work (internet, e-mail, shared folders …)"],
    "ja": ["場所と、使えない人数", "使えなくなった時刻", "使えないもの（ネット、メール、共有フォルダーなど）"],
-   "zh": ["地点和受影响的人数", "从什么时候开始不能用", "不能用的东西（网络、邮件、共享文件夹等）"],
-   "en": ["Where you are and how many people are affected", "When it stopped", "What does not work (network, e-mail, shared folders …)"]}}
+   "zh": ["地点和受影响的人数", "从什么时候开始不能用", "不能用的东西（网络、邮件、共享文件夹等）"]},
+  "after": {
+   "en": ["A fault or an attack? If several servers or many files are affected at once, treat it as an attack until you know better.", "Tell everybody what does not work and when there will be news."],
+   "ja": ["故障か、攻撃か。サーバーが何台も、またはファイルが一度に大量におかしくなったときは、違うと分かるまで攻撃として扱ってください。", "何が使えないかと、次にいつ知らせるかを全員に伝えてください。"],
+   "zh": ["是故障还是攻击？如果多台服务器或大量文件同时受影响，在弄清之前按攻击处理。", "告诉大家什么不能用，以及什么时候会有新消息。"]},
+  "sources": [{"name": "NCSC: What to do when cyber attacks disrupt your organisation", "url": "https://www.ncsc.gov.uk/sites/default/files/2026-07/NCSC-What-to-do-when-cyber-attacks-disrupt-your-organisation.pdf"}]},
+ "fraud": {
+  "contact": {"name": "Finance", "phone": "ext. 230", "night": "our bank, on the number printed on the company card"},
+  "steps": {
+   "en": ["Do not pay, do not buy vouchers and do not change any bank details.", "Has money already gone out? Call Finance this minute, so that they can ask the bank to stop it.", "Check with the person on a number that you knew before, never on one from the message."],
+   "ja": ["支払い、ギフトカードの購入、振込先の変更をしないでください。", "もう送金していたら、今すぐ経理に電話してください。経理が銀行に止めてもらいます。", "本人への確認は、前から知っている番号でしてください。メッセージに書かれた番号は使わないでください。"],
+   "zh": ["不要付款，不要买礼品卡，不要更改收款账户。", "如果钱已经汇出，请马上给财务打电话，由财务请银行拦截。", "用您以前就知道的号码向本人确认，绝不要用信息里的号码。"]},
+  "tell": {
+   "en": ["Who asks for the money, and how (e-mail, phone, letter)", "How much, to which account, and whether it has been paid", "When it came or when it was paid"],
+   "ja": ["だれが、どうやってお金を求めているか（メール、電話、手紙）", "金額、振込先、もう払ったか", "届いた時刻、払った時刻"],
+   "zh": ["谁在要钱，用什么方式（邮件、电话、信件）", "多少钱，汇到哪个账户，是否已经付了", "什么时候收到，什么时候付的"]},
+  "after": {
+   "en": ["Paid already? Call the bank first and ask for the payment to be recalled.", "Report it: Report Fraud, https://www.reportfraud.police.uk or 0300 123 2040 (England, Wales and Northern Ireland). In Scotland: police, 101.", "Tell the real supplier or colleague: somebody may be reading their mailbox. Keep all messages."],
+   "ja": ["もう払っていたら、まず銀行に電話し、組戻しを頼んでください。", "届け出：Report Fraud（https://www.reportfraud.police.uk 、0300 123 2040。イングランド、ウェールズ、北アイルランド）。スコットランドは警察101番です。", "本物の取引先や同僚に知らせてください。だれかがメールを読んでいるかもしれません。メッセージはすべて残してください。"],
+   "zh": ["已经付款？先给银行打电话，请求追回。", "报告：Report Fraud，https://www.reportfraud.police.uk 或 0300 123 2040（英格兰、威尔士和北爱尔兰）。苏格兰：警察 101。", "通知真正的供应商或同事：可能有人在偷看他们的邮箱。保留所有信息。"]},
+  "sources": [{"name": "GOV.UK: Report internet scams and phishing", "url": "https://www.gov.uk/report-suspicious-emails-websites-phishing"}, {"name": "NCSC: What to do after a scam message", "url": "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do"}]},
+ "danger": {
+  "contact": {"name": "Emergency services", "phone": "999", "night": ""},
+  "steps": {
+   "en": ["Get away from it and warn the people around you. Smoke or fire: set off the fire alarm and leave the building.", "Call 999 from a safe place, then reception on ext. 100.", "Do not touch the device, the water or the cables, and do not go back for a laptop or a bag."],
+   "ja": ["その場を離れ、周りの人に知らせてください。煙や火のときは、火災報知器を押して建物の外に出てください。", "安全な場所から999番に電話し、そのあと受付（内線100）に電話してください。", "機器、水、ケーブルに触らないでください。パソコンやかばんを取りに戻らないでください。"],
+   "zh": ["离开那里并提醒周围的人。有烟或火时：按下火警报警器，离开大楼。", "在安全的地方拨打 999，然后打前台分机 100。", "不要碰设备、水或电线，不要回去拿电脑或包。"]},
+  "tell": {
+   "en": ["Exactly where: building, floor, room", "What you see or smell, and whether it is getting worse", "Whether anybody is hurt or still inside"],
+   "ja": ["正確な場所（建物、階、部屋）", "見えるもの、におい、ひどくなっているか", "けが人や、中に残っている人がいるか"],
+   "zh": ["确切地点：楼、层、房间", "看到或闻到什么，是否在加重", "有没有人受伤或还在里面"]},
+  "after": {
+   "en": ["Switch the power off only if that is safe. Nobody uses the device again before a competent person has checked it.", "Shut down servers from outside the room if they hang on that power supply.", "A fire from a short circuit, or somebody hurt by electricity? Check whether it has to be reported to the HSE (RIDDOR)."],
+   "ja": ["電源は、安全にできるときだけ切ってください。専門の人が調べるまで、その機器を使わないでください。", "その電源につながっているサーバーは、部屋の外から停止してください。", "ショートによる火事、感電によるけががあったら、HSEへの届け出（RIDDOR）が要るか確かめてください。"],
+   "zh": ["只有在安全的情况下才切断电源。在专业人员检查之前，任何人都不要再使用该设备。", "如果服务器接在这个电源上，请在房间外将其关机。", "短路引起火灾，或有人触电受伤？请确认是否要向 HSE 报告（RIDDOR）。"]},
+  "sources": [{"name": "GOV.UK: 999 and 112", "url": "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers"}, {"name": "HSE: Electrical safety, questions and answers", "url": "https://www.hse.gov.uk/electricity/faq.htm"}, {"name": "HSE: Dangerous occurrences (RIDDOR)", "url": "https://www.hse.gov.uk/riddor/dangerous-occurences.htm"}]},
+ "stranger": {
+  "contact": {"name": "Reception", "phone": "ext. 100", "night": "security firm, 01632 960 100"},
+  "steps": {
+   "en": ["Your own safety comes first: do not stop or follow the person. If you feel threatened, or a break-in is going on, call 999.", "Otherwise call reception now.", "Do not touch a broken lock, door or cabinet."],
+   "ja": ["自分の安全が第一です。引き止めたり、追いかけたりしないでください。危険を感じるとき、侵入の最中のときは、999番に電話してください。", "そうでなければ、今すぐ受付に電話してください。", "壊れた鍵、ドア、棚に触らないでください。"],
+   "zh": ["首先注意自身安全：不要阻拦或跟踪对方。如果感到威胁，或正在发生闯入，请拨打 999。", "否则请立刻打电话给前台。", "不要碰损坏的锁、门或柜子。"]},
+  "tell": {
+   "en": ["Where the person is or was, and which way they went", "What they look like and what they carry", "What is missing, open or changed"],
+   "ja": ["その人がいる（いた）場所と、行った方向", "見た目と、持っている物", "なくなった物、開いている所、変わった所"],
+   "zh": ["那个人现在或刚才在哪里，往哪个方向走了", "长什么样，拿着什么", "少了什么，哪里开着或有变化"]},
+  "after": {
+   "en": ["Check the rooms and the network cabinets for things that were taken or plugged in. Keep the camera recordings.", "Change door codes and block passes that are missing.", "A break-in that is over: police, 101. Was data taken? Then see “Sent to the wrong person” as well: 72 hours."],
+   "ja": ["持ち去られた物、つながれた物がないか、部屋とネットワークの棚を調べてください。防犯カメラの記録を残してください。", "ドアの暗証番号を変え、見つからない入館証を無効にしてください。", "終わった侵入は警察101番へ。データが持ち去られていたら「誤送信、情報漏えい」のカードも見てください。期限は72時間です。"],
+   "zh": ["检查房间和网络机柜，看有没有东西被拿走或被接上。保留监控录像。", "更换门禁密码，停用找不到的门卡。", "已经结束的闯入：警察 101。数据被拿走了吗？那么请同时看“误发、信息泄露”卡片：72小时。"]},
+  "sources": [{"name": "GOV.UK: Contact the police", "url": "https://www.gov.uk/contact-police"}, {"name": "UK GDPR, Article 33", "url": "https://www.legislation.gov.uk/eur/2016/679/article/33"}]}
 }
