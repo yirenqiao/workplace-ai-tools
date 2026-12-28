@@ -2,6 +2,8 @@
 html { font-size: 15px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.7; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3 { overflow-wrap: anywhere; }          /* a long file name without spaces must not make a phone page wider */
+p, li, dd { overflow-wrap: break-word; }
 h1 { font-size: 1.35rem; line-height: 1.4; font-weight: 700; }
 h2 { font-size: 1.1rem; line-height: 1.5; font-weight: 700; }
 h3 { font-size: 1rem; line-height: 1.5; font-weight: 700; }
@@ -130,7 +132,7 @@ mark.bad { background: var(--bad-soft); color: var(--bad); border-bottom: 2px so
 .stackbar i { display: block; }
 .stackbar i:first-child { border-radius: 4px 4px 0 0; }
 .chart .labels { display: flex; margin: 6px 0 4px 30px; font-size: .84rem; color: var(--ink-3); }
-.chart .labels span { flex: 1; text-align: center; white-space: nowrap; }
+.chart .labels span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
 .tip { position: absolute; top: -8px; background: var(--ink); color: #fff; border-radius: 6px; padding: 8px 12px; font-size: .87rem; display: grid; pointer-events: none; z-index: 3; width: max-content; }
 .hbars { display: grid; gap: 10px; }
 .hbar { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) auto; gap: 12px; align-items: center; }

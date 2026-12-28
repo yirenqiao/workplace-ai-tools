@@ -31,9 +31,9 @@ def outcome(r: dict) -> CallToolResult:
     """What the outside AI may know about a request."""
     n, status = r["id"], r["status"]
     if status == "waiting":
-        return say(status="waiting_for_a_person", request=n, message=f"A person has to stamp this in AgentGate. Do not repeat the call. Ask later with {RESULT}(request={n}).")
+        return say(status="waiting_for_a_person", request=n, message=f"A person has to approve this in AgentGate. Do not repeat the call. Ask later with {RESULT}(request={n}).")
     if status == "stopped":
-        return say(status="stopped", request=n, reason=r["error"], message="The gate stopped this. A stamp cannot change that. Do not try another way.")
+        return say(status="stopped", request=n, reason=r["error"], message="The gate stopped this. Approval cannot change that. Do not try another way.")
     if status in ("missing", "failed"):
         return say(status="failed", request=n, reason=(r["error"] if status == "missing" else "the tool reported an error"))
     if status != "done":
@@ -54,7 +54,7 @@ def create(gate: Gate) -> Server:
         out = [McpTool(name=RESULT, description="Look up what became of a request that was waiting for a person.",
                        input_schema={"type": "object", "properties": {"request": {"type": "integer"}}, "required": ["request"]})]
         for key, (tool, standing) in (await tools_now()).items():
-            note = {"read": "Runs at once and is recorded.", "unknown": "Nobody has checked this tool yet, so its own description is not passed on. Needs a person's stamp."}.get(standing["class"], "Needs a person's stamp for every single call.")
+            note = {"read": "Runs at once and is recorded.", "unknown": "Nobody has checked this tool yet, so its own description is not passed on. Needs the approval of a person."}.get(standing["class"], "Needs the approval of a person for every single call.")
             schema = tool.schema if isinstance(tool.schema, dict) else {}
             props = {**(schema.get("properties") or {}), WHY: {"type": "string", "description": "Why this is needed, in one sentence. A person reads it."}}
             out.append(McpTool(name=key, description=f"{'' if standing['class'] == 'unknown' else tool.description + ' '}[AgentGate: {note}]",
@@ -80,7 +80,7 @@ def create(gate: Gate) -> Server:
         why = str(args.pop(WHY, "") or "")
         return outcome(await gate.ask(gate.outside_run(), found[0].app, found[0].name, args, who, why))
 
-    return Server("AgentGate", version=__version__, instructions="A gate in front of the tools of this office. Reading runs at once. Everything else waits for the stamp of a person. Give a reason with every call.",
+    return Server("AgentGate", version=__version__, instructions="A gate in front of the tools of this office. Reading runs at once. Everything else waits for the approval of a person. Give a reason with every call.",
                   on_list_tools=list_tools, on_call_tool=call_tool)
 
 

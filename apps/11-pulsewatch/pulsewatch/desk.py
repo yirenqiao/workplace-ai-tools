@@ -27,7 +27,7 @@ from ai_core.paths import data_dir
 from . import cause, check
 from .shop import SCENES, Shop
 
-SAMPLES = Path(__file__).resolve().parent / "sample_data" / "samples.json"
+SAMPLES, SAMPLE = Path(__file__).resolve().parent / "sample_data" / "samples.json", "2"
 TYPES = ("http", "tcp", "beat")
 LEAST = {"this_pc": 5, "inside": 30, "outside": 60}          # seconds between two looks at one address
 MOST, KEEP, HOUR = 50, 2000, 3600
@@ -50,21 +50,6 @@ _SECRET = re.compile(r"(?i)pass|pwd|secret|token|key|credential|秘密|暗証|�
 
 def when_ts(text: str) -> float:
     return datetime.fromisoformat(text).timestamp()
-
-
-def say(x, lang: str = "ja") -> str:
-    """Sample texts exist in every language, those of people only as they were written."""
-    return x if isinstance(x, str) else str((x or {}).get(lang) or (x or {}).get("ja") or "")
-
-
-def _text(value: str):
-    """A stored text: plain, or JSON with one text per language."""
-    if value.startswith('{"ja"'):
-        try:
-            return json.loads(value)
-        except ValueError:
-            pass
-    return value
 
 
 def _flat(data, front: str = "") -> dict[str, str]:
@@ -114,7 +99,7 @@ class Desk:
             db.commit()
         self.shop = Shop(self.folder / "shop", self._demo_beat)
         self.states: dict[int, dict] = {m["id"]: json.loads(m["state"]) for m in self._all("SELECT id, state FROM monitors")}
-        if self.meta("samples") == "":
+        if self.meta("samples") in ("", "1"):          # 1: the sample of an earlier version, with other names
             self.load_samples()
 
     # -- storage ---------------------------------------------------------------------------------------------------------
@@ -147,7 +132,7 @@ class Desk:
         out = []
         for m in self._all("SELECT * FROM monitors ORDER BY id"):
             s = self.states.get(m["id"], {})
-            out.append({**m, "name": _text(m["name"]), "system": _text(m["system"]), "needs": json.loads(m["needs"]), "files": json.loads(m["files"]), "paused": bool(m["paused"]), "state": s, "target": self.shop.address(m["demo"]) if m["demo"] in self.shop.ports else m["target"]})
+            out.append({**m, "needs": json.loads(m["needs"]), "files": json.loads(m["files"]), "paused": bool(m["paused"]), "state": s, "target": self.shop.address(m["demo"]) if m["demo"] in self.shop.ports else m["target"]})
         return out
 
     def monitor(self, mid: int) -> dict:
@@ -163,7 +148,7 @@ class Desk:
             raise AIError("bad_input", field="kind")
         if not name:
             raise AIError("name_missing")
-        if any(say(m["name"]) == name and m["id"] != mid for m in self.monitors()):
+        if any(m["name"] == name and m["id"] != mid for m in self.monitors()):
             raise AIError("name_twice", name=name)
         target, least, where = str(d.get("target", "")).strip()[:500], 60, ""
         if kind != "beat":
@@ -233,7 +218,7 @@ class Desk:
     # -- looking ----------------------------------------------------------------------------------------------------------------
     def start(self) -> None:
         self._stop.clear()
-        if self.meta("samples") == "1":
+        if self.meta("samples") == SAMPLE:
             self.shop.start()
         now = time.time()
         self.righted.append(now)          # the little shop begins anew with every start
@@ -439,7 +424,7 @@ class Desk:
     def changes(self, since: float = 0, until: float = 9e12, limit: int = 500) -> list[dict]:
         names = {m["id"]: m["name"] for m in self.monitors()}
         rows = self._all("SELECT * FROM changes WHERE at BETWEEN ? AND ? ORDER BY at DESC, id DESC LIMIT ?", (since, until, limit))
-        return [{**r, "params": json.loads(r["params"]), "text": _text(r["text"]), "target": names.get(r["mid"]) or _text(r["target"]), "sample": bool(r["sample"])} for r in rows]
+        return [{**r, "params": json.loads(r["params"]), "target": names.get(r["mid"]) or r["target"], "sample": bool(r["sample"])} for r in rows]
 
     def write_change(self, kind: str, text: str, target: str = "", at: float | None = None, source: str = "person") -> int:
         if kind not in cause.KINDS:
@@ -449,7 +434,7 @@ class Desk:
         now = time.time()
         if at is not None and not 0 < at <= now + 300:
             raise AIError("bad_input", field="at")
-        m = next((m for m in self.monitors() if target and target in ([m["name"]] if isinstance(m["name"], str) else m["name"].values())), None)
+        m = next((m for m in self.monitors() if target and m["name"] == target), None)
         return self.add_change(kind, at or now, m["id"] if m else 0, "" if m else target.strip()[:80], text=check.clean(text, 500), source=source, sample=bool(m and m["demo"]))
 
     def drop_change(self, cid: int) -> None:
@@ -488,7 +473,7 @@ class Desk:
 
     @staticmethod
     def _related(a: dict | None, b: dict) -> bool:
-        return bool(a) and (a["id"] in b["needs"] or b["id"] in a["needs"] or bool(say(a["system"])) and say(a["system"]) == say(b["system"]))
+        return bool(a) and (a["id"] in b["needs"] or b["id"] in a["needs"] or bool(a["system"]) and a["system"] == b["system"])
 
     def _end(self, mid: int, at: float) -> None:
         self._leave(mid, at, True)
@@ -514,7 +499,7 @@ class Desk:
     def incidents(self) -> list[dict]:
         out = []
         for r in self._all("SELECT * FROM incidents ORDER BY start DESC LIMIT 500"):
-            out.append({**r, "members": [{**x, "text": _text(x["text"]) if isinstance(x["text"], str) else x["text"]} for x in json.loads(r["members"])], "facts": json.loads(r["facts"]), "cause": json.loads(r["cause"]), "reports": json.loads(r["reports"]), "sample": bool(r["sample"])})
+            out.append({**r, "members": json.loads(r["members"]), "facts": json.loads(r["facts"]), "cause": json.loads(r["cause"]), "reports": json.loads(r["reports"]), "sample": bool(r["sample"])})
         return out
 
     def incident(self, iid: int) -> dict:
@@ -562,13 +547,13 @@ class Desk:
             if i["id"] == before or i["start"] >= start or not i["cause"].get("confirmed"):
                 continue
             x, c = i["members"][0], i["cause"]
-            out.append({"id": i["id"], "service": say(x["name"]), "symptom": x["symptom"], "text": say(x["text"]), "cause_kind": c.get("kind", ""), "cause": say(c.get("text", "")), "fix": say(i["facts"].get("fix", "")), "start": i["start"], "minutes": round(((i["end"] or i["start"]) - i["start"]) / 60, 1), "raw": i})
+            out.append({"id": i["id"], "service": x["name"], "symptom": x["symptom"], "text": x["text"], "cause_kind": c.get("kind", ""), "cause": c.get("text", ""), "fix": i["facts"].get("fix", ""), "start": i["start"], "minutes": round(((i["end"] or i["start"]) - i["start"]) / 60, 1), "raw": i})
         return out
 
     def look_back(self, iid: int, words) -> dict:
-        """What changed before this outage. words(change) gives the Japanese sentence of a change: the rules read words, too."""
+        """What changed before this outage. words(change) gives the English sentence of a change: the rules read words, too."""
         i, monitors = self.incident(iid), {m["id"]: m for m in self.monitors()}
-        depends = {say(m["name"]): [say(monitors[n]["name"]) for n in m["needs"] if n in monitors] for m in monitors.values()}
+        depends = {m["name"]: [monitors[n]["name"] for n in m["needs"] if n in monitors] for m in monitors.values()}
         members = i["members"]
         chain = [members[0]]          # from the one that was noticed first to the one that everything hangs on
         while True:
@@ -589,8 +574,8 @@ class Desk:
             if r["at"] > start + after or r["code"].endswith("_down") and r["code"] != "needed_down":          # room on the disk again: good news is no cause
                 continue
             undone = self._undone(r, rows)
-            feed.append({"id": r["id"], "at": r["at"], "kind": r["kind"], "target": say(r["target"]), "text": words(r), "fine": self._fine(root["mid"], max(r["at"], r["params"].get("until", 0) if r["code"] == "version" else 0), start)} | ({"undone_at": undone, "cured": i["end"] if i["end"] and 0 <= i["end"] - undone < 180 and undone >= start else None} if undone else {}))
-        failure = {"service": say(root["name"]), "started_at": start, "symptom": root["symptom"], "text": say(root["text"])}
+            feed.append({"id": r["id"], "at": r["at"], "kind": r["kind"], "target": r["target"], "text": words(r), "fine": self._fine(root["mid"], max(r["at"], r["params"].get("until", 0) if r["code"] == "version" else 0), start)} | ({"undone_at": undone, "cured": i["end"] if i["end"] and 0 <= i["end"] - undone < 180 and undone >= start else None} if undone else {}))
+        failure = {"service": root["name"], "started_at": start, "symptom": root["symptom"], "text": root["text"]}
         past = self.past(iid, i["start"])
         result = cause.judge(failure, feed, depends, past, after)
         by = {r["id"]: r for r in rows}
@@ -650,21 +635,24 @@ class Desk:
         with self._lock:
             self.remove_samples()
             data, now = json.loads(SAMPLES.read_text(encoding="utf-8")), time.time()
-            raw = lambda x: json.dumps(x, ensure_ascii=False) if isinstance(x, dict) else x          # noqa: E731
             ids = {}
             for m in data["monitors"]:
-                ids[m["demo"]] = self._do("INSERT INTO monitors (name,kind,system,needs,every,timeout,slow_ms,retries,demo) VALUES (?,?,?,?,?,?,?,?,?)", (raw(m["name"]), m["kind"], raw(data["system"]), json.dumps([ids[n] for n in m["needs"]]), m["every"], m["timeout"], m["slow_ms"], 1, m["demo"]))
+                ids[m["demo"]] = self._do("INSERT INTO monitors (name,kind,system,needs,every,timeout,slow_ms,retries,demo) VALUES (?,?,?,?,?,?,?,?,?)", (m["name"], m["kind"], data["system"], json.dumps([ids[n] for n in m["needs"]]), m["every"], m["timeout"], m["slow_ms"], 1, m["demo"]))
                 self.states[ids[m["demo"]]] = {}
             names = {m["demo"]: m["name"] for m in data["monitors"]}
 
             def ago(p: dict) -> float:
                 return datetime.fromtimestamp(now - p["days"] * 86400).replace(hour=p["hour"], minute=p["minute"], second=0, microsecond=0).timestamp()
+
+            def change(c: dict, at: float) -> int:
+                return self.add_change(c["kind"], at, ids.get(c["demo"], 0), c.get("target", ""), text=c["text"], source="person", sample=True)
             for p in data["past"]:
                 start = ago(p)
+                written = [(change(c, start - c["before"] * 60), c.get("cause")) for c in p["changes"]]
                 x = {"mid": ids[p["demo"]], "name": names[p["demo"]], "start": start, "end": start + p["minutes"] * 60, "status": "slow" if p["symptom"] == "slow" else "down", "symptom": p["symptom"], "text": p["error"], "code": 0, "ms": 0}
-                self._do("INSERT INTO incidents (start,told,end,members,state,facts,cause,sample) VALUES (?,?,?,?,'closed',?,?,1)", (start, start + 60, x["end"], json.dumps([x], ensure_ascii=False), json.dumps({"fix": p["fix"], "prevent": p["prevent"]}, ensure_ascii=False), json.dumps({"confirmed": True, "kind": p["kind"], "text": p["cause"]}, ensure_ascii=False)))
+                self._do("INSERT INTO incidents (start,told,end,members,state,facts,cause,sample) VALUES (?,?,?,?,'closed',?,?,1)", (start, start + 60, x["end"], json.dumps([x], ensure_ascii=False), json.dumps({"fix": p["fix"], "prevent": p["prevent"]}, ensure_ascii=False), json.dumps({"confirmed": True, "id": next((n for n, cause_ in written if cause_), 0), "kind": p["kind"], "text": p["cause"]}, ensure_ascii=False)))
             for c in data["changes"]:
-                self.add_change(c["kind"], ago(c), ids.get(c["demo"], 0), text=raw(c["text"]), source="person", sample=True)
+                change(c, ago(c))
             hour = int(now // HOUR)
             for m in data["monitors"]:          # two days before today, drawn by the program and marked as invented like everything else
                 for h in range(1, 48):
@@ -672,7 +660,7 @@ class Desk:
                     bad = m["demo"] in ("web", "job") and h == 31
                     ms = 0 if m["kind"] == "beat" else m["usual"] + (h * 7919 + len(m["demo"])) % max(2, m["usual"] // 4)
                     self._do("INSERT OR REPLACE INTO hours VALUES (?,?,?,?,?,?,?)", (ids[m["demo"]], hour - h, n, n // 6 if bad else 0, 0, ms * n, ms * 2))
-            self.meta("samples", "1")
+            self.meta("samples", SAMPLE)
         if self._thread:
             self.shop.start()
             self._wake.set()
@@ -691,7 +679,7 @@ class Desk:
             self._do("DELETE FROM changes WHERE sample=1")
 
     def play(self, scene: str) -> None:
-        if self.meta("samples") != "1":
+        if self.meta("samples") != SAMPLE:
             raise AIError("sample_gone")
         if scene == "restore" or self.shop.scene:
             self.righted.append(time.time())

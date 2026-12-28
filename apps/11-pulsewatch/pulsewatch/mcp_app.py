@@ -8,7 +8,7 @@ from mcp.server import MCPServer
 from ai_core import registry
 
 from . import APP, __version__, report
-from .desk import Desk, say
+from .desk import Desk
 
 
 def _iso(at: float | None) -> str:
@@ -21,7 +21,7 @@ def create(desk: Desk) -> MCPServer:
     @server.tool()
     def system_status() -> list[dict]:
         """Every watched system: up, slow, down, paused or not looked at yet, and since when."""
-        return [{"name": say(m["name"]), "state": "paused" if m["paused"] else m["state"].get("status", "waiting"), "since": _iso(m["state"].get("since")), "sample": bool(m["demo"])} for m in desk.monitors()]
+        return [{"name": m["name"], "state": "paused" if m["paused"] else m["state"].get("status", "waiting"), "since": _iso(m["state"].get("since")), "sample": bool(m["demo"])} for m in desk.monitors()]
 
     @server.tool()
     def recent_outages(limit: int = 10) -> list[dict]:
@@ -30,7 +30,7 @@ def create(desk: Desk) -> MCPServer:
         for i in desk.incidents()[:max(1, min(limit, 50))]:
             back = desk.look_back(i["id"], report.words) if not i["cause"].get("confirmed") else None
             kind = i["cause"].get("kind", "") if back is None else back["candidates"][0]["kind"] if back["found"] else ""
-            out.append({"id": i["id"], "names": [say(x["name"]) for x in i["members"]], "start": _iso(i["start"]), "end": _iso(i["end"]), "kind_of_cause": kind or "not found", "confirmed": bool(i["cause"].get("confirmed")), "sample": i["sample"]})
+            out.append({"id": i["id"], "names": [x["name"] for x in i["members"]], "start": _iso(i["start"]), "end": _iso(i["end"]), "kind_of_cause": kind or "not found", "confirmed": bool(i["cause"].get("confirmed")), "sample": i["sample"]})
         return out
 
     @server.tool()

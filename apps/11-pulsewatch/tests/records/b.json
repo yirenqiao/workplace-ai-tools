@@ -1,3020 +1,2872 @@
 {
  "companies": [
   {
-   "name": "月あかり旅館グループ",
+   "name": "Wexcombe Farrant Solicitors",
    "services": [
     {
-     "name": "公式サイト",
-     "depends_on": []
-    },
-    {
-     "name": "予約DB",
-     "depends_on": []
-    },
-    {
-     "name": "決済連携",
-     "depends_on": []
-    },
-    {
-     "name": "予約サイト",
+     "name": "Case management",
      "depends_on": [
-      "予約DB",
-      "決済連携"
+      "LAW-SQL"
      ]
     },
     {
-     "name": "フロント端末システム",
-     "depends_on": [
-      "予約DB"
-     ]
-    },
-    {
-     "name": "館内Wi-Fi認証",
+     "name": "LAW-SQL",
      "depends_on": []
     },
     {
-     "name": "予約確認メール配信",
+     "name": "Document store",
      "depends_on": [
-      "予約DB"
+      "DC2"
+     ]
+    },
+    {
+     "name": "Client portal",
+     "depends_on": [
+      "Document store",
+      "Case management"
+     ]
+    },
+    {
+     "name": "Remote desktop",
+     "depends_on": [
+      "DC2"
+     ]
+    },
+    {
+     "name": "DC2",
+     "depends_on": []
+    },
+    {
+     "name": "Dictation import",
+     "depends_on": [
+      "Document store"
      ]
     }
    ],
    "past": [
     {
      "id": "P1",
-     "service": "予約サイト",
-     "started_at": "2026-05-16T20:05:00",
-     "minutes": 75,
-     "symptom": "slow",
-     "error_text": "応答 14.2秒(通常0.8秒)",
-     "cause_kind": "traffic",
-     "cause": "夕方の旅番組で露天風呂が紹介され、放送直後からアクセスが普段の20倍ほどに増えた。",
-     "fix": "Webサーバーを1台追加し、空室カレンダーを5分キャッシュに変更。"
+     "service": "Remote desktop",
+     "started_at": "2026-05-07T08:55:00",
+     "minutes": 140,
+     "symptom": "connect_failed",
+     "error_text": "no Remote Desktop License Servers available",
+     "cause_kind": "other",
+     "cause": "The trial period of the session licences was over, the real ones had never been entered.",
+     "fix": "Licences bought and entered."
     },
     {
      "id": "P2",
-     "service": "予約DB",
-     "started_at": "2026-06-22T04:40:00",
-     "minutes": 130,
-     "symptom": "connect_failed",
-     "error_text": "Can't connect to MySQL server on '198.51.100.21' (111)",
-     "cause_kind": "disk",
-     "cause": "バイナリログの自動削除が効いておらず /var が100%になり、MySQLが落ちた。",
-     "fix": "古いbinlogを消してMySQLを起動。保存期間を7日に設定。"
+     "service": "Document store",
+     "started_at": "2026-05-20T11:30:00",
+     "minutes": 210,
+     "symptom": "slow",
+     "error_text": "search 40 s",
+     "cause_kind": "job",
+     "cause": "After an import of 60,000 old files the search index was rebuilt in the middle of the day.",
+     "fix": "Paused and carried on at night."
     },
     {
      "id": "P3",
-     "service": "予約サイト",
-     "started_at": "2026-07-09T09:00:00",
-     "minutes": 48,
-     "symptom": "tls_error",
-     "error_text": "certificate has expired",
-     "cause_kind": "cert",
-     "cause": "サーバー証明書の期限切れ。更新担当の異動で案内メールを誰も見ていなかった。",
-     "fix": "新しい証明書を購入して入れ替え。期限の監視を追加した。"
+     "service": "Client portal",
+     "started_at": "2026-06-10T14:05:00",
+     "minutes": 55,
+     "symptom": "http_4xx",
+     "error_text": "403 Forbidden /matters",
+     "cause_kind": "access",
+     "cause": "While the folder rights were being tidied the group that the portal reads with was removed.",
+     "fix": "Group put back on the client folders."
     },
     {
      "id": "P4",
-     "service": "決済連携",
-     "started_at": "2026-07-25T19:31:00",
-     "minutes": 96,
+     "service": "Document store",
+     "started_at": "2026-06-24T09:12:00",
+     "minutes": 80,
      "symptom": "timeout",
-     "error_text": "gateway read timeout 30s",
-     "cause_kind": "depend",
-     "cause": "カード決済代行会社側の障害。こちらの作業は関係なし。",
-     "fix": "現地払いのみに切り替えて復旧を待った。"
+     "error_text": "LDAP 192.0.2.10 timed out",
+     "cause_kind": "network",
+     "cause": "The old domain controller had been given another address, the document store still had the old one in its settings.",
+     "fix": "Name entered instead of the number."
     },
     {
      "id": "P5",
-     "service": "フロント端末システム",
-     "started_at": "2026-08-11T13:20:00",
-     "minutes": 35,
-     "symptom": "connect_failed",
-     "error_text": "port 8443 closed",
-     "cause_kind": "network",
-     "cause": "ファイアウォールの不要ルール整理で、フロント用の許可まで一緒に消していた。",
-     "fix": "許可ルールを戻した。整理前に一覧を取ることにした。"
+     "service": "Case management",
+     "started_at": "2026-07-15T16:20:00",
+     "minutes": 45,
+     "symptom": "http_5xx",
+     "error_text": "500 MissingMethodException",
+     "cause_kind": "deploy",
+     "cause": "The vendor had sent a hotfix that was meant for a newer release.",
+     "fix": "Hotfix taken out again."
     },
     {
      "id": "P6",
-     "service": "予約確認メール配信",
-     "started_at": "2026-08-28T08:00:00",
-     "minutes": 190,
+     "service": "Dictation import",
+     "started_at": "2026-08-05T19:00:00",
+     "minutes": 600,
      "symptom": "beat_missing",
-     "error_text": "",
-     "cause_kind": "access",
-     "cause": "送信用メールアカウントのパスワードを変えたが、配信バッチ側に書いてある方を直していなかった。",
-     "fix": "バッチの設定ファイルを新しいパスワードに直して再送。"
+     "error_text": "path not found",
+     "cause_kind": "config",
+     "cause": "New recorder software put its files into another folder.",
+     "fix": "Folder in the import changed."
     },
     {
      "id": "P7",
-     "service": "公式サイト",
-     "started_at": "2026-09-14T11:12:00",
-     "minutes": 28,
-     "symptom": "http_5xx",
-     "error_text": "500 Internal Server Error",
-     "cause_kind": "deploy",
-     "cause": "WordPressのプラグインを上げたらPHPの版と合わず致命的エラー。",
-     "fix": "プラグインを前の版に戻した。"
+     "service": "LAW-SQL",
+     "started_at": "2026-08-26T15:10:00",
+     "minutes": 25,
+     "symptom": "timeout",
+     "error_text": "",
+     "cause_kind": "os",
+     "cause": "Windows had installed updates and restarted in the middle of the afternoon.",
+     "fix": "Restart only at night from now on."
     },
     {
      "id": "P8",
-     "service": "館内Wi-Fi認証",
-     "started_at": "2026-09-30T15:45:00",
-     "minutes": 60,
-     "symptom": "dns_failed",
-     "error_text": "NXDOMAIN wifi.example.jp",
-     "cause_kind": "config",
-     "cause": "DHCPで配るDNSサーバーの指定を外部のものに変えたため、館内専用の名前が引けなくなった。",
-     "fix": "DHCPの設定を館内DNSに戻した。"
+     "service": "Client portal",
+     "started_at": "2026-09-16T10:00:00",
+     "minutes": 70,
+     "symptom": "tls_error",
+     "error_text": "ERR_CERT_COMMON_NAME_INVALID",
+     "cause_kind": "cert",
+     "cause": "The new certificate had been ordered without the name of the portal.",
+     "fix": "Issued again with both names."
     }
    ],
    "outages": [
     {
      "id": "A01",
-     "service": "予約サイト",
-     "started_at": "2026-11-05T03:22:00",
-     "symptom": "http_5xx",
-     "error_text": "HTTP 503 / SQLSTATE[HY000] [2002] Connection refused",
+     "service": "Remote desktop",
+     "started_at": "2026-10-06T08:20:00",
+     "symptom": "timeout",
+     "error_text": "RADIUS server 192.0.2.11: no response after 3 tries",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-10-30T10:00:00",
-       "kind": "access",
-       "target": "フロント端末システム",
-       "text": "新人2名分のフロントアカウントを作成"
+       "at": "2026-10-01T09:40:00",
+       "kind": "os",
+       "target": "Remote desktop",
+       "text": "2 session hosts patched, 2 to go"
       },
       {
        "id": "c2",
-       "at": "2026-11-01T06:00:00",
-       "kind": "disk",
-       "target": "予約DB",
-       "text": "ディスク使用率 /var 85% を超過(しきい値85%)。前週比 +9%"
+       "at": "2026-10-01T18:15:00",
+       "kind": "network",
+       "target": "DC2",
+       "text": "Renumbered to .21, keeps .11 as a second address until Monday evening"
       },
       {
        "id": "c3",
-       "at": "2026-11-04T16:30:00",
-       "kind": "deploy",
-       "target": "公式サイト",
-       "text": "紅葉特集のページを公開"
+       "at": "2026-10-02T12:30:00",
+       "kind": "access",
+       "target": "Remote desktop",
+       "text": "Trainee solicitor added to the remote group, she has tried it from home and it works"
       },
       {
        "id": "c4",
-       "at": "2026-11-04T17:10:00",
-       "kind": "config",
-       "target": "予約サイト",
-       "text": "冬プランの表示順を入れ替え。管理画面から。"
+       "at": "2026-10-05T17:00:00",
+       "kind": "job",
+       "target": "Document store",
+       "text": "Archive run, 3 closed matters moved"
       },
       {
        "id": "c5",
-       "at": "2026-11-05T03:00:00",
-       "kind": "job",
-       "target": "館内Wi-Fi認証",
-       "text": "接続ログのローテーション 正常終了"
+       "at": "2026-10-06T07:55:00",
+       "kind": "deploy",
+       "target": "",
+       "text": "The portal has a picture of the refurbished reception now, the partners picked it"
       }
      ],
      "answer": [
       "c2"
      ],
-     "why": "予約DBの/varが日々増え続けて満杯になり、MySQLが停止したため予約サイトがDBに接続できなくなった。",
-     "similar_past": [
-      "P2"
-     ]
-    },
-    {
-     "id": "A02",
-     "service": "予約サイト",
-     "started_at": "2026-11-12T09:00:00",
-     "symptom": "tls_error",
-     "error_text": "SSL routines: certificate has expired (notAfter=Nov 12 00:00:00 2026 GMT)",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-06T02:15:00",
-       "kind": "cert",
-       "target": "予約サイト",
-       "text": "certbot: 新しい証明書を取得し /etc/letsencrypt に保存。deploy-hook は未設定のためスキップ"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-09T14:00:00",
-       "kind": "network",
-       "target": "",
-       "text": "2階事務所のハブを交換"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-11T18:40:00",
-       "kind": "deploy",
-       "target": "予約サイト",
-       "text": "v3.8.1 キャンセル規定の文言修正。静的ファイルのみ、再起動なし"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-12T08:35:00",
-       "kind": "config",
-       "target": "決済連携",
-       "text": "売上レポートの宛先に経理を追加"
-      }
-     ],
-     "answer": [
-      "c1"
-     ],
-     "why": "証明書ファイルは更新されたがWebサーバーに読み込ませておらず、古い証明書のまま期限を迎えた。",
-     "similar_past": [
-      "P3"
-     ]
-    },
-    {
-     "id": "A03",
-     "service": "決済連携",
-     "started_at": "2026-11-14T18:47:00",
-     "symptom": "timeout",
-     "error_text": "upstream timed out (110) while reading response, 30.0s",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-10T11:00:00",
-       "kind": "access",
-       "target": "決済連携",
-       "text": "管理画面の閲覧権限を支配人に付与"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-13T13:00:00",
-       "kind": "os",
-       "target": "予約DB",
-       "text": "MySQLサーバーにセキュリティパッチ。再起動あり、確認OK"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-14T16:20:00",
-       "kind": "deploy",
-       "target": "予約サイト",
-       "text": "v3.8.2 スマホの日付選択を改善"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-14T17:55:00",
-       "kind": "traffic",
-       "target": "公式サイト",
-       "text": "アクセス数 平常の1.6倍"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-14T18:48:00",
-       "kind": "depend",
-       "target": "",
-       "text": "決済代行のステータスページが「一部遅延」に変わった"
-      }
-     ],
-     "answer": [
-      "c5"
-     ],
-     "why": "外部の決済代行会社の遅延により、決済連携の応答待ちが時間切れになった。",
+     "why": "On Monday evening the old address was taken off DC2 and the remote desktop still asks exactly that one; the patched hosts had been in use since Thursday.",
      "similar_past": [
       "P4"
      ]
     },
     {
-     "id": "A04",
-     "service": "フロント端末システム",
-     "started_at": "2026-11-18T06:30:00",
-     "symptom": "connect_failed",
-     "error_text": "198.51.100.40:8443 connection refused",
+     "id": "A02",
+     "service": "Client portal",
+     "started_at": "2026-10-15T12:05:00",
+     "symptom": "tls_error",
+     "error_text": "certificate is valid for wexcombefarrant.example, www.wexcombefarrant.example",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-13T15:00:00",
-       "kind": "network",
-       "target": "館内Wi-Fi認証",
-       "text": "別館の無線アクセスポイントを2台増設"
+       "at": "2026-10-09T16:00:00",
+       "kind": "deploy",
+       "target": "Client portal",
+       "text": "v2.9 is on, clients get a second step by SMS when they log in, tested with three of them"
       },
       {
        "id": "c2",
-       "at": "2026-11-16T10:20:00",
-       "kind": "deploy",
-       "target": "フロント端末システム",
-       "text": "2.4.0 領収書のインボイス番号の位置を修正。動作確認済み"
+       "at": "2026-10-12T13:10:00",
+       "kind": "config",
+       "target": "DC2",
+       "text": "Screen lock after 10 min for everyone"
       },
       {
        "id": "c3",
-       "at": "2026-11-17T09:40:00",
-       "kind": "config",
-       "target": "予約サイト",
-       "text": "年末年始の料金を登録"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-18T03:05:00",
-       "kind": "os",
-       "target": "フロント端末システム",
-       "text": "Windows Update 自動適用 → 再起動 03:05"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-18T05:00:00",
-       "kind": "job",
-       "target": "予約DB",
-       "text": "日次バックアップ完了 12分"
-      },
-      {
-       "id": "c6",
-       "at": "2026-11-18T06:10:00",
-       "kind": "other",
-       "target": "",
-       "text": "夜勤より:プリンターの紙詰まり、解消済み"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "夜中の自動更新でサーバーが再起動し、手動起動のままだったフロント用サービスが上がってこなかった。",
-     "similar_past": []
-    },
-    {
-     "id": "A05",
-     "service": "予約確認メール配信",
-     "started_at": "2026-11-20T08:00:00",
-     "symptom": "beat_missing",
-     "error_text": "",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-15T09:30:00",
-       "kind": "traffic",
-       "target": "予約サイト",
-       "text": "週末キャンペーンで予約数 1.4倍"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-19T15:10:00",
-       "kind": "access",
-       "target": "",
-       "text": "共有メールアカウント類のパスワードを一斉に変更した(監査の指摘対応)"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-19T17:00:00",
-       "kind": "config",
-       "target": "予約確認メール配信",
-       "text": "件名に施設名を入れるようテンプレートを変更"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-20T07:30:00",
-       "kind": "deploy",
-       "target": "公式サイト",
-       "text": "朝食の写真差し替え"
-      }
-     ],
-     "answer": [
-      "c2"
-     ],
-     "why": "メール送信用アカウントのパスワードが変わり、配信バッチが古いパスワードのまま認証に失敗した。",
-     "similar_past": [
-      "P6"
-     ]
-    },
-    {
-     "id": "A06",
-     "service": "公式サイト",
-     "started_at": "2026-11-24T10:18:00",
-     "symptom": "keyword_missing",
-     "error_text": "200 OK / 期待文字列「空室を探す」が見つからない",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-19T13:00:00",
+       "at": "2026-10-14T08:00:00",
        "kind": "cert",
-       "target": "公式サイト",
-       "text": "証明書を自動更新。次回期限 2027-02-17"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-23T20:00:00",
-       "kind": "traffic",
-       "target": "公式サイト",
-       "text": "連休最終日 アクセス 1.8倍"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-24T09:50:00",
-       "kind": "access",
-       "target": "予約サイト",
-       "text": "旅行会社の担当者用IDを1件停止"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-24T10:15:00",
-       "kind": "deploy",
-       "target": "公式サイト",
-       "text": "トップページのリニューアル版に切り替え。ボタン類は画像にまとめた"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "トップページの切り替えで検索ボタンの文字が画像になり、監視が見ている文字列がなくなった。",
-     "similar_past": []
-    },
-    {
-     "id": "A07",
-     "service": "予約サイト",
-     "started_at": "2026-11-27T19:04:00",
-     "symptom": "slow",
-     "error_text": "応答 11.8秒 (平均 0.9秒)",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-22T04:00:00",
-       "kind": "job",
-       "target": "予約DB",
-       "text": "テーブル最適化 月次 正常終了"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-25T11:30:00",
-       "kind": "deploy",
-       "target": "予約サイト",
-       "text": "v3.9.0 会員ランク表示を追加"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-27T14:00:00",
-       "kind": "config",
-       "target": "館内Wi-Fi認証",
-       "text": "利用規約の英語版を追加"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-27T19:00:00",
-       "kind": "job",
        "target": "",
-       "text": "冬得メルマガ 会員4万2千通の送信開始"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-27T19:03:00",
-       "kind": "traffic",
-       "target": "予約サイト",
-       "text": "同時アクセス 38 → 910"
-      }
-     ],
-     "answer": [
-      "c4",
-      "c5"
-     ],
-     "why": "メルマガの一斉送信で会員が同時に予約サイトへ来て、処理が追いつかなくなった。",
-     "similar_past": [
-      "P1"
-     ]
-    },
-    {
-     "id": "A08",
-     "service": "予約DB",
-     "started_at": "2026-12-02T14:26:00",
-     "symptom": "connect_failed",
-     "error_text": "No route to host 198.51.100.21:3306",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-28T10:00:00",
-       "kind": "disk",
-       "target": "予約DB",
-       "text": "使用率 61%(情報)"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-01T16:00:00",
-       "kind": "config",
-       "target": "予約DB",
-       "text": "slow_query_log を有効化。SET GLOBAL のみ、問題なし"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-02T13:50:00",
-       "kind": "deploy",
-       "target": "公式サイト",
-       "text": "カニ会席のバナー追加"
+       "text": "Reminder from the monitoring tool: 3 certificates expire within the next 21 days"
       },
       {
        "id": "c4",
-       "at": "2026-12-02T14:10:00",
-       "kind": "access",
-       "target": "フロント端末システム",
-       "text": "退職者のアカウント削除"
-      }
-     ],
-     "answer": [],
-     "why": "DBサーバーの電源ユニットの故障で本体ごと停止しており、記録にある変更は関係ない。",
-     "similar_past": []
-    },
-    {
-     "id": "A09",
-     "service": "館内Wi-Fi認証",
-     "started_at": "2026-12-07T15:12:00",
-     "symptom": "dns_failed",
-     "error_text": "wifi.example.jp: SERVFAIL",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-12-01T09:00:00",
-       "kind": "deploy",
-       "target": "館内Wi-Fi認証",
-       "text": "認証画面のロゴ変更"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-04T11:00:00",
+       "at": "2026-10-15T11:50:00",
        "kind": "cert",
-       "target": "館内Wi-Fi認証",
-       "text": "証明書の残り 30日 通知"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-07T10:30:00",
-       "kind": "os",
-       "target": "フロント端末システム",
-       "text": "端末3台のWindows更新"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-07T14:55:00",
-       "kind": "network",
        "target": "",
-       "text": "本館のルーターを新機種へ入れ替え。初期設定は業者さんがやってくれた。ネット閲覧OK"
+       "text": "One certificate for everything from now on, installed on all three"
       }
      ],
      "answer": [
       "c4"
      ],
-     "why": "新しいルーターが業者の初期設定のDNSを使うようになり、館内専用の名前を解決できなくなった。",
+     "why": "The common certificate does not contain the name of the portal; the reminder leaves three weeks and the login change is no matter of encryption.",
      "similar_past": [
       "P8"
      ]
     },
     {
-     "id": "A10",
-     "service": "予約サイト",
-     "started_at": "2026-12-11T21:40:00",
-     "symptom": "http_4xx",
-     "error_text": "403 Forbidden",
+     "id": "A03",
+     "service": "Document store",
+     "started_at": "2026-10-22T09:45:00",
+     "symptom": "slow",
+     "error_text": "",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-12-05T10:10:00",
-       "kind": "access",
-       "target": "予約サイト",
-       "text": "管理画面にIP制限を追加。/admin だけ"
+       "at": "2026-10-16T17:20:00",
+       "kind": "os",
+       "target": "Document store",
+       "text": "October patches on the file side, restarted after hours, opened a few files, all quick"
       },
       {
        "id": "c2",
-       "at": "2026-12-08T13:30:00",
-       "kind": "deploy",
-       "target": "予約サイト",
-       "text": "v3.9.2 子ども料金の計算を修正"
+       "at": "2026-10-21T19:30:00",
+       "kind": "job",
+       "target": "Document store",
+       "text": "OCR of the old deeds started, approx. 410k pages"
       },
       {
        "id": "c3",
-       "at": "2026-12-10T02:00:00",
-       "kind": "os",
-       "target": "予約サイト",
-       "text": "OpenSSL のパッチ適用、再起動。朝の確認で正常"
+       "at": "2026-10-21T20:40:00",
+       "kind": "config",
+       "target": "Case management",
+       "text": "New matter type 'lease extension' with its own list of deadlines, Property asked for it"
       },
       {
        "id": "c4",
-       "at": "2026-12-11T17:00:00",
-       "kind": "config",
-       "target": "公式サイト",
-       "text": "リンク切れ2か所を修正"
+       "at": "2026-10-22T08:30:00",
+       "kind": "access",
+       "target": "Document store",
+       "text": "Secretaries on the first floor may now see the Probate folder, asked for by the head of department"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The text recognition was still working through its pages when the office came in; a read right and a matter type cost no time.",
+     "similar_past": [
+      "P2"
+     ]
+    },
+    {
+     "id": "A04",
+     "service": "Dictation import",
+     "started_at": "2026-10-29T18:30:00",
+     "symptom": "beat_missing",
+     "error_text": "last ok 28 Oct 18:04. dock 1: device not responding",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-23T10:00:00",
+       "kind": "other",
+       "target": "",
+       "text": "Clocks go back this weekend, please check the phones in the meeting rooms"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-26T14:50:00",
+       "kind": "deploy",
+       "target": "Dictation import",
+       "text": "Speech model UK-Legal 4.1 has gone in, the typists say there are far fewer howlers than before"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-27T12:00:00",
+       "kind": "access",
+       "target": "Dictation import",
+       "text": "2 more recorders handed out to Conveyancing, serial numbers are in the inventory"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-28T20:00:00",
+       "kind": "job",
+       "target": "LAW-SQL",
+       "text": "Log backup OK"
       }
      ],
      "answer": [],
-     "why": "外部WAFの検知ルールが提供元で更新され正常な利用者まで遮断したもので、記録には残っていない。",
+     "why": "The dock for the recorders had broken; with the new speech model and after the clock change the import had still run on three evenings.",
+     "similar_past": []
+    },
+    {
+     "id": "A05",
+     "service": "Case management",
+     "started_at": "2026-11-04T09:10:00",
+     "symptom": "http_5xx",
+     "error_text": "500 Login failed for user 'cmsapp'. The account is currently locked out.",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-30T15:30:00",
+       "kind": "config",
+       "target": "LAW-SQL",
+       "text": "Lockout after 5 wrong attempts, SQL logins too (audit point 14)"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-02T09:00:00",
+       "kind": "deploy",
+       "target": "Case management",
+       "text": "12 new letters in the precedent bank, all with the new address in the header"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-03T17:45:00",
+       "kind": "access",
+       "target": "LAW-SQL",
+       "text": "New password for cmsapp, also changed in case management. Tell Accounts, their spreadsheet has it"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-03T21:00:00",
+       "kind": "job",
+       "target": "LAW-SQL",
+       "text": "Full backup 38 min, OK"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c3"
+     ],
+     "why": "The spreadsheet went on trying the old password and the new lockout rule then closed the login for everybody; without either of the two nothing would have happened.",
+     "similar_past": []
+    },
+    {
+     "id": "A06",
+     "service": "Case management",
+     "started_at": "2026-11-12T10:30:00",
+     "symptom": "slow",
+     "error_text": "saving a time entry: 9 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-09T08:00:00",
+       "kind": "disk",
+       "target": "LAW-SQL",
+       "text": "D: 57 % / L: 22 %"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-10T18:00:00",
+       "kind": "deploy",
+       "target": "Case management",
+       "text": "8.2 SP1 went in without a hitch, tried time recording, billing and the diary afterwards"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-11T12:15:00",
+       "kind": "access",
+       "target": "",
+       "text": "Partner's new laptop joined to the domain and the old one wiped, he now has two docks"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-12T09:50:00",
+       "kind": "config",
+       "target": "LAW-SQL",
+       "text": "Capped SQL at 4 GB"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "With so little memory the database has to read everything from disk; the service pack had already carried a full normal day.",
+     "similar_past": []
+    },
+    {
+     "id": "A07",
+     "service": "Document store",
+     "started_at": "2026-11-19T08:45:00",
+     "symptom": "http_4xx",
+     "error_text": "403 Access is denied /conveyancing",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-13T16:30:00",
+       "kind": "deploy",
+       "target": "Document store",
+       "text": "Preview now works for saved emails too, no need to open Outlook any more"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-16T13:00:00",
+       "kind": "network",
+       "target": "",
+       "text": "Patch panel 2nd floor relabelled"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-18T17:20:00",
+       "kind": "access",
+       "target": "DC2",
+       "text": "Took the old department groups out of the directory"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-18T19:00:00",
+       "kind": "os",
+       "target": "DC2",
+       "text": "Updates and restart, took 12 min, replication fine, no errors in the log"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The rights on the folders hang on the department groups and were gone at the next login; the restart went through cleanly and does not take rights away.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "A08",
+     "service": "LAW-SQL",
+     "started_at": "2026-11-27T15:20:00",
+     "symptom": "timeout",
+     "error_text": "The semaphore timeout period has expired (121)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-23T12:00:00",
+       "kind": "access",
+       "target": "LAW-SQL",
+       "text": "Read only login for the auditors, goes off by itself at the end of January"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-24T18:30:00",
+       "kind": "job",
+       "target": "LAW-SQL",
+       "text": "Index run moved from Tuesday to Sunday night so that it's out of the way of the backup"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-25T09:00:00",
+       "kind": "cert",
+       "target": "Client portal",
+       "text": "322 days left"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-26T16:45:00",
+       "kind": "deploy",
+       "target": "Client portal",
+       "text": "Closing days in the footer"
+      }
+     ],
+     "answer": [],
+     "why": "The network card of the server was failing, which is what the message is about; on a Friday afternoon the moved index run was not even due.",
+     "similar_past": []
+    },
+    {
+     "id": "A09",
+     "service": "Remote desktop",
+     "started_at": "2026-12-04T07:30:00",
+     "symptom": "connect_failed",
+     "error_text": "disconnected: error in the licensing protocol",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-30T11:00:00",
+       "kind": "other",
+       "target": "Remote desktop",
+       "text": "New farm: session licences still not ordered. Trial says 4 days"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-01T17:30:00",
+       "kind": "os",
+       "target": "Remote desktop",
+       "text": "Hosts 3+4 patched and back in the farm, so all four are on the same level now"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-02T10:00:00",
+       "kind": "access",
+       "target": "DC2",
+       "text": "5 accounts for the work experience week"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-03T18:00:00",
+       "kind": "network",
+       "target": "",
+       "text": "Firewall subscription renewed for three years, rules unchanged, no restart needed"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The trial ended after four days and no session is allowed without a licence; the patched hosts had worked for two days.",
+     "similar_past": [
+      "P1"
+     ]
+    },
+    {
+     "id": "A10",
+     "service": "Client portal",
+     "started_at": "2026-12-14T06:40:00",
+     "symptom": "dns_failed",
+     "error_text": "portal.wexcombefarrant.example: NXDOMAIN",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-08T14:00:00",
+       "kind": "depend",
+       "target": "",
+       "text": "Domain is moving to the new registrar, done within 5 days"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-09T16:20:00",
+       "kind": "deploy",
+       "target": "Client portal",
+       "text": "Christmas message from the partners on the start page, comes off again on 4 January"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-10T08:00:00",
+       "kind": "cert",
+       "target": "Client portal",
+       "text": "307 days left"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-11T13:30:00",
+       "kind": "config",
+       "target": "Client portal",
+       "text": "Clients can now upload files up to 50 MB, a surveyor couldn't get his plans in"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-12T22:00:00",
+       "kind": "os",
+       "target": "DC2",
+       "text": "Dec updates"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "After the move the new registrar only knew website and email, the entry for the portal was not carried over; the other changes do not touch the name.",
      "similar_past": []
     }
    ]
   },
   {
-   "name": "みさき日日新聞社",
+   "name": "Nettlecroft Garden Centres",
    "services": [
     {
-     "name": "記事DB",
-     "depends_on": []
-    },
-    {
-     "name": "写真サーバー",
-     "depends_on": []
-    },
-    {
-     "name": "ニュースサイト",
+     "name": "Online shop",
      "depends_on": [
-      "記事DB",
-      "写真サーバー"
+      "Stock system",
+      "Payment page"
      ]
     },
     {
-     "name": "会員認証",
+     "name": "Stock system",
      "depends_on": []
     },
     {
-     "name": "電子版ビューア",
+     "name": "Payment page",
+     "depends_on": []
+    },
+    {
+     "name": "Tills",
      "depends_on": [
-      "会員認証"
+      "Stock system",
+      "Site links"
      ]
     },
     {
-     "name": "組版連携バッチ",
+     "name": "Site links",
+     "depends_on": []
+    },
+    {
+     "name": "Loyalty cards",
      "depends_on": [
-      "記事DB",
-      "写真サーバー"
+      "Stock system"
+     ]
+    },
+    {
+     "name": "Shelf labels",
+     "depends_on": [
+      "Stock system",
+      "Site links"
      ]
     }
    ],
    "past": [
     {
      "id": "P1",
-     "service": "ニュースサイト",
-     "started_at": "2026-04-18T22:14:00",
-     "minutes": 55,
-     "symptom": "timeout",
-     "error_text": "30秒以内に応答なし",
+     "service": "Online shop",
+     "started_at": "2026-05-09T20:15:00",
+     "minutes": 70,
+     "symptom": "slow",
+     "error_text": "home 17 s",
      "cause_kind": "traffic",
-     "cause": "県内で震度5弱の地震。速報にアクセスが集中した。",
-     "fix": "速報だけの軽いページに切り替え、CDNのキャッシュを長くした。"
+     "cause": "A gardening programme on television had shown our raised beds.",
+     "fix": "Second web server, pages kept in the cache."
     },
     {
      "id": "P2",
-     "service": "組版連携バッチ",
-     "started_at": "2026-06-03T23:30:00",
-     "minutes": 80,
-     "symptom": "beat_missing",
-     "error_text": "No space left on device",
-     "cause_kind": "disk",
-     "cause": "高校総体の写真が大量に入り、写真サーバーの領域がいっぱいになって書き出せなかった。",
-     "fix": "古いRAWデータを外付けに退避して再実行。締切にはぎりぎり間に合った。"
+     "service": "Stock system",
+     "started_at": "2026-05-27T08:40:00",
+     "minutes": 40,
+     "symptom": "connect_failed",
+     "error_text": "password authentication failed for user \"stock\"",
+     "cause_kind": "access",
+     "cause": "The shared password had been changed and the service was not told.",
+     "fix": "New password entered in the service."
     },
     {
      "id": "P3",
-     "service": "会員認証",
-     "started_at": "2026-07-02T14:05:00",
-     "minutes": 22,
-     "symptom": "http_5xx",
-     "error_text": "502 Bad Gateway",
-     "cause_kind": "deploy",
-     "cause": "ライブラリを上げた新版でセッションの形式が変わり、起動直後に落ち続けた。",
-     "fix": "前の版に戻した。"
+     "service": "Shelf labels",
+     "started_at": "2026-06-12T05:15:00",
+     "minutes": 180,
+     "symptom": "beat_missing",
+     "error_text": "prices not ready",
+     "cause_kind": "job",
+     "cause": "The label run began before the nightly price run was through.",
+     "fix": "Label run started later."
     },
     {
      "id": "P4",
-     "service": "電子版ビューア",
-     "started_at": "2026-07-21T05:00:00",
-     "minutes": 140,
+     "service": "Payment page",
+     "started_at": "2026-07-01T00:20:00",
+     "minutes": 480,
      "symptom": "http_4xx",
-     "error_text": "401 Unauthorized",
-     "cause_kind": "access",
-     "cause": "会員認証を呼ぶAPIキーを入れ替えた際、電子版側の差し替えを忘れていた。",
-     "fix": "電子版に新しいキーを入れて再起動。"
+     "error_text": "403 api version not supported",
+     "cause_kind": "depend",
+     "cause": "The payment provider had switched off an old interface, as announced.",
+     "fix": "Changed over to the new one."
     },
     {
      "id": "P5",
-     "service": "記事DB",
-     "started_at": "2026-08-19T13:30:00",
-     "minutes": 65,
-     "symptom": "slow",
-     "error_text": "SELECT 平均 8.4秒",
-     "cause_kind": "job",
-     "cause": "昼間に手動で VACUUM FULL を流し、記事テーブルがロックされた。",
-     "fix": "処理を中止。以後は深夜のみとした。"
+     "service": "Site links",
+     "started_at": "2026-07-21T10:10:00",
+     "minutes": 130,
+     "symptom": "timeout",
+     "error_text": "41 % loss",
+     "cause_kind": "traffic",
+     "cause": "The photo archive was copied from one centre to head office and filled the line.",
+     "fix": "Copy limited to the night."
     },
     {
      "id": "P6",
-     "service": "写真サーバー",
-     "started_at": "2026-09-10T08:20:00",
-     "minutes": 50,
-     "symptom": "connect_failed",
-     "error_text": "445/tcp refused",
-     "cause_kind": "os",
-     "cause": "Windows Server の更新後に共有サービスが起動していなかった。",
-     "fix": "サービスを手動で起動し、自動起動に変更。"
+     "service": "Online shop",
+     "started_at": "2026-08-07T17:30:00",
+     "minutes": 35,
+     "symptom": "http_5xx",
+     "error_text": "500 Internal Server Error",
+     "cause_kind": "deploy",
+     "cause": "A theme update did not get on with the basket.",
+     "fix": "Went back to the old theme version."
     },
     {
      "id": "P7",
-     "service": "ニュースサイト",
-     "started_at": "2026-09-25T16:40:00",
-     "minutes": 90,
-     "symptom": "dns_failed",
-     "error_text": "NXDOMAIN",
-     "cause_kind": "config",
-     "cause": "DNSのレコード整理中に www の行を消してしまった。",
-     "fix": "レコードを入れ直し。TTLの分だけ待った。"
+     "service": "Tills",
+     "started_at": "2026-08-28T14:45:00",
+     "minutes": 160,
+     "symptom": "connect_failed",
+     "error_text": "",
+     "cause_kind": "other",
+     "cause": "A storm had taken the power at one of the centres.",
+     "fix": "Waited for the electricity company, tills started again."
     },
     {
      "id": "P8",
-     "service": "ニュースサイト",
-     "started_at": "2026-10-08T06:10:00",
-     "minutes": 40,
-     "symptom": "keyword_missing",
-     "error_text": "「きょうの天気」なし",
-     "cause_kind": "depend",
-     "cause": "天気情報の提供元が止まり、枠ごと空になった。",
-     "fix": "前日の内容を固定表示にしてしのいだ。"
+     "service": "Stock system",
+     "started_at": "2026-09-18T09:05:00",
+     "minutes": 75,
+     "symptom": "slow",
+     "error_text": "waiting for lock on items",
+     "cause_kind": "deploy",
+     "cause": "A new report locked the article table each time somebody opened it.",
+     "fix": "Report taken off the menu."
     }
    ],
    "outages": [
     {
      "id": "B01",
-     "service": "ニュースサイト",
-     "started_at": "2026-11-08T20:06:00",
-     "symptom": "slow",
-     "error_text": "TTFB 9.7s",
+     "service": "Tills",
+     "started_at": "2026-10-03T08:50:00",
+     "symptom": "connect_failed",
+     "error_text": "T3, T5, T6 Thornlow: no lease offered",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-03T10:00:00",
+       "at": "2026-09-28T14:00:00",
        "kind": "deploy",
-       "target": "ニュースサイト",
-       "text": "選挙特設ページ公開"
+       "target": "Tills",
+       "text": "autumn bulbs on the quick keys"
       },
       {
        "id": "c2",
-       "at": "2026-11-06T15:00:00",
-       "kind": "config",
-       "target": "ニュースサイト",
-       "text": "速報の自動更新間隔を60秒→30秒"
+       "at": "2026-09-30T11:20:00",
+       "kind": "network",
+       "target": "Site links",
+       "text": "thornlow: dhcp cut to .200-.214, cameras get the rest"
       },
       {
        "id": "c3",
-       "at": "2026-11-08T18:30:00",
+       "at": "2026-10-01T17:45:00",
        "kind": "access",
-       "target": "記事DB",
-       "text": "応援記者5人に入稿権限"
+       "target": "Tills",
+       "text": "made cards for the 4 new weekend staff, they can sell but not do refunds"
       },
       {
        "id": "c4",
-       "at": "2026-11-08T19:30:00",
-       "kind": "job",
-       "target": "組版連携バッチ",
-       "text": "早版の書き出し 正常"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-08T20:03:00",
-       "kind": "traffic",
-       "target": "ニュースサイト",
-       "text": "リクエスト数 毎秒40→1,300"
+       "at": "2026-10-02T20:30:00",
+       "kind": "os",
+       "target": "Tills",
+       "text": "till software update done at all 6 centres after closing, every single one restarted and printed a receipt"
       }
      ],
      "answer": [
-      "c5"
+      "c2"
      ],
-     "why": "開票開始の時刻に読者が一斉に集まり、サイトの処理能力を超えた。",
-     "similar_past": [
-      "P1"
-     ]
-    },
-    {
-     "id": "B02",
-     "service": "組版連携バッチ",
-     "started_at": "2026-11-11T23:30:00",
-     "symptom": "beat_missing",
-     "error_text": "",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-06T14:00:00",
-       "kind": "disk",
-       "target": "写真サーバー",
-       "text": "使用率 71%"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-10T11:20:00",
-       "kind": "access",
-       "target": "写真サーバー",
-       "text": "写真部の共有フォルダに閲覧者を追加"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-11T15:45:00",
-       "kind": "config",
-       "target": "組版連携バッチ",
-       "text": "Docker のベースイメージを slim 版に統一。環境変数も整理して不要なもの(TZ, LANG ほか)を削除"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-11T21:00:00",
-       "kind": "deploy",
-       "target": "ニュースサイト",
-       "text": "スポーツ欄の見出しサイズ変更"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-11T22:50:00",
-       "kind": "other",
-       "target": "",
-       "text": "輪転機の点検終了の連絡"
-      }
-     ],
-     "answer": [
-      "c3"
-     ],
-     "why": "TZを消したためコンテナがUTCで動き、23時半の定時実行が9時間ずれた。",
+     "why": "On Saturday all the tills at Thornlow are on and there are fewer addresses than devices; the update went to all centres and only this one is affected.",
      "similar_past": []
     },
     {
-     "id": "B03",
-     "service": "電子版ビューア",
-     "started_at": "2026-11-13T04:58:00",
-     "symptom": "http_4xx",
-     "error_text": "GET /auth/v2/verify -> 401",
+     "id": "B02",
+     "service": "Online shop",
+     "started_at": "2026-10-10T10:35:00",
+     "symptom": "http_5xx",
+     "error_text": "PHP Fatal error: Uncaught TypeError in /plugins/delivery-slots/calc.php",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-07T02:00:00",
-       "kind": "os",
-       "target": "電子版ビューア",
-       "text": "Ubuntu セキュリティ更新、再起動"
+       "at": "2026-10-06T09:30:00",
+       "kind": "config",
+       "target": "Online shop",
+       "text": "we don't deliver to the islands any more, too expensive, took the postcodes out of the list"
       },
       {
        "id": "c2",
-       "at": "2026-11-10T13:00:00",
-       "kind": "deploy",
-       "target": "電子版ビューア",
-       "text": "1.12 ページめくりの不具合修正"
+       "at": "2026-10-08T15:00:00",
+       "kind": "cert",
+       "target": "Online shop",
+       "text": "ssl fine, 44 days"
       },
       {
        "id": "c3",
-       "at": "2026-11-12T17:30:00",
-       "kind": "access",
-       "target": "会員認証",
-       "text": "外部向けAPIキーを新しいものに。旧キーは翌朝5時前に失効するようにしておく"
+       "at": "2026-10-10T09:55:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "clicked update on 7 plugins"
       },
       {
        "id": "c4",
-       "at": "2026-11-12T19:00:00",
-       "kind": "config",
-       "target": "ニュースサイト",
-       "text": "広告タグ差し替え"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-13T04:30:00",
-       "kind": "job",
-       "target": "電子版ビューア",
-       "text": "朝刊PDF 28面 登録完了"
+       "at": "2026-10-10T10:15:00",
+       "kind": "deploy",
+       "target": "",
+       "text": "autumn banner is on, pumpkins instead of asters, link goes to the squash page"
       }
      ],
      "answer": [
       "c3"
      ],
-     "why": "電子版が持っていた古いAPIキーが翌朝失効し、会員認証から拒否された。",
+     "why": "The error sits in one of the plugins that had just been updated; the postcodes had been out for four days and a banner calculates nothing.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "B03",
+     "service": "Payment page",
+     "started_at": "2026-10-17T00:05:00",
+     "symptom": "http_4xx",
+     "error_text": "POST /v1/payments 410 Gone",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-12T08:45:00",
+       "kind": "depend",
+       "target": "Payment page",
+       "text": "mail from the card people again, \"v1 sunset 17 Oct\", filed it"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-13T13:00:00",
+       "kind": "config",
+       "target": "Payment page",
+       "text": "our logo in the new green"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-15T16:30:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "shop 12.4.1 went on after closing, bought a trowel to test it and paid by card, fine"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-16T18:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "our bookkeeper has her own login and can see the payouts now, so no more emailing lists"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-16T22:30:00",
+       "kind": "job",
+       "target": "Stock system",
+       "text": "stock take file imported, 8,114 lines"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The provider switched off the old interface on the announced day, which is just what the code says; with the new shop version payments had gone through for a day.",
      "similar_past": [
       "P4"
      ]
     },
     {
      "id": "B04",
-     "service": "記事DB",
-     "started_at": "2026-11-17T11:25:00",
-     "symptom": "slow",
-     "error_text": "active queries 74, avg 6.9s",
+     "service": "Shelf labels",
+     "started_at": "2026-10-28T05:15:00",
+     "symptom": "beat_missing",
+     "error_text": "last ok 27 Oct 05:06",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-12T03:00:00",
-       "kind": "job",
-       "target": "記事DB",
-       "text": "自動バックアップ 正常終了"
+       "at": "2026-10-22T10:00:00",
+       "kind": "config",
+       "target": "Shelf labels",
+       "text": "offers in red, not black"
       },
       {
        "id": "c2",
-       "at": "2026-11-16T16:10:00",
-       "kind": "deploy",
-       "target": "ニュースサイト",
-       "text": "関連記事の枠を追加、反映後の表示速度は変わらず"
+       "at": "2026-10-24T19:00:00",
+       "kind": "network",
+       "target": "Site links",
+       "text": "restarted the router at Marl Pits after the manager rang, it was sluggish, better now"
       },
       {
        "id": "c3",
-       "at": "2026-11-17T10:30:00",
-       "kind": "network",
-       "target": "",
-       "text": "編集局3階の無線チャンネル変更"
+       "at": "2026-10-26T09:20:00",
+       "kind": "access",
+       "target": "Stock system",
+       "text": "one of the buyers has moved from pets to plants, changed what she can order"
       },
       {
        "id": "c4",
-       "at": "2026-11-17T11:10:00",
+       "at": "2026-10-27T08:00:00",
+       "kind": "disk",
+       "target": "",
+       "text": "data 61 %"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-27T16:40:00",
        "kind": "job",
-       "target": "記事DB",
-       "text": "過去20年分の記事を大学の研究室向けに抜き出し中(手動)。午後には終わる見込み"
+       "target": "Stock system",
+       "text": "price run now at quarter to 5, backup gets the 3 am slot"
       }
      ],
      "answer": [
-      "c4"
+      "c5"
      ],
-     "why": "昼間に走らせた大量の記事抽出がDBを占有し、普通の検索まで遅くなった。",
+     "why": "The labels are sent at five and the prices were not ready by then; the other changes had already seen a good run.",
      "similar_past": [
-      "P5"
+      "P3"
      ]
     },
     {
      "id": "B05",
-     "service": "ニュースサイト",
-     "started_at": "2026-11-21T00:10:00",
-     "symptom": "dns_failed",
-     "error_text": "NXDOMAIN news.example.jp",
+     "service": "Stock system",
+     "started_at": "2026-11-06T14:30:00",
+     "symptom": "timeout",
+     "error_text": "canceling statement due to statement timeout",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-15T09:12:00",
-       "kind": "other",
-       "target": "",
-       "text": "総務に転送:登録業者から「カードの有効期限切れで引き落としできません」とのメール。ドメイン関係らしい"
+       "at": "2026-11-02T17:10:00",
+       "kind": "config",
+       "target": "Stock system",
+       "text": "minimum order for compost is 20 bags now instead of 10, the supplier insists"
       },
       {
        "id": "c2",
-       "at": "2026-11-18T14:00:00",
-       "kind": "config",
-       "target": "ニュースサイト",
-       "text": "DNSに画像用サブドメインを1件追加。引けることを確認"
+       "at": "2026-11-03T12:00:00",
+       "kind": "os",
+       "target": "Stock system",
+       "text": "put the vendor's hotfix on and restarted during lunch, tills were on paper for 5 minutes"
       },
       {
        "id": "c3",
-       "at": "2026-11-19T10:00:00",
-       "kind": "cert",
-       "target": "ニュースサイト",
-       "text": "証明書更新 完了"
+       "at": "2026-11-05T15:30:00",
+       "kind": "deploy",
+       "target": "Loyalty cards",
+       "text": "text of the birthday voucher"
       },
       {
        "id": "c4",
-       "at": "2026-11-20T22:00:00",
-       "kind": "deploy",
-       "target": "ニュースサイト",
-       "text": "土曜版の特集枠を有効化"
+       "at": "2026-11-06T09:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "login for the student who helps on Saturdays"
       },
       {
        "id": "c5",
-       "at": "2026-11-20T23:40:00",
-       "kind": "network",
-       "target": "写真サーバー",
-       "text": "保守回線の切替試験 5分で終了"
+       "at": "2026-11-06T14:31:00",
+       "kind": "traffic",
+       "target": "Stock system",
+       "text": "22 users, usual"
       }
      ],
-     "answer": [
-      "c1"
-     ],
-     "why": "ドメイン更新料の支払いに失敗したまま期限が過ぎ、ドメインが停止された。",
+     "answer": [],
+     "why": "The table with the movements of ten years had grown until the evaluation no longer finished in time; since the hotfix three days had passed without trouble.",
      "similar_past": []
     },
     {
      "id": "B06",
-     "service": "写真サーバー",
-     "started_at": "2026-11-26T17:33:00",
-     "symptom": "connect_failed",
-     "error_text": "ping 応答なし / 445 接続不可",
+     "service": "Online shop",
+     "started_at": "2026-11-14T10:20:00",
+     "symptom": "slow",
+     "error_text": "home 21 s, /trees 38 s",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-20T10:00:00",
-       "kind": "access",
-       "target": "写真サーバー",
-       "text": "契約カメラマン用アカウント追加"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-24T09:00:00",
-       "kind": "disk",
-       "target": "写真サーバー",
-       "text": "使用率 78% → 80%"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-26T16:45:00",
-       "kind": "deploy",
-       "target": "会員認証",
-       "text": "2.7.3 退会画面の文言"
-      }
-     ],
-     "answer": [],
-     "why": "RAIDコントローラーの故障でサーバーが停止したもので、直前の変更とは無関係。",
-     "similar_past": []
-    },
-    {
-     "id": "B07",
-     "service": "会員認証",
-     "started_at": "2026-12-01T05:20:00",
-     "symptom": "http_5xx",
-     "error_text": "503 Service Unavailable",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-26T15:30:00",
+       "at": "2026-11-10T14:30:00",
        "kind": "config",
-       "target": "会員認証",
-       "text": "JVMのヒープを 2g → 6g に変更(application.conf)。反映は次回の起動時"
+       "target": "Online shop",
+       "text": "page cache off while I'm working on it"
       },
       {
        "id": "c2",
-       "at": "2026-11-28T11:00:00",
-       "kind": "traffic",
-       "target": "会員認証",
-       "text": "新規登録 1日で320件、普段の3倍"
+       "at": "2026-11-11T11:00:00",
+       "kind": "cert",
+       "target": "Online shop",
+       "text": "ssl 10 days left, renews itself"
       },
       {
        "id": "c3",
-       "at": "2026-11-30T18:00:00",
+       "at": "2026-11-12T17:00:00",
        "kind": "deploy",
-       "target": "電子版ビューア",
-       "text": "1.13 文字拡大ボタン"
+       "target": "Online shop",
+       "text": "tree finder is live, you can pick needles, height and price and it shows what we've got"
       },
       {
        "id": "c4",
-       "at": "2026-12-01T05:12:00",
-       "kind": "os",
-       "target": "会員認証",
-       "text": "月次の定期再起動"
+       "at": "2026-11-14T10:00:00",
+       "kind": "traffic",
+       "target": "Online shop",
+       "text": "mailshot \"the trees are here\" to 31,000 card holders"
       },
       {
        "id": "c5",
-       "at": "2026-12-01T05:15:00",
-       "kind": "job",
-       "target": "記事DB",
-       "text": "月次の索引更新 開始"
+       "at": "2026-11-14T10:12:00",
+       "kind": "access",
+       "target": "Loyalty cards",
+       "text": "reset the pin for 3 customers"
       }
      ],
      "answer": [
       "c1",
       "c4"
      ],
-     "why": "数日前に書いた物理メモリを超えるヒープ設定が定期再起動で有効になり、アプリが起動できなかった。",
-     "similar_past": []
+     "why": "Without the cache every page is built afresh, which was only too much when the whole mailing list came at once; the finder had run well for two days.",
+     "similar_past": [
+      "P1"
+     ]
     },
     {
-     "id": "B08",
-     "service": "ニュースサイト",
-     "started_at": "2026-12-04T13:02:00",
-     "symptom": "keyword_missing",
-     "error_text": "expected: 「きょうの天気」",
+     "id": "B07",
+     "service": "Loyalty cards",
+     "started_at": "2026-11-21T09:05:00",
+     "symptom": "connect_failed",
+     "error_text": "FATAL: password authentication failed for user \"loyalty\"",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-29T10:00:00",
-       "kind": "depend",
-       "target": "",
-       "text": "天気の提供元から仕様変更のお知らせ(来年4月から)"
+       "at": "2026-11-16T10:30:00",
+       "kind": "deploy",
+       "target": "Loyalty cards",
+       "text": "double points on wild bird food till Sunday, it says so on the posters too"
       },
       {
        "id": "c2",
-       "at": "2026-12-02T16:00:00",
+       "at": "2026-11-18T12:00:00",
        "kind": "config",
-       "target": "ニュースサイト",
-       "text": "CDNのキャッシュ時間を10分に"
+       "target": "Stock system",
+       "text": "40 new articles for the Christmas market put in, mostly candles and those wooden reindeer"
       },
       {
        "id": "c3",
-       "at": "2026-12-04T12:55:00",
-       "kind": "deploy",
-       "target": "ニュースサイト",
-       "text": "サイドバー整理。見出しを「天気・潮位」に統合"
+       "at": "2026-11-19T09:00:00",
+       "kind": "cert",
+       "target": "Loyalty cards",
+       "text": "ok, 201 days"
       },
       {
        "id": "c4",
-       "at": "2026-12-04T12:58:00",
+       "at": "2026-11-20T18:10:00",
        "kind": "access",
-       "target": "写真サーバー",
-       "text": "編集部PCのアクセス権更新"
-      },
-      {
-       "id": "c5",
-       "at": "2026-12-04T13:00:00",
-       "kind": "job",
-       "target": "組版連携バッチ",
-       "text": "夕刊データの書き出し 正常"
-      }
-     ],
-     "answer": [
-      "c3"
-     ],
-     "why": "サイドバーの改修で見出しの文言が変わり、監視の期待文字列が消えた。",
-     "similar_past": []
-    },
-    {
-     "id": "B09",
-     "service": "電子版ビューア",
-     "started_at": "2026-12-09T06:45:00",
-     "symptom": "timeout",
-     "error_text": "no response in 30s",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-12-03T14:20:00",
-       "kind": "config",
-       "target": "電子版ビューア",
-       "text": "ログの出力先を変更"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-07T13:00:00",
-       "kind": "deploy",
-       "target": "ニュースサイト",
-       "text": "フッターのリンク修正"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-08T16:00:00",
-       "kind": "cert",
-       "target": "電子版ビューア",
-       "text": "残り45日の通知"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-09T05:00:00",
-       "kind": "job",
-       "target": "電子版ビューア",
-       "text": "朝刊PDF登録 24面、いつもどおり"
-      },
-      {
-       "id": "c5",
-       "at": "2026-12-09T06:30:00",
-       "kind": "traffic",
-       "target": "電子版ビューア",
-       "text": "通常の朝のピーク、前週と同じくらい"
-      }
-     ],
-     "answer": [],
-     "why": "PDF表示処理に以前から潜むメモリリークで数週間かけて応答不能になったもので、記録の変更は原因ではない。",
-     "similar_past": []
-    },
-    {
-     "id": "B10",
-     "service": "会員認証",
-     "started_at": "2026-12-15T14:31:00",
-     "symptom": "tls_error",
-     "error_text": "unable to get local issuer certificate",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-12-09T10:00:00",
-       "kind": "config",
-       "target": "会員認証",
-       "text": "ログイン失敗時のロック回数を10回に"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-11T03:00:00",
-       "kind": "os",
-       "target": "会員認証",
-       "text": "カーネル更新 再起動済"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-15T13:40:00",
-       "kind": "deploy",
-       "target": "電子版ビューア",
-       "text": "1.13.2 不要なログ削除"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-15T14:28:00",
-       "kind": "cert",
-       "target": "会員認証",
-       "text": "今年分の証明書に差し替え、Apache再読込。server.crt と鍵を配置。PCのブラウザで表示OK"
+       "target": "",
+       "text": "office manager's last day, changed all the passwords on the list in the safe"
       }
      ],
      "answer": [
       "c4"
      ],
-     "why": "差し替え時に中間証明書を入れ忘れ、検証の厳しい相手から接続できなくなった。",
+     "why": "Among the changed passwords was the one with which the loyalty cards log on to the stock system; double points had been running since Monday.",
+     "similar_past": [
+      "P2"
+     ]
+    },
+    {
+     "id": "B08",
+     "service": "Site links",
+     "started_at": "2026-11-28T11:40:00",
+     "symptom": "timeout",
+     "error_text": "Thornlow 198.51.100.34: 34 % loss, 900 ms",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-23T13:00:00",
+       "kind": "depend",
+       "target": "Site links",
+       "text": "new contract with the line people signed, three more years, same line, just cheaper"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-26T16:00:00",
+       "kind": "traffic",
+       "target": "Site links",
+       "text": "cameras at thornlow now record here in head office, full HD"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-27T10:30:00",
+       "kind": "config",
+       "target": "Tills",
+       "text": "gift cards can be split"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-27T19:00:00",
+       "kind": "os",
+       "target": "Stock system",
+       "text": "server had its updates and was restarted at 7 pm, looked in on it from home, all green"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "On a busy Saturday the pictures of all cameras go over the thin line and nothing else gets through; only this centre is affected and the line itself stayed the same.",
+     "similar_past": [
+      "P5"
+     ]
+    },
+    {
+     "id": "B09",
+     "service": "Online shop",
+     "started_at": "2026-12-05T00:03:00",
+     "symptom": "keyword_missing",
+     "error_text": "'Add to basket' not found on /trees/nordmann",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-01T09:15:00",
+       "kind": "config",
+       "target": "Stock system",
+       "text": "trees: end date 4 Dec for the whole range"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-02T14:00:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "added a size guide for the tree stands under each tree because people keep buying the wrong one"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-03T17:30:00",
+       "kind": "access",
+       "target": "Online shop",
+       "text": "switched off the login of the agency, their contract is over, they've handed everything back"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-04T16:00:00",
+       "kind": "cert",
+       "target": "Online shop",
+       "text": "certificate ok, 76 days"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "With the end of the fourth all trees count as no longer available and the button goes; the size guide had been next to it for two days.",
+     "similar_past": []
+    },
+    {
+     "id": "B10",
+     "service": "Online shop",
+     "started_at": "2026-12-19T16:10:00",
+     "symptom": "http_5xx",
+     "error_text": "Error establishing a database connection",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-14T11:00:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "last posting dates for Christmas are on the front page and in the basket"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-15T13:00:00",
+       "kind": "config",
+       "target": "Online shop",
+       "text": "gift vouchers now come as a pdf in the email, bought one for a tenner to try it"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-17T09:00:00",
+       "kind": "disk",
+       "target": "",
+       "text": "webspace 8.2 of 25 GB"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-18T18:00:00",
+       "kind": "deploy",
+       "target": "Online shop",
+       "text": "invoice plugin 3.3.1, test order ok, about 60 real ones since"
+      }
+     ],
+     "answer": [],
+     "why": "The database server at the web host had failed and there was no notice; after the last update orders had come in for almost a day.",
      "similar_past": []
     }
    ]
   },
   {
-   "name": "株式会社そろばんワークス",
+   "name": "Harrowfen College",
    "services": [
     {
-     "name": "会計DB",
-     "depends_on": []
-    },
-    {
-     "name": "認証基盤",
-     "depends_on": []
-    },
-    {
-     "name": "ジョブキュー",
-     "depends_on": []
-    },
-    {
-     "name": "Webアプリ",
+     "name": "Student portal",
      "depends_on": [
-      "会計DB",
-      "認証基盤",
-      "ジョブキュー"
+      "Login server",
+      "Student records"
      ]
     },
     {
-     "name": "公開API",
+     "name": "Student records",
+     "depends_on": []
+    },
+    {
+     "name": "Learning platform",
      "depends_on": [
-      "会計DB",
-      "認証基盤"
+      "Login server"
      ]
     },
     {
-     "name": "帳票PDF生成",
+     "name": "Login server",
+     "depends_on": []
+    },
+    {
+     "name": "Campus Wi-Fi",
      "depends_on": [
-      "ジョブキュー"
+      "Login server"
      ]
     },
     {
-     "name": "銀行明細取込",
+     "name": "Timetable screens",
      "depends_on": [
-      "ジョブキュー"
+      "Student records",
+      "Campus Wi-Fi"
+     ]
+    },
+    {
+     "name": "Attendance sync",
+     "depends_on": [
+      "Student records"
      ]
     }
    ],
    "past": [
     {
      "id": "P1",
-     "service": "Webアプリ",
-     "started_at": "2026-05-12T12:03:00",
-     "minutes": 18,
-     "symptom": "http_5xx",
-     "error_text": "column \"tax_class\" does not exist",
-     "cause_kind": "deploy",
-     "cause": "DBのマイグレーションを流さずにアプリだけ先に出してしまった。",
-     "fix": "マイグレーションを手で実行。"
+     "service": "Learning platform",
+     "started_at": "2026-05-05T09:20:00",
+     "minutes": 60,
+     "symptom": "slow",
+     "error_text": "quiz page 25 s",
+     "cause_kind": "traffic",
+     "cause": "600 students had started the same mock exam in the same minute.",
+     "fix": "Start times spread over half an hour."
     },
     {
      "id": "P2",
-     "service": "銀行明細取込",
-     "started_at": "2026-06-15T06:00:00",
-     "minutes": 240,
-     "symptom": "beat_missing",
-     "error_text": "",
-     "cause_kind": "depend",
-     "cause": "接続先の銀行ゲートウェイが臨時メンテナンスに入っていた。",
-     "fix": "終了を待って手動で取り込み直し。"
+     "service": "Login server",
+     "started_at": "2026-05-22T08:10:00",
+     "minutes": 110,
+     "symptom": "connect_failed",
+     "error_text": "LDAPS 636: handshake failed",
+     "cause_kind": "cert",
+     "cause": "The renewed certificate came from an authority that the devices did not know.",
+     "fix": "Old certificate back, authority handed out to all devices."
     },
     {
      "id": "P3",
-     "service": "会計DB",
-     "started_at": "2026-06-30T15:10:00",
-     "minutes": 85,
-     "symptom": "slow",
-     "error_text": "CPU 98%",
-     "cause_kind": "traffic",
-     "cause": "月末の締めで利用が集中し、DBのCPUが張り付いた。",
-     "fix": "Azureのプランを一時的に1段上げた。"
+     "service": "Attendance sync",
+     "started_at": "2026-06-15T06:45:00",
+     "minutes": 1500,
+     "symptom": "beat_missing",
+     "error_text": "column reg_mark not found",
+     "cause_kind": "deploy",
+     "cause": "An update of the student records had changed a field that the import writes to.",
+     "fix": "Field list of the import adapted."
     },
     {
      "id": "P4",
-     "service": "公開API",
-     "started_at": "2026-07-17T10:22:00",
-     "minutes": 30,
-     "symptom": "http_4xx",
-     "error_text": "429 Too Many Requests",
+     "service": "Timetable screens",
+     "started_at": "2026-07-09T07:45:00",
+     "minutes": 90,
+     "symptom": "keyword_missing",
+     "error_text": "'Room' not found",
      "cause_kind": "config",
-     "cause": "流量制限の値を一桁間違えて入れた。",
-     "fix": "正しい値に直して反映。"
+     "cause": "The summer list had been chosen as the display and it has no rooms.",
+     "fix": "Normal list chosen again."
     },
     {
      "id": "P5",
-     "service": "帳票PDF生成",
-     "started_at": "2026-08-06T17:48:00",
-     "minutes": 42,
+     "service": "Campus Wi-Fi",
+     "started_at": "2026-07-27T10:00:00",
+     "minutes": 200,
      "symptom": "timeout",
      "error_text": "",
-     "cause_kind": "deploy",
-     "cause": "画像の埋め込み対応でメモリ消費が増え、PodがOOMKilledを繰り返した。",
-     "fix": "メモリ上限を512Miから1Giに引き上げ。"
+     "cause_kind": "other",
+     "cause": "The licence of the Wi-Fi controller had run out.",
+     "fix": "Renewed for three years."
     },
     {
      "id": "P6",
-     "service": "認証基盤",
-     "started_at": "2026-08-24T00:00:00",
-     "minutes": 70,
-     "symptom": "tls_error",
-     "error_text": "certificate expired",
-     "cause_kind": "cert",
-     "cause": "SSO用の証明書の期限切れ。通知先が退職者のアドレスだった。",
-     "fix": "証明書を再発行し、通知先をチームのアドレスに変更。"
+     "service": "Student portal",
+     "started_at": "2026-08-19T13:30:00",
+     "minutes": 45,
+     "symptom": "http_4xx",
+     "error_text": "403 Forbidden",
+     "cause_kind": "access",
+     "cause": "The newly enrolled were not in the group that may use the portal.",
+     "fix": "Group filled by script."
     },
     {
      "id": "P7",
-     "service": "ジョブキュー",
-     "started_at": "2026-09-17T02:30:00",
-     "minutes": 55,
-     "symptom": "connect_failed",
-     "error_text": "ECONNREFUSED 6379",
-     "cause_kind": "config",
-     "cause": "Redisの設定ファイルの書き間違いで、再起動後に立ち上がらなかった。",
-     "fix": "設定を戻して起動。"
+     "service": "Learning platform",
+     "started_at": "2026-09-07T11:05:00",
+     "minutes": 120,
+     "symptom": "http_5xx",
+     "error_text": "error writing to disk",
+     "cause_kind": "disk",
+     "cause": "Recorded lessons had filled the disk in the first week of term.",
+     "fix": "Recordings moved to other storage."
     },
     {
      "id": "P8",
-     "service": "Webアプリ",
-     "started_at": "2026-10-05T18:12:00",
-     "minutes": 33,
-     "symptom": "timeout",
-     "error_text": "context deadline exceeded",
-     "cause_kind": "network",
-     "cause": "NSGの見直しでAKSからDBへの5432番が塞がれた。",
-     "fix": "許可ルールを追加し直した。"
+     "service": "Student records",
+     "started_at": "2026-09-21T14:00:00",
+     "minutes": 85,
+     "symptom": "slow",
+     "error_text": "",
+     "cause_kind": "os",
+     "cause": "After an update the virus scanner looked at every file of the database.",
+     "fix": "Exception for the database folder."
     }
    ],
    "outages": [
     {
      "id": "C01",
-     "service": "Webアプリ",
-     "started_at": "2026-11-04T12:06:00",
+     "service": "Learning platform",
+     "started_at": "2026-10-05T10:15:00",
      "symptom": "http_5xx",
-     "error_text": "500: relation \"invoice_tags\" does not exist",
+     "error_text": "session_start(): write failed: No space left on device (28)",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-10-30T11:00:00",
-       "kind": "config",
-       "target": "会計DB",
-       "text": "監査ログの保持を90日に"
+       "at": "2026-09-29T09:00:00",
+       "kind": "deploy",
+       "target": "Learning platform",
+       "text": "New colours for the start of term"
       },
       {
        "id": "c2",
-       "at": "2026-11-02T09:00:00",
-       "kind": "traffic",
-       "target": "Webアプリ",
-       "text": "月初で利用増 1.5倍"
+       "at": "2026-09-30T15:10:00",
+       "kind": "job",
+       "target": "Learning platform",
+       "text": "Course backups: keep 30 instead of 5"
       },
       {
        "id": "c3",
-       "at": "2026-11-04T12:00:00",
-       "kind": "deploy",
-       "target": "Webアプリ",
-       "text": "release 2026.11.1 請求書タグ機能ほか。GitHub Actions 成功(migrate ジョブは skipped)"
+       "at": "2026-10-01T12:00:00",
+       "kind": "access",
+       "target": "Learning platform",
+       "text": "14 cover lecturers enrolled as teachers, end date is Christmas, list is with HR"
       },
       {
        "id": "c4",
-       "at": "2026-11-04T12:04:00",
-       "kind": "deploy",
-       "target": "帳票PDF生成",
-       "text": "フォントのライセンス表記を追加"
+       "at": "2026-10-02T16:00:00",
+       "kind": "config",
+       "target": "Learning platform",
+       "text": "Students may now upload up to 100 MB per file, media studies couldn't hand in their videos"
       },
       {
        "id": "c5",
-       "at": "2026-11-04T12:05:00",
-       "kind": "access",
-       "target": "公開API",
-       "text": "パートナー1社にテスト用キー発行"
+       "at": "2026-10-05T06:30:00",
+       "kind": "job",
+       "target": "Attendance sync",
+       "text": "2,212 marks, 0 errors"
       }
      ],
      "answer": [
-      "c3"
+      "c2"
      ],
-     "why": "新しい表を作るマイグレーションが飛ばされたまま新版が出て、存在しない表を参照した。",
+     "why": "Every night another full set of backups stayed on the disk until it was full; the higher limit came on a Friday afternoon and hardly anyone had handed anything in.",
      "similar_past": [
-      "P1"
+      "P7"
      ]
     },
     {
      "id": "C02",
-     "service": "帳票PDF生成",
-     "started_at": "2026-11-10T08:52:00",
-     "symptom": "timeout",
-     "error_text": "deadline 60s exceeded",
+     "service": "Campus Wi-Fi",
+     "started_at": "2026-10-14T07:25:00",
+     "symptom": "connect_failed",
+     "error_text": "EAP-TLS: alert unknown CA, 312 rejects",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-05T16:40:00",
-       "kind": "config",
-       "target": "帳票PDF生成",
-       "text": "コスト削減で requests/limits を見直し。memory 1Gi→600Mi。今のPodは OnDelete なのでそのまま"
+       "at": "2026-10-08T14:00:00",
+       "kind": "cert",
+       "target": "Login server",
+       "text": "New server certificate imported, from our own CA this time"
       },
       {
        "id": "c2",
-       "at": "2026-11-06T10:00:00",
-       "kind": "deploy",
-       "target": "Webアプリ",
-       "text": "2026.11.2 誤字修正"
+       "at": "2026-10-09T17:30:00",
+       "kind": "config",
+       "target": "Campus Wi-Fi",
+       "text": "Set up a hidden network for the exam laptops, separate password, nothing else can see it"
       },
       {
        "id": "c3",
-       "at": "2026-11-09T13:15:00",
-       "kind": "config",
-       "target": "ジョブキュー",
-       "text": "監視用ユーザー追加"
+       "at": "2026-10-12T13:00:00",
+       "kind": "deploy",
+       "target": "Student portal",
+       "text": "new tile on the start page where students can apply for their bus passes"
       },
       {
        "id": "c4",
-       "at": "2026-11-10T02:00:00",
+       "at": "2026-10-13T19:00:00",
        "kind": "os",
-       "target": "",
-       "text": "AKSノードのイメージ更新、全Pod入れ替え"
+       "target": "Login server",
+       "text": "patch + reboot (was up 140 days)"
       },
       {
        "id": "c5",
-       "at": "2026-11-10T08:30:00",
-       "kind": "traffic",
-       "target": "Webアプリ",
-       "text": "朝の通常ピーク"
-      },
-      {
-       "id": "c6",
-       "at": "2026-11-10T08:45:00",
-       "kind": "access",
-       "target": "認証基盤",
-       "text": "社員1名のMFAリセット"
+       "at": "2026-10-14T06:30:00",
+       "kind": "job",
+       "target": "",
+       "text": "sync 1,987 marks, 0 errors"
       }
      ],
      "answer": [
       "c1",
       "c4"
      ],
-     "why": "数日前に下げたメモリ上限がノード更新によるPod作り直しで有効になり、朝の負荷でメモリ不足になった。",
+     "why": "Since the reboot the login service has been using the new certificate, whose issuer the devices do not know; until then it had kept the old one in memory.",
      "similar_past": [
-      "P5"
+      "P2"
      ]
     },
     {
      "id": "C03",
-     "service": "公開API",
-     "started_at": "2026-11-13T09:00:00",
+     "service": "Student portal",
+     "started_at": "2026-10-22T09:30:00",
      "symptom": "http_4xx",
-     "error_text": "invalid_client",
+     "error_text": "HTTP 400 Bad Request - Request header too long",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-09T10:30:00",
-       "kind": "config",
-       "target": "公開API",
-       "text": "1社だけ流量制限を緩和、毎分600"
+       "at": "2026-10-19T11:00:00",
+       "kind": "deploy",
+       "target": "Student portal",
+       "text": "6.1 is live, comes with a dark mode and bigger letters, the student council is delighted"
       },
       {
        "id": "c2",
-       "at": "2026-11-11T15:00:00",
+       "at": "2026-10-21T16:20:00",
        "kind": "access",
-       "target": "認証基盤",
-       "text": "クライアントシークレットを棚卸し。古い方は13日9時で無効化する設定にした"
+       "target": "Login server",
+       "text": "Script has put all students in their course, unit and tutor groups"
       },
       {
        "id": "c3",
-       "at": "2026-11-12T14:00:00",
-       "kind": "deploy",
-       "target": "公開API",
-       "text": "v2.31 仕訳検索に期間指定を追加。リリース後のテスト全件OK"
+       "at": "2026-10-21T18:00:00",
+       "kind": "cert",
+       "target": "Student portal",
+       "text": "renewed automatically"
       },
       {
        "id": "c4",
-       "at": "2026-11-12T20:00:00",
-       "kind": "job",
-       "target": "会計DB",
-       "text": "統計情報の更新 完了"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-13T08:50:00",
-       "kind": "deploy",
-       "target": "Webアプリ",
-       "text": "お知らせ欄の更新"
+       "at": "2026-10-22T08:15:00",
+       "kind": "other",
+       "target": "",
+       "text": "UPS battery in comms room B swapped by the electrician, no interruption, old one is recycled"
       }
      ],
      "answer": [
       "c2"
      ],
-     "why": "公開APIがまだ使っていた古いシークレットが予定時刻に無効になり、認証で弾かれた。",
+     "why": "With so many groups the login ticket became bigger than the web server accepts; the new portal version had run for three days.",
      "similar_past": []
     },
     {
      "id": "C04",
-     "service": "銀行明細取込",
-     "started_at": "2026-11-19T06:00:00",
+     "service": "Attendance sync",
+     "started_at": "2026-11-03T06:45:00",
      "symptom": "beat_missing",
-     "error_text": "FTPS: 530 / connection closed by peer",
+     "error_text": "import rejected: campus_code must not be empty",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-13T10:00:00",
-       "kind": "deploy",
-       "target": "銀行明細取込",
-       "text": "信金2行に対応"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-17T19:00:00",
-       "kind": "cert",
-       "target": "公開API",
-       "text": "証明書の自動更新 成功"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-18T22:15:00",
-       "kind": "network",
-       "target": "",
-       "text": "外向き通信を Azure NAT Gateway 経由にまとめた。送信元IPは 198.51.100.77 になる"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-18T23:00:00",
-       "kind": "job",
-       "target": "会計DB",
-       "text": "日次バックアップ 正常"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-19T05:30:00",
-       "kind": "traffic",
-       "target": "ジョブキュー",
-       "text": "滞留 0件"
-      }
-     ],
-     "answer": [
-      "c3"
-     ],
-     "why": "送信元IPが変わり、銀行側で許可されていないアドレスとして接続を切られた。",
-     "similar_past": []
-    },
-    {
-     "id": "C05",
-     "service": "会計DB",
-     "started_at": "2026-11-25T10:41:00",
-     "symptom": "slow",
-     "error_text": "p95 7200ms / lock wait 多数",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-20T13:00:00",
+       "at": "2026-10-28T10:00:00",
        "kind": "config",
-       "target": "会計DB",
-       "text": "接続数の上限 200→300、反映済"
+       "target": "Timetable screens",
+       "text": "half term notice"
       },
       {
        "id": "c2",
-       "at": "2026-11-24T18:00:00",
-       "kind": "deploy",
-       "target": "Webアプリ",
-       "text": "2026.11.4 年末調整の案内リンク"
+       "at": "2026-10-29T18:00:00",
+       "kind": "os",
+       "target": "Login server",
+       "text": "october updates"
       },
       {
        "id": "c3",
-       "at": "2026-11-25T09:10:00",
-       "kind": "traffic",
-       "target": "Webアプリ",
-       "text": "給料日で 1.2倍"
+       "at": "2026-10-30T12:00:00",
+       "kind": "access",
+       "target": "Student records",
+       "text": "exams officer can now print certificates herself and no longer has to ask the office"
       },
       {
        "id": "c4",
-       "at": "2026-11-25T10:33:00",
-       "kind": "job",
-       "target": "",
-       "text": "顧客サポート依頼の対応:A社の3期分の残高を再計算中。UPDATEを一括で流しています"
+       "at": "2026-11-02T17:00:00",
+       "kind": "deploy",
+       "target": "Student records",
+       "text": "Release 24.2, campus is a compulsory field now"
       }
      ],
      "answer": [
       "c4"
      ],
-     "why": "大量の一括更新が行ロックを長く握り、ほかの利用者の処理が待たされた。",
-     "similar_past": []
+     "why": "The records have refused every line without a campus since the release, and the import does not send one; the other changes do not concern the table.",
+     "similar_past": [
+      "P3"
+     ]
     },
     {
-     "id": "C06",
-     "service": "認証基盤",
-     "started_at": "2026-11-30T09:00:00",
-     "symptom": "tls_error",
-     "error_text": "x509: certificate has expired or is not yet valid",
+     "id": "C05",
+     "service": "Learning platform",
+     "started_at": "2026-11-10T09:17:00",
+     "symptom": "slow",
+     "error_text": "quiz/attempt.php 31 s",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-24T00:05:00",
-       "kind": "cert",
-       "target": "認証基盤",
-       "text": "[自動] sso.example.jp 証明書 残り6日"
+       "at": "2026-11-04T13:30:00",
+       "kind": "traffic",
+       "target": "Learning platform",
+       "text": "Maths + English mocks Tuesday 10th 9:15, online this time, 540 entries"
       },
       {
        "id": "c2",
-       "at": "2026-11-26T11:20:00",
-       "kind": "access",
-       "target": "認証基盤",
-       "text": "管理者ロールを2名から外した"
+       "at": "2026-11-05T17:45:00",
+       "kind": "os",
+       "target": "Learning platform",
+       "text": "went from PHP 8.2 to 8.3 in the evening, clicked through a course and did a test quiz"
       },
       {
        "id": "c3",
-       "at": "2026-11-27T17:00:00",
+       "at": "2026-11-09T12:00:00",
        "kind": "deploy",
-       "target": "認証基盤",
-       "text": "ログイン画面の配色変更"
+       "target": "Learning platform",
+       "text": "help page for the mocks"
       },
       {
        "id": "c4",
-       "at": "2026-11-29T02:00:00",
-       "kind": "os",
-       "target": "ジョブキュー",
-       "text": "Redis 7系のパッチ更新"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-30T08:45:00",
-       "kind": "traffic",
-       "target": "認証基盤",
-       "text": "月末のログイン集中 2倍"
+       "at": "2026-11-10T08:00:00",
+       "kind": "disk",
+       "target": "Learning platform",
+       "text": "58 %"
       }
      ],
      "answer": [
       "c1"
      ],
-     "why": "残り日数の警告が出ていた証明書を更新しないまま期限を迎えた。",
+     "why": "All 540 began at a quarter past nine and two minutes later the platform crawled; with the new PHP it had been quick on two teaching days.",
      "similar_past": [
-      "P6"
+      "P1"
      ]
     },
     {
-     "id": "C07",
-     "service": "ジョブキュー",
-     "started_at": "2026-12-03T02:17:00",
-     "symptom": "connect_failed",
-     "error_text": "dial tcp 198.51.100.90:6379: connect: connection refused",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-27T15:00:00",
-       "kind": "config",
-       "target": "ジョブキュー",
-       "text": "maxmemory-policy を変更、再起動して確認済"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-01T12:00:00",
-       "kind": "deploy",
-       "target": "銀行明細取込",
-       "text": "取込結果の通知文を修正"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-02T21:00:00",
-       "kind": "job",
-       "target": "帳票PDF生成",
-       "text": "月次請求書 8,400件 完了"
-      }
-     ],
-     "answer": [],
-     "why": "クラウド基盤側のホスト障害で仮想マシンが落ちたもので、記録に該当する変更はない。",
-     "similar_past": []
-    },
-    {
-     "id": "C08",
-     "service": "Webアプリ",
-     "started_at": "2026-12-08T21:09:00",
+     "id": "C06",
+     "service": "Timetable screens",
+     "started_at": "2026-11-17T07:40:00",
      "symptom": "timeout",
-     "error_text": "context deadline exceeded (dial db:5432)",
+     "error_text": "",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-12-02T10:00:00",
-       "kind": "disk",
-       "target": "会計DB",
-       "text": "ストレージ使用率 70% 到達"
+       "at": "2026-11-12T15:00:00",
+       "kind": "deploy",
+       "target": "Timetable screens",
+       "text": "'Open evening' slide now shows in between the rooms, 10 seconds, until the 26th"
       },
       {
        "id": "c2",
-       "at": "2026-12-07T12:00:00",
-       "kind": "deploy",
-       "target": "Webアプリ",
-       "text": "2026.12.1 科目の並び替え"
+       "at": "2026-11-13T09:10:00",
+       "kind": "config",
+       "target": "Student records",
+       "text": "room codes for the new block entered, they all start with N, estates have the list"
       },
       {
        "id": "c3",
-       "at": "2026-12-08T20:30:00",
-       "kind": "config",
-       "target": "公開API",
-       "text": "エラーメッセージの日本語化"
+       "at": "2026-11-16T14:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "2 agency staff, expire at Christmas"
       },
       {
        "id": "c4",
-       "at": "2026-12-08T21:05:00",
+       "at": "2026-11-16T17:30:00",
        "kind": "network",
        "target": "",
-       "text": "terraform apply 完了 (3 added, 1 changed, 2 destroyed) サブネットのセキュリティ規則を共通モジュールに移行"
+       "text": "Port security on for the corridor switches"
       }
      ],
      "answer": [
       "c4"
      ],
-     "why": "セキュリティ規則の移行でアプリからDBへの許可が消え、接続が時間切れになった。",
-     "similar_past": [
-      "P8"
-     ]
+     "why": "The screens hang behind small switches with other devices, so their ports closed when they came on in the morning; slide and room codes had been shown for days.",
+     "similar_past": []
     },
     {
-     "id": "C09",
-     "service": "Webアプリ",
-     "started_at": "2026-12-10T07:01:00",
-     "symptom": "keyword_missing",
-     "error_text": "200 OK 「ログイン」なし",
+     "id": "C07",
+     "service": "Login server",
+     "started_at": "2026-11-24T07:15:00",
+     "symptom": "dns_failed",
+     "error_text": "login.harrowfen.example: no response from name server 192.0.2.5",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-12-05T14:00:00",
-       "kind": "cert",
-       "target": "Webアプリ",
-       "text": "ワイルドカード証明書 更新済"
+       "at": "2026-11-18T12:00:00",
+       "kind": "config",
+       "target": "Login server",
+       "text": "staff can now reset their own password by text message, saves the helpdesk a lot of calls"
       },
       {
        "id": "c2",
-       "at": "2026-12-09T15:20:00",
-       "kind": "config",
-       "target": "Webアプリ",
-       "text": "13日の計画停止に備えて案内ページの表示予約を登録。12/10 07:00〜09:00"
+       "at": "2026-11-20T16:00:00",
+       "kind": "cert",
+       "target": "Login server",
+       "text": "322 days"
       },
       {
        "id": "c3",
-       "at": "2026-12-09T18:00:00",
-       "kind": "deploy",
-       "target": "Webアプリ",
-       "text": "2026.12.2 性能改善。監視グリーン"
+       "at": "2026-11-23T18:20:00",
+       "kind": "os",
+       "target": "",
+       "text": "Switched off the old DC for good, had no roles since the summer"
       },
       {
        "id": "c4",
-       "at": "2026-12-10T06:00:00",
-       "kind": "job",
-       "target": "銀行明細取込",
-       "text": "定時取込 正常 1,204件"
-      },
-      {
-       "id": "c5",
-       "at": "2026-12-10T06:55:00",
-       "kind": "access",
-       "target": "会計DB",
-       "text": "読み取り専用ユーザーのパスワード更新"
+       "at": "2026-11-23T20:00:00",
+       "kind": "network",
+       "target": "Campus Wi-Fi",
+       "text": "3 more access points in the sports hall, tested during badminton, good signal everywhere"
       }
      ],
      "answer": [
-      "c2"
+      "c3"
      ],
-     "why": "メンテナンス案内の表示予約の日付を間違え、ログイン画面の代わりに案内ページが出た。",
+     "why": "The devices still ask the old machine for names and it is no longer there; access points and a password function answer no name queries.",
+     "similar_past": []
+    },
+    {
+     "id": "C08",
+     "service": "Student records",
+     "started_at": "2026-12-01T11:00:00",
+     "symptom": "slow",
+     "error_text": "saving a mark: 12 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-25T14:00:00",
+       "kind": "access",
+       "target": "Student records",
+       "text": "apprenticeship team, read only"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-26T19:00:00",
+       "kind": "os",
+       "target": "",
+       "text": "November patches on the records server and a reboot, first login afterwards took a moment, then normal"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-30T08:00:00",
+       "kind": "disk",
+       "target": "Student records",
+       "text": "71 %"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-01T06:30:00",
+       "kind": "job",
+       "target": "Attendance sync",
+       "text": "2,054 marks, 0 errors, took 9 min (5 in September)"
+      }
+     ],
+     "answer": [],
+     "why": "The history table had grown without an index for years and became slower every week, as the length of the sync shows; none of the changes is a turning point.",
+     "similar_past": []
+    },
+    {
+     "id": "C09",
+     "service": "Student portal",
+     "started_at": "2026-12-08T17:25:00",
+     "symptom": "http_5xx",
+     "error_text": "500 SoapFault: unexpected element 'learnerRefV2'",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-03T10:30:00",
+       "kind": "deploy",
+       "target": "Student portal",
+       "text": "put the carol service on the front page with a link for the free tickets"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-04T13:00:00",
+       "kind": "config",
+       "target": "Login server",
+       "text": "staff stay logged in for 8 hours now so they don't have to sign in again after lunch"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-07T09:00:00",
+       "kind": "traffic",
+       "target": "Student portal",
+       "text": "820 logins in the first hour, as every Monday"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-08T16:50:00",
+       "kind": "deploy",
+       "target": "Student records",
+       "text": "hot fix SR-1182, only 2 min downtime"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The hot fix gives the portal a field that it does not know; logging in works and the front page was only given a text.",
      "similar_past": []
     },
     {
      "id": "C10",
-     "service": "公開API",
-     "started_at": "2026-12-16T14:20:00",
-     "symptom": "slow",
-     "error_text": "p95 5.4s (baseline 0.3s)",
+     "service": "Learning platform",
+     "started_at": "2026-12-15T13:20:00",
+     "symptom": "http_4xx",
+     "error_text": "GET content.learnpack.example/unit7 403 Forbidden",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-12-10T11:00:00",
+       "at": "2026-12-09T15:00:00",
        "kind": "deploy",
-       "target": "公開API",
-       "text": "v2.33 ヘッダー追加のみ"
+       "target": "Learning platform",
+       "text": "End of term quiz"
       },
       {
        "id": "c2",
-       "at": "2026-12-14T02:00:00",
-       "kind": "job",
-       "target": "会計DB",
-       "text": "索引の再作成 正常、直後の計測も良好"
+       "at": "2026-12-10T12:30:00",
+       "kind": "access",
+       "target": "Learning platform",
+       "text": "leavers of the short course taken out of the units, 37 people, tutors have checked the list"
       },
       {
        "id": "c3",
-       "at": "2026-12-15T16:00:00",
+       "at": "2026-12-11T17:00:00",
        "kind": "config",
-       "target": "認証基盤",
-       "text": "トークンの有効時間を変更 30分→60分"
+       "target": "Campus Wi-Fi",
+       "text": "the library gets more bandwidth in the evenings, they had been asking since September"
       },
       {
        "id": "c4",
-       "at": "2026-12-16T13:10:00",
-       "kind": "deploy",
-       "target": "帳票PDF生成",
-       "text": "余白の調整"
+       "at": "2026-12-14T10:00:00",
+       "kind": "cert",
+       "target": "",
+       "text": "platform certificate ok, 70 days"
       }
      ],
      "answer": [],
-     "why": "データ件数の増加でDBの実行計画がある時点から悪い方に切り替わったもので、特定の変更が引き金ではない。",
+     "why": "The supplier of the course material had locked out all its customers by mistake; the refusal comes from the supplier's address and hits everybody, not only leavers.",
      "similar_past": []
     }
    ]
   },
   {
-   "name": "青葉ヶ丘市立図書館",
+   "name": "Marram Bay Hotels",
    "services": [
     {
-     "name": "図書館DB",
+     "name": "Booking site",
+     "depends_on": [
+      "Reservation system"
+     ]
+    },
+    {
+     "name": "Reservation system",
      "depends_on": []
     },
     {
-     "name": "蔵書検索",
+     "name": "Channel feed",
      "depends_on": [
-      "図書館DB"
+      "Reservation system"
      ]
     },
     {
-     "name": "貸出端末",
+     "name": "Door card system",
      "depends_on": [
-      "図書館DB"
+      "Reservation system"
      ]
     },
     {
-     "name": "利用者ポータル",
-     "depends_on": [
-      "図書館DB"
-     ]
-    },
-    {
-     "name": "予約通知メール",
-     "depends_on": [
-      "図書館DB"
-     ]
-    },
-    {
-     "name": "電子図書館連携",
+     "name": "Guest Wi-Fi",
      "depends_on": []
+    },
+    {
+     "name": "Switchboard",
+     "depends_on": []
+    },
+    {
+     "name": "Restaurant tills",
+     "depends_on": [
+      "Reservation system"
+     ]
     }
    ],
    "past": [
     {
      "id": "P1",
-     "service": "蔵書検索",
-     "started_at": "2026-04-15T08:45:00",
-     "minutes": 50,
-     "symptom": "connect_failed",
-     "error_text": "ポート8080 接続拒否",
-     "cause_kind": "os",
-     "cause": "Windows Updateの再起動後、Tomcatのサービスが手動起動のままで上がらなかった。",
-     "fix": "サービスを起動。"
+     "service": "Guest Wi-Fi",
+     "started_at": "2026-05-16T21:00:00",
+     "minutes": 120,
+     "symptom": "slow",
+     "error_text": "0.4 Mbit/s per device",
+     "cause_kind": "traffic",
+     "cause": "A wedding with 180 guests who all sent their films home.",
+     "fix": "Second line for events."
     },
     {
      "id": "P2",
-     "service": "図書館DB",
-     "started_at": "2026-05-27T09:20:00",
-     "minutes": 155,
-     "symptom": "connect_failed",
-     "error_text": "ORA-00257: archiver error",
-     "cause_kind": "disk",
-     "cause": "アーカイブログの領域が満杯になりOracleが新しい接続を受け付けなくなった。",
-     "fix": "古いアーカイブログを削除。削除のタスクを毎週に設定。"
+     "service": "Channel feed",
+     "started_at": "2026-06-01T04:10:00",
+     "minutes": 540,
+     "symptom": "beat_missing",
+     "error_text": "unknown rate code BB-SUM",
+     "cause_kind": "config",
+     "cause": "A rate had been given a new name in the reservation system and the travel portals still had the old one.",
+     "fix": "New name entered at the portals."
     },
     {
      "id": "P3",
-     "service": "予約通知メール",
-     "started_at": "2026-06-19T07:00:00",
-     "minutes": 300,
-     "symptom": "beat_missing",
-     "error_text": "ORA-28001: the password has expired",
-     "cause_kind": "access",
-     "cause": "バッチ用DBユーザーのパスワードが180日で期限切れになった。",
-     "fix": "パスワードを再設定してバッチを手動で実行した。"
+     "service": "Reservation system",
+     "started_at": "2026-06-20T13:15:00",
+     "minutes": 65,
+     "symptom": "connect_failed",
+     "error_text": "",
+     "cause_kind": "network",
+     "cause": "The wrong cable was pulled while the cabinet was being tidied.",
+     "fix": "Plugged in again and labelled."
     },
     {
      "id": "P4",
-     "service": "貸出端末",
-     "started_at": "2026-07-04T13:40:00",
-     "minutes": 70,
-     "symptom": "timeout",
-     "error_text": "",
-     "cause_kind": "network",
-     "cause": "閲覧室でLANケーブルを両端ともハブに挿した人がいて、ループが発生。",
-     "fix": "ケーブルを抜いた。ループ検知つきのスイッチに交換予定。"
+     "service": "Booking site",
+     "started_at": "2026-07-06T08:00:00",
+     "minutes": 150,
+     "symptom": "tls_error",
+     "error_text": "certificate has expired",
+     "cause_kind": "cert",
+     "cause": "The reminder about the certificate had gone to somebody who no longer works here.",
+     "fix": "Renewed by hand."
     },
     {
      "id": "P5",
-     "service": "利用者ポータル",
-     "started_at": "2026-07-31T09:00:00",
-     "minutes": 45,
-     "symptom": "tls_error",
-     "error_text": "証明書の有効期限切れ",
-     "cause_kind": "cert",
-     "cause": "市の情報政策課からの更新案内を見落としていた。",
-     "fix": "新しい証明書を受け取ってIISに登録。"
+     "service": "Switchboard",
+     "started_at": "2026-07-24T09:40:00",
+     "minutes": 330,
+     "symptom": "connect_failed",
+     "error_text": "SIP 403 Forbidden",
+     "cause_kind": "other",
+     "cause": "The telephone company had blocked us because an invoice was not paid.",
+     "fix": "Paid by phone, unblocked in the afternoon."
     },
     {
      "id": "P6",
-     "service": "電子図書館連携",
-     "started_at": "2026-08-20T19:10:00",
-     "minutes": 110,
-     "symptom": "http_5xx",
-     "error_text": "503",
-     "cause_kind": "depend",
-     "cause": "電子書籍ベンダー側のシステム障害。",
-     "fix": "ベンダーの復旧待ち。ポータルにお知らせを出した。"
+     "service": "Door card system",
+     "started_at": "2026-08-12T06:50:00",
+     "minutes": 95,
+     "symptom": "timeout",
+     "error_text": "no answer on port 5100",
+     "cause_kind": "os",
+     "cause": "A big Windows update had put the firewall of the PC back to standard.",
+     "fix": "Port opened again."
     },
     {
      "id": "P7",
-     "service": "蔵書検索",
-     "started_at": "2026-09-02T10:30:00",
-     "minutes": 95,
-     "symptom": "slow",
-     "error_text": "検索に25秒",
+     "service": "Booking site",
+     "started_at": "2026-08-31T20:05:00",
+     "minutes": 50,
+     "symptom": "http_5xx",
+     "error_text": "503",
      "cause_kind": "traffic",
-     "cause": "海外の検索ロボットが検索結果を大量に巡回していた。",
-     "fix": "該当のアクセス元を遮断し、robots.txt を追加。"
+     "cause": "The bank holiday offer was passed on by a large travel page.",
+     "fix": "More server processes, offer page made lighter."
     },
     {
      "id": "P8",
-     "service": "図書館DB",
-     "started_at": "2026-10-01T14:00:00",
-     "minutes": 60,
-     "symptom": "slow",
-     "error_text": "",
-     "cause_kind": "job",
-     "cause": "開館中に年間統計の集計を流してしまった。",
-     "fix": "集計を止め、閉館後に回した。"
+     "service": "Restaurant tills",
+     "started_at": "2026-09-19T19:30:00",
+     "minutes": 40,
+     "symptom": "http_4xx",
+     "error_text": "403 posting not allowed",
+     "cause_kind": "access",
+     "cause": "The user of the tills had lost the right to charge to rooms.",
+     "fix": "Right given back."
     }
    ],
    "outages": [
     {
      "id": "D01",
-     "service": "蔵書検索",
-     "started_at": "2026-11-11T08:50:00",
+     "service": "Switchboard",
+     "started_at": "2026-10-09T07:55:00",
      "symptom": "connect_failed",
-     "error_text": "8080/tcp 接続できませんでした",
+     "error_text": "trunk 1 REGISTER: 403 Forbidden",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-05T11:00:00",
+       "at": "2026-10-05T10:15:00",
        "kind": "config",
-       "target": "蔵書検索",
-       "text": "新着図書の表示件数を20→30に"
+       "target": "Switchboard",
+       "text": "Night bell now goes to the duty manager's mobile from 11 pm, tested twice, he wasn't amused"
       },
       {
        "id": "c2",
-       "at": "2026-11-09T09:00:00",
+       "at": "2026-10-05T15:30:00",
        "kind": "other",
        "target": "",
-       "text": "月曜休館。館内清掃のためサーバー室に業者立ち入り"
+       "text": "Old business account closes on Wednesday. Big suppliers have the new bank details, rest to follow"
       },
       {
        "id": "c3",
-       "at": "2026-11-10T16:20:00",
-       "kind": "access",
-       "target": "利用者ポータル",
-       "text": "カウンター職員の権限見直し"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-11T02:40:00",
-       "kind": "os",
-       "target": "蔵書検索",
-       "text": "KB適用のためサーバー自動再起動"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-11T08:30:00",
-       "kind": "job",
-       "target": "予約通知メール",
-       "text": "118通 送信済"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "夜間の自動再起動のあと検索アプリのサービスが起動していなかった。",
-     "similar_past": [
-      "P1"
-     ]
-    },
-    {
-     "id": "D02",
-     "service": "貸出端末",
-     "started_at": "2026-11-15T10:07:00",
-     "symptom": "connect_failed",
-     "error_text": "DB接続エラー ORA-00257",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-09T07:00:00",
-       "kind": "disk",
-       "target": "図書館DB",
-       "text": "E: 空き容量 18%(警告) ※アーカイブログ用"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-12T13:00:00",
+       "at": "2026-10-07T12:00:00",
        "kind": "deploy",
-       "target": "貸出端末",
-       "text": "端末ソフト 5.2 を全6台に配布、当日から問題なく利用中"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-14T15:30:00",
-       "kind": "traffic",
-       "target": "蔵書検索",
-       "text": "土曜で少し多め"
+       "target": "Booking site",
+       "text": "Afternoon tea voucher"
       },
       {
        "id": "c4",
-       "at": "2026-11-15T09:40:00",
+       "at": "2026-10-08T18:20:00",
        "kind": "network",
-       "target": "",
-       "text": "児童室のLANコンセントを1口増設"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-15T10:00:00",
-       "kind": "config",
-       "target": "貸出端末",
-       "text": "返却期限の印字を大きくした"
+       "target": "Switchboard",
+       "text": "2 phones moved from room 14 to the spa, same numbers, both ring and can dial out"
       }
      ],
      "answer": [
-      "c1"
+      "c2"
      ],
-     "why": "警告が出ていたアーカイブログ領域が数日で埋まり、Oracleが接続を受け付けなくなった。",
-     "similar_past": [
-      "P2"
-     ]
-    },
-    {
-     "id": "D03",
-     "service": "予約通知メール",
-     "started_at": "2026-11-20T07:00:00",
-     "symptom": "beat_missing",
-     "error_text": "",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-14T17:00:00",
-       "kind": "config",
-       "target": "図書館DB",
-       "text": "セキュリティ基準に合わせて DEFAULT プロファイルの PASSWORD_LIFE_TIME を 90、GRACE を 5 にした"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-17T14:00:00",
-       "kind": "config",
-       "target": "予約通知メール",
-       "text": "署名の電話番号を変更。翌日と翌々日の送信OK"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-19T13:20:00",
-       "kind": "deploy",
-       "target": "利用者ポータル",
-       "text": "イベント申込フォーム公開"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-19T18:00:00",
-       "kind": "os",
-       "target": "貸出端末",
-       "text": "ウイルス対策ソフトの定義更新"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-20T06:10:00",
-       "kind": "job",
-       "target": "図書館DB",
-       "text": "夜間エクスポート正常終了"
-      }
-     ],
-     "answer": [
-      "c1"
-     ],
-     "why": "期限の設定を短くしたためバッチ用DBユーザーのパスワードが猶予後に失効し、送信処理が動けなくなった。",
-     "similar_past": [
-      "P3"
-     ]
-    },
-    {
-     "id": "D04",
-     "service": "貸出端末",
-     "started_at": "2026-11-24T09:31:00",
-     "symptom": "dns_failed",
-     "error_text": "ホスト libdb が見つかりません",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-19T10:00:00",
-       "kind": "deploy",
-       "target": "蔵書検索",
-       "text": "絵本の分類絞り込みを追加"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-21T17:30:00",
-       "kind": "access",
-       "target": "貸出端末",
-       "text": "端末用の共通ユーザーのパスワード変更、全台入力済み・翌日は通常どおり貸出"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-23T15:00:00",
-       "kind": "other",
-       "target": "",
-       "text": "旧ドメインコントローラー(198.51.100.5)の電源を落とした。新しい方で1か月動いているので撤去予定"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-24T09:00:00",
-       "kind": "cert",
-       "target": "利用者ポータル",
-       "text": "残り 60日"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-24T09:25:00",
-       "kind": "traffic",
-       "target": "利用者ポータル",
-       "text": "祝日明けで通常の1.3倍"
-      }
-     ],
-     "answer": [
-      "c3"
-     ],
-     "why": "貸出端末のDNS参照先が停止した旧ドメインコントローラーのままだったため、サーバー名を引けなくなった。",
-     "similar_past": []
-    },
-    {
-     "id": "D05",
-     "service": "蔵書検索",
-     "started_at": "2026-11-27T13:48:00",
-     "symptom": "slow",
-     "error_text": "応答時間 19.4秒",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-22T20:00:00",
-       "kind": "job",
-       "target": "図書館DB",
-       "text": "週次バックアップ 正常"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-25T10:00:00",
-       "kind": "deploy",
-       "target": "蔵書検索",
-       "text": "検索画面のふりがな修正"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-27T11:30:00",
-       "kind": "config",
-       "target": "電子図書館連携",
-       "text": "問い合わせ先の変更"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-27T13:15:00",
-       "kind": "traffic",
-       "target": "蔵書検索",
-       "text": "/search へのアクセスが1分あたり60件→2,400件。同じようなUser-Agentが多い"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "ロボットとみられる大量の検索がサーバーの処理を埋めた。",
-     "similar_past": [
-      "P7"
-     ]
-    },
-    {
-     "id": "D06",
-     "service": "利用者ポータル",
-     "started_at": "2026-12-01T15:55:00",
-     "symptom": "http_5xx",
-     "error_text": "502 Bad Gateway",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-26T14:00:00",
-       "kind": "deploy",
-       "target": "利用者ポータル",
-       "text": "年末年始の休館カレンダー掲載"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-29T03:00:00",
-       "kind": "os",
-       "target": "利用者ポータル",
-       "text": "定例の再起動。翌日も異常なし"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-01T14:30:00",
-       "kind": "access",
-       "target": "図書館DB",
-       "text": "統計担当に参照権限"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-01T15:20:00",
-       "kind": "config",
-       "target": "予約通知メール",
-       "text": "送信時刻は7時のまま、件名だけ変更"
-      }
-     ],
-     "answer": [],
-     "why": "サーバーのメモリ部品の不良でアプリのプロセスが異常終了したもので、変更とは関係ない。",
-     "similar_past": []
-    },
-    {
-     "id": "D07",
-     "service": "電子図書館連携",
-     "started_at": "2026-12-04T18:22:00",
-     "symptom": "http_5xx",
-     "error_text": "vendor api: 503 Service Temporarily Unavailable",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-28T11:00:00",
-       "kind": "access",
-       "target": "電子図書館連携",
-       "text": "ベンダー管理画面の担当者を追加"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-03T16:00:00",
-       "kind": "deploy",
-       "target": "電子図書館連携",
-       "text": "貸出上限の表示を修正"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-04T17:50:00",
-       "kind": "network",
-       "target": "",
-       "text": "市役所側のプロキシ設定変更のお知らせ(来週実施)"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-04T18:24:00",
-       "kind": "depend",
-       "target": "",
-       "text": "電子書籍ベンダーのAPI死活確認 NG 2回連続"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "電子書籍ベンダーのサービスが止まり、連携機能がエラーを返した。",
-     "similar_past": [
-      "P6"
-     ]
-    },
-    {
-     "id": "D08",
-     "service": "蔵書検索",
-     "started_at": "2026-12-08T09:00:00",
-     "symptom": "keyword_missing",
-     "error_text": "検索語「こころ」 0件",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-12-02T13:00:00",
-       "kind": "config",
-       "target": "蔵書検索",
-       "text": "検索結果の既定の並びを新しい順に変更"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-04T10:10:00",
-       "kind": "deploy",
-       "target": "蔵書検索",
-       "text": "表紙画像の遅延読み込み。リリース後の監視は正常"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-07T14:00:00",
-       "kind": "access",
-       "target": "図書館DB",
-       "text": "委託業者の作業用IDを発行"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-08T01:00:00",
-       "kind": "job",
-       "target": "蔵書検索",
-       "text": "検索用データの全件入れ替え 終了 所要 0分12秒 取込 0件 コード0"
-      },
-      {
-       "id": "c5",
-       "at": "2026-12-08T08:40:00",
-       "kind": "os",
-       "target": "貸出端末",
-       "text": "2番端末 再起動(フリーズのため)"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "夜間の検索データ入れ替えが空のまま正常終了扱いになり、検索しても何も出なくなった。",
-     "similar_past": []
-    },
-    {
-     "id": "D09",
-     "service": "利用者ポータル",
-     "started_at": "2026-12-12T11:16:00",
-     "symptom": "http_4xx",
-     "error_text": "403 - アクセスが拒否されました",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-12-06T09:00:00",
-       "kind": "cert",
-       "target": "利用者ポータル",
-       "text": "新しい証明書をIISに登録、確認済"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-10T15:00:00",
-       "kind": "deploy",
-       "target": "蔵書検索",
-       "text": "点字図書の案内を追加"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-12T10:50:00",
-       "kind": "disk",
-       "target": "図書館DB",
-       "text": "D: 使用率 66%"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-12T11:10:00",
-       "kind": "access",
-       "target": "利用者ポータル",
-       "text": "Webフォルダに Everyone が付いていたので外して、管理者と職員グループだけに整理"
-      },
-      {
-       "id": "c5",
-       "at": "2026-12-12T11:14:00",
-       "kind": "traffic",
-       "target": "蔵書検索",
-       "text": "おはなし会の告知後で微増"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "フォルダの権限整理でIISの実行ユーザーが読めなくなり、利用者の画面が403になった。",
-     "similar_past": []
-    },
-    {
-     "id": "D10",
-     "service": "図書館DB",
-     "started_at": "2026-12-17T16:03:00",
-     "symptom": "timeout",
-     "error_text": "TNS-12535: operation timed out",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-12-11T20:00:00",
-       "kind": "job",
-       "target": "図書館DB",
-       "text": "週次バックアップ 正常 41分"
-      },
-      {
-       "id": "c2",
-       "at": "2026-12-14T11:00:00",
-       "kind": "network",
-       "target": "",
-       "text": "移動図書館車のモバイルルーター更新"
-      },
-      {
-       "id": "c3",
-       "at": "2026-12-16T13:00:00",
-       "kind": "deploy",
-       "target": "貸出端末",
-       "text": "5.2.1 効果音の音量調整"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-17T09:00:00",
-       "kind": "disk",
-       "target": "図書館DB",
-       "text": "E: 空き 57%"
-      },
-      {
-       "id": "c5",
-       "at": "2026-12-17T15:00:00",
-       "kind": "config",
-       "target": "利用者ポータル",
-       "text": "お知らせを1件差し替え"
-      }
-     ],
-     "answer": [],
-     "why": "原因は特定できず、DBサーバーの再起動で直ったもので、記録の変更はどれも結びつかない。",
-     "similar_past": []
-    }
-   ]
-  },
-  {
-   "name": "丸穂フーズ株式会社",
-   "services": [
-    {
-     "name": "基幹DB",
-     "depends_on": []
-    },
-    {
-     "name": "受注システム",
-     "depends_on": [
-      "基幹DB"
-     ]
-    },
-    {
-     "name": "在庫管理",
-     "depends_on": [
-      "基幹DB"
-     ]
-    },
-    {
-     "name": "工場ラベル発行",
-     "depends_on": [
-      "在庫管理"
-     ]
-    },
-    {
-     "name": "EDI連携",
-     "depends_on": [
-      "受注システム"
-     ]
-    },
-    {
-     "name": "温度監視",
-     "depends_on": []
-    }
-   ],
-   "past": [
-    {
-     "id": "P1",
-     "service": "EDI連携",
-     "started_at": "2026-04-22T05:30:00",
-     "minutes": 210,
-     "symptom": "beat_missing",
-     "error_text": "SSL handshake failure",
-     "cause_kind": "cert",
-     "cause": "取引先に接続するためのクライアント証明書が切れていた。",
-     "fix": "再発行してもらい入れ替え、受注データを取り直した。"
-    },
-    {
-     "id": "P2",
-     "service": "基幹DB",
-     "started_at": "2026-05-20T08:10:00",
-     "minutes": 120,
-     "symptom": "slow",
-     "error_text": "ディスクキュー長 48",
-     "cause_kind": "job",
-     "cause": "夜間バックアップが長引き、始業時間にかかった。",
-     "fix": "バックアップを中断。開始を22時に早めた。"
-    },
-    {
-     "id": "P3",
-     "service": "工場ラベル発行",
-     "started_at": "2026-06-11T06:15:00",
-     "minutes": 40,
-     "symptom": "connect_failed",
-     "error_text": "9100 接続不可",
-     "cause_kind": "network",
-     "cause": "工場ネットワークのVLAN変更でラベルプリンターへの通信が塞がれた。",
-     "fix": "スイッチの設定を戻した。"
-    },
-    {
-     "id": "P4",
-     "service": "受注システム",
-     "started_at": "2026-07-08T12:35:00",
-     "minutes": 25,
-     "symptom": "http_5xx",
-     "error_text": "Could not load file or assembly",
-     "cause_kind": "deploy",
-     "cause": "新しい版に必要なDLLが1つ入っていなかった。",
-     "fix": "DLLを配置してIISを再起動。"
-    },
-    {
-     "id": "P5",
-     "service": "在庫管理",
-     "started_at": "2026-08-05T10:50:00",
-     "minutes": 30,
-     "symptom": "timeout",
-     "error_text": "SQL timeout expired",
-     "cause_kind": "depend",
-     "cause": "基幹DBが別処理のロックで詰まり、在庫の問い合わせが返らなかった。",
-     "fix": "ロックしていた処理を強制終了。"
-    },
-    {
-     "id": "P6",
-     "service": "温度監視",
-     "started_at": "2026-08-17T03:10:00",
-     "minutes": 280,
-     "symptom": "beat_missing",
-     "error_text": "",
-     "cause_kind": "os",
-     "cause": "冷凍庫横のゲートウェイPCが自動更新で再起動し、収集ソフトがログイン待ちで動かなかった。",
-     "fix": "手動でログインしてソフトを起動。自動ログオンに変更。"
-    },
-    {
-     "id": "P7",
-     "service": "受注システム",
-     "started_at": "2026-09-09T16:25:00",
-     "minutes": 65,
-     "symptom": "http_5xx",
-     "error_text": "500.19",
-     "cause_kind": "disk",
-     "cause": "IISのログが溜まりCドライブの空きがなくなった。",
-     "fix": "古いログを削除し、30日で消すタスクを作った。"
-    },
-    {
-     "id": "P8",
-     "service": "EDI連携",
-     "started_at": "2026-10-14T05:30:00",
-     "minutes": 150,
-     "symptom": "http_4xx",
-     "error_text": "401",
-     "cause_kind": "access",
-     "cause": "取引先のEDIセンターでパスワードが定期変更され、連絡メールに気付かなかった。",
-     "fix": "新しいパスワードを設定して再送。"
-    }
-   ],
-   "outages": [
-    {
-     "id": "E01",
-     "service": "EDI連携",
-     "started_at": "2026-11-06T05:30:00",
-     "symptom": "beat_missing",
-     "error_text": "sslv3 alert certificate expired",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-10-31T09:00:00",
-       "kind": "cert",
-       "target": "EDI連携",
-       "text": "取引先EDI用クライアント証明書 残7日(自動通知)"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-02T13:00:00",
-       "kind": "config",
-       "target": "受注システム",
-       "text": "消費税の端数処理を得意先ごとに設定"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-04T17:20:00",
-       "kind": "deploy",
-       "target": "EDI連携",
-       "text": "2.0.6 ギフト区分コードを追加、翌朝の受信は正常"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-05T22:00:00",
-       "kind": "job",
-       "target": "基幹DB",
-       "text": "夜間バックアップ 開始"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-06T04:50:00",
-       "kind": "network",
-       "target": "",
-       "text": "本社ルーターの再起動(月次)1分"
-      }
-     ],
-     "answer": [
-      "c1"
-     ],
-     "why": "取引先に接続するためのクライアント証明書を更新しないまま期限が切れた。",
-     "similar_past": [
-      "P1"
-     ]
-    },
-    {
-     "id": "E02",
-     "service": "受注システム",
-     "started_at": "2026-11-10T08:34:00",
-     "symptom": "slow",
-     "error_text": "ページ表示 16秒。昨日までは1秒台",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-05T15:00:00",
-       "kind": "deploy",
-       "target": "受注システム",
-       "text": "4.11 FAX注文の読み取り精度を改善"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-09T17:45:00",
-       "kind": "config",
-       "target": "基幹DB",
-       "text": "バックアップを差分→毎日フルに変更し、テープ交換の都合で開始を 6:00 にずらした"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-10T06:00:00",
-       "kind": "job",
-       "target": "基幹DB",
-       "text": "フルバックアップ開始"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-10T08:00:00",
-       "kind": "traffic",
-       "target": "受注システム",
-       "text": "朝の受注 通常どおり"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-10T08:25:00",
-       "kind": "access",
-       "target": "在庫管理",
-       "text": "パートさん用のID発行 3件"
-      }
-     ],
-     "answer": [
-      "c2",
-      "c3"
-     ],
-     "why": "朝に動かすようにしたフルバックアップが始業時間まで続き、基幹DBの読み書きが遅くなった。",
-     "similar_past": [
-      "P2"
-     ]
-    },
-    {
-     "id": "E03",
-     "service": "工場ラベル発行",
-     "started_at": "2026-11-13T06:12:00",
-     "symptom": "connect_failed",
-     "error_text": "プリンター 198.51.100.140:9100 応答拒否",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-07T14:00:00",
-       "kind": "other",
-       "target": "工場ラベル発行",
-       "text": "ラベルの用紙メーカー変更"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-10T11:00:00",
-       "kind": "deploy",
-       "target": "工場ラベル発行",
-       "text": "アレルゲン表示の改訂版。第1・第2ラインで印字確認済"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-12T16:30:00",
-       "kind": "config",
-       "target": "在庫管理",
-       "text": "棚番の桁数を変更"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-12T20:10:00",
-       "kind": "network",
-       "target": "",
-       "text": "工場のUTMを入れ替え。ルールは旧機から手で写した。事務所のPCから外に出られることを確認"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-13T05:40:00",
-       "kind": "os",
-       "target": "温度監視",
-       "text": "ゲートウェイPC 定義更新"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "UTMの入れ替え時にラベルプリンターへの許可を写し漏らし、朝の始業で印刷できなかった。",
-     "similar_past": [
-      "P3"
-     ]
-    },
-    {
-     "id": "E04",
-     "service": "温度監視",
-     "started_at": "2026-11-17T02:45:00",
-     "symptom": "beat_missing",
-     "error_text": "",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-11T10:00:00",
-       "kind": "config",
-       "target": "温度監視",
-       "text": "第3冷凍庫の警報温度を -18℃ に"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-14T13:00:00",
-       "kind": "network",
-       "target": "",
-       "text": "事務所のWi-Fiパスワード変更"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-16T09:20:00",
-       "kind": "deploy",
-       "target": "受注システム",
-       "text": "4.11.2 検索条件の保存"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-16T22:00:00",
-       "kind": "job",
-       "target": "基幹DB",
-       "text": "夜間バックアップ 開始"
-      }
-     ],
-     "answer": [],
-     "why": "温度収集用の小型PCのSDカードが寿命で壊れたもので、変更が原因ではない。",
-     "similar_past": []
-    },
-    {
-     "id": "E05",
-     "service": "在庫管理",
-     "started_at": "2026-11-19T11:03:00",
-     "symptom": "timeout",
-     "error_text": "Execution Timeout Expired",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-14T03:00:00",
-       "kind": "os",
-       "target": "在庫管理",
-       "text": "月例パッチ、再起動"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-18T15:00:00",
-       "kind": "deploy",
-       "target": "在庫管理",
-       "text": "賞味期限の近い順に並べる機能"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-19T10:40:00",
-       "kind": "access",
-       "target": "受注システム",
-       "text": "営業所の新人のID登録"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-19T10:58:00",
-       "kind": "depend",
-       "target": "",
-       "text": "基幹DB 応答なしが増加 ブロッキング中のセッション 52"
-      }
-     ],
-     "answer": [
-      "c4"
-     ],
-     "why": "基幹DBがロック待ちで詰まり、それを使う在庫管理の問い合わせが返ってこなくなった。",
+     "why": "The direct debit of the telephone company bounced and it blocked the line; the refusal comes from outside, moved phones and a night bell are inside matters.",
      "similar_past": [
       "P5"
      ]
     },
     {
-     "id": "E06",
-     "service": "受注システム",
-     "started_at": "2026-11-24T16:51:00",
-     "symptom": "http_5xx",
-     "error_text": "HTTP 500 / ディスクに十分な空き領域がありません",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-18T09:00:00",
-       "kind": "traffic",
-       "target": "受注システム",
-       "text": "お歳暮シーズンで注文増 1.7倍"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-19T08:00:00",
-       "kind": "disk",
-       "target": "受注システム",
-       "text": "C: 使用率 91% 警告"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-20T13:30:00",
-       "kind": "deploy",
-       "target": "受注システム",
-       "text": "4.12 送り状番号の一括登録。以後3日間問題なし"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-24T15:00:00",
-       "kind": "cert",
-       "target": "受注システム",
-       "text": "証明書残り90日"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-24T16:40:00",
-       "kind": "config",
-       "target": "受注システム",
-       "text": "熨斗の種類を2つ追加"
-      }
-     ],
-     "answer": [
-      "c2"
-     ],
-     "why": "警告が出ていたCドライブが数日かけて満杯になり、受注システムが書き込めずエラーになった。",
-     "similar_past": [
-      "P7"
-     ]
-    },
-    {
-     "id": "E07",
-     "service": "EDI連携",
-     "started_at": "2026-11-30T05:30:00",
-     "symptom": "http_4xx",
-     "error_text": "403 user locked",
-     "changes": [
-      {
-       "id": "c1",
-       "at": "2026-11-25T11:00:00",
-       "kind": "config",
-       "target": "EDI連携",
-       "text": "受信時刻は変えず、保存先だけNASに変更。翌日から正常に保存"
-      },
-      {
-       "id": "c2",
-       "at": "2026-11-27T16:45:00",
-       "kind": "access",
-       "target": "",
-       "text": "取引先より連絡あり:EDIセンターの利用者IDとパスワードは28日の夜から新しいものに切り替わるとのこと"
-      },
-      {
-       "id": "c3",
-       "at": "2026-11-28T09:00:00",
-       "kind": "os",
-       "target": "EDI連携",
-       "text": "サーバーのパッチ、再起動確認OK"
-      },
-      {
-       "id": "c4",
-       "at": "2026-11-29T14:00:00",
-       "kind": "deploy",
-       "target": "在庫管理",
-       "text": "棚卸し画面の修正"
-      },
-      {
-       "id": "c5",
-       "at": "2026-11-30T05:10:00",
-       "kind": "job",
-       "target": "受注システム",
-       "text": "月末締めの準備処理 完了"
-      }
-     ],
-     "answer": [
-      "c2"
-     ],
-     "why": "取引先側でIDとパスワードが切り替わったのに設定を直しておらず、古い情報での接続が続いて拒否された。",
-     "similar_past": [
-      "P8"
-     ]
-    },
-    {
-     "id": "E08",
-     "service": "在庫管理",
-     "started_at": "2026-12-02T13:22:00",
+     "id": "D02",
+     "service": "Guest Wi-Fi",
+     "started_at": "2026-10-17T20:30:00",
      "symptom": "slow",
-     "error_text": "一覧表示 22秒",
+     "error_text": "",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-11-26T10:00:00",
+       "at": "2026-10-12T09:00:00",
        "kind": "config",
-       "target": "在庫管理",
-       "text": "CSV出力の文字コード選択を追加"
+       "target": "Guest Wi-Fi",
+       "text": "new welcome picture on the login page of the wifi, sunset over the pier instead of the car park"
       },
       {
        "id": "c2",
-       "at": "2026-12-01T14:30:00",
-       "kind": "deploy",
-       "target": "受注システム",
-       "text": "4.12.1 帳票の罫線"
+       "at": "2026-10-15T17:10:00",
+       "kind": "network",
+       "target": "Guest Wi-Fi",
+       "text": "Took out the speed limit per device"
       },
       {
        "id": "c3",
-       "at": "2026-12-02T12:20:00",
-       "kind": "traffic",
-       "target": "在庫管理",
-       "text": "アクセス普段どおり(昼の定時計測)"
+       "at": "2026-10-16T11:00:00",
+       "kind": "access",
+       "target": "Restaurant tills",
+       "text": "card for the new barman"
       },
       {
        "id": "c4",
-       "at": "2026-12-02T13:05:00",
-       "kind": "other",
-       "target": "",
-       "text": "情シス:新しいウイルス対策ソフトをサーバー全台に配布開始。初回は全ファイルを検査します"
+       "at": "2026-10-17T09:30:00",
+       "kind": "job",
+       "target": "Reservation system",
+       "text": "Day close ok"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "Without the limit a few guests can take the whole line on a Saturday evening; a picture on the login page does not.",
+     "similar_past": []
+    },
+    {
+     "id": "D03",
+     "service": "Channel feed",
+     "started_at": "2026-10-26T04:10:00",
+     "symptom": "beat_missing",
+     "error_text": "3 rates rejected, run aborted",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-20T13:30:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "Half term offers are on the site, kids eat free, runs till the 1st"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-22T09:00:00",
+       "kind": "cert",
+       "target": "Booking site",
+       "text": "expires in 10 days"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-24T18:00:00",
+       "kind": "os",
+       "target": "Reservation system",
+       "text": "Restarted the server at 6 as it was at 94 % memory, reception had no trouble logging in again"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-25T19:40:00",
+       "kind": "config",
+       "target": "Reservation system",
+       "text": "Tidied the rate list, WNT-RO is Winter Saver now"
       }
      ],
      "answer": [
       "c4"
      ],
-     "why": "新しいウイルス対策ソフトの初回全検査がサーバーのディスクを占有し、在庫管理が遅くなった。",
-     "similar_past": []
+     "why": "The portals only know the old name and refuse the rate; after the restart there had been a good run in the night to Sunday.",
+     "similar_past": [
+      "P2"
+     ]
     },
     {
-     "id": "E09",
-     "service": "基幹DB",
-     "started_at": "2026-12-06T04:20:00",
-     "symptom": "connect_failed",
-     "error_text": "1433 接続拒否 (サーバー自体は ping 応答あり)",
+     "id": "D04",
+     "service": "Booking site",
+     "started_at": "2026-11-01T00:02:00",
+     "symptom": "tls_error",
+     "error_text": "certificate has expired",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-12-01T13:00:00",
-       "kind": "config",
-       "target": "基幹DB",
-       "text": "SQL Server 構成マネージャーで使っていないプロトコルを無効に。画面に「再起動するまで有効になりません」と出たが今は止められないのでそのまま"
+       "at": "2026-10-27T08:00:00",
+       "kind": "cert",
+       "target": "Booking site",
+       "text": "expires in 5 days, notice sent to web@oldagency.example"
       },
       {
        "id": "c2",
-       "at": "2026-12-02T17:00:00",
+       "at": "2026-10-28T16:00:00",
        "kind": "access",
-       "target": "基幹DB",
-       "text": "開発会社の作業用ログインを無効化"
+       "target": "Booking site",
+       "text": "The new agency has its login now, they'll have a look round and send us ideas for the spring"
       },
       {
        "id": "c3",
-       "at": "2026-12-04T11:00:00",
-       "kind": "disk",
-       "target": "基幹DB",
-       "text": "データ領域 74%"
+       "at": "2026-10-29T14:20:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "Bonfire night menu"
       },
       {
        "id": "c4",
-       "at": "2026-12-05T22:00:00",
+       "at": "2026-10-31T22:00:00",
+       "kind": "config",
+       "target": "Reservation system",
+       "text": "Winter prices switched on for all four houses, tried two dates in January, amounts are right"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The five days were over at midnight and the notice had gone to the former agency; a login, a menu and prices do not touch the certificate.",
+     "similar_past": [
+      "P4"
+     ]
+    },
+    {
+     "id": "D05",
+     "service": "Reservation system",
+     "started_at": "2026-11-10T06:20:00",
+     "symptom": "timeout",
+     "error_text": "no answer on port 8400 within 20 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-04T10:00:00",
+       "kind": "deploy",
+       "target": "Restaurant tills",
+       "text": "Winter menu"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-09T15:45:00",
+       "kind": "access",
+       "target": "Reservation system",
+       "text": "Trainee at reception, no refunds"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-10T03:10:00",
+       "kind": "os",
+       "target": "Reservation system",
+       "text": "Feature update through at last, took from 1 till 3"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-10T05:30:00",
+       "kind": "network",
+       "target": "",
+       "text": "automatic nightly restart of the access points in all houses, all 38 came back"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The big update closed the port of the program in the Windows firewall, at the server itself everything works; the access points only serve the guests.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "D06",
+     "service": "Restaurant tills",
+     "started_at": "2026-11-17T12:40:00",
+     "symptom": "http_4xx",
+     "error_text": "422 outlet BAR2 not defined",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-12T11:30:00",
+       "kind": "config",
+       "target": "Reservation system",
+       "text": "'strict outlet check' ticked, counts from the next day close"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-13T16:00:00",
+       "kind": "deploy",
+       "target": "Restaurant tills",
+       "text": "Button for mulled wine, with and without the shot, all three bars have it"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-16T10:00:00",
+       "kind": "access",
+       "target": "Restaurant tills",
+       "text": "2 agency waiters, staff cards"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-17T11:50:00",
        "kind": "job",
-       "target": "基幹DB",
-       "text": "バックアップ 22:00-23:10 正常"
+       "target": "Reservation system",
+       "text": "Day close was stuck since Thursday, support pushed it through"
       },
       {
        "id": "c5",
-       "at": "2026-12-06T04:00:00",
-       "kind": "os",
-       "target": "基幹DB",
-       "text": "月例更新プログラム適用、再起動"
-      },
-      {
-       "id": "c6",
-       "at": "2026-12-06T04:15:00",
-       "kind": "network",
-       "target": "",
-       "text": "第2工場の回線業者による夜間工事 終了連絡"
+       "at": "2026-11-17T12:20:00",
+       "kind": "config",
+       "target": "Restaurant tills",
+       "text": "New table plan for the Christmas parties, long tables by the window, goes back to normal on the 27th"
       }
      ],
      "answer": [
       "c1",
-      "c5"
+      "c4"
      ],
-     "why": "数日前にTCP/IPまで無効にした設定が月例の再起動で有効になり、外から接続できなくなった。",
+     "why": "The strict check waited for a day close and only came into force when support had pushed it through; the table plan knows no outlets.",
      "similar_past": []
     },
     {
-     "id": "E10",
-     "service": "受注システム",
-     "started_at": "2026-12-14T10:27:00",
-     "symptom": "timeout",
+     "id": "D07",
+     "service": "Booking site",
+     "started_at": "2026-11-26T20:06:00",
+     "symptom": "http_5xx",
+     "error_text": "503 Service Temporarily Unavailable",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-23T14:00:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "Gift card page in the design of the new agency, first cards sold over the weekend"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-24T09:00:00",
+       "kind": "cert",
+       "target": "",
+       "text": "booking site 342 days"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-25T18:30:00",
+       "kind": "os",
+       "target": "Reservation system",
+       "text": "Updates and a restart, took 25 min, reception wrote the arrivals down on paper meanwhile"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-26T20:00:00",
+       "kind": "traffic",
+       "target": "Booking site",
+       "text": "Black Friday is on, ads on all channels"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The rush began at eight with the advertising and six minutes later the site gave up; the server had been running quietly since the evening before.",
+     "similar_past": [
+      "P7"
+     ]
+    },
+    {
+     "id": "D08",
+     "service": "Door card system",
+     "started_at": "2026-12-02T15:10:00",
+     "symptom": "connect_failed",
      "error_text": "",
      "changes": [
       {
        "id": "c1",
-       "at": "2026-12-08T13:00:00",
-       "kind": "deploy",
-       "target": "受注システム",
-       "text": "4.13 おせち予約の締切表示"
+       "at": "2026-11-27T11:00:00",
+       "kind": "config",
+       "target": "Door card system",
+       "text": "cards now run till 10:30 instead of 11 on the day of departure"
       },
       {
        "id": "c2",
-       "at": "2026-12-10T09:00:00",
-       "kind": "disk",
-       "target": "受注システム",
-       "text": "C: 48%"
+       "at": "2026-11-30T17:00:00",
+       "kind": "access",
+       "target": "Door card system",
+       "text": "housekeeping lost a master card, blocked it and made a new one, tried it on three floors"
       },
       {
        "id": "c3",
-       "at": "2026-12-11T15:00:00",
-       "kind": "config",
-       "target": "受注システム",
-       "text": "ログイン画面のお知らせ文を変更"
-      },
-      {
-       "id": "c4",
-       "at": "2026-12-13T03:00:00",
-       "kind": "os",
-       "target": "受注システム",
-       "text": "再起動(定例)。翌朝から通常どおり"
-      },
-      {
-       "id": "c5",
-       "at": "2026-12-14T09:30:00",
-       "kind": "job",
-       "target": "EDI連携",
-       "text": "臨時受信 12件 完了"
-      },
-      {
-       "id": "c6",
-       "at": "2026-12-14T10:15:00",
-       "kind": "access",
-       "target": "EDI連携",
-       "text": "通知先メールに課長を追加"
+       "at": "2026-12-01T13:45:00",
+       "kind": "network",
+       "target": "Guest Wi-Fi",
+       "text": "access point 3rd floor replaced"
       }
      ],
      "answer": [],
-     "why": "本社の光回線終端装置の故障で外部からの通信が途切れたもので、記録の変更は当てはまらない。",
+     "why": "The board in the control box of the door cards had burnt out; since the new master card two days of guests had checked in without trouble.",
+     "similar_past": []
+    },
+    {
+     "id": "D09",
+     "service": "Booking site",
+     "started_at": "2026-12-09T09:20:00",
+     "symptom": "keyword_missing",
+     "error_text": "'from £' not found on the start page",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-03T10:00:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "NYE gala dinner"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-07T12:00:00",
+       "kind": "config",
+       "target": "",
+       "text": "carols as hold music"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-08T17:40:00",
+       "kind": "other",
+       "target": "Reservation system",
+       "text": "2027 prices on hold until the owners have signed them. This year we're full"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-09T08:30:00",
+       "kind": "deploy",
+       "target": "Booking site",
+       "text": "new header photo at last, our beach in the snow! the summer one looked silly in december"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The start page shows the lowest price it can find and there is none left to be found; the photo is only the picture above it.",
+     "similar_past": []
+    },
+    {
+     "id": "D10",
+     "service": "Reservation system",
+     "started_at": "2026-12-18T16:45:00",
+     "symptom": "slow",
+     "error_text": "check-in screen 15 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-13T22:00:00",
+       "kind": "os",
+       "target": "Reservation system",
+       "text": "December patches and a restart late in the evening, checked in a test guest, normal speed"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-14T09:00:00",
+       "kind": "disk",
+       "target": "Reservation system",
+       "text": "69 %"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-15T14:30:00",
+       "kind": "access",
+       "target": "",
+       "text": "Night porter may open the daily list"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-16T11:10:00",
+       "kind": "config",
+       "target": "Restaurant tills",
+       "text": "Christmas Day set menu, 3 prices"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-18T03:00:00",
+       "kind": "job",
+       "target": "Reservation system",
+       "text": "Backup finished"
+      }
+     ],
+     "answer": [],
+     "why": "A fan had failed and the server slowed itself down more and more because of the heat; the patches had been in for five normal days.",
+     "similar_past": []
+    }
+   ]
+  },
+  {
+   "name": "Corvane Gearworks",
+   "services": [
+    {
+     "name": "ERP",
+     "depends_on": [
+      "ERP database"
+     ]
+    },
+    {
+     "name": "ERP database",
+     "depends_on": []
+    },
+    {
+     "name": "Machine gateway",
+     "depends_on": [
+      "Shop floor network",
+      "ERP"
+     ]
+    },
+    {
+     "name": "Shop floor network",
+     "depends_on": []
+    },
+    {
+     "name": "CAD store",
+     "depends_on": []
+    },
+    {
+     "name": "Time clocks",
+     "depends_on": [
+      "ERP"
+     ]
+    },
+    {
+     "name": "Supplier portal",
+     "depends_on": [
+      "ERP"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "ERP",
+     "started_at": "2026-05-14T14:00:00",
+     "minutes": 95,
+     "symptom": "slow",
+     "error_text": "",
+     "cause_kind": "job",
+     "cause": "Somebody had started the recalculation of all parts in the afternoon.",
+     "fix": "Stopped, runs at night now."
+    },
+    {
+     "id": "P2",
+     "service": "Shop floor network",
+     "started_at": "2026-06-03T10:25:00",
+     "minutes": 50,
+     "symptom": "connect_failed",
+     "error_text": "topology change on port 7",
+     "cause_kind": "network",
+     "cause": "A patch cable had both ends in the same switch and made a loop.",
+     "fix": "Cable removed, loop protection on."
+    },
+    {
+     "id": "P3",
+     "service": "Supplier portal",
+     "started_at": "2026-06-22T07:50:00",
+     "minutes": 65,
+     "symptom": "http_5xx",
+     "error_text": "500 class not found",
+     "cause_kind": "os",
+     "cause": "An old Java had been removed from the server although the portal still needed it.",
+     "fix": "Installed again."
+    },
+    {
+     "id": "P4",
+     "service": "CAD store",
+     "started_at": "2026-07-13T13:10:00",
+     "minutes": 75,
+     "symptom": "timeout",
+     "error_text": "",
+     "cause_kind": "network",
+     "cause": "A faulty fibre module made the connection drop all the time.",
+     "fix": "Module replaced."
+    },
+    {
+     "id": "P5",
+     "service": "Time clocks",
+     "started_at": "2026-07-29T06:05:00",
+     "minutes": 240,
+     "symptom": "beat_missing",
+     "error_text": "booking lies in the future",
+     "cause_kind": "config",
+     "cause": "The terminals had lost their time server and ran seven minutes ahead.",
+     "fix": "Time server entered again."
+    },
+    {
+     "id": "P6",
+     "service": "ERP database",
+     "started_at": "2026-08-17T03:30:00",
+     "minutes": 150,
+     "symptom": "connect_failed",
+     "error_text": "ORA-00257: archiver error",
+     "cause_kind": "disk",
+     "cause": "The disk for the archive logs was full.",
+     "fix": "Logs moved away, second disk."
+    },
+    {
+     "id": "P7",
+     "service": "Machine gateway",
+     "started_at": "2026-09-08T12:00:00",
+     "minutes": 180,
+     "symptom": "tls_error",
+     "error_text": "unknown CA",
+     "cause_kind": "depend",
+     "cause": "The machine maker had changed the certificate of its cloud and our gateway did not know the issuer.",
+     "fix": "Issuer imported."
+    },
+    {
+     "id": "P8",
+     "service": "Supplier portal",
+     "started_at": "2026-09-28T08:15:00",
+     "minutes": 400,
+     "symptom": "dns_failed",
+     "error_text": "NXDOMAIN",
+     "cause_kind": "other",
+     "cause": "The domain had not been renewed because the stored credit card was out of date.",
+     "fix": "Paid, back after some hours."
+    }
+   ],
+   "outages": [
+    {
+     "id": "E01",
+     "service": "Shop floor network",
+     "started_at": "2026-10-07T13:35:00",
+     "symptom": "connect_failed",
+     "error_text": "sw-hall2-a, sw-hall2-b unreachable",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-01T15:00:00",
+       "kind": "config",
+       "target": "Shop floor network",
+       "text": "coffee machine, TV and the like are in a separate VLAN now, away from the machines"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-05T12:00:00",
+       "kind": "deploy",
+       "target": "Time clocks",
+       "text": "shift model nights B"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-06T16:30:00",
+       "kind": "access",
+       "target": "",
+       "text": "10 new cards for the visitors' badge reader"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-07T07:00:00",
+       "kind": "other",
+       "target": "",
+       "text": "electricians in hall 2 till Fri, new sub board for the five-axis"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "Both switches of hall 2 were off at the same time because the electricians had taken the power away; the VLAN had been in use for six days.",
+     "similar_past": []
+    },
+    {
+     "id": "E02",
+     "service": "ERP database",
+     "started_at": "2026-10-19T02:50:00",
+     "symptom": "connect_failed",
+     "error_text": "ORA-00257: archiver error. Connect internal only, until freed",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-14T10:00:00",
+       "kind": "deploy",
+       "target": "ERP",
+       "text": "customs code is printed on the delivery note now, the forwarder had complained again"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-16T17:00:00",
+       "kind": "disk",
+       "target": "ERP database",
+       "text": "/arch 87 % (Wed: 74)"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-17T09:30:00",
+       "kind": "os",
+       "target": "ERP database",
+       "text": "kernel update and reboot on Saturday morning when nobody was in, database came up by itself"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-18T20:00:00",
+       "kind": "job",
+       "target": "ERP database",
+       "text": "weekly backup ok"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "At more than six per cent a day the archive disk was full in the night to Monday, as the message says; after the reboot the database had been up for almost two days.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "E03",
+     "service": "Machine gateway",
+     "started_at": "2026-10-27T01:05:00",
+     "symptom": "tls_error",
+     "error_text": "x509: certificate signed by unknown authority",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-21T08:30:00",
+       "kind": "depend",
+       "target": "Machine gateway",
+       "text": "machine maker: cloud gets new certificates on the 27th, \"no action needed\""
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-22T14:00:00",
+       "kind": "config",
+       "target": "Machine gateway",
+       "text": "we now collect the spindle load every 5 s instead of 30, production wants nicer curves"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-23T17:15:00",
+       "kind": "cert",
+       "target": "Machine gateway",
+       "text": "own certificate 212 days left"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-26T19:00:00",
+       "kind": "network",
+       "target": "Shop floor network",
+       "text": "contractor measured the fibre to hall 3, all values ok, report is in the folder"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The maker changed its certificates that night and our gateway does not know the issuer; our own certificate is still good for months.",
+     "similar_past": [
+      "P7"
+     ]
+    },
+    {
+     "id": "E04",
+     "service": "CAD store",
+     "started_at": "2026-11-05T09:40:00",
+     "symptom": "slow",
+     "error_text": "check out GBX-4410: 3 min 50",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-30T11:00:00",
+       "kind": "access",
+       "target": "CAD store",
+       "text": "account for the working student in design, may look at drawings but not change them"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-02T08:00:00",
+       "kind": "disk",
+       "target": "",
+       "text": "cad 66 %"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-04T18:30:00",
+       "kind": "deploy",
+       "target": "CAD store",
+       "text": "2027 version on all 22 workstations, converts older drawings on opening"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-05T08:20:00",
+       "kind": "config",
+       "target": "ERP",
+       "text": "cost centre 4711 added"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "On the first morning every drawing is converted on opening and 22 people do that at once; the rest is small stuff.",
+     "similar_past": []
+    },
+    {
+     "id": "E05",
+     "service": "Time clocks",
+     "started_at": "2026-11-11T06:10:00",
+     "symptom": "beat_missing",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-06T13:00:00",
+       "kind": "config",
+       "target": "Time clocks",
+       "text": "Christmas shutdown entered as holiday"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-09T17:30:00",
+       "kind": "os",
+       "target": "ERP",
+       "text": "updates and restart at half past five, the bookings of the evening shift came in afterwards"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-10T14:00:00",
+       "kind": "network",
+       "target": "Shop floor network",
+       "text": "connected the new printer for inspection to port 14 in hall 1, prints labels as well"
+      }
+     ],
+     "answer": [],
+     "why": "The main terminal had got wet when the hall was cleaned and was dead; after the restart of the ERP bookings had come in for a whole day.",
+     "similar_past": []
+    },
+    {
+     "id": "E06",
+     "service": "Supplier portal",
+     "started_at": "2026-11-19T18:10:00",
+     "symptom": "dns_failed",
+     "error_text": "portal.corvane.example: SERVFAIL, ns1 timed out",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-16T11:15:00",
+       "kind": "network",
+       "target": "",
+       "text": "ns2 taken out of service"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-17T16:00:00",
+       "kind": "deploy",
+       "target": "Supplier portal",
+       "text": "suppliers can now download the drawings as STEP too, saves us sending them by email"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-18T09:00:00",
+       "kind": "cert",
+       "target": "Supplier portal",
+       "text": "55 days"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-19T18:00:00",
+       "kind": "os",
+       "target": "",
+       "text": "rack B off for the move (ns1, fax, test box), back on tonight"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "Since Monday there had been only one name server and that was switched off with the rack; with the second one nobody would have noticed.",
+     "similar_past": []
+    },
+    {
+     "id": "E07",
+     "service": "ERP",
+     "started_at": "2026-11-26T10:50:00",
+     "symptom": "timeout",
+     "error_text": "session no longer exists, client waiting for server",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-20T14:00:00",
+       "kind": "config",
+       "target": "ERP",
+       "text": "client: keepalive off, was writing the log full"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-23T12:00:00",
+       "kind": "deploy",
+       "target": "ERP",
+       "text": "list of complaints now has colours, red is older than two weeks, quality wanted that"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-25T17:30:00",
+       "kind": "network",
+       "target": "",
+       "text": "firewall office/server room: idle connections cut after 5 min now"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-26T09:00:00",
+       "kind": "access",
+       "target": "ERP",
+       "text": "purchasing trainee"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c3"
+     ],
+     "why": "Without a sign of life from the client the firewall now cuts every session in a short pause; each of the two settings alone would have done no harm.",
+     "similar_past": []
+    },
+    {
+     "id": "E08",
+     "service": "Supplier portal",
+     "started_at": "2026-12-03T09:15:00",
+     "symptom": "http_5xx",
+     "error_text": "502 Bad Gateway (libssl.so.1.1: cannot open shared object file)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-27T10:00:00",
+       "kind": "config",
+       "target": "Supplier portal",
+       "text": "reminder to suppliers after 3 days, not 5"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-01T15:30:00",
+       "kind": "deploy",
+       "target": "Supplier portal",
+       "text": "3.7 is on, suppliers can now upload their test certificates themselves, two have done it already"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-02T08:00:00",
+       "kind": "disk",
+       "target": "Supplier portal",
+       "text": "/ 83 %"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-03T08:50:00",
+       "kind": "os",
+       "target": "Supplier portal",
+       "text": "old kernels and unused packages removed, restarted"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "A library that the portal still needed went with the clean-up; version 3.7 had been running for almost two days.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "E09",
+     "service": "ERP",
+     "started_at": "2026-12-10T16:20:00",
+     "symptom": "keyword_missing",
+     "error_text": "'Open orders' not on the start page",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-04T17:00:00",
+       "kind": "os",
+       "target": "",
+       "text": "erp app server patched"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-07T13:00:00",
+       "kind": "deploy",
+       "target": "ERP",
+       "text": "22.4.1 with small corrections on the start page, the columns are no longer cut off"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-09T10:00:00",
+       "kind": "config",
+       "target": "Time clocks",
+       "text": "overtime cap for December"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-10T15:45:00",
+       "kind": "access",
+       "target": "ERP",
+       "text": "took everyone who isn't in Sales out of the Sales role"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The check looks at the start page with a technical account, which no longer sees the sales tile; after 22.4.1 the word had been there for three days.",
+     "similar_past": []
+    },
+    {
+     "id": "E10",
+     "service": "CAD store",
+     "started_at": "2026-12-21T11:15:00",
+     "symptom": "timeout",
+     "error_text": "nfs: server not responding, still trying",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-15T18:00:00",
+       "kind": "deploy",
+       "target": "CAD store",
+       "text": "title block with the new logo is the default for new drawings, old ones stay as they are"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-16T09:00:00",
+       "kind": "disk",
+       "target": "CAD store",
+       "text": "68 %"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-17T14:20:00",
+       "kind": "access",
+       "target": "CAD store",
+       "text": "external designer, only folder GBX"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-18T16:00:00",
+       "kind": "network",
+       "target": "",
+       "text": "labels on the switch in hall 2"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-20T22:00:00",
+       "kind": "job",
+       "target": "CAD store",
+       "text": "backup ok, 5h02"
+      }
+     ],
+     "answer": [],
+     "why": "The controller of the storage had broken down; there was enough space, the backup of the night was good and the rest is paper and rights.",
      "similar_past": []
     }
    ]

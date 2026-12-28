@@ -18,7 +18,7 @@ for text in Path(__file__).with_name("records.jsonl").read_text(encoding="utf-8"
     n += 1
     line = json.dumps([r["seq"], r["at"], r["kind"], r["request"], r["data"], r["prev"]], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     if r["seq"] != n or r["prev"] != prev or hashlib.sha256(line.encode("utf-8", "surrogatepass")).hexdigest() != r["hash"]:
-        raise SystemExit(f"NG: line {n} does not fit")
+        raise SystemExit(f"WRONG: line {n} does not fit")
     prev = r["hash"]
 print(f"OK: {n} lines, last fingerprint {prev[:16]}")
 '''
