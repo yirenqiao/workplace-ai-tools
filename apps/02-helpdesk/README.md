@@ -32,7 +32,7 @@ Your browser opens `http://127.0.0.1:8766/`. Eight weeks of questions at the mad
 
 ## Measured results
 
-Measured on 28 December 2026 with Qwen3.5 4B (2.7 GB) on GitHub's standard Linux machine without a GPU (4 threads, 15.3 GB of memory). All test messages are made up and were written by generative AI, by a writer that saw only a description of the task and the eight sample manuals, not the program. It wrote two sets. Set A, and 287 messages of our own, were used to adjust the rules and the instructions for the model. Set B was run once, at the end, and nothing was changed afterwards. Results in a real workplace will differ.
+Measured on 28 December 2026 with Qwen3.5 4B (2.7 GB) on GitHub's standard Linux machine without a GPU (4 threads, 15.3 GB of memory). All test messages are made up and were written by generative AI, by a writer that saw only a description of the task and the eight sample manuals, not the program. It wrote two sets. Set A, and 287 messages of our own, were used to adjust the rules and the instructions for the model. Nothing was adjusted to set B. It was run a second time when the parts that this program shares with the others had changed; the numbers below are from this second run. The first run gave the same numbers, except for the sorting (42 of 45). Results in a real workplace will differ.
 
 Recognising emergencies, set B (45 emergencies of nine kinds and 45 ordinary messages):
 
@@ -45,7 +45,7 @@ The set is hard on purpose. By the writer's own count, 2 of 5 messages of each k
 
 Before anything was adjusted, the rules alone found 35 of 45 emergencies in set A and wrongly called 3 of 45 ordinary messages an emergency. After the adjustment they found all 45, with no false alarm. The much lower result in set B shows how far such rules carry over to wordings that nobody has seen before.
 
-Sorting into 6 categories was right for 42 of the 45 ordinary messages of set B.
+Sorting into 6 categories was right for 41 of the 45 ordinary messages of set B.
 
 Of 14 questions in set B (10 that a sample manual answers, 4 that none answers), 11 gave the expected result. Two went to the help desk although the answer is in a manual, and one was shown as an emergency ("her broadband is off"). In set A it was 13 of 14. An answer took 6 to 39 seconds. While you wait, the app shows the closest manual as it is, when one is close enough.
 
