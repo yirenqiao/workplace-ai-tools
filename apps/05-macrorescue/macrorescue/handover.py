@@ -64,13 +64,13 @@ def build(report: dict, run: dict | None, lang: str = "en") -> bytes:
         d.heading(e["name"], 2)
         seen = [p, *[x for x in report["procs"] if x["name"] in p["calls"]]]
         merged = {k: list({a["sheet"]: a for x in seen for a in x[k] if a["known"] or not a["sheet"]}.values()) for k in ("reads", "writes")}
-        table([], [[t("doc.start"), starts_words(e["starts"], t)], [t("doc.reads"), areas_words(merged["reads"], t) or "–"], [t("doc.writes"), areas_words(merged["writes"], t) or "–"], [t("doc.outside"), ", ".join(sorted({w["what"] for w in e["why"] if w["kind"] == "outside" and not w["member"]})) or t("doc.outside_none")]], [4, 13])
+        table([], [[t("doc.start"), starts_words(e["starts"], t)], [t("doc.reads"), areas_words(merged["reads"], t) or "–"], [t("doc.writes"), areas_words(merged["writes"], t) or "–"], [t("sum.clears"), "\n".join(dict.fromkeys(c for x in seen for c in x["clears"])) or "–"], [t("doc.outside"), ", ".join(sorted({w["what"] for w in e["why"] if w["kind"] == "outside" and not w["member"]})) or t("doc.outside_none")]], [4, 13])
 
     d.heading(t("doc.rules"), 1)
     d.paragraph(t("doc.rules_text"))
     if report["rules"]:
         table([t("rules.line"), t("rules.rule"), t("rules.reason"), t("rules.state")],
-              [[", ".join(str(x["line"]) for x in r["lines"][:6]), r["text"] + ("\n→ " + "\n→ ".join(r["then"]) if r["then"] else ""), r["comment"] or t("rules.no_reason"), t(f"rules.state_{r['state'] or 'none'}") + (f"\n{r['memo']}" if r["memo"] else "")] for r in report["rules"]], [1.8, 8.4, 3.8, 3])
+              [[", ".join(str(x["line"]) for x in r["lines"][:6]), r["text"] + ("\n→ " + "\n→ ".join(r["then"]) if r["then"] else "") + (f"\n{r['who']}" if r["who"] else ""), r["comment"] or t("rules.no_reason"), t(f"rules.state_{r['state'] or 'none'}") + (f"\n{r['memo']}" if r["memo"] else "")] for r in report["rules"]], [1.8, 8.4, 3.8, 3])
     else:
         d.paragraph(t("rules.none"))
 

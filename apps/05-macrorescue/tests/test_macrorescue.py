@@ -379,6 +379,16 @@ def test_a_variable_is_explained_by_the_column_it_came_from():
     assert "If c (“Customer code”) is empty, or n is more than 3" in out and "Depending on code (“Customer code”)" in out and "If much is more than 100" in out
 
 
+def test_a_code_in_a_rule_gets_its_name_from_the_data(home):
+    """C015 says nothing to the person who takes over; the sales lines tell who it is"""
+    work = Work(Shelf())
+    first = work.shelf.all()[0]
+    assert {r["line"]: r["who"] for r in work.report(first["id"])["rules"] if r["who"]} == {81: "“C015” is “Northmere Packaging” in the data"}
+    path = SAMPLES / SAMPLE_FILES[0]
+    assert workbook.beside(path, "Sales lines", 3, "C999") == "" and workbook.beside(path, "Sales lines", 5, "Owen") == "" and workbook.beside(path, "none", 1, "x") == ""          # unknown, next to different goods, no such sheet
+    assert next(p for p in work.report(first["id"])["procs"] if p["name"] == "MonthlySummary")["clears"] == ["Clear the contents of A5:H200 of sheet “Summary”"]
+
+
 def test_the_same_line_in_japanese_and_chinese():
     code = 'Sub T()\nIf d < #4/1/2026# Then x = Round(a * 0.2, 0)\nEnd Sub'
     assert explained(code, "ja") == ["もし、dが 2026年4月1日 より前なら", "x は （a × 0.2）を整数に丸めた値（ちょうど半分は偶数側）"] and explained(code, "zh")[0] == "如果d早于2026年4月1日"
