@@ -136,7 +136,7 @@ _LIMIT_EN = re.compile(r"\b(?:not?|never|cannot|only|prohibited|forbidden|except
 
 def _units_en(text: str) -> set[str]:
     body = _NUMBER.sub(" ", _marks(text)).lower()
-    return {words_en.stem(w) for w in re.findall(r"[a-z][a-z0-9]*(?:'[a-z]+)?", body) if len(w) > 2 and w.split("'")[0] not in words_en.STOP} - _GENERIC_EN
+    return {words_en.stem(w.removesuffix("'s")) for w in re.findall(r"[a-z][a-z0-9]*(?:'[a-z]+)?", body) if len(w) > 2 and w.split("'")[0] not in words_en.STOP} - _GENERIC_EN
 
 
 def support_en(sentence: str, source: str, question: str = "") -> float:

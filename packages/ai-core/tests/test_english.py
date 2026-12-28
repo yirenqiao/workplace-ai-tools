@@ -213,6 +213,10 @@ def test_a_wrong_answer_is_marked(text, why):
     assert got[why] and not got["ok"]
 
 
+def test_the_laptop_s_microphone_is_the_microphone_of_the_laptop():
+    assert verify.support_en("Do not use the laptop's microphone", "Choose the headset, not the microphone in the laptop. Use the headset.") == 1.0
+
+
 def test_a_quote_may_differ_only_in_its_marks():
     assert verify.quote_exists("the manager’s approval – in writing", "Ask for the manager's approval - in writing.") and not verify.quote_exists("the manager's oral approval", "Ask for the manager's approval.")
 
