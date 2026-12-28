@@ -75,7 +75,7 @@ def find(q: str, today: date, first: int) -> dict | None:
     if m := search(r"\b(?:the )?(?:week (?:commencing|beginning|starting|of|ending)|w/?[ce])(?: the| on)? " + _DAY.replace("%s", "1")):
         mo = month(m["m1"] or m["n1"])
         if a := built(int(m["y1"] or 0) or _year_of(mo, today), mo, int(m["d1"] or m["e1"])):
-            return result(m, a - 6 * day, a + day) if re.match(r"(?:the )?(?:week ending|w/?e)", m.group(), re.I) else result(m, a, a + 7 * day)
+            return result(m, a - 6 * day, a + day) if re.match(r"(?:the )?(?:week ending|w/?e)\b", m.group(), re.I) else result(m, a, a + 7 * day)
     if m := search(rf"\b({MONTH})((?:, ?{MONTH})+),? (?:and|&) ({MONTH})(?!\w)(?:,? (\d{{4}}))?"):
         names = [month(x) for x in [m[1], *re.findall(MONTH, m[2], re.I), m[3]]]
         if all(b % 12 == (a + 1) % 12 for a, b in zip(names, names[1:])):
