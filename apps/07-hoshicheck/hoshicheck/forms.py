@@ -281,7 +281,10 @@ def questions(name: str, all_: list[Grid], found: dict[str, dict]) -> list[dict]
                 continue
             if (r, a) in g.formulas or _FIELDS.match(norm(text)) and not _asks(text):
                 continue
-            no = next((v for v in g.rows[r][:q] if v and v != text), "") if q else ""
+            left = [v for v in g.rows[r][:q] if v and v != text]
+            no = next((v for v in left if len(v) < 14 and re.search(r"\d", v)), left[0] if len(left) == 1 else "")
+            if names := [v for v in left if v != no and not re.search(r"\d", v)]:          # a column with the section, often only in the first of its lines
+                section = names[0][:120]
             out.append({"at": place(name, g.name, r, q), "answer": place(name, g.name, r, a), "comment": place(name, g.name, r, c), "no": no[:20], "section": section, "text": text[:2000], "choices": g.choices.get((r, a), []), "filled": g.cell(r, a)[:200]})
     return out[:MOST]
 
