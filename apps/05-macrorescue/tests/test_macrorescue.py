@@ -372,6 +372,13 @@ def test_plain_english(line, words):
     assert explained(f"Sub T()\n{line}\nEnd Sub")[0] == words
 
 
+def test_a_variable_is_explained_by_the_column_it_came_from():
+    """Also inside a function that only gets it handed over; and not when it can come from two places"""
+    code = 'Sub T()\nSet ws = Worksheets("Sales")\nFor i = 2 To 9\nc = Trim(ws.Cells(i, 1).Value)\nn = ws.Cells(i, 2)\nIf i > 5 Then n = ws.Cells(i, 3)\nIf c = "" Or n > 3 Then x = Rate(c, n)\nNext\nEnd Sub\nFunction Rate(code, much)\nSelect Case code\nCase "C015": Rate = 0.12\nEnd Select\nIf much > 100 Then Rate = 0.05\nEnd Function'
+    out = explained(code, heads={"Sales": {0: 1, 1: "Customer code", 2: "Qty", 3: "Boxes"}})
+    assert "If c (“Customer code”) is empty, or n is more than 3" in out and "Depending on code (“Customer code”)" in out and "If much is more than 100" in out
+
+
 def test_the_same_line_in_japanese_and_chinese():
     code = 'Sub T()\nIf d < #4/1/2026# Then x = Round(a * 0.2, 0)\nEnd Sub'
     assert explained(code, "ja") == ["もし、dが 2026年4月1日 より前なら", "x は （a × 0.2）を整数に丸めた値（ちょうど半分は偶数側）"] and explained(code, "zh")[0] == "如果d早于2026年4月1日"
@@ -454,10 +461,10 @@ def test_question_is_answered_with_line_numbers(home, model):
         kinds = [e["type"] for e in events]
         assert "checked" in kinds, kinds
         sources = next(e for e in events if e["type"] == "sources")["sources"]
-        assert any("Line 81:" in s["text"] and "0.12 (12%)" in s["text"] and s["from"] <= 81 <= s["to"] for s in sources)
+        assert any("Line 81, in LineDiscount:" in s["text"] and "0.12 (12%)" in s["text"] and s["from"] <= 81 <= s["to"] for s in sources)
         assert [e["type"] for e in Ask(core, work.shelf, work).purpose(m["id"])][0] == "sources"
         sources = next(e for e in Ask(core, work.shelf, work).stream(m["id"], "割引はいくらですか？", "ja") if e["type"] == "sources")["sources"]
-        assert any("81行目：" in s["text"] for s in sources)          # an answer in Japanese is made from the Japanese explanation
+        assert any("81行目（LineDiscount）：" in s["text"] for s in sources)          # an answer in Japanese is made from the Japanese explanation
     finally:
         core.close()
 

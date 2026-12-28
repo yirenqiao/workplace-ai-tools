@@ -100,7 +100,7 @@ def find(teller: Teller) -> list[dict]:
                         tests = [x for ts, _, ln in s.cases if ln == line for tst in ts for x in tst if isinstance(x, Node)]
                         if any(x.kind in ("Str", "Num", "Date") for x in tests) or s.value.kind == "Bool" and any(_meaning(y, loops) for x in tests for y in _parts(x)):
                             text = _step_text(told, line)
-                            add("condition", m, p.name, line, text if s.value.kind == "Bool" else t("rule.case", a=teller.x(s.value), b=text), _after(told, line))
+                            add("condition", m, p.name, line, text if s.value.kind == "Bool" else t("rule.case", a=teller._named(s.value), b=text), _after(told, line))
                 elif s.kind == "Bin" and s.op in ("*", "/", "+", "-") and id(s) not in skip and id(s) not in in_rounding:
                     for z in (s.a, s.b):
                         if z.kind == "Num" and z.value not in UNITS and (isinstance(z.value, float) or z.value >= 3) and not (s.op == "/" and z.value in (100, 1000)):

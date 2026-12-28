@@ -105,6 +105,7 @@ class Teller:
         self.dicts: set[str] = set()
         self.withs: list[Node] = []
         self.now: Proc | None = None
+        self._known: dict[tuple[str, str], str] = {}            # (procedure, variable) -> the heading it was filled from
 
     # -- everything about one procedure --------------------------------------------------------------
     def proc(self, name: str) -> Proc:
@@ -558,6 +559,41 @@ class Teller:
             return self._day(*(a.value for a in args))
         return t("x.date_parts", y=self.x(args[0]), m=self.x(args[1]), d=self.x(args[2]))
 
+    # -- what a variable stands for --------------------------------------------------------------------------
+    def _named(self, n: Node) -> str:
+        """strCode in a condition as strCode (“Code”), when it always comes from the column with this heading, also through the call of a function"""
+        words = self.x(n)
+        heading = self._filled_from(self.now.name.lower(), n.name.lower()) if n.kind == "Name" and self.now is not None else ""
+        return self.t("x.const", name=words, value=self.t("x.quote", a=heading)) if heading and words == n.name else words
+
+    def _filled_from(self, proc: str, name: str) -> str:
+        if (proc, name) in self._known:
+            return self._known[proc, name]
+        self._known[proc, name] = ""            # a variable that is filled from itself ends here
+        _m, p = self.procs[proc]
+        params = [q["name"].lower() for q in p.params]
+        values = [(proc, s.value) for s in walk(p.body) if s.kind == "Let" and s.target.kind == "Name" and s.target.name.lower() == name]
+        if name in params and not values:
+            at = params.index(name)
+            values = [(low, c.args[at][1] if len(c.args) > at and not any(k for k, _ in c.args) else None) for low, (_, q) in self.procs.items() for c in walk(q.body) if c.kind == "Call" and c.func.kind == "Name" and c.func.name.lower() == proc]
+        found = {self._heading_of(low, v) for low, v in values}
+        self._known[proc, name] = found.pop() if len(found) == 1 else ""
+        return self._known[proc, name]
+
+    def _heading_of(self, proc: str, n: Node | None) -> str:
+        while n is not None and n.kind == "Call" and n.func.kind in ("Name", "Member") and n.func.name.lower() in ("trim", "cstr", "ucase", "lcase", "clng", "cint", "cdbl", "ccur", "cdate", "val") and n.args:
+            n = n.args[0][1]
+        if n is None:
+            return ""
+        if n.kind == "Name":
+            return self._filled_from(proc, n.name.lower())
+        saved = self.module, self.sheet_of, self.withs
+        m, p = self.procs[proc]
+        self.module, self.sheet_of, self.withs = m, {**self.global_sheets, **self._sheet_variables(p.body)}, []
+        place = self.place(n, True)
+        self.module, self.sheet_of, self.withs = saved
+        return self.head(place.sheet, place.col, place.row) if place is not None and place.col and place.row else ""
+
     # -- conditions -----------------------------------------------------------------------------------------------
     def cond(self, n: Node, no: bool = False) -> str:
         """A condition as a clause; no = the opposite"""
@@ -586,14 +622,14 @@ class Teller:
                 return self.cond(a, (op == "<>") == b.value)
             blank = b.kind == "Empty" or b.kind == "Str" and b.value == ""
             if blank and op in ("=", "<>"):
-                return t("x.if.blank" if op == "=" else "x.if.blank_no", a=self.x(a))
+                return t("x.if.blank" if op == "=" else "x.if.blank_no", a=self._named(a))
             if b.kind == "Num" and b.value == 0 and a.kind == "Call" and a.func.kind == "Name" and a.func.name.lower() == "instr" and op in (">", "=", "<>"):
                 args = [z for _, z in a.args]
                 args = args[1:3] if len(args) > 2 else args
                 return t("x.if.contains_no" if op == "=" else "x.if.contains", a=self.x(args[0]), b=self.x(args[1]))
             if op in ("<", ">", "<=", ">=") and (b.kind == "Date" or b.kind == "Call" and b.func.kind == "Name" and b.func.name.lower() in ("dateserial", "datevalue", "cdate", "dateadd") or b.kind == "Name" and b.name.lower() in ("date", "now")):
-                return t({"<": "x.if.before", ">": "x.if.after", "<=": "x.if.until", ">=": "x.if.since"}[op], a=self.x(a), b=self.x(b))
-            return t({"=": "x.if.eq", "<>": "x.if.ne", "<": "x.if.lt", ">": "x.if.gt", "<=": "x.if.le", ">=": "x.if.ge"}[op], a=self.x(a), b=self.x(b))
+                return t({"<": "x.if.before", ">": "x.if.after", "<=": "x.if.until", ">=": "x.if.since"}[op], a=self._named(a), b=self.x(b))
+            return t({"=": "x.if.eq", "<>": "x.if.ne", "<": "x.if.lt", ">": "x.if.gt", "<=": "x.if.le", ">=": "x.if.ge"}[op], a=self._named(a), b=self.x(b))
         if n.kind == "Call":
             f = n.func
             low = f.name.lower() if f.kind in ("Name", "Member") else ""
@@ -816,7 +852,7 @@ class Teller:
         t, v = self.t, n.value
         plain = v.kind == "Bool" and v.value
         if not plain:
-            self._step(n, depth, t("x.s.select", a=self.x(v)), "if")
+            self._step(n, depth, t("x.s.select", a=self._named(v)), "if")
         for tests, body, line in n.cases:
             parts = []
             for op, a, b in tests:
