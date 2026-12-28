@@ -57,14 +57,15 @@ def make(item: dict, about: dict, found: dict, m: Material) -> dict:
     status, facts = found["status"], found["facts"]
     good = [e for e in found["evidence"] if e["need"] != "concern"]
     bad = [e for e in found["evidence"] if e["need"] == "concern"]
-    state = "" if status == NONE else "no" if status == NO or facts.get("denied") else "yes" if status == MET else "partly"
+    unsure = status == PARTLY and all(code in ("one_sign", "only_similar") for code, _ in found["why"])          # it may well be a yes, and that is for a person to say
+    state = "" if status == NONE or unsure else "no" if status == NO or facts.get("denied") else "yes" if status == MET else "partly"
     if "pcs" in facts:
         head = [f"{facts['pcs_ok']} of {facts['pcs']} checked computers are set this way."]
     else:
         head = []
     shown = [e for e in (good if status != NO else bad) if e["source"] != "pc"][:3 if about["open"] else 2]
     lines = head + [_sentence(e) for e in shown]
-    text = "\n".join(dict.fromkeys(lines)) if state else ""
+    text = "\n".join(dict.fromkeys(lines)) if state or unsure else ""
     return {"state": state, "choice": choose(state, item["choices"]) if state else "", "text": text, "sources": list(dict.fromkeys(cite(m, e) for e in shown)),
             "group": "none" if status == NONE else "ready" if status == MET else "look"}
 

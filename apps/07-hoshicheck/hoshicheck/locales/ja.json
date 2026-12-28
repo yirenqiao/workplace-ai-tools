@@ -23,7 +23,7 @@
  "state.out": "対象外",
  "state.none": "未回答",
  "found.met": "根拠あり",
- "found.partly": "不十分",
+ "found.partly": "要確認",
  "found.none": "見つからない",
  "found.met_long": "資料に根拠があります",
  "found.partly_long": "資料に記述はありますが、十分ではありません",
@@ -61,7 +61,7 @@
  "check.after": "次へ",
  "check.found": "資料に書かれていること",
  "check.missing": "足りないこと",
- "check.nothing": "どの資料にも書かれていません。詳しい人に聞くか、書いて資料に加えてください。",
+ "check.nothing": "答えになる文は見つかりませんでした。下の近い箇所を読むか、詳しい人に聞くか、書き起こして資料に加えてください。",
  "check.concern": "反対の証拠",
  "check.proof": "根拠になる文",
  "check.day": "日付 {day}",
@@ -502,5 +502,8 @@
  "columns.first_row": "最初の行",
  "product.proof": "外部による検査や認証",
  "product.staff": "新しい人：確認と守秘義務",
- "check.strong": "資料より強い言い方があります：{words}。確かめてください。"
+ "check.strong": "資料より強い言い方があります：{words}。確かめてください。",
+ "check.near": "資料の中で近い箇所",
+ "why.one_sign": "見つけ方が一つだけ。「はい」の前に読んでください",
+ "found.check_long": "見つかりました。読んで確かめてください"
 }

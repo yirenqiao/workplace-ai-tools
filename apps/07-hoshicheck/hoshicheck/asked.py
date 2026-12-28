@@ -13,9 +13,10 @@ from datetime import date
 from ai_core.textindex import TextIndex, tokenize
 from ai_core.words_en import RELATED
 
-from . import specs
-from .judge import MET, NO, NONE, PARTLY, Material, Result, _digits, lines
-from .reading import RULE, WEAK, negated, norm
+from . import specs, topics
+from .judge import MET, NO, NONE, PARTLY, Material, Result, _digits, lines, quote
+from .reading import ASK, RULE, WEAK, norm
+from .search import Passages
 
 _I = re.I
 _AC = r"(?:accounts?|access|log-?ins?|user IDs?|credentials|privileges|rights)"
@@ -281,7 +282,8 @@ class Finder:
     """Looks for a question in all sentences and lines of the papers."""
 
     def __init__(self, m: Material):
-        self.rows = [(u, s, k) for u in m.units if not u.draft for s, k in lines(u) if len(s) > 12]
+        self.rows = [(u, s, k) for u in m.units if not u.draft for s, k in lines(u) if k != ASK and len(s) > 12]
+        self.passages = Passages(m)
         self.index = TextIndex([norm(s) for _, s, _ in self.rows], [norm(f"{u.label}") for u, _, _ in self.rows])
 
     def look(self, text: str, about: dict) -> dict:
@@ -291,8 +293,8 @@ class Finder:
         good = [(h["coverage"], *self.rows[h["index"]]) for h in hits if h["coverage"] >= .5]
         if not good:
             return r.close()
-        cover, u, s, k = max(good, key=lambda x: (x[0], x[2] != WEAK, not negated(x[2]), x[1].day or date.min))
-        if negated(s):
+        cover, u, s, k = max(good, key=lambda x: (x[0], x[2] != WEAK, not specs.denies(x[1], x[2]), x[1].day or date.min))
+        if specs.denies(u, s):
             r.against(u, s, "says_no", day=u.day)
         elif k == WEAK:
             r.against(u, s, "weak", day=u.day)
@@ -309,6 +311,26 @@ class Finder:
 
 def answer(text: str, about: dict, m: Material, finder: Finder, judged: dict[str, dict]) -> dict:
     """What the papers say about one question. ``judged``: the results of the topics, worked out once for all questions."""
+    return second_sign(text, about, _answer(text, about, m, finder, judged), finder)
+
+
+def second_sign(text: str, about: dict, found: dict, finder: Finder) -> dict:
+    """"Evidence found" needs two signs that do not depend on each other. The first is a rule for the topic. The second is a search that knows no topic:
+    it has to lead to the same paper, and what stands there must be a record, a list or a setting, unless the question asks for more than yes or no.
+    ``near``: the passages that this search finds. They are shown, so that nobody has to look for the paper."""
+    title = topics.about(about["topic"])["title"].get("en", "") if about["topic"] else ""
+    top = finder.passages.find(text, title)
+    proof = [e for e in found["evidence"] if e["need"] != "concern" and e["source"] != "pc"]
+    if found["status"] == MET and proof and "fact" not in found["need"]:
+        first = list(dict.fromkeys(u.doc for u, _, _ in finder.passages.find(text, title, k=12, wide=False)))[:3]
+        if not any(e["doc"] in first for e in proof) or not about["open"] and not any(e["kind"] in ("record", "ledger", "setting") for e in proof):
+            found = _worse(found, "one_sign")
+    shown = {(e["doc"], e["label"]) for e in found["evidence"]}
+    near = [{"doc": u.doc, "name": u.name, "label": u.label, "source": u.source, "quote": quote(text_), "need": "near", "kind": u.kind, "day": u.day.isoformat() if u.day else ""} for u, text_, _ in top if (u.doc, u.label) not in shown][:3]
+    return {**found, "near": near}
+
+
+def _answer(text: str, about: dict, m: Material, finder: Finder, judged: dict[str, dict]) -> dict:
     def topic(key: str) -> dict:
         if key in specs.MORE:          # with the words of the question, so that the right sentence is chosen
             return specs.judge(key, m, frozenset(tokenize(norm(text))) - _COMMON)

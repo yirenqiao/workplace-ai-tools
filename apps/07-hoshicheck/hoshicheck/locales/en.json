@@ -23,7 +23,7 @@
  "state.out": "Does not apply",
  "state.none": "open",
  "found.met": "evidence found",
- "found.partly": "incomplete",
+ "found.partly": "needs a look",
  "found.none": "nothing found",
  "found.met_long": "The papers show it",
  "found.partly_long": "The papers say something, but not enough",
@@ -61,7 +61,7 @@
  "check.after": "Next",
  "check.found": "What your papers say",
  "check.missing": "What is missing",
- "check.nothing": "None of the papers says anything about this. Ask a colleague, or write it down and add it to the papers.",
+ "check.nothing": "No sentence was recognised as an answer. Read the closest passages below, ask a colleague, or write it down and add it to the papers.",
  "check.concern": "This speaks against it",
  "check.proof": "This speaks for it",
  "check.day": "dated {day}",
@@ -502,5 +502,8 @@
  "columns.first_row": "First row",
  "product.proof": "Test or certificate by somebody outside",
  "product.staff": "New colleagues: checks and confidentiality",
- "check.strong": "These words go further than your papers: {words}. Please check them."
+ "check.strong": "These words go further than your papers: {words}. Please check them.",
+ "check.near": "Closest passages in your papers",
+ "why.one_sign": "found in one way only; please read it before you say yes",
+ "found.check_long": "Something was found. Please read it"
 }

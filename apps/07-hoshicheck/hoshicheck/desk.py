@@ -360,7 +360,7 @@ class Desk:
                     about = {"topic": x["topic"], "second": "", "open": True, "wants": ""}
                     if x["topic"] not in judged:
                         judged[x["topic"]] = asked.specs.judge(x["topic"], m)
-                    found = judged[x["topic"]]
+                    found = asked.second_sign(x["text"]["en"], about, judged[x["topic"]], finder)
                 else:
                     about = asked.understand(x["text"])
                     found = asked.answer(x["text"], about, m, finder, judged)
