@@ -104,7 +104,7 @@ def _header(rows: list[list]) -> tuple[int, int]:
     if last < 0:
         return -1, -1
     top = last
-    if last and _heads(rows[last - 1]) >= 1:          # a second row of headings above: 2023年度 | 2024年度 over the months
+    if last and _heads(rows[last - 1]) >= 1:          # a second row of headings above: 2024/25 | 2025/26 over the months
         above = [values.norm(c) for c in rows[last - 1] if not values.is_empty(c)]
         periods = sum(when.period(c) is not None for c in above)
         if len(set(above)) >= 2 and not any(_UNIT_LINE.search(a) for a in above) and (periods >= 2 or len(above) > len(set(above))):

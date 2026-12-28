@@ -46,7 +46,7 @@ def guess(table: dict, money: str = "", hint: str = "") -> dict:
     dated = [(c, *_split(c)) for c in numbers]
     dated = [d for d in dated if d[1]]
     months = next((c for c in numbers if re.fullmatch(r"月|month|月份", c["name"], re.I)), None)
-    if months:          # 年 | 月 | …
+    if months:          # Year | Month | …
         years = next((c for c in times if when.grain_of(_first(table, c)) in ("year", "fiscal")), None)
         if years:
             times = [years, months]
@@ -223,7 +223,7 @@ class Cube:
         if not keys:
             return
         grain = Counter(when.grain_of(k) for k in keys).most_common(1)[0][0]
-        for cells in found:          # one total line of another kind ("2024年度" among months) must not mix in
+        for cells in found:          # one total line of another kind ("2025/26" among months) must not mix in
             cells[:] = [c for c in cells if c[2] and when.grain_of(c[2]) == grain]
         keys = [k for k in dict.fromkeys(c[2] for cells in found for c in cells)]
         days = sorted(keys) if grain == "day" else []

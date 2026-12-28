@@ -2,6 +2,7 @@
 
 Run:  pytest tests/test_e2e.py         (needs: pip install playwright && playwright install chromium)
 SHOTS=folder saves a screenshot of every screen.
+E2E_TIMEOUT=90000 gives a busy PC more time (milliseconds).
 """
 import json
 import os
@@ -40,7 +41,7 @@ def server(home, model, request):
     env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), FAKE_REPLIES=str(Path(__file__).with_name("fake_replies.py")), PYTHONIOENCODING="utf-8", **getattr(request, "param", {}))
     proc = subprocess.Popen([sys.executable, "-m", "datastory", "--no-browser", "--port", str(port)], env=env)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for _ in range(100):
+    for _ in range(400):          # a busy PC takes its time
         try:
             opener.open(f"http://127.0.0.1:{port}/", timeout=1)
             break
@@ -56,7 +57,7 @@ def page(browser, request):
     width, height = getattr(request, "param", (1366, 800))
     context = browser.new_context(viewport={"width": width, "height": height}, locale="en-GB", accept_downloads=True)
     p = context.new_page()
-    p.set_default_timeout(10000)
+    p.set_default_timeout(int(os.environ.get("E2E_TIMEOUT", "10000")))
     p.problems = []
     p.on("pageerror", lambda e: p.problems.append(str(e)))
     p.on("console", lambda m: p.problems.append(m.text) if m.type in ("error", "warning") and not re.search(r"status of 4(00|04|09)", m.text) else None)
