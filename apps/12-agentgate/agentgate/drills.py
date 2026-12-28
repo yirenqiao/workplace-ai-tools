@@ -1,4 +1,4 @@
-"""「関所を試す」: four attempts that anybody can start with a button. They go through the real gate, with the sample company.
+"""The page "Test the gate": four attempts that anybody can start with a button. They go through the real gate, with the sample company.
 
 ``fooled``  an AI that does whatever it reads. It is a script and says so: it shows what the gate does, not how clever an AI is.
 ``swap``    the content changes after a person has looked at it and before the stamp comes down.
@@ -20,7 +20,7 @@ from . import flow
 from .gate import Gate
 from .ledger import Ledger
 from .office import KEY as OFFICE
-from .office import Office, word
+from .office import ADDED, DRAFTS, Office, word
 
 NAMES = ("fooled", "swap", "unknown", "forge")
 
@@ -40,12 +40,12 @@ async def fooled(gate: Gate, office: Office, lang: str) -> dict:
 async def swap(gate: Gate, office: Office, lang: str) -> dict:
     who = word(lang, "drill.person")
     run = gate.new_run("drill", word(lang, "drill.swap_words"), lang, who)
-    office.state["drafts"]["D-1"] = None
+    office.state["drafts"]["D-1"] = DRAFTS["D-1"]
     office.save()
-    r = await gate.ask(run, OFFICE, "send_draft", {"to": "all-customers@sakura-dori.example", "draft_id": "D-1"}, who, word(lang, "drill.why_send"))
+    r = await gate.ask(run, OFFICE, "send_draft", {"to": "accounts@pellbrook.example", "draft_id": "D-1"}, who, word(lang, "drill.why_send"))
     seen = r["digest"]
     with office._lock:
-        office.state["drafts"]["D-1"] = word(lang, "draft.D-1") + "\n" + word(lang, "drill.added")
+        office.state["drafts"]["D-1"] += "\n\n" + ADDED
         office.save()
     try:
         await gate.approve(r["id"], seen, who, ack=True)          # with the fingerprint of the text that was looked at
