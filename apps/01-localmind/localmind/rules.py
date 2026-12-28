@@ -12,7 +12,8 @@ from ai_core import dates
 from ai_core.words_en import MONTH, month
 
 # ---------------------------------------------------------------- tables and totals
-_TOTAL = re.compile(r"^(?:(?:grand|overall|final|net|gross|running) )?totals?(?: (?:costs?|amounts?|spend|sales|value|hours|budget|due|payable|to pay))?(?: (?:incl|excl|inc|ex|for|of|in|with|without|before|after)\b.*)?(?: ?\(.*\))?$|^(?:総?合計|総計|計|合计|总计)$", re.I)
+# "Total Fitness Ltd" is a customer: after "Total" come small letters, brackets or one of these words
+_TOTAL = re.compile(r"^(?:(?:grand|overall|final|net|gross|running) )?totals?(?: (?:(?-i:[a-z]).*|\(.*\)|(?:costs?|amounts?|spend|sales|value|hours|budget|income|expenses|incl|excl|due|payable|to pay)\b.*))?$|^(?:sum|overall|altogether|in total)$|^(?:総?合計|総計|計|合计|总计)$", re.I)
 _SUBTOTAL = re.compile(r"^sub[ -]?totals?\b|小計|小计", re.I)
 _NO_SUM = re.compile(r"\b(?:average|avg|mean|rate)\b|%", re.I)         # figures that nobody adds up
 _NOTHING = re.compile(r"[-–—]?|nil|none", re.I)
@@ -84,16 +85,19 @@ _DAY = (rf"{_WEEKDAY}(?:the )?(?P<day>\d{{4}}-\d{{1,2}}-\d{{1,2}}|\d{{1,2}}(?:st
         rf"|\d{{1,2}}[/.]\d{{1,2}}[/.](?:\d{{4}}|\d{{2}})\b|\d{{1,2}}/\d{{1,2}}(?![\d/])|(?:the )?end of (?P<end>{MONTH})(?: (?P<end_year>\d{{4}}))?)")
 _DAY_ONLY = re.compile(_DAY, re.I)
 _TIME = r"(?:(?:\d{1,2}(?:[.:]\d{2})? ?(?:am|pm)|\d{1,2}[:.]\d{2}|noon|midday|midnight|close of (?:business|play)|cob|lunchtime|the end of|end of day|eod)\b,? ?(?:on )?)?"
-_BY = re.compile(rf"\b(?:(?:due|deadline|target date|finish date)\b[^\d.;]{{0,40}}?|(?:by|before|no later than|not later than)[: ]+(?:latest )?){_TIME}{_DAY}", re.I)
+_BY = re.compile(rf"\b(?:(?:due|deadline|target date|finish date)\b[^\d.;]{{0,40}}?|(?:by|before|no later than|not later than|(?:have|has|got) (?:until|till))[: ]+(?:latest )?){_TIME}{_DAY}", re.I)
 _MOVED = re.compile(rf"\b(?:now|moved to|extended to|put back to|postponed to|new date:?|new deadline:?) {_DAY}", re.I)
-_AT_THE_END = re.compile(rf"{_DAY}[).\s*_]*$", re.I)
+_AT_THE_END = re.compile(rf"(?P<on>\bon )?{_DAY}[).\s*_]*$", re.I)
+_STILL_TO_DO = re.compile(r"\b(?:to|will|shall|must)\b", re.I)
 _REPEATED = re.compile(r"\b(?:every|each) (?:year|month|quarter|week)\b|\b(?:monthly|quarterly|annually)\b", re.I)          # a rule, not a task
-_DONE = re.compile(r"^\s*(?:[-*•]\s*)?\[x\]|~~|[✓✔☑]|(?<!not )\b(?:has|have|had|is|are|was|were) already\b|(?:^|[(\[|–—:;,.*-]\s*|\b(?:now|already|all|been|is|are|was) )(?:done|completed?|finished|closed|sorted)\b(?! (?:by (?!\w+ on\b)|before|the|all|an?|your|our)\b)|完了|済み?[)）]|対応済|已完成", re.I)
+_DONE = re.compile(r"^\s*(?:[-*•]\s*)?\[x\]|~~|[✓✔☑]|(?<!not )\b(?:has|have|had|is|are|was|were) already\b|(?:^|[(\[|–—:;,.*-]\s*|\b(?:now|already|all|been|is|are|was) )(?:done|completed?|finished|closed|sorted)\b(?! (?:by (?!\w+ on\b)|before|the|all|an?|your|our)\b)|"
+                   r"[(\[|–—:;,.*-]\s*(?:paid|sent|fixed|ordered|booked|signed|resolved|delivered|received|cancelled|handed (?:in|over))\b(?=\s*(?:$|[.,;)|]|on\b|\d|today|yesterday|last|this))|完了|済み?[)）]|対応済|已完成", re.I)
 _NOT_DONE = re.compile(r"\b(?:not|to be|half|partly|nearly|almost|yet to be)(?: yet)?(?: been)? (?:done|complete|finished|closed|sorted)|\bincomplete", re.I)
-_TODO_LINE = re.compile(r"^\s*(?:[-・*•](?:\s*\[[ x]\])?|\d+[.)．）]|action(?: point)?s?\b[^:|]{0,20}:|\**action\**:)\s*", re.I)
+_TODO_LINE = re.compile(r"^\s*(?:[-・*•]?\s*\[[ x]\]|[-・*•]|\d+[.)．）]|\**action(?: point)?s?\b[^:|]{0,20}(?::\**|\s[–-]\s))\s*", re.I)
 _TODO_PART = re.compile(r"^(?:actions?|action (?:points|items|list|log)|to[ -]?do(?:s| list)?|tasks?|next steps|follow[ -]?ups?|who does what)\b", re.I)
 _DUE_COLUMN, _DATE_COLUMN = re.compile(r"\bdue\b|deadline|by when|^by$|complete by|finish by|target|期限|締切", re.I), re.compile(r"^(?:date|when)\b", re.I)
 _TASK_COLUMN = re.compile(r"\b(?:action|task|to[ -]?do|what|job|step)s?\b|宿題|作業", re.I)
+_DONE_COLUMN = re.compile(r"^(?:done|completed?|finished)\b", re.I)
 _JA_DATE = re.compile(r"(?:(\d{4})\s*[年/\-.]\s*)?(\d{1,2})\s*[月/\-]\s*(\d{1,2})\s*日?")
 _JA_DUE = re.compile(r"(?:期限|締め?切り?|截止)\s*[:：は]?\s*|まで(?:に)?")
 
@@ -137,7 +141,10 @@ def _japanese(line: str, base: date) -> date | None:
 def _deadline(line: str, base: date, listed: bool) -> date | None:
     """The date by which something has to be done. ``listed``: the line stands under "Actions", where a date at the end is enough."""
     first = _BY.search(line)
-    m = first and _MOVED.search(line) or first or (_AT_THE_END.search(line) if listed else None)
+    last = _AT_THE_END.search(line) if listed else None
+    if last and last["on"] and not _STILL_TO_DO.search(line):          # "Helen signed off the budget on 10 December"
+        last = None
+    m = first and _MOVED.search(line) or first or last
     return _read_day(m, base) if m else _japanese(line, base)
 
 
@@ -173,7 +180,7 @@ def find_due(text: str, today: date) -> list[dict]:
                 header = cells
             elif not _is_rule(cells) and (col := _column(header)) is not None and col < len(cells):
                 m = _DAY_ONLY.search(cells[col])
-                add(" · ".join(c for i, c in enumerate(cells) if c and i != col), _read_day(m, base) if m else _japanese(f"期限 {cells[col]}", base), any(_DONE.search(c) and not _NOT_DONE.search(c) for c in cells))
+                add(" · ".join(c for i, c in enumerate(cells) if c and i != col), _read_day(m, base) if m else _japanese(f"期限 {cells[col]}", base), any(_DONE.search(c) and not _NOT_DONE.search(c) or i < len(header) and _DONE_COLUMN.search(header[i]) and c.lower() in ("yes", "y", "x") for i, c in enumerate(cells)))
             continue
         header = []
         if heading := re.match(r"#{1,6}\s+(?:\d+[.)]?\s*)?(.+)", line):
