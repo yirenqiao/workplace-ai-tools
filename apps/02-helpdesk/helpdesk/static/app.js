@@ -6,6 +6,7 @@ import { reload, startApp } from "/ui/shell.js";
 
 let info, people = [];
 const talk = [];            // the inquiries of this browser tab, newest last
+let typed = "";             // what stands in the field but was not sent yet; it survives another language and another page
 const remember = (key, value) => { try { if (value === undefined) return Number(localStorage.getItem(key)) || null; localStorage.setItem(key, value); } catch { /* private mode */ } return value; };
 const who = (role) => { const list = people.filter((p) => p.role === role); return (list.find((p) => p.id === remember(`helpdesk.${role}`)) || list[0])?.id ?? null; };
 const personSelect = (role, label, changed) => el("label.row.small", { style: "gap:8px" }, el("span", label), el("select", { onchange: (e) => { remember(`helpdesk.${role}`, e.target.value); changed?.(); } },
@@ -90,7 +91,7 @@ async function askPage() {
   const cards = await api("/api/cards");
   people = await api("/api/people");
   const list = el(".stack", { style: "gap:16px" });
-  const input = el("textarea", { rows: 3, maxLength: 4000, placeholder: t("ask.placeholder"), "aria-label": t("ask.placeholder"), required: true });
+  const input = el("textarea", { rows: 3, maxLength: 4000, placeholder: t("ask.placeholder"), "aria-label": t("ask.placeholder"), required: true, value: typed, oninput: () => { typed = input.value; } });
   const send = el("button.primary", { type: "submit" }, t("ask.ask"));
   const intro = el("section.panel", el("h2", t("ask.intro")), el("p.muted", { style: "margin-bottom:12px" }, t("ask.intro_text")),
     el(".examples", ["1", "2", "3", "4"].map((n) => t(`ask.example_${n}`)).map((x) => el("button", { type: "button", onclick: () => run(x.replace(/\s*[(\uff08].*[)\uff09]$/, "")) }, x))));
@@ -104,7 +105,7 @@ async function askPage() {
     await ask(item);
     send.disabled = false;
   }
-  const form = el("form.composer", { onsubmit: (e) => { e.preventDefault(); const q = input.value.trim(); if (q && !send.disabled) { input.value = ""; run(q); } } },
+  const form = el("form.composer", { onsubmit: (e) => { e.preventDefault(); const q = input.value.trim(); if (q && !send.disabled) { typed = input.value = ""; run(q); } } },
     input, el(".row.between", personSelect("employee", t("ask.person")), el(".row", clear, send)));
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   paint();

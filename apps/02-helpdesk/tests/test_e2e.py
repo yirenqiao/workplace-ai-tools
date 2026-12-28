@@ -3,6 +3,7 @@
 Run:  pytest tests/test_e2e.py         (needs: pip install playwright && playwright install chromium)
 SHOTS=folder saves a screenshot of every screen.
 """
+import json
 import os
 import re
 import subprocess
@@ -17,6 +18,7 @@ sync = pytest.importorskip("playwright.sync_api")
 
 PORT = 8891
 SHOTS = os.environ.get("SHOTS")
+LOCALES = Path(__file__).resolve().parents[1] / "helpdesk" / "locales"
 WAIT = int(os.environ.get("E2E_WAIT", 10000))       # milliseconds; more on a busy PC
 
 
@@ -86,6 +88,12 @@ def start(page, server):
     button(page, "Use this model").first.click(timeout=60000)
     button(page, "Open the app").click(timeout=60000)
     page.get_by_text("Model: Qwen").wait_for(timeout=60000)        # before that, a question is answered without AI
+
+
+def language(page, code):
+    """Switches the language and waits until the screen has been drawn again. What is clicked before that belongs to the old screen."""
+    page.get_by_label(re.compile("表示する言語|显示语言|Language")).first.select_option(code)
+    page.locator("nav a", has_text=json.loads((LOCALES / f"{code}.json").read_text(encoding="utf-8"))["nav.ask"]).first.wait_for(state="attached")
 
 
 def write(page, text):
@@ -202,7 +210,7 @@ def test_whole_tour(page, server):
 
     # the other two languages, same screens
     for code in ("zh", "ja"):
-        page.get_by_label(re.compile("表示する言語|显示语言|Language")).first.select_option(code)
+        language(page, code)
         for name in ("ask", "mine", "inbox", "inbox/1", "manuals", "manuals/1", "insight", "cards", "savings", "audit", "settings"):
             page.goto(server + "#" + name)
             page.wait_for_timeout(400)
@@ -214,13 +222,18 @@ def test_ask_in_japanese_and_chinese(page, server):
     start(page, server)
     for code, question, solved, lost, no_ai in (("ja", "家からVPNにつながりません", "解決した", "会社のスマホを、電車に置き忘れました", "AIは答えません"), ("zh", "在家连不上VPN", "已解决", "把公司的手机忘在电车上了", "AI不回答")):
         page.goto(server + "#ask")
-        page.get_by_label(re.compile("表示する言語|显示语言|Language")).first.select_option(code)
-        write(page, question)
+        page.reload()          # an empty screen: the answers of the other language are gone
+        page.locator(".composer textarea").fill(question)
+        language(page, code)
+        field = page.locator(".composer textarea")
+        field.wait_for()
+        assert field.input_value() == question          # half-written questions stay when the language changes
+        field.press("Enter")
         button(page, solved, True).wait_for()
-        assert "The VPN will not connect" in page.locator(".sources").last.text_content()
+        assert "The VPN will not connect" in page.locator(".sources").text_content()
         write(page, lost)
-        page.get_by_text(no_ai).last.wait_for()
-        assert page.locator(".phone b").last.inner_text() == "ext. 210"
+        page.get_by_text(no_ai).wait_for()
+        assert page.locator(".phone b").inner_text() == "ext. 210"
         shot(page, f"pc-30-{code}")
 
 

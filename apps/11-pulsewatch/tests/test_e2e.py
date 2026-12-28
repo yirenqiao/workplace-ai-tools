@@ -26,7 +26,7 @@ SHOTS = os.environ.get("SHOTS")
 def browser():
     with sync.sync_playwright() as p:
         try:
-            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--lang=ja-JP"])
+            b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--lang=en-GB"])
         except sync.Error as exc:
             pytest.skip(f"no browser: {exc}")
         yield b
@@ -37,10 +37,10 @@ def browser():
 def server(home, model, request):
     port = PORT + int(os.environ.get("PYTEST_XDIST_WORKER", "gw0")[2:])
     model("qwen3.5-2b"), model("qwen3.5-4b")
-    env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), PYTHONIOENCODING="utf-8", **getattr(request, "param", {}))
+    env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), PYTHONIOENCODING="utf-8", FAKE_REPLIES=str(Path(__file__).with_name("fake_replies.py")), **getattr(request, "param", {}))
     proc = subprocess.Popen([sys.executable, "-m", "pulsewatch", "--no-browser", "--port", str(port)], env=env)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for _ in range(100):
+    for _ in range(400):          # a busy PC takes its time
         try:
             opener.open(f"http://127.0.0.1:{port}/", timeout=1)
             break
@@ -54,8 +54,7 @@ def server(home, model, request):
 @pytest.fixture
 def page(browser, request):
     width, height = getattr(request, "param", (1280, 800))
-    context = browser.new_context(viewport={"width": width, "height": height}, locale="ja-JP", accept_downloads=True)
-    context.add_init_script("try { localStorage.getItem('lang') || localStorage.setItem('lang', 'ja') } catch {}")  # these tests read the Japanese screens
+    context = browser.new_context(viewport={"width": width, "height": height}, locale="en-GB", accept_downloads=True)
     p = context.new_page()
     p.set_default_timeout(15000)
     p.problems = []
@@ -67,12 +66,13 @@ def page(browser, request):
     context.close()
 
 
-def shot(page, name):
+def shot(page, name, lang=""):
     # nothing may stick out sideways and no key may be visible instead of a text
     wide = page.evaluate("[...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.scroll, .nav')).map((e) => e.tagName + '.' + e.className)")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (name, wide[:5])
     text = page.inner_text("body")
     assert not re.search(r"\b(?:symptom|effect|kind|chg|topic|why|level|span|act|by|now|play|inc|incs|alike|fact|chgs|mon|type|tells|ai|paper|check|hook|sample|setup|models|savings|audit|settings|feature|error|reason|common|nav)\.[a-z_]+\b|\{\w+\}", text.replace("settings.json", "").replace('{"text"', "")), (name, re.findall(r".{10}\b[a-z]+\.[a-z_]+\b", text)[:5])
+    assert lang or not re.search(r"[ぁ-んァ-ヶ一-龠]", re.sub("日本語|中文", "", text)), name
     assert "undefined" not in text and "NaN" not in text and "[object" not in text and not re.search(r"\b(?:null|false)\b", text), name
     if SHOTS:
         Path(SHOTS).mkdir(parents=True, exist_ok=True)
@@ -98,10 +98,10 @@ def save(page, press, tmp_path):
 
 def start(page, server):
     page.goto(server)
-    button(page, "合うモデルを見る").click(timeout=60000)
-    button(page, "このモデルを使う").first.click(timeout=60000)
-    button(page, "使いはじめる").click(timeout=60000)
-    page.get_by_text("すべて動いています").wait_for(timeout=30000)
+    button(page, "See the suggested model").click(timeout=60000)
+    button(page, "Use this model").first.click(timeout=60000)
+    button(page, "Open the app").last.click(timeout=60000)
+    page.get_by_text("Everything is running").wait_for(timeout=30000)
 
 
 def ask(server, path, body=None, method=None):
@@ -124,10 +124,10 @@ def test_whole_tour(page, server, tmp_path):
     shot(page, f"{size}-01-fine")
 
     # it breaks, and the change before it is named: not the last one, but the one that fits
-    break_it(page, "ディスクをいっぱいにする")
+    break_it(page, "Fill the disk")
     card = page.locator("a.incident").first
-    card.get_by_text("ディスクの使用率が 100% になった").wait_for()
-    assert "受注サイトがエラーを返しています" in card.inner_text() and "推測" in card.inner_text()
+    card.get_by_text("Disk usage reached 100%").wait_for()
+    assert "Online shop is returning errors" in card.inner_text() and "A guess" in card.inner_text()
     page.wait_for_timeout(500)
     shot(page, f"{size}-02-stopped")
     until(page, "document.title.startsWith('■')")
@@ -135,109 +135,110 @@ def test_whole_tour(page, server, tmp_path):
     page.locator(".cand").first.wait_for()
     assert page.title().startswith("■"), page.title()          # on the next page as well, without a gap
     first = page.locator(".cand").first.inner_text()
-    assert "100%" in first and "有力" in first and "ディスクの空き" in first
-    assert "版が 2.4.0 から 2.4.0-1 に変わった" in page.locator(".cands").inner_text()          # the later release is there, but not first
-    page.locator(".alike", has_text="ログの細かさを元に戻した").wait_for()
+    assert "100%" in first and "Strong" in first and "disk space" in first
+    assert "Version changed from 2.4.0 to 2.4.0-1" in page.locator(".cands").inner_text()          # the later release is there, but not first
+    page.locator(".alike", has_text="put the log level back to normal").wait_for()
     page.locator(".cand summary").first.click()
     page.locator("table.points").first.wait_for()
 
     # the AI sees the same list, and its sources can be pressed
-    button(page, "AIに聞く").click()
-    page.locator(".a", has_text="AIの推測").wait_for(timeout=60000)
+    button(page, "Ask", exact=True).click()
+    page.locator(".a", has_text="The AI’s guess").wait_for(timeout=60000)
     page.locator("button.cite").first.click()
-    page.locator(".fact.on").wait_for()
+    page.locator(".fact.on", has_text="CHANGE, ").wait_for()
 
     # what was done
-    button(page, "+ 画面とログを確かめた").click()
-    page.locator(".acts-list", has_text="画面とログを確かめた").wait_for()
-    page.get_by_label("ほかにしたこと").fill("古いログを移した")
-    button(page, "記録する").click()
-    page.locator(".acts-list", has_text="古いログを移した").wait_for()
+    button(page, "+ Looked at the screens and logs").click()
+    page.locator(".acts-list", has_text="Looked at the screens and logs").wait_for()
+    page.get_by_label("Something else").fill("Moved the old logs to files01")
+    button(page, "Write down").click()
+    page.locator(".acts-list", has_text="Moved the old logs to files01").wait_for()
     shot(page, f"{size}-03-outage")
 
     # put right: noticed as well
-    go(page, "今の様子")
-    button(page, "元に戻す").click()
-    page.get_by_text("直ったあと、まだ片づけていない障害").wait_for(timeout=30000)
+    go(page, "Right now")
+    button(page, "Put it right").click()
+    page.get_by_text("Over, but not closed yet").wait_for(timeout=30000)
     page.locator("a.incident.over").first.click()
-    page.get_by_text("元に戻したあと").first.wait_for()
-    page.get_by_label("影響（だれが").fill("お客様が、ご注文できませんでした。")
-    page.get_by_label("どう直したか").click()
-    page.get_by_text("保存しました").wait_for()
+    page.get_by_text("of undoing it, everything worked again").first.wait_for()
+    page.get_by_label("Impact (who").fill("Customers could not place orders.")
+    page.get_by_label("How it was put right").click()
+    page.get_by_text("Saved").first.wait_for()
 
     # the report calls it a guess; after a person has checked, it does not
-    page.get_by_role("link", name="障害報告書（社内）").click()
+    page.get_by_role("link", name="Outage report (internal)").click()
     text = page.locator("textarea.paper-text")
     text.wait_for()
-    assert "推測。まだ確認していません" in text.input_value() and "古いログを移した" in text.input_value()
-    page.locator("ul.checks", has_text="まだ書いていないところ").wait_for()
-    button(page, "AIで文を整える").click()
-    page.get_by_text("日付、時刻、数字、見出しは、下書きと同じです。").wait_for(timeout=60000)
-    text.fill(text.input_value() + "\n原因はディスクでした。")
-    button(page, "直した文を保存する").click()
-    page.locator("ul.checks", has_text="言い切っています").wait_for()
+    assert "Cause (a guess, not confirmed yet)" in text.input_value() and "Moved the old logs to files01" in text.input_value()
+    page.locator("ul.checks", has_text="still to be filled in").wait_for()
+    button(page, "Polish with AI").click()
+    page.get_by_text("Dates, times, numbers and headings are the same as in the draft.").wait_for(timeout=60000)
+    text.fill(text.input_value() + "\nThe cause was the full disk.")
+    button(page, "Save the text").click()
+    page.locator("ul.checks", has_text="Certain about a cause").wait_for()
     shot(page, f"{size}-04-report")
-    button(page, "下書きに戻す").click()
-    page.locator("ul.checks", has_text="言い切っています").wait_for(state="detached")
-    page.get_by_role("link", name="障害の内容にもどる").click()
-    button(page, "これが原因だった").first.click()
-    button(page, "確認済みにする").click()
-    page.get_by_text("この原因は、人が確かめたものです。").wait_for()
-    page.get_by_role("link", name="障害報告書（社内）").click()
-    sync.expect(text).to_have_value(re.compile("人が確認済み"))
-    assert save(page, button(page, "Word で受け取る"), tmp_path).stat().st_size > 2000
-    page.get_by_role("link", name="お客様へのお知らせ").click()
-    page.get_by_text("お客様に出す文として、責任者が確認しました").wait_for()
-    assert button(page, "Word で受け取る").is_disabled() and "ディスク" not in text.input_value().split("■ 原因")[0]
+    button(page, "Back to the draft").click()
+    page.locator("ul.checks", has_text="Certain about a cause").wait_for(state="detached")
+    page.get_by_role("link", name="Back to the outage").click()
+    button(page, "This was the cause").first.click()
+    button(page, "Confirm", exact=True).click()
+    page.get_by_text("A person has checked this cause.").wait_for()
+    page.get_by_role("link", name="Outage report (internal)").click()
+    sync.expect(text).to_have_value(re.compile("confirmed by a person"))
+    path = save(page, button(page, "Download as Word"), tmp_path)
+    assert path.stat().st_size > 2000 and re.fullmatch(r"Outage report \d{4}-\d\d-\d\d\.docx", path.name)
+    page.get_by_role("link", name="Notice for customers").click()
+    page.get_by_text("Approved for customers by the person in charge").wait_for()
+    assert button(page, "Download as Word").is_disabled() and "disk" not in text.input_value().lower().split("cause")[0]
     shot(page, f"{size}-05-notice")
-    page.get_by_label("確認した人の名前").fill("森")
-    button(page, "確認済みにする").click()
-    page.get_by_text("森 さんが確認しました").wait_for()
-    assert save(page, button(page, "Word で受け取る"), tmp_path).stat().st_size > 2000
-    page.get_by_role("link", name="障害の内容にもどる").click()
-    button(page, "片づける").click()
-    page.get_by_text("片づけ済み").wait_for()
+    page.get_by_label("Name of the person").fill("Daniel Marsh")
+    button(page, "Approve", exact=True).click()
+    page.get_by_text("Approved by Daniel Marsh.").wait_for()
+    assert save(page, button(page, "Download as Word"), tmp_path).stat().st_size > 2000
+    page.get_by_role("link", name="Back to the outage").click()
+    button(page, "Close it").click()
+    page.get_by_text("● Closed").wait_for()
 
     # lists
-    go(page, "障害の記録")
+    go(page, "Outages")
     page.locator("tbody tr").nth(7).wait_for()
     assert page.locator("tbody tr").count() == 8
     shot(page, f"{size}-06-outages")
-    go(page, "変化の記録")
-    page.get_by_label("変わったこと").fill("ファイアウォールの規則を足した")
-    page.get_by_label("種類").select_option("network")
-    page.get_by_label("対象").select_option("在庫API")
-    button(page, "記録する").click()
-    page.locator("tr", has_text="ファイアウォールの規則を足した").get_by_text("人が記録").wait_for()
-    page.get_by_text("自動で書く（").click()
+    go(page, "Changes")
+    page.get_by_label("What changed").fill("Added a firewall rule for the label printers")
+    page.get_by_label("Kind").select_option("network")
+    page.get_by_label("Where").select_option("Stock API")
+    button(page, "Write down").click()
+    page.locator("tr", has_text="Added a firewall rule for the label printers").get_by_text("Written by a person").wait_for()
+    page.get_by_text("Let a script write it (").click()
     shot(page, f"{size}-07-changes")
 
     # something of one's own
-    go(page, "見張る相手")
-    page.get_by_label("名前", exact=True).fill("自分のページ")
-    page.get_by_label("住所", exact=True).fill(server)
-    button(page, "ためす").click()
-    page.locator(".note.ok", has_text="動いています").wait_for()
-    page.get_by_label("間隔（秒）").fill("3")
-    button(page, "保存する").click()
-    page.get_by_text("間隔が短すぎます。").wait_for()
-    page.get_by_label("間隔（秒）").fill("5")
-    button(page, "保存する").click()
-    page.locator("tr", has_text="自分のページ").wait_for()
+    go(page, "What is watched")
+    page.get_by_label("Name", exact=True).fill("My own page")
+    page.get_by_label("Address", exact=True).fill(server)
+    button(page, "Try it").click()
+    page.locator(".note.ok", has_text="Running").wait_for()
+    page.get_by_label("Every (seconds)").fill("3")
+    button(page, "Save", exact=True).click()
+    page.get_by_text("Too often.").wait_for()
+    page.get_by_label("Every (seconds)").fill("5")
+    button(page, "Save", exact=True).click()
+    page.locator("tr", has_text="My own page").wait_for()
     shot(page, f"{size}-08-watched")
 
-    for name in ("モデル", "削減効果", "利用記録", "設定"):
+    for name in ("Models", "Savings", "Usage log", "Settings"):
         go(page, name)
         page.wait_for_timeout(400)
         shot(page, f"{size}-09-{name}")
-    button(page, "見本を消す").click()
-    button(page, "見本を消す").wait_for(state="detached")
-    go(page, "今の様子")
-    page.locator(".watch", has_text="自分のページ").get_by_text("動いています").wait_for()
+    button(page, "Remove the sample").click()
+    button(page, "Remove the sample").wait_for(state="detached")
+    go(page, "Right now")
+    page.locator(".watch", has_text="My own page").get_by_text("Running").wait_for()
     assert page.locator(".watch").count() == 1 and page.locator(".play").is_hidden()
 
 
-@pytest.mark.parametrize("lang, words", [("zh", ("当前状态", "发布有问题的版本", "版本从 2.4.0 变为 2.4.1", "停止之前的变化")), ("en", ("Right now", "Release a broken version", "Version changed from 2.4.0 to 2.4.1", "What changed before it stopped"))])
+@pytest.mark.parametrize("lang, words", [("zh", ("当前状态", "写满磁盘", "磁盘使用率达到 100%", "停止之前的变化", "推测，尚未确认")), ("ja", ("今の様子", "ディスクをいっぱいにする", "ディスクの使用率が 100% になった", "止まる前に変わったこと", "推測。まだ確認していません"))])
 def test_other_languages(page, server, lang, words):
     page.add_init_script(f"localStorage.setItem('lang', '{lang}')")
     page.goto(server)
@@ -251,71 +252,76 @@ def test_other_languages(page, server, lang, words):
     page.locator("h2", has_text=words[3]).wait_for()
     page.locator(".alike li").first.wait_for()
     page.wait_for_timeout(500)
-    shot(page, f"{lang}-outage")
-    assert not re.search(r"[ぁ-んァ-ヶ]", page.inner_text(".main"))
+    shot(page, f"{lang}-outage", lang)
+    page.locator(".panel", has=page.locator("h2", has_text="AI")).get_by_role("button").first.click()          # asked and answered in the language of the screen
+    page.locator(".a .cite").first.wait_for(timeout=60000)
+    page.locator("a[href^='#paper/'][href$='-inner']").click()          # and so is the report
+    page.locator("textarea.paper-text").wait_for()
+    assert words[4] in page.locator("textarea.paper-text").input_value()
+    shot(page, f"{lang}-report", lang)
     for p in ("now", "incidents", "changes", "monitors", "savings", "settings"):
         page.goto(f"{server}#{p}")
         page.wait_for_timeout(700)
-        shot(page, f"{lang}-{p}")
-        assert not re.search(r"[ぁ-んァ-ヶ]", re.sub("日本語|PulseWatch", "", page.inner_text(".page"))), p
+        shot(page, f"{lang}-{p}", lang)
+        assert lang == "ja" or not re.search(r"[ぁ-んァ-ヶ]", re.sub("日本語|PulseWatch", "", page.inner_text(".page"))), p
 
 
 def test_nothing_found_and_no_ai(page, server):
     page.goto(server)
-    button(page, "AIなしで始める").first.click(timeout=60000)
-    page.get_by_text("すべて動いています").wait_for(timeout=30000)
-    break_it(page, "理由なく止める")
-    page.locator("a.incident", has_text="見つかりませんでした").click()
-    page.get_by_text("無理に原因を選びません").wait_for()
-    button(page, "AIに聞く").click()
-    page.locator(".note.warn", has_text="AIなしで出したものです").wait_for()
+    button(page, "Start without AI").first.click(timeout=60000)
+    page.get_by_text("Everything is running").wait_for(timeout=30000)
+    break_it(page, "Stop it for no reason")
+    page.locator("a.incident", has_text="No change that would explain it was found").click()
+    page.get_by_text("The program does not force an answer.").wait_for()
+    button(page, "Ask", exact=True).click()
+    page.locator(".note.warn", has_text="was found without AI and still stands").wait_for()
     shot(page, "noai-nothing")
 
 
 @pytest.mark.parametrize("server", [{"FAKE_LLAMA": "wrong"}], indirect=True)
 def test_an_ai_that_is_too_sure_is_not_shown(page, server):
     start(page, server)
-    break_it(page, "設定を書き間違える")
+    break_it(page, "Mistype a setting")
     page.locator("a.incident", has_text="db_port").click()
-    button(page, "AIに聞く").click()
-    page.locator(".note.bad", has_text="捨てました").wait_for(timeout=60000)
-    assert "間違いありません" not in page.inner_text("body")
+    button(page, "Ask", exact=True).click()
+    page.locator(".note.bad", has_text="thrown away").wait_for(timeout=60000)
+    assert "definitely" not in page.inner_text("body")
 
 
 def test_what_is_being_typed_is_never_lost(page, server):
     """The outage goes on and is drawn anew, and the answer to the first save arrives while the next field is being filled in."""
     start_without_ai(page, server, 700)
-    page.get_by_text("すべて動いています").wait_for(timeout=30000)
-    break_it(page, "失敗する版を出す")
+    page.get_by_text("Everything is running").wait_for(timeout=30000)
+    break_it(page, "Release a broken version")
     page.locator("a.incident").first.click()
-    page.get_by_label("影響（だれが").fill("注文ができない")
-    page.get_by_label("人数・件数").click()
-    page.keyboard.type("およそ三十人", delay=250)
-    page.get_by_label("ほかにしたこと").click()
-    page.keyboard.type("保守会社に電話", delay=400)
-    button(page, "+ 再起動した").click()
-    page.locator(".acts-list", has_text="再起動した").wait_for()
-    assert page.get_by_label("ほかにしたこと").input_value() == "保守会社に電話"
-    page.get_by_label("どう直したか").click()
-    page.keyboard.type("前の版へ", delay=300)
-    page.get_by_label("再発防止").click()
+    page.get_by_label("Impact (who").fill("Nobody can order")
+    page.get_by_label("How many people or orders").click()
+    page.keyboard.type("about thirty", delay=250)
+    page.get_by_label("Something else").click()
+    page.keyboard.type("Rang the supplier", delay=300)
+    button(page, "+ Restarted it").click()
+    page.locator(".acts-list", has_text="Restarted it").wait_for()
+    assert page.get_by_label("Something else").input_value() == "Rang the supplier"
+    page.get_by_label("How it was put right").click()
+    page.keyboard.type("Rolled back", delay=300)
+    page.get_by_label("How to prevent it").click()
     page.wait_for_timeout(2500)
     page.reload()
-    page.get_by_label("どう直したか").wait_for()
-    assert [page.get_by_label(x).input_value() for x in ("影響（だれが", "人数・件数", "どう直したか")] == ["注文ができない", "およそ三十人", "前の版へ"]
+    page.get_by_label("How it was put right").wait_for()
+    assert [page.get_by_label(x).input_value() for x in ("Impact (who", "How many people or orders", "How it was put right")] == ["Nobody can order", "about thirty", "Rolled back"]
 
 
 def test_dates_can_be_typed(page, server):
     start_without_ai(page, server)
-    go(page, "変化の記録")
+    go(page, "Changes")
     day = datetime.now() - timedelta(days=1)
-    page.get_by_label("変わったこと").fill("前の日の作業")
-    field = page.get_by_label("日時")
+    page.get_by_label("What changed").fill("Work of the day before")
+    field = page.get_by_label("When")
     field.fill(f"{day:%Y-%m-%d}T08:15")
     type_date(page, field, day.year, day.month, day.day)
     assert field.input_value() == f"{day:%Y-%m-%d}T08:15"
-    button(page, "記録する").click()
-    page.locator("tr", has_text="前の日の作業").get_by_text("08:15:00").wait_for()
+    button(page, "Write down").click()
+    page.locator("tr", has_text="Work of the day before").get_by_text("08:15:00").wait_for()
 
 
 def test_first_start_is_in_english(browser, server):
