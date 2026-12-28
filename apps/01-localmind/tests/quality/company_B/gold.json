@@ -1,0 +1,42 @@
+{"conflicts": [
+  {"a": {"doc": "Front desk rules.md", "quote": "A repeat prescription can be collected two working days after the owner has asked for it."},
+   "b": {"doc": "Medicines procedure.md", "quote": "From the owner's request until a repeat prescription is ready, five working days are needed."},
+   "topic": "time until a repeat prescription is ready", "number": true},
+  {"a": {"doc": "Working at Otterquill.md", "quote": "The change must be entered in the rota at least a week in advance."},
+   "b": {"doc": "Team meeting December 2026.md", "quote": "Rhona reminded everyone that a shift swap has to be in the rota 48 hours before the shift starts."},
+   "topic": "how early a shift swap must be in the rota", "number": true},
+  {"a": {"doc": "Front desk rules.md", "quote": "Staff leave their own animals at home, because they unsettle the patients."},
+   "b": {"doc": "Working at Otterquill.md", "quote": "You are welcome to bring your dog to work, as long as it stays in the staff room."},
+   "topic": "bringing your own pet to work", "number": false},
+  {"a": {"doc": "Medicines procedure.md", "quote": "The key to the controlled drugs cabinet is kept by the vet on duty and by nobody else."},
+   "b": {"doc": "Working at Otterquill.md", "quote": "The head nurse looks after the key to the controlled drugs, so go to her when something is needed from the cabinet."},
+   "topic": "who keeps the key to the controlled drugs", "number": false}
+ ],
+ "tasks": [
+  {"doc": "Team meeting December 2026.md", "text": "Count the general stock", "due": "2026-12-30", "done": false},
+  {"doc": "Team meeting December 2026.md", "text": "Send out the reminder cards for vaccinations", "due": "2027-01-08", "done": false},
+  {"doc": "Team meeting December 2026.md", "text": "Renew the contract for clinical waste", "due": "2026-12-31", "done": false},
+  {"doc": "Team meeting December 2026.md", "text": "Put the Christmas opening hours on the door", "due": "2026-12-16", "done": true},
+  {"doc": "Team meeting December 2026.md", "text": "Imran will write a page on winter feeding for the website", "due": "2027-01-14", "done": false},
+  {"doc": "Team meeting December 2026.md", "text": "Bethan was to order new collars", "due": "2026-12-10", "done": true},
+  {"doc": "Team meeting December 2026.md", "text": "Rhona to answer the complaint from Mrs Dunstable", "due": "2026-12-21", "done": false},
+  {"doc": "X-ray room project.md", "text": "Choose a builder", "due": "2026-10-30", "done": true},
+  {"doc": "X-ray room project.md", "text": "Order lead aprons in two sizes", "due": "2027-01-05", "done": false},
+  {"doc": "X-ray room project.md", "text": "Send the floor plan to the fire officer", "due": "2027-01-19", "done": false},
+  {"doc": "X-ray room project.md", "text": "Check the builder's final invoice", "due": "2027-02-12", "done": false},
+  {"doc": "X-ray room project.md", "text": "Imran still has to sign their contract", "due": "2026-12-23", "done": false},
+  {"doc": "X-ray room project.md", "text": "Deadline for the application: 5 February 2027", "due": "2027-02-05", "done": false},
+  {"doc": "X-ray room project.md", "text": "Lewis to put a notice about the new room in the newsletter", "due": "2027-02-15", "done": false}
+ ],
+ "totals": [
+  {"doc": "Front desk rules.md", "column": "Amount", "written": "150.00", "right": "150.00", "ok": true},
+  {"doc": "Medicines procedure.md", "column": "Quantity", "written": "62", "right": "62", "ok": true},
+  {"doc": "Medicines procedure.md", "column": "Cost", "written": "135.75", "right": "135.75", "ok": true},
+  {"doc": "Team meeting December 2026.md", "column": "Appointments", "written": "760", "right": "760", "ok": true},
+  {"doc": "Team meeting December 2026.md", "column": "Emergencies", "written": "40", "right": "51", "ok": false},
+  {"doc": "X-ray room project.md", "column": "Estimate", "written": "21875.00", "right": "21785.00", "ok": false},
+  {"doc": "X-ray room project.md", "column": "Quoted", "written": "21322.50", "right": "21322.50", "ok": true},
+  {"doc": "Takings autumn 2026.csv", "column": "September", "written": "32428.35", "right": "32428.35", "ok": true},
+  {"doc": "Takings autumn 2026.csv", "column": "October", "written": "32808.45", "right": "32808.45", "ok": true},
+  {"doc": "Takings autumn 2026.csv", "column": "November", "written": "32998.90", "right": "33313.90", "ok": false}
+ ]}
