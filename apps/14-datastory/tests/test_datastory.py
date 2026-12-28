@@ -280,11 +280,13 @@ subject|Wexcliffe overtook Dunmere in 2024/25, with £150,000 against £290,000.
 value|Total sales stood at £980k in 2025/26.
 subject|Nearly half of all sales in 2025/26 came from Dunmere.
 period|Dunmere sells three times as much as Ashcombe in 2025/26.
-value|Ashcombe averaged £460,000 a year.
+unsure|Ashcombe averaged £460,000 a year.
 top|Dunmere had the highest sales in 2025/26.
 top|Dunmere's highest year was 2025/26.
 top|Ashcombe was the smallest branch in 2025/26.
-value|The town has 12,000 people."""
+unsure|The town has 12,000 people.
+unsure|The old mill sold £140,000 worth in 2025/26.
+unsure|In 2025/26 one customer alone spent £52,000."""
 
 
 @pytest.fixture(scope="module")
@@ -380,11 +382,11 @@ def test_measured_tables_do_not_get_worse():
     """The tables in tests/tables were made by generative AIs that had not seen the program. en-b and b are only a guard here: they were measured once before."""
     import subprocess
     import sys
-    for part, least in (("en-a", (36, 72, 24)), ("a", (31, 72, 0)), ("b", (32, 72, 1))):
+    for part, told, open_, alarm in (("en-a", 36, 24, 2), ("en-b", 29, 28, 0), ("a", 31, 0, 0), ("b", 32, 0, 0)):
         out = subprocess.run([sys.executable, str(Path(__file__).parents[1] / "scripts/quality.py"), part], capture_output=True, text=True, encoding="utf-8", check=True, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"}).stdout
-        told, stopped, alarm = int(re.search(r"must be told: (\d+)", out)[1]), int(re.search(r"stopped: (\d+)", out)[1]), int(re.search(r"by mistake: (\d+) of \d+\n", out)[1])
-        own = re.search(r"calculation: (\d+) of (\d+)", out)
-        assert told >= least[0] and stopped >= least[1] and alarm <= least[2] and own[1] == own[2], out
+        number = lambda pattern: int(re.search(pattern, out)[1])          # noqa: B023, E731
+        assert number(r"must be told: (\d+)") >= told and number(r'wrong numbers: .*?(\d+) passed') == 0, out
+        assert number(r'right numbers: .*?(\d+) "could') <= open_ and number(r"(\d+) called wrong by mistake") <= alarm and re.search(r"calculation: (\d+) of \1\n", out), out
 
 
 # ---------------------------------------------------------------- languages
@@ -468,11 +470,49 @@ def test_a_wrong_number_stops_the_export(client):
     assert got["status"] == "top" and "in the table it is Wexcliffe Aquarium" in got["why"]          # a claim without a number
 
 
+RIGHT_NUMBER_WRONG_WORDS = """\
+ok|Road stone fell from 185,500 tonnes in 2017/18 to 153,700 tonnes in 2025/26.
+direction|Road stone rose from 185,500 tonnes in 2017/18 to 153,700 tonnes in 2025/26.
+direction|Road stone climbed to 37% of all tonnage in 2025/26.
+ok|By 2025/26, the share of Road stone in tonnes sold had fallen to 37.0%.
+unsure|Tonnes sold were 4.9% rosier in 2025/26 than in 2024/25.
+period|Road stone was 37% higher in 2025/26 than in 2024/25.
+unsure|Tonnes sold were 1.0% lower in 2025/26 than in 2015/16.
+period|Road stone averaged 153,700 tonnes a year from 2017/18 to 2025/26.
+value|Road stone came to just over 149,000 tonnes in 2025/26."""
+
+
+@pytest.mark.parametrize("line", RIGHT_NUMBER_WRONG_WORDS.splitlines())
+def test_a_right_number_with_the_wrong_words(line):
+    """The number is in the table, but the sentence around it says something else: the other direction, a year that is missing, an average."""
+    want, text = line.split("|")
+    folder = Path(__file__).parent / "tables/en-b"
+    table = read.clean(read.sheets("06.xlsx", (folder / "06.xlsx").read_bytes())[0])
+    judge = Checker(calc.Cube(table, calc.guess(table, "", "06.xlsx"), "records", "records", "group", "value"), words("en"))
+    got = judge.check(text)["numbers"]
+    assert got[-1]["status"] == want, got
+
+
+def test_what_could_not_be_checked_is_not_called_wrong(client):
+    """"The pool" may well be the Aquarium, but only a person knows. The export asks, and the article says that nobody could check the number."""
+    story = start(client)
+    view = client.put(f"/api/stories/{story}/text", json={"key": "lead", "text": "The pool had 9,123 visitors in June 2025."}).json()["view"]
+    n = view["blocks"]["lead"]["unsure"][0]
+    assert view["bad"] == 0 and view["unsure"] == 1 and "could not be checked" in n["why"] and "It would fit Wexcliffe Aquarium." in n["why"]
+    r = client.get(f"/api/stories/{story}/export")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "numbers_open"
+    html = client.get(f"/api/stories/{story}/export?unsure=1").text
+    assert re.search(r'<button type="button" class="n own" data-why="The program could not check this number against the table.">9,123 visitors</button>', html)
+    assert "could not be checked" in client.get(f"/api/stories/{story}/numbers.csv").text
+    view = client.post(f"/api/stories/{story}/own", json={"key": "lead", "number": n["text"], "note": "The pool is the aquarium: asked Aisha Khan"}).json()["view"]
+    assert view["unsure"] == 0 and client.get(f"/api/stories/{story}/export").status_code == 200
+
+
 def test_a_number_from_elsewhere_needs_a_source(client):
     story = start(client)
     client.put(f"/api/stories/{story}/text", json={"key": "lead", "text": "The aquarium opened 52 years ago."})
     assert client.get(f"/api/stories/{story}/export").status_code == 409
-    number = client.get(f"/api/stories/{story}").json()["blocks"]["lead"]["bad"][0]["text"]
+    number = client.get(f"/api/stories/{story}").json()["blocks"]["lead"]["unsure"][0]["text"]
     assert client.post(f"/api/stories/{story}/own", json={"key": "lead", "number": number, "note": " "}).status_code == 400
     view = client.post(f"/api/stories/{story}/own", json={"key": "lead", "number": number, "note": "Asked the town archive"}).json()["view"]
     assert view["bad"] == 0 and view["own"] == 1

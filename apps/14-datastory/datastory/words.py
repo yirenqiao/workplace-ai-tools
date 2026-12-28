@@ -45,6 +45,7 @@ class Words:
             text = text.replace("{" + name + "}", str(value))
         if self.lang == "en" and key.startswith("story.") and key not in _AS_IS:
             text = re.sub(r" (?=[ ,.:;?]|$)", "", text)          # a place that stayed empty
+            text = re.sub(r"\b(the (?:highest |lowest |higher |lower )?)the (?=“)", r"\1", text, flags=re.I)          # the highest “In service” figure
             if key not in _LOWER and ".short" not in key:
                 text = text[:1].upper() + text[1:]
         return text

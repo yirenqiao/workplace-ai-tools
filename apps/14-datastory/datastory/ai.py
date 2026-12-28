@@ -38,6 +38,7 @@ LANG = {"en": "British English", "ja": "日本語（だ・である調）", "zh"
 _SLIP = re.compile("[从这们为进对应时务发现过还说话给让议设证访问闻题业东车见观规视觉级红约纪细终经结绕统继续维网罗钥银铁错间闭闲远违连迟邮释钟险际陆阳阴阵隐难韩页顶项顺须预领频额风飞饭饮馆驱验鱼鸟龙减]")
 
 # "590 orders" where the table counts barrels: a noun behind a number that no sentence of the chapter has
+_DAY = re.compile(r"(?<!week of )(?<!weeks from )(?<!week from )(?<!week beginning )(?<!week commencing )(?<!week starting )(?<!weeks starting )(?<!w/c )(?<!\d)(\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))", re.I)
 _THINGS = re.compile(r"\d(?:[ -](?:million|thousand))? ((?:unit|order|item|customer|visitor|visit|people|person|passenger|member|user|client|call|job|ticket|patient|pupil|student|book|loan|case|booking|appointment|transaction|sale|product|copie|copy|barrel|bottle|parcel|deliverie|delivery|trip|journey|event|incident|piece|pound|hour|minute|day|week|month|mile|kilometre|litre|tonne)s?)\b", re.I)
 
 
@@ -131,6 +132,8 @@ class Ask:
             return ui("drop.thing", text=thing[1])
         times = [{str(p["t"] or p["key"]) for p in judge.periods_in(_flat(x)) if p["key"]} for x in (around, new)]
         if times[1] - times[0]:
+            return ui("drop.time")
+        if w.lang == "en" and judge.q.grain == "week" and set(_DAY.findall(new)) - set(_DAY.findall(old)):          # "the week of 12 October" is not "on 12 October"
             return ui("drop.time")
         named = there - here
         if named and (not head or not here):          # "There were 9,123 visitors" is right only for him who still remembers the heading

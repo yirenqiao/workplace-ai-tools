@@ -20,7 +20,7 @@ _M = "|".join(sorted(MONTHS, key=len, reverse=True))
 _K = {"一": 1, "二": 2, "三": 3, "四": 4, "first": 1, "second": 2, "third": 3, "fourth": 4, "last": 4, "final": 4}
 _Y4 = r"(?P<y>(?:19|20)\d{2})"
 _Y = r"(?:(?P<era>令和|平成|昭和|(?<![A-Za-z])[RHS](?=\d))(?P<n>元|\d{1,2})|(?P<y>(?:19|20)\d{2}))"
-_FY = r"(?P<fy>FY ?|fiscal (?:year )?|financial year )?(?P<y>(?:19|20)\d{2}|(?<=FY)\d{2}(?= ?/)|(?<=FY )\d{2}(?= ?/)) ?[/–-] ?(?P<z>(?:20)?\d{2})(?![\d/–-]|\.\d|,\d{3})"          # 2025/26: only when the second is the next year
+_FY = r"(?P<fy>FY ?|fiscal (?:year )?|financial year )?(?P<y>(?:19|20)\d{2}|(?<=FY)\d{2}(?= ?/)|(?<=FY )\d{2}(?= ?/)) ?[/–-] ?(?P<z>(?:20)?\d{2})(?![\d/]|[–-]\d|\.\d|,\d{3})"          # 2025/26: only when the second is the next year
 _WEEKDAY = r"(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? (?:the )?)?"
 _TH = r"(?:st|nd|rd|th)?"
 # in this order: the longest first
@@ -59,6 +59,7 @@ PATTERNS = [
     ("name", r"(?<![a-z])(?P<mon>" + _M + r")(?![a-z])"),
     ("quartername", r"(?<![a-z\d])Q(?P<q>[1-4])(?![a-z\d])"),
     ("quartername", r"第(?P<q>[1-4])(?:四半期|季度)"),
+    ("quartername", r"\b(?P<nth>first|second|third|fourth|final) quarter\b"),
 ]
 _ALL = [(g, re.compile(p, re.I)) for g, p in PATTERNS]
 _CELL = [("fiscal", re.compile(r"(?P<y2>\d{2})/(?P<z>\d{2})")), ("dayname", re.compile(r"(?P<d>\d{1,2})/(?P<m>\d{1,2})")), ("quartername", re.compile(r"(?:Q|Quarter ?|Qtr ?)(?P<q>[1-4])", re.I))]          # only as a whole cell
@@ -102,8 +103,8 @@ def _key(grain: str, m: re.Match) -> str | None:
     if grain == "name":
         return f"M{month:02d}"
     if grain in ("quarter", "quartername"):
-        q = next(g[k] for k in ("q", "q2", "q3", "q4", "nth") if g.get(k)).lower()
-        return f"{fy}{y}-Q{_K.get(q, q)}" if grain == "quarter" else f"N{q}"
+        q = str(next(g[k] for k in ("q", "q2", "q3", "q4", "nth") if g.get(k))).lower()
+        return f"{fy}{y}-Q{_K.get(q, q)}" if grain == "quarter" else f"N{_K.get(q, q)}"
     if grain == "half":
         h = (g.get("h") or g.get("nth")).lower()
         return f"{fy}{y}-H{1 if h[0] == '上' or h[-1] == '1' or h == 'first' else 2}"

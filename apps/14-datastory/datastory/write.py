@@ -390,7 +390,7 @@ def _relation(q, w, p, f):
     x = {"op": "r", "m": m, "m2": o, "dim": f["dim"], **({"t": list(t)} if t else {})}
     return {"chart": {"type": "dots", "points": points, "xname": p.what(o), "yname": p.what(m), "xunit": q.measures[o]["unit"], "unit": q.measures[m]["unit"]},
             "head": lambda: w(f"story.relation.head.{way}", **params), "short": lambda: w(f"story.relation.short.{way}", **params),
-            "steps": [(lambda: w("story.relation.top" + p.kind(m), **params, v=p.n(val(m, t, {d: [top]})), x=p.n(val(o, t, {d: [top]}))), {"focus": [names[top]]}),
+            "steps": [(lambda: w("story.relation.top" + p.kind(m), **params, v=p.n(val(m, t, {d: [top]})), x=p.n(val(o, t, {d: [top]}))), {"focus": [names[top]]}, True),
                       (lambda: w("story.relation.r", **params, r=p.n(x, "r")), {"trend": True}, True),
                       (lambda: w("story.relation.care", **params), {"trend": True}, True)]}
 

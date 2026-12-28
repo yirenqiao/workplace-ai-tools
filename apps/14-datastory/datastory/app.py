@@ -29,7 +29,7 @@ from .words import LOCALES, words
 HERE = Path(__file__).resolve().parent
 # minutes that the same work takes by hand (assumed; can be changed on the savings page)
 DEFAULT_MINUTES = {"story": 180, "number": 2}
-STATUS.update(source_missing=404, story_missing=404, numbers_left=409, no_chapter=409)
+STATUS.update(source_missing=404, story_missing=404, numbers_left=409, numbers_open=409, no_chapter=409)
 FRAME = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Content-Security-Policy": "frame-ancestors 'self'"}
 
 
@@ -166,8 +166,8 @@ def create_app(autostart: bool = True) -> FastAPI:
         return HTMLResponse(desk.html(story, tongue(lang), edit=True), headers=FRAME)
 
     @app.get("/api/stories/{story}/export")
-    def story_export(story: int):
-        text = desk.html(story, words("en"))
+    def story_export(story: int, unsure: bool = False):
+        text = desk.html(story, words("en"), unsure=unsure)
         view = desk.view(story, words("en"))
         core.store.add_saving(APP, "story", minutes("story"), f"story-{story}")
         core.store.add_saving(APP, "number", minutes("number"), f"numbers-{story}", count=max(1, view["numbers"]))

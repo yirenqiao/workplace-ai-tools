@@ -6,6 +6,7 @@ possible values are calculated, and the number has to be one of them. What agree
 gets a reason, and the number that would be right.
 
 ok | subject | period | direction | unit | value | top ("the highest" that is not) | skip (nothing to check: top 3, "per 1 kg")
+unsure: the sentence does not say clearly enough what is meant ("the pool" where the table has Swimming). That is not the same as wrong.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from functools import lru_cache
 from ai_core.words_en import stem
 
 from . import when
-from .calc import PLAN, Cube, leaves
+from .calc import COUNTED, PLAN, Cube, leaves
 from .find import per, two, val, windows
 from .words import Words, parts_of
 
@@ -42,14 +43,19 @@ _END = re.compile(r"[。！？\n\u3000]|;\s|(?<=[a-z\d%)’'”\"])(?<!approx)(?
 _THAN = re.compile(r"(?:\bthan(?: (?:it|they) (?:was|were|had been)| that| those)?(?: (?:in|on|at|during|for|of|from))?|\b(?:compared|comparison) (?:with|to)(?: (?:in|that of|those of|the figure for))?|\bagainst(?: (?:in|that of))?|\bversus|\bvs\.?|\bsince|\b(?:up|down|higher|lower|rise|fall|increase|decrease|drop|growth|improvement|%|per cent) (?:from|on)|\bahead of|\bbehind|\bovertook|\bovertaking|\bovertaken|\bpass(?:ed|ing)|\bbeat(?:ing)?|\bunlike|\bnot|\brather than)(?: (?:the|its|their|in|a))*\s$", re.I)
 _YEAR_BACK = r"(?:a year (?:earlier|before|ago)|one year earlier|(?:twelve|12) months (?:earlier|before)|the (?:previous|prior|preceding) (?:financial )?year|the year before|last year)"
 _OVER = re.compile(r"\b(?:a good|(?<!turned )(?<!turning )over|(?<!no )more than|no (?:less|fewer) than|above|at least|exceed(?:ed|ing|s)?|upwards of|in excess of|past|topped|passed)\s(?:the )?$", re.I)
-_UNDER = re.compile(r"\b(?:under|(?<!no )less than|(?<!no )fewer than|no more than|below|almost|nearly|not quite|up to|at most|short of)\s$", re.I)
+_UNDER = re.compile(r"\b(?:under|(?<!no )less than|(?<!no )fewer than|no more than|below|almost|nearly|not quite|(?<!added )(?<!adds )(?<!add )(?<!came )(?<!went )(?<!is )(?<!was )(?<!are )(?<!were )(?<!back )(?<!shot )(?<!rose )(?<!climbed )(?<!jumped )up to|at most|short of)\s$", re.I)
 _SIZE = {(a, b): n for a, row in {"day": {"day": 1}, "week": {"day": 7, "week": 1}, "month": {"month": 1}, "quarter": {"month": 3, "quarter": 1}, "half-year": {"month": 6, "quarter": 2, "half": 1}, "year": {"month": 12, "quarter": 4, "half": 2, "year": 1, "fiscal": 1}}.items() for b, n in row.items()}
 
 
 # words that mean the same kind of number; only used when a sentence does not name the column itself
 _KIN = [set(x.split()) for x in ("sales turnover revenue takings income sold sell earn earned took brought net value", "spend spending spent cost costs costed expenditure paid pay bill bills", "visits visitors footfall attendance came", "journeys passengers trips rides", "staff employees headcount employ full-time equivalents",
                                  "profit loss surplus deficit earned made", "waste wasted thrown bin binned leftover", "loans borrowed issues lent borrow", "calls phoned answered", "orders order", "jobs job repairs", "absence sickness sick", "rainfall rain", "punctuality punctual on-time time")]
-_LESS = re.compile(r"\b(?:loss(?:es)?|lost|deficit|shortfall|minus|negative|overdrawn|under|below|less|saving|saved|in the red|refund)\b", re.I)
+_LESS = re.compile(r"\b(?:down|in the red|loss(?:es)?|lost|deficit|shortfall|minus|negative|overdrawn|under|below|less|saving|saved|in the red|refund)\b", re.I)
+# words that make the meaning of a number open: each of them, the rest, usually, so far
+_VAGUE = re.compile(r"\b(?:each of|apiece|of (?:them|these|those|it|its|which)|the (?:rest|others?|remaining|remainder)|usual(?:ly)?|normal(?:ly)?|typical(?:ly)?|seldom|rarely|never|no (?:full )?(?:day|week|month|quarter|year)|so far|half-?way|at any|in one day|one (?:order|day|customer|trip|visit)|longest|shortest|instead of|rather than|turn of the year|(?:has|have) not|since[.,;]|since$|in the (?:first|second|third|fourth)(?=[.,;]|$)|(?:first|second|third|last|final) (?:day|week|weekend|month)|the first in which|since then|as if|would have|out of|of every|in every)\b", re.I)
+_EXTREME = re.compile(r"\b(?:highest|lowest|best|worst|peak(?:ed|ing)?|record|maximum|minimum|never|top(?:ping|ped|s)|dip(?:ping|ped|s)|no (?:full )?(?:day|week|month|quarter|year))\b", re.I)
+_NEUTRAL = re.compile(r"\b(?:chang(?:e[ds]?|ing)|differ(?:s|ed|ence)?|gap|apart|separat(?:e[ds]?|ing)|margin|within|swing|swung|moved)\b", re.I)
+_TO = re.compile(r"\b(?P<verb>rose|risen|grew|grown|climbed|jumped|increased|went up|moved up|leapt|soared|fell|fallen|dropped|declined|decreased|shrank|shrunk|sank|slipped|slid|plunged|went down|came down|(?:was|were|is|are) (?:up|down)|(?<!added )(?<!adds )(?<!add )up|down)\b(?: again| back| further| steadily| slowly| sharply)?(?: from [^,;.]*?(?:[.,]\d[^,;.]*?)*)? to (?:just |only |about |around |nearly |almost |over |more than |some |roughly |a |the )*$", re.I)
 _WITHOUT = re.compile(r"\b(?:excluding|without|leav(?:e|ing) .{3,40} (?:aside|out)|(?:take|taking|strip|stripping) .{3,40} out|apart from|other than|aside from|not counting|setting .{3,40} aside|ignoring|everything (?:else|but)|all (?:the )?others?)\b", re.I)
 
 
@@ -86,6 +92,7 @@ def base_unit(unit: str) -> tuple[str, float]:
 _TOP = re.compile(r"(?P<no>\b(?:second|third|fourth|fifth|\d+(?:st|nd|rd|th)|one of (?:the|our|its|their)|among (?:the|our|its|their)|next|joint)[ -])?\b(?P<word>(?P<hi>highest|largest|biggest|busiest)|lowest|smallest|fewest|quietest)\b(?P<tail>(?:\s[a-z-]+){0,5})", re.I)
 _TOP_OTHER = re.compile(r"\b(?:shares?|rises?|falls?|increases?|drops?|jumps?|changes?|gaps?|loss(?:es)?|growth|gains?|since|swings?|leaps?|differences?|deficits?|averag\w+|combined|together|remaining)\b", re.I)
 _TOP_TIME = re.compile(r"\s(?:[a-z]+\s)?(?:day|week|month|quarter|half-year|year|figure|point|level|total|number|value|reading)s?\b|\s(?:for|in|of) (?:the|all|any|all the)(?: \w+)? (?:days?|weeks?|months?|quarters?|years?|period|table)\b|\s(?:since|on) record", re.I)
+_COMMON = set("little great old new high low upper lower north south east west main central private public home general other adult under over royal saint long short big small first second day night evening morning weekend fresh local city town county world online total staff early late double single special free full part open green blue black white".split())
 _KIN_STEMS = [{stem(x) for x in k} for k in _KIN]
 
 
@@ -107,6 +114,8 @@ def _nicknames(q: Cube, names: list, own: list) -> list[tuple]:
             out += [(f"{x} {m[1]}", k, False) for x in (q.dims[k[0]]["name"].lower(), "route", "number", "no")]
         if len(w) < 2:
             continue
+        if len(w[0]) >= 4 and w[0].isalpha() and w[0] not in _COMMON | taken and every[w[0]] == 1 and when.period(w[0]) is None and not any(p.search(w[0]) for p in own):          # "Biogas engine" -> biogas, "Glider launches" -> the gliders
+            out.append((w[0], k, True))
         out += [(x, k, False) for x in re.split(r" and | & |, | / ", n) if x != n and len(x) >= 4 and x not in taken and all(every[y] == 1 for y in re.findall(r"[a-z\d]+", x) if len(y) > 2)]          # "Damp and mould" -> damp
         if len(w) > 2 and " and " not in n and all(every[y] == 1 for y in w[:-1]):
             out.append((" ".join(w[:-1]), k, False))
@@ -136,6 +145,7 @@ class Checker:
         names = [(n, (d, g)) for d, dim in enumerate(q.dims) for g, n in enumerate(dim["groups"]) if n != "—" and (len(n) > (1 if not n.isdigit() else 3) or re.fullmatch(r"[\u4e00-\u9fff]", n))]
         self.names = sorted(((flat(n).lower(), k) for n, k in names), key=lambda x: -len(x[0]))
         self.nicknames = _nicknames(q, self.names, [self.re[k] for k in ("up", "down", "total", "share", "average")]) if w.lang == "en" else []
+        self.weak = {(n, k) for n, k, shy in self.nicknames if shy and any(x == k and full.startswith(n) for full, x in self.names)}          # "the quarry" may be the company, not Quarry dust
         self.labels = sorted(((flat(w.period(k)).lower(), i) for i, k in enumerate(q.times)), key=lambda x: -len(x[0]))
         self.value = lru_cache(100_000)(lambda key: q.value(_thaw(key)))
         self.units = [base_unit(m["unit"]) for m in q.measures]
@@ -143,16 +153,18 @@ class Checker:
         self.own_units = re.compile(r"\s?(" + "|".join(re.escape(u) + ("" if len(u) < 4 else "?" if u.endswith("s") else "s?") for u in sorted(own, key=len, reverse=True)) + r")(?![a-z\d])", re.I) if own else None
 
     # -- reading -----------------------------------------------------------------------------------------------------------
-    def groups_in(self, text: str) -> list[tuple[int, int, tuple]]:
+    def groups_in(self, text: str, weak: bool = True) -> list[tuple[int, int, tuple]]:
         out, low = [], text.lower()
-        for name, key, shy in [*((n, k, False) for n, k in self.names), *self.nicknames]:          # shy: "Close" of Tenter Close needs its capital, or "the" before it
+        for name, key, shy in [*((n, k, False) for n, k in self.names), *((n, k, shy) for n, k, shy in self.nicknames if weak or (n, k) not in self.weak)]:          # shy: "Close" of Tenter Close needs its capital, or "the" before it
             forms = [name] if not name.isascii() else [name, name[:-1] if name.endswith("s") and len(name) > 4 else name + "s"]
             if self.w.lang == "en":
+                forms += [x for x in (self.w.singular(name), self.w.plural(name)) if x not in forms and name[-1:].isalpha()]          # lorry, lorries
+                forms += [f.replace(" ", "-") for f in forms if " " in f]          # business-jet movements
                 forms += [f.replace("&", "and") if "&" in f else f.replace(" and ", " & ") for f in forms if "&" in f or " and " in f]
             for form in forms:
                 pattern = rf"(?<![\u4e00-\u9fff\u30a0-\u30ff]){form}(?![\u4e00-\u9fff\u30a0-\u30ff])" if len(form) == 1 else re.escape(form) if not form.isascii() else rf"(?<![a-z\d]){re.escape(form)}(?![a-z\d])" if self.w.lang == "en" else rf"(?<![a-z\d]){re.escape(form)}(?![a-z])"
                 for m in re.finditer(pattern, low):
-                    if not any(m.start() < b and a < m.end() for a, b, _k in out) and not (shy and text[m.start()].islower() and not re.search(r"\b(?:the|our|its|their|this) (?:[a-z]+ )?$", low[:m.start()])):
+                    if not any(m.start() < b and a < m.end() for a, b, _k in out) and not (shy and text[m.start()].islower() and not re.search(r"\b(?:the|our|its|their|this) (?!whole|entire)(?:[a-z]+ )?$", low[:m.start()])):
                         out.append((m.start(), m.end(), key))
         return sorted(out)
 
@@ -207,6 +219,8 @@ class Checker:
                 move = (first.year - was.year + (first.month > 1 and was.month < 4)) * q.cycle
                 if earlier[0] + move >= 0 and earlier[1] + move < q.n:
                     x["t"] = [earlier[0] + move, earlier[1] + move]
+            elif (named := next((o for o in reversed(out[:k]) if o.get("quarter")), None)) and q.grain == "quarter":
+                x["also"] = self._range(f"{x['key']}-Q{named['quarter']}")
             elif (named := next((o for o in reversed(out[:k]) if o.get("name")), None)) and q.grain == "month":
                 key = f"{first.year + (first.month > 1 and named['name'] < 4)}-{named['name']:02d}"
                 x["also"] = self._range(key)
@@ -248,7 +262,7 @@ class Checker:
             if shift and context and when.start(key):
                 key = self._year_back(key)
             context = key
-            out.append({"a": a, "b": b, "key": key, "t": self._range(key), **({"name": int(key[5:7])} if raw[0] == "M" and when.grain_of(key) == "month" else {})})
+            out.append({"a": a, "b": b, "key": key, "t": self._range(key), **({"name": int(key[5:7])} if raw[0] == "M" and when.grain_of(key) == "month" else {"quarter": raw[1]} if raw[0] == "N" else {})})
             if self.w.lang == "en" and _THAN.search(text[:a]):
                 out[-1]["base"] = True
         if self.w.lang == "en" and self.q.n:
@@ -331,9 +345,10 @@ class Checker:
                 k = j - i + 1
                 x["base"] = True
                 found.append((x["a"], x["b"], [i, q.n - 1], (x["t"], [q.n - k, q.n - 1])))
-        if m := re.search(r"\b(?:(?:a|one) (day|week|month|quarter|year) (?:later|on)\b|(?:in )?the (?:following|next) (day|week|month|quarter|year)\b(?! of))", text, re.I):
+        for m in re.finditer(r"\b(?:(?P<n>a|" + number[1:-1] + r") (?P<u>day|week|month|quarter|year)s? (?P<way>later|on|earlier|before)\b|(?:in )?the (?:following|next) (?P<next>day|week|month|quarter|year)\b(?! of))", text, re.I):
             before = next((x for x in reversed(out) if x["t"] and x["b"] <= m.start()), None)
-            if before and (n := size("1", m[1] or m[2])):
+            if before and (n := size("1" if not m["n"] or m["n"].lower() == "a" else m["n"], m["u"] or m["next"])) and (m["n"] or "").lower() + (m["way"] or "") not in ("aearlier", "abefore", "oneearlier"):          # "a year earlier" is read by check.yoy
+                n *= -1 if (m["way"] or "") in ("earlier", "before") else 1
                 found.append((m.start(), m.end(), [before["t"][0] + n, before["t"][1] + n], 0))
         for m in re.finditer(r"\b(?:over|across|in|during|for|of) (?:the|all|these|those|its) (?:last |past |whole )?" + number + r"[ -](days?|weeks?|months?|quarters?|years?)\b", text, re.I):
             if (n := size(m[1], m[2])) and n in (q.n, q.n + 1):
@@ -398,7 +413,7 @@ class Checker:
         for i, name in enumerate(self.stems):
             full = flat(self.q.measures[i]["name"]).lower()
             own = name - {x for j, o in enumerate(self.stems) if j != i for x in o}
-            alike = lambda some: any(a == b or min(len(a), len(b)) >= 5 and (a.startswith(b) or b.startswith(a)) for a in some for b in said)          # noqa: E731
+            alike = lambda some: any(a == b or min(len(a), len(b)) >= 4 and (a.startswith(b) or b.startswith(a)) for a in some for b in said)          # noqa: E731
             score.append((30 + len(full) if re.search(rf"(?<![a-z]){re.escape(full)}(?![a-z])", low) else 10 if alike(own) else 6 if alike(name) else 3 if any({stem(x) for x in re.findall(r"[a-z-]{3,}", full)} & k and k & said - {"time"} for k in _KIN_STEMS) else 0, -i))
         best = max(s for s, _ in score)
         return [-i for s, i in sorted(score, reverse=True) if s and (s >= 10 or s == best)]
@@ -426,16 +441,18 @@ class Checker:
             elif m["s4"] or m["s5"]:
                 scale = _SCALE[(m["s4"] or m["s5"]).lower()]
                 v, step = v * scale, step * scale
-            u, kind = re.sub(r"\s+", " ", (m["u"] or "").lower()), "level"
+            u, kind, cut = re.sub(r"\s+", " ", (m["u"] or "").lower()), "level", 0
             digits = m["n"].replace(",", "")
             if u in ("%", "percent", "per cent"):
                 kind = "percent"
             elif u.startswith(("割", "成")):
                 kind, v, step = "percent", v * 10 + int(m["bu"] or 0), 1 if m["bu"] else 10 * step
+            elif re.match(r"points?$", u) and any(re.search(r"\bpoints?\b", x["name"], re.I) for x in self.q.measures):          # charge points
+                u, cut = "", len(m["u"]) + 1
             elif re.match(r"ポイント|pt|pp$|个百分点|百分点|percentage|per ?cent points|points?$", u):
                 kind = "points"
             elif u in ("倍", "times", "x", "fold", "-fold") or not u and re.search(r"multiplied by\s$", text[:m.start()]):
-                kind = "times" if u != "times" or v <= 50 else "level"          # "cancelled 1,321 times"
+                kind = "times" if u != "times" or v <= 50 and not re.match(r" (?:in any|in one|in a (?!row)|a|per|each|every) ?(?:single |full )?(?:day|week|month|quarter|year)", text[m.end():]) or re.match(r" (?:the|as|that|what|more|higher)\b", text[m.end():]) else "level"          # "cancelled 1,321 times"
                 u = "" if kind == "level" else u
             elif u in ("位", "番目", "st", "nd", "rd", "th"):
                 kind = "rank"
@@ -445,7 +462,7 @@ class Checker:
                 kind = "count"
             if kind == "level" and re.search(r"第$", text[:m.start()]) and u != "円":
                 kind = "rank"
-            end = m.end() if m["u"] or not text[m.start():m.end()].endswith(" ") else m.end() - 1
+            end = m.end() - cut if m["u"] or not text[m.start():m.end()].endswith(" ") else m.end() - 1
             if m["cur"]:
                 u = m["cur"].strip()
             elif kind in ("level", "run") and self.own_units and (own := self.own_units.match(text, m.end() - len(m["u"] or "") if m["u"] else end)) and len(own[1]) >= len(u):          # the unit of the table itself: loaves, appointments
@@ -455,7 +472,8 @@ class Checker:
             over, under = (bool(self.re[k].match(text[end:end + (16 if en else 8)])) or en and bool(p.search(around)) for k, p in (("over", _OVER), ("under", _UNDER)))
             if (self.re["about"].search(around if en else around[-7:]) or en and (over or under)) and "." not in digits and kind in ("level", "percent"):
                 zeros = len(digits) - len(digits.rstrip("0"))
-                step = max(step, step * 10 ** (min(zeros, len(digits) - 1) if en else zeros))
+                if not (en and kind == "percent" and (over or under)):          # "just over 60%" is not 69%
+                    step = max(step, step * 10 ** (min(zeros, len(digits) - 1) if en else zeros))
             elif en and kind == "level" and digits.isdigit() and len(digits) >= 4 and digits.endswith("00"):          # £28,800 for £28,808: rounded, by less than one per cent
                 zeros = len(digits) - len(digits.rstrip("0"))
                 step *= next((10 ** z for z in range(zeros, 0, -1) if 10 ** z * .5 <= .01 * int(digits)), 1)
@@ -568,7 +586,8 @@ class Checker:
                     out.append((m, self.w.span(q.times, pick(values)[1])))
                 continue
             before, after = [g for g in ctx["groups"] if g[1] <= m.start()], [g for g in ctx["groups"] if g[0] >= m.end()]
-            group = before[-1] if before else after[0] if after and len(s[m.end():after[0][0]].split()) <= 6 else None
+            clear = re.search(r"\b(?:had|has|have|with|is|was|were|are|remain(?:s|ed)?|saw|recorded|reached|as) (?:by far |still |once again |again )?(?:the|our|its)\s$", s[:m.start()], re.I) and re.search(r"^\s(?:of |in )?(?:" + "|".join([*(re.escape(q.dims[d]["name"].lower()) for d in range(len(q.dims))), *(re.escape(x["name"].lower()) for x in q.measures), "branch", "shop", "site", "of all", "of the"]) + r")|^\s*$", m["tail"], re.I)
+            group = None if not clear else before[-1] if before else after[0] if after and len(s[m.end():after[0][0]].split()) <= 6 else None
             if not group or _WITHOUT.search(s) or len(before) > 1:
                 continue
             d, g = group[2]
@@ -603,34 +622,102 @@ class Checker:
         good = self._match(n, tried, way, ctx, subjects, ranges)
         if good:
             ctx["carry"]["used"] = good["m"]
+            if self.w.lang == "en" and self._open(n, good, way, ctx, s[a:b]):
+                return {**shown, "status": "unsure"}
+            if self.w.lang == "en" and self._against(n, good, ctx):
+                other = [f for f in tried if f[0] != good["x"]]          # the same number may also be that of another year
+                if not (again := self._match(n, other, way, None, None, None)) or self._against(n, again, ctx):
+                    return {**shown, "status": "direction", "x": good["x"]}
+                good = again
             return {**shown, "status": "ok", **good}
-        # why not? The other direction, another group, another period, another unit
+        if self.w.lang == "en" and len(plain := self.groups_in(s, weak=False)) < len(ctx["groups"]):
+            again = {**ctx, "groups": plain}
+            whom = self._subjects(again, n, a, b)
+            if good := self._match(n, self._candidates(n, again, whom, ranges, (a, b)), way, again, whom, ranges):
+                ctx["carry"]["used"] = good["m"]
+                return {**shown, "status": "ok", **good}
+        found = {**shown, **self._why(n, ctx, tried, way, subjects, ranges, (a, b))}
+        if self.w.lang == "en" and not self._clear(found["status"], n, ctx):
+            return {**shown, "status": "unsure", **({"whose": found["whose"]} if "whose" in found else {})}
+        return found
+
+    def _open(self, n: dict, good: dict, way: int, ctx: dict, clause: str) -> bool:
+        """The size fits, but the sentence says something that nobody can compare: "7.0% rosier than in April", "lighter than in 2013" of a table that starts in 2014."""
+        change = good["kind"] in ("pct", "diff", "times")
+        if good["kind"] in ("pct", "diff") and not way and not _NEUTRAL.search(clause):
+            return True
+        outside = [p for p in ctx["periods"] if p["key"] and p["t"] is None]
+        return bool(outside) and (change or any(p.get("name") or p.get("quarter") for p in ctx["periods"] if p["t"]))
+
+    def _against(self, n: dict, good: dict, ctx: dict) -> bool:
+        """"rose from 185,500 tonnes to 153,700", "climbed to 37%" after more than that in every year before: every number is right, and the verb is not."""
+        q, s, x = self.q, ctx["s"], good["x"]
+        verb = _TO.search(s[:n["a"]])
+        spans = [y.get("t") for y in leaves(x)]
+        if not verb or good["kind"] not in ("level", "share") or not q.n or not spans[0] or any(t != spans[0] for t in spans):
+            return False
+        way = 1 if self.re["up"].search(verb["verb"]) else -1 if self.re["down"].search(verb["verb"]) else 0
+        now, (a, b) = self.value(_freeze(x)), spans[0]
+        if not way or now is None:
+            return False
+        named = [p["t"] for p in ctx["periods"] if p["t"] and p["key"] and p["t"][1] < a]          # "rose from … in 2017/18 to …"
+        size = b - a + 1
+        bases = named[-1:] if re.search(r"\bfrom\b", s[:n["a"]]) and named else [[k, k + size - 1] for k in range(a - size + 1)]          # without a "from": against everything before it
+        moved = lambda y, t: {k: moved(v, t) if isinstance(v, dict) and k in ("a", "b") else t if k == "t" else v for k, v in y.items()}          # noqa: E731
+        then = [v for t in bases if t[0] >= 0 and t[1] < a and (v := self.value(_freeze(moved(x, t)))) is not None]
+        return bool(then) and all((now - v) * way < 0 for v in then)
+
+    def _clear(self, status: str, n: dict, ctx: dict) -> bool:
+        """Does the sentence say plainly whose number it is, from when, and of what? Only then can the program call it wrong."""
+        q, s, carry = self.q, ctx["s"], ctx["carry"]
+        who = bool(ctx["groups"]) or any(not re.search(r"\bof (?:the |all )?$", s[:m.start()], re.I) for m in self.re["total"].finditer(s)) or not q.dims
+        who = who or bool(re.match(r"\s*(?:[^,]{0,40}, )?(?:the |our )?(?:number of |figure for )?(?:" + "|".join(re.escape(flat(m["name"]).lower()) for m in q.measures) + r")\b(?! (?:at|for|in|of|from) (?!\d|january|february|march|april|may|june|july|august|september|october|november|december|q[1-4]))", s, re.I))          # "Visitors came to …": all of them
+        pair = next((x for x in ctx["numbers"] if x is not n and x["kind"] == n["kind"] and re.fullmatch(r"(?:\s[a-z-]+){0,3}\s(?:against|to|versus|as opposed to|compared (?:with|to))\s(?:just |only )?", s[min(x["b"], n["b"]):max(x["a"], n["a"])], re.I)), None)
+        if pair and len(ctx["groups"]) == 1 and len([p for p in ctx["periods"] if p["key"]]) < 2 and not re.search(r"\bfrom\s$", s[:min(pair["a"], n["a"])]):          # "overtook the bins, with £6.2m against £5.7m": who is the other one?
+            return False
+        time = bool([p for p in ctx["periods"] if p["t"]]) or not q.n
+        if status in ("direction", "unit"):
+            return who or bool(carry["groups"])
+        if _VAGUE.search(s) or re.search(r"\b(?:together|combined|between them)\b", s, re.I) and len(ctx["groups"]) < 2:
+            return False
+        if ctx["groups"] and (turn := re.search(r", we\b", s)) and max(g[1] for g in ctx["groups"]) <= turn.start() < n["a"]:          # "With so little from the engine, we had to buy in …": no longer the engine
+            return False
+        if status == "subject":
+            return who
+        if status == "period":
+            return time and (who or bool(carry["groups"]))
+        what = ctx["named"] or len([m for m in q.measures if not m["count"]]) == 1 or n["kind"] == "level" and n["unit"] and sum(u[0] == n["unit"] for u in self.units) == 1
+        outside = [p for p in ctx["periods"] if p["key"] and p["t"] is None]          # a day of a table by months, a year before the first
+        return who and time and what and not outside
+
+    def _why(self, n: dict, ctx: dict, tried: list, way: int, subjects: dict, ranges: dict, clause: tuple[int, int]) -> dict:
+        """The other direction, another group, another period, another unit?"""
         if way and (x := self._match(n, tried, 0, ctx, subjects, ranges)):
-            return {**shown, "status": "direction", "x": x["x"]}
+            return {"status": "direction", "x": x["x"]}
         everyone = [None, *({d: [g]} for d in range(len(self.q.dims)) for g in range(min(60, len(self.q.dims[d]["groups"]))))]
         right = self._right(n, tried, way)
         for other in everyone:
             if other in subjects["sets"]:
                 continue
-            x = self._match(n, self._candidates(n, ctx, {**subjects, "sets": [other]}, ranges, (a, b), narrow=True), way, None, None, None)
+            x = self._match(n, self._candidates(n, ctx, {**subjects, "sets": [other]}, ranges, clause, narrow=True), way, None, None, None)
             if x:
                 d, g = next(((d, g[0]) for d, g in other.items()), (None, None)) if other else (None, None)
-                return {**shown, "status": "subject", "whose": self.q.dims[d]["groups"][g] if d is not None else self.w("story.whole"), **right}
+                return {"status": "subject", "whose": self.q.dims[d]["groups"][g] if d is not None else self.w("story.whole"), **right}
         if self.q.n:
             for t in self._other_ranges(ranges):
-                x = self._match(n, self._candidates(n, ctx, subjects, {"focus": [t], "all": [t], "implied": False, "whole": ranges["whole"]}, (a, b), narrow=True), way, None, None, None)
+                x = self._match(n, self._candidates(n, ctx, subjects, {"focus": [t], "all": [t], "implied": False, "whole": ranges["whole"]}, clause, narrow=True), way, None, None, None)
                 if x:
-                    return {**shown, "status": "period", "whose": self.w.span(self.q.times, t), **right}
+                    return {"status": "period", "whose": self.w.span(self.q.times, t), **right}
         if n["kind"] in ("percent", "points"):
             other = {**n, "kind": "points" if n["kind"] == "percent" else "percent"}
-            if x := self._match(other, self._candidates(other, ctx, subjects, ranges, (a, b)), way, None, None, None):
-                return {**shown, "status": "unit", **right}
+            if x := self._match(other, self._candidates(other, ctx, subjects, ranges, clause), way, None, None, None):
+                return {"status": "unit", **right}
         if n["kind"] == "level":
             for f in (10, 100, 1000, 1e4, .1, .01, .001, 1e-4):
                 other = {**n, "v": n["v"] * f, "step": n["step"] * f}
                 if x := self._match(other, tried, way, None, None, None):
-                    return {**shown, "status": "unit", **self._told(x)}
-        return {**shown, "status": "value", **right}
+                    return {"status": "unit", **self._told(x)}
+        return {"status": "value", **right}
 
     def _way(self, s: str, a: int, b: int, n: dict) -> int:
         """Up or down: the word of direction that is nearest to the number, inside its clause."""
@@ -744,7 +831,7 @@ class Checker:
             same, s = [x for x in ctx["numbers"] if x["kind"] == n["kind"]], ctx["s"]
             for x, y in zip(same, same[1:]):
                 names = list({k: g for g in ctx["groups"] if g[1] <= x["a"] for k in [g[2]]}.values())
-                if n in (x, y) and len(names) >= 2 and not any(x["b"] <= g[0] < y["a"] for g in ctx["groups"]) and re.fullmatch(r"(?:,?\s[a-z-]+){0,3},?\s(?:against|to|versus|compared (?:with|to)|ahead of)\s(?:just |only |about |the )*(?:[a-z]+\s)?", s[x["b"]:y["a"]], re.I) \
+                if n in (x, y) and len(names) >= 2 and not any(x["b"] <= g[0] < y["a"] for g in ctx["groups"]) and re.fullmatch(r"(?:,?\s[a-z-]+){0,3},?\s(?:against|to|versus|compared (?:with|to)|as opposed to|ahead of)\s(?:just |only |about |the )*(?:[a-z]+\s)?", s[x["b"]:y["a"]], re.I) \
                         and not re.search(r"\bfrom\s(?:\w+\s)?$", s[:x["a"]]) and not any(y["b"] <= g[0] for g in ctx["groups"]) and not any(p["a"] >= x["b"] and p["b"] <= y["a"] for p in ctx["periods"]):
                     return names[-2:][n is y]
         if not re.search(r"順に|それぞれ|respectively|分别|依次", ctx["s"]):
@@ -759,10 +846,15 @@ class Checker:
             return {"focus": [None], "all": [None], "implied": False, "whole": None}
         whole = [0, q.n - 1]
         a, b = self._clause(s, n)
-        if self.w.lang == "en" and periods and all(p.get("base") or p.get("since") for p in periods):          # "12% higher than in 2023/24": only the other side is named
+        if self.w.lang == "en" and periods and not (len(ctx["numbers"]) == 2 and re.search(r"\bthan\b.*:", s)) and all(p.get("base") or p.get("since") for p in periods):          # "12% higher than in 2023/24": only the other side is named
             A, B = windows(q)
             focus = [t for t in ctx["carry"]["periods"] if t not in [p["t"] for p in periods]] or _once([[q.n - 1, q.n - 1], B, *([p["of"][1] for p in periods if p.get("since")])])
             return {"focus": focus + [p["t"] for p in periods], "all": _once([p["t"] for p in periods] + focus), "implied": False, "whole": whole}
+        same = [x for x in ctx["numbers"] if x["kind"] == n["kind"] and n["kind"] in ("level", "percent")]
+        ahead = [p for p in periods if p["key"] and p["b"] <= n["a"]]
+        if self.w.lang == "en" and len(same) == 2 and len(ahead) == 2 and re.fullmatch(r"(?:\s[a-z]+){0,3}\s(?:against|to|as opposed to|versus|compared (?:with|to))\s(?:just |only )?", s[same[0]["b"]:same[1]["a"]], re.I) and same[0]["a"] >= ahead[1]["b"] and not _JOIN.match(s[ahead[0]["b"]:ahead[1]["a"]]) and not re.search(r"\bfrom\s$", s[:same[0]["a"]]):          # "more in 2020 than in 2019: 384 as opposed to 330"
+            t = ahead[same.index(n)]["t"]
+            return {"focus": [t], "all": [t], "implied": False, "whole": whole}
         if re.search(r"\brespectively\b", s, re.I):
             keyed, same = [p for p in periods if p["key"]], [x for x in ctx["numbers"] if x["kind"] == n["kind"]]
             if len(keyed) == len(same) > len({k for _a, _b, k in ctx["groups"]}):
@@ -776,7 +868,7 @@ class Checker:
             clause = [p for p in periods if a <= p["a"] < b]
             here = [p for p in before if p["a"] >= a] or ([p for p in clause if p["a"] >= n["b"]] if n["kind"] != "level" or not before else []) or before or periods
             last = here[-1] if here[0]["a"] < n["a"] else here[0]
-            spoken = next((p for p in periods if p["a"] >= n["b"] and re.match(r"^\s*(?:[a-z\d]+\s){0,3}(?:in|during|for|by|at|of|on|over)\s(?:the\s)?$|^\s?\($", s[n["b"]:p["a"]], re.I) or p.get("direct") and p["a"] >= n["b"] and len(s[n["b"]:p["a"]].split()) <= 2), None)          # "6.5 tonnes in 2024"
+            spoken = next((p for p in periods if p["a"] >= n["b"] and re.match(r"^\s*(?:[a-z\d]+\s){0,4}(?:in|during|for|by|at|of|on|over|from|between)\s(?:the\s|(?:the )?(?:end|start|beginning) of (?:the |that |this )?)?$|^\s?\($", s[n["b"]:p["a"]], re.I) or p.get("direct") and p["a"] >= n["b"] and len(s[n["b"]:p["a"]].split()) <= 2), None)          # "6.5 tonnes in 2024"
             en = self.w.lang == "en"          # "rose from £1.2m to £1.4m between 2023/24 and 2025/26": the periods may stand behind the numbers
             levels = [x for x in ctx["numbers"] if x["kind"] == n["kind"] and n["kind"] in ("level", "percent") and (en or x["a"] > last["b"])]
             if spoken and n["kind"] in ("level", "rank", "percent") and not re.search(r"\bthan\b|\bsince\b", s[n["b"]:spoken["a"]]) and not (n["kind"] != "level" and spoken.get("base")):
@@ -846,9 +938,13 @@ class Checker:
             return sorted(clear, key=lambda m: (m not in ctx["measures"], bool(PLAN.search(q.measures[m]["name"])), m))[:3]
         if n["kind"] != "level" and ctx.get("just") is not None:          # "worth £50,209, 39% down on 2024": of the same column
             return list(dict.fromkeys([ctx["just"], *ctx["measures"][:1]]))
-        if n["kind"] == "level" and not n["unit"]:          # "39 roofing jobs": the rows themselves are counted
-            counted = [m for m in fits if q.measures[m]["count"]] if q.rowwise and after else []
-            return list(dict.fromkeys([*ctx["measures"][:2], *([q.main] if not ctx["named"] else []), *counted]))
+        if n["kind"] == "level" and not n["unit"]:          # "39 roofing jobs", "23 ceremonies": the rows, or a column that is called Number
+            counted = [m for m in fits if q.measures[m]["count"] and q.rowwise or COUNTED.search(q.measures[m]["name"])]
+            if n["text"].endswith("times"):          # "called out 1,115 times"
+                return counted
+            plain = [m for m in fits if not self.units[m][0] and q.measures[m]["agg"] != "mean" and not q.measures[m]["count"]]          # a number without £ is rarely money
+            rest = ([q.main] if not ctx["named"] else [])
+            return list(dict.fromkeys([*ctx["measures"][:2], *(plain + rest if self.units[q.main][0] in ("£", "$", "€") else rest), *(counted if after else [])]))[:5]
         return []
 
     def _candidates(self, n: dict, ctx: dict, subjects: dict, ranges: dict, clause: tuple[int, int], narrow: bool = False) -> list[tuple]:
@@ -859,12 +955,12 @@ class Checker:
         average = bool(self.re["average"].search(part))
         base = "yoy" if self.re["yoy"].search(s) else "prev" if self.re["prev"].search(s) else ""
         before, after = s[a:n["a"]], s[n["b"]:b]
-        if self.w.lang == "en" and kind == "level" and re.search(r"\bfrom\s(?:(?:just|about|over|only|nearly|around) )*$", before) and re.match(r"(?:\s[a-z]+){0,3} to\s(?:(?:just|about|over|only|nearly|around) )*[£$€]?\d", after, re.I) and len([p for p in ctx["periods"] if p["key"]]) == 1:          # "fell in 2023/24, from £387,000 to £171,000"
+        if self.w.lang == "en" and kind in ("level", "percent") and re.search(r"\bfrom\s(?:(?:just|about|over|only|nearly|around) )*$", before) and re.match(r"(?:\s[a-z]+){0,3} to\s(?:(?:just|about|over|only|nearly|around) )*[£$€]?\d", after, re.I) and len([p for p in ctx["periods"] if p["key"]]) == 1:          # "fell in 2023/24, from £387,000 to £171,000"
             for m in self._measures(n, ctx):
                 for g in subjects["sets"]:
                     out += [({"op": "val", "m": m, "d": {str(k): v for k, v in (g or {}).items()}, "t": [t[0] - k, t[1] - k]}, "level", m) for t in ranges["focus"] if t for k in {t[1] - t[0] + 1, q.cycle or 1} if t[0] >= k]
         if self.w.lang == "en":          # "1,200 visitors more", "fell by just over 1,200"
-            after_words = re.sub(r"^\s(?!more|fewer|less|higher|lower|extra)[a-z]+(?=\s(?:more|fewer|less|higher|lower)\b)", "", after)
+            after_words = re.sub(r"^\s(?!more|fewer|less|higher|lower|extra)[a-z]+(?=\s(?:more|fewer|less|higher|lower|lighter|heavier|up|down)\b)", "", after)
             before_words = re.sub(rf"(?:\b(?!by|of|to|up|down|a further|another|an extra|an additional){_QUALIFIER}\s+)+$", "", s[:n["a"]], flags=re.I)
             gap = bool(self.re["gap_after"].match(after_words) or self.re["gap_before"].search(before_words))
         else:
@@ -937,6 +1033,8 @@ class Checker:
                         if base and not narrow and t and re.search(r"(?:前の?(?:年度?|月|年)|前年同[月期]|the (?:year|month|quarter|week) before|(?:a|one) (?:year|month|quarter|week) earlier|last year|上年|上个月|去年)[^、。,]*$", before) or t and base and not narrow and re.match(rf"\s*(?:[a-z]+\s)?(?:in |during )?(?:(?:in )?the (?:same|corresponding) (?:month|period|quarter|week|time) )?(?:of )?(?:{_YEAR_BACK}|the (?:month|quarter|week|day) before|the previous (?:month|quarter|week|day)|(?:a|one) (?:month|quarter|week|day) earlier)", after, re.I):
                             for later, earlier in pairs(t):
                                 out.insert(0, (V(m, earlier, g), "level", m))
+                    if kind == "level" and gap and self.w.lang == "en" and re.search(r"\blost\s(?:[a-z]+\s)*$", before) and (self.value(_freeze(V(m, t, g))) or 0) < 0:          # "lost £22,400": the result itself
+                        out.append((V(m, t, g), "level", m))
                     if kind == "level" and gap or kind == "points" and percent:
                         for later, earlier in pairs(t):
                             if earlier:
@@ -969,7 +1067,7 @@ class Checker:
                                     if earlier:
                                         out.append((two("share", two("diff", V(m, later, g), V(m, earlier, g)), two("diff", V(m, later, None), V(m, earlier, None))), "share", m))
                             for u in [*ranges["all"], *ranges.get("years", [])] if not narrow else []:
-                                if t and u and u != t and u[0] <= t[0] and t[1] <= u[1]:
+                                if t and u and u != t and u[0] <= t[0] and t[1] <= u[1] and (g or self.w.lang != "en" or not any(k[1] <= n["a"] for k in ctx["groups"])):          # "Bills alone make up 20% …" is not about everybody
                                     out.append((two("share", V(m, t, g), V(m, u, g)), "share", m))
                             some = _once([p["t"] for p in ctx["periods"] if p["t"] and p["t"][0] == p["t"][1]])
                             if self.re["together"].search(s) and len(some) > 1:
@@ -1014,11 +1112,23 @@ class Checker:
                 for d, dim in enumerate(q.dims):
                     if kind == "count" or not n["unit"] and flat(dim["name"]).lower() in words or q.dims and re.match(r"\s*(?:groups|sites|branches|places|の?(?:店|校|館|路線|地域|地区|部門|支店|区|品目|種類|家|个))", s[n["b"]:]):
                         out.append(({"op": "n", "of": "groups", "m": m, "dim": d}, "n", m))
+        if self.w.lang == "en" and kind in ("level", "percent") and not narrow and q.n and _EXTREME.search(s[clause[0]:clause[1]]) and not self.re["average"].search(s[clause[0]:n["a"]]) and not [p for p in ctx["periods"] if p["key"] and p["t"] and p["t"][0] == p["t"][1]]:          # "with a best of £5,500", "never under 203,000 a month"
+            for m in self._measures(n, ctx):
+                for g in subjects["sets"]:
+                    line = [(v, i) for i in range(q.n) if (v := self.value(_freeze(V(m, [i, i], g)))) is not None and (kind == "level") == (q.measures[m]["unit"] != "%")]
+                    out += [(V(m, [i, i], g), "level", m) for _v, i in ([max(line), min(line)] if line else [])]
         two_named = self._ratio(n, ctx, ranges, subjects, s) if kind == "level" and not gap else []
         return two_named + out
 
     def _ratio(self, n: dict, ctx: dict, ranges: dict, subjects: dict, s: str) -> list[tuple]:
         """Money per visitor, visitors per opening day: one measure divided by another."""
+        if self.w.lang == "en" and n["unit"] in ("£", "$", "€"):          # "about £109 apiece", "a tonne fetched £10.60"
+            money = [m for m, u in enumerate(self.units) if u[0] == n["unit"] and not PLAN.search(self.q.measures[m]["name"])][:2]
+            each = [m for m, x in enumerate(self.q.measures) if x["agg"] == "sum" and self.units[m][0] != n["unit"] and (re.search(r"\b(?:apiece|each|a time)\b", s, re.I) and (x["count"] or COUNTED.search(x["name"])) or any(re.search(rf"\b(?:a|an|per|each|every) {re.escape(self.w.singular(y))}\b", s, re.I) for y in re.findall(r"[a-z]{4,}", x["name"].lower())))]
+            if ctx["carry"].get("used") in each:          # "395 sales, at about £109 apiece": per sale
+                each = [ctx["carry"]["used"]]
+            if each:
+                return [(two("times", val(a, t, {str(k): v for k, v in (g or {}).items()}), val(b, t, {str(k): v for k, v in (g or {}).items()})), "level", a) for a in money for b in each for g in subjects["sets"] for t in ranges["focus"]]
         if len(ctx["measures"]) < 2 or not re.search(r"割った|割る|除以|あたり|当たり|につき|単価|\bper\b|each|每|平均", s, re.I):
             return []
         x, out = ctx["measures"][:2], []
@@ -1034,6 +1144,8 @@ class Checker:
     def _match(self, n: dict, tried: list, way: int, ctx: dict | None, subjects: dict | None, ranges: dict | None) -> dict | None:
         if ctx:
             tried = [f for f in self._facts(n, ctx, subjects, ranges)] + tried
+        moved = ctx and self.w.lang == "en" and n["kind"] == "percent" and self._way_en(ctx["s"], *self._clause(ctx["s"], n), n) and not re.match(r"\s?(?:[a-z]+\s)?of\b", ctx["s"][n["b"]:]) and not re.search(rf"\bto (?:{_QUALIFIER} )*$", ctx["s"][:n["a"]], re.I)          # "16% higher" is a change, never a share; "risen to 16%" is one
+        mean = ctx and self.w.lang == "en" and self.q.n and re.search(rf"\baverag(?:e[ds]?|ing) (?:{_QUALIFIER} )*$", ctx["s"][:n["a"]], re.I)          # "averaged about 5,060 a month" is not the figure of one month
         for x, kind, m in tried:
             v = self.value(_freeze(x))
             if v is None:
@@ -1041,6 +1153,8 @@ class Checker:
             if v < 0 and kind == "level" and (n["sign"] < 0 or ctx and self.w.lang == "en" and _LESS.search(ctx["s"])):          # "a loss of £3,600"
                 v = -v
             if kind == "times" and ctx and not self._turned(n, x, ctx):
+                continue
+            if kind == "share" and moved or mean and x["op"] == "val" and self.q.measures[m]["agg"] != "mean":
                 continue
             signed = kind in ("pct", "diff")
             if signed and way and v and (v > 0) != (way > 0):
@@ -1083,13 +1197,18 @@ class Checker:
     def _same(self, n: dict, v: float, kind: str, m: int) -> bool:
         if kind in ("level", "diff") and n["kind"] == "level":
             unit, factor = self.units[m]
-            v = v * factor
-            w = n["v"] * (n["ufactor"] if n["unit"] and n["unit"] == unit or not unit else 1)
-            step = n["step"] * (n["ufactor"] if n["unit"] and n["unit"] == unit or not unit else 1)
+            en = self.w.lang == "en"
+            v = v * (1 if en and not n["unit"] else factor)          # "1,468" under a line that says "Hours"
+            scale = n["ufactor"] if n["unit"] and n["unit"] == unit or not unit and not en else 1          # "415,900 tonnes" of a column "Tonnes sold"
+            w, step = n["v"] * scale, n["step"] * scale
         else:
             w, step = n["v"], n["step"]
         if n["over"] or n["under"]:          # "more than 10,000", "just under 30%": on the right side, and not far away
             wide = max(step, 10 ** (len(str(int(abs(w)))) - 1) * .1 if w else 0) * (1 if step >= 10 else 5)
+            if self.w.lang == "en":          # nobody says "just over 372" of 400, or "just over 149,000" of 153,700
+                last = step if w != int(w) or not w else 10 ** (len(str(int(abs(w)))) - len(str(int(abs(w))).rstrip("0")))
+                if round(w / last) % 5 and (last == 1 or last == step and w != int(w) or abs(w) / last >= 10):
+                    wide = last
             return w <= v <= w + wide if n["over"] else w - wide <= v <= w
         return abs(v - w) <= step * .5 + max(abs(v), 1) * 1e-9
 

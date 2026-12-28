@@ -129,6 +129,9 @@ def findings(q: Cube) -> list[dict]:
         now = B
     else:
         now = [0, q.n - 1] if q.n else None
+    for f in out:          # "Trading" is only the sum of the café and the shop, which say more
+        if f.get("dim") is not None and q.dims[f["dim"]]["name"] == "Section":
+            f["score"] -= .15
     for d in dims:
         out += _ranking(q, m, d, now, additive)
     out += _relation(q, m, now)
@@ -276,10 +279,11 @@ def _overtakes(q: Cube, m: int, d: int) -> list[dict]:
     need = 2 if q.n < 12 else 3
     for a in top:
         for b in top:
-            if a == b or None in lines[a] or None in lines[b]:
+            both = [None not in (x, y) for x, y in zip(lines[a], lines[b])]
+            if a == b or sum(both) < .85 * q.n:
                 continue
-            gap = [x - y for x, y in zip(lines[a], lines[b])]
-            real = [x - y for x, y in zip(raw[a], raw[b])]
+            gap = [x - y if ok else 0 for x, y, ok in zip(lines[a], lines[b], both)]          # a year that nobody counted decides nothing
+            real = [x - y if ok else 0 for x, y, ok in zip(raw[a], raw[b], both)]
             best = None
             for k in range(need if q.n > 4 else 1, q.n - need + 1 if q.n > 4 else q.n):
                 before, after = gap[:k], gap[k:]

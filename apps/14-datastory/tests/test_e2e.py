@@ -155,7 +155,7 @@ def test_whole_tour(page, server, tmp_path):
     # a reason that is not in the table, a number from elsewhere
     field.fill("In June 2024, Harbour Market had 7,814 visitors because of the rain. It opened 30 years ago.")
     page.get_by_text("the table does not say why").wait_for()
-    button(page, "It is from outside the data").click()
+    button(page, "I have checked it").click()
     page.get_by_role("dialog").get_by_label("Who checked it").fill("Asked the market office by phone")
     button(page, "Save", exact=True).click()
     page.get_by_text("from outside the data: 1").wait_for()
@@ -285,6 +285,30 @@ def test_an_export_waits_for_every_save(page, server, tmp_path):
     d.value.save_as(tmp_path / "a.html")
     html = (tmp_path / "a.html").read_text("utf-8")
     assert "Wexcliffe today" in html and "T. Baker" in html and "More below." in html
+
+
+def test_a_number_that_could_not_be_checked(page, server, tmp_path):
+    """Not green, not red: the program says that it cannot tell, asks before the export, and the article says so too."""
+    start_without_ai(page, server, 1280)
+    make(page)
+    lead = page.get_by_label("Lead", exact=True)
+    lead.click()
+    page.keyboard.press("Control+A")
+    page.keyboard.type("The pool had 9,123 visitors in June 2025.")
+    page.keyboard.press("Tab")
+    issue = page.locator(".issue.soft", has_text="could not be checked")
+    sync.expect(issue).to_contain_text("It would fit Wexcliffe Aquarium.")
+    sync.expect(page.locator(".state.open")).to_contain_text("Could not be checked: 1")
+    assert page.locator(".issue:not(.soft):not(.plain)").count() == 0
+    shot(page, "pc-open")
+    button(page, "Export as HTML").click()
+    box = page.get_by_role("dialog")
+    sync.expect(box).to_contain_text("9,123 visitors")
+    shot(page, "pc-open-export")
+    with page.expect_download() as d:
+        box.get_by_role("button", name="Export as HTML").click()
+    d.value.save_as(tmp_path / "a.html")
+    assert "The program could not check this number against the table." in (tmp_path / "a.html").read_text("utf-8")
 
 
 def test_no_motion_and_keyboard(browser, server, page, tmp_path):
