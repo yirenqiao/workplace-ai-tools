@@ -173,7 +173,7 @@ def test_a_line_that_cannot_be_read_is_reported():
 # ---------------------------------------------------------------- the conversion
 @pytest.mark.parametrize("part", range(4))
 def test_expressions_have_the_value_of_vba(part):
-    """256 expressions, most of them for a British Excel, some for an American and a Japanese one. The values were checked one by one against the documentation of VBA."""
+    """256 expressions, most of them for a British Excel, some for an American and a Japanese one. 171 were compared with the documentation of VBA; the 85 about regional settings rest on knowledge of VBA (see README)."""
     known = [(region, e, v) for region, all_ in json.loads((HERE / "expressions.json").read_text("utf-8")).items() for e, v in all_.items()]
     wrong = {(region, e): (got, v) for region, e, v in known[part::4] if (got := function(e, region)) != v}
     assert not wrong
