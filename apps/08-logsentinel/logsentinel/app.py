@@ -64,7 +64,7 @@ class KnownIn(BaseModel):
 
 class AskIn(BaseModel):
     confirmed: bool = False
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
     step: int = 0
     draft: str = Field(default="", max_length=12000)
 
@@ -100,9 +100,10 @@ def create_app(autostart: bool = True) -> FastAPI:
         c = desk.case(i["key"])
         return {k: i[k] for k in ("key", "got", "kind", "addresses", "accounts", "start", "end", "lines", "hosts", "reasons", "unknown", "entry")} | {"who": i["who"][:5], "state": c["state"], "deeds": len([s for s in i["steps"] if s["weight"] >= 5]), "seen": c["seen"]}
 
-    def full(key: str) -> dict:
-        i, c = desk.incident(key), desk.case(key)
-        return {"incident": i, "case": c, "todo": report.todo(i, c["facts"]), "hints": report.hints(i), "deadlines": report.deadlines(c["facts"]), "logs": {x["id"]: x["name"] for x in desk.logs()}, "company": desk.company(), "links": report.LINKS}
+    def full(key: str, lang: str) -> dict:
+        """lang: the language of the screen. It decides which law the advice, the deadlines and the papers follow."""
+        i, c, law = desk.incident(key), desk.case(key), report.law(lang)
+        return {"incident": i, "case": c, "todo": report.todo(i, c["facts"], lang), "hints": report.hints(i), "deadlines": law.deadlines(c["facts"]), "logs": {x["id"]: x["name"] for x in desk.logs()}, "company": desk.company(), "links": law.LINKS, "law": law.LAW}
 
     @app.get("/api/info")
     def info():
@@ -124,76 +125,79 @@ def create_app(autostart: bool = True) -> FastAPI:
         return desk.reviews()
 
     @app.get("/api/incidents/{key}")
-    def incident(key: str):
+    def incident(key: str, lang: str = "en"):
         desk.change(key, seen=True)
-        return full(key)
+        return full(key, lang)
 
     @app.put("/api/incidents/{key}")
-    def incident_change(key: str, body: ChangeIn):
+    def incident_change(key: str, body: ChangeIn, lang: str = "en"):
         facts = {k: v.strip()[:1000] for k, v in (body.facts or {}).items()}
         if facts.get("noticed"):
             try:
                 facts["noticed"] = dt.datetime.fromisoformat(facts["noticed"]).isoformat(timespec="minutes")
             except ValueError as exc:
                 raise AIError("bad_input", field="noticed") from exc
+        if "customer" in facts:          # the text of this language is approved, not the one of another
+            facts["customer_lang"] = report.law(lang).LANG
         desk.change(key, body.state, body.note, facts, seen=body.seen)
-        return full(key)
+        return full(key, lang)
 
     @app.post("/api/incidents/{key}/acts")
-    def act(key: str, body: ActIn):
+    def act(key: str, body: ActIn, lang: str = "en"):
         desk.act(key, body.code, body.note, body.at)
-        return full(key)
+        return full(key, lang)
 
     @app.delete("/api/incidents/{key}/acts/{aid}")
-    def unact(key: str, aid: int):
+    def unact(key: str, aid: int, lang: str = "en"):
         desk.unact(key, aid)
-        return full(key)
+        return full(key, lang)
 
     # -- papers --------------------------------------------------------------------------------------------------------
-    def paper(key: str, kind: str) -> dict:
-        i, c, company = desk.incident(key), desk.case(key), desk.company()
-        body = report.write(kind, i, c, company, desk.logs())
-        return {"kind": kind, "title": report.TITLE[kind], "body": body, "changed": kind in c["reports"], "checks": report.check(kind, body, i, c, company) if isinstance(body, str) else [], "approved": c["facts"].get("customer", "") if kind == "customer" else ""}
+    def paper(key: str, kind: str, lang: str) -> dict:
+        i, c, company, law = desk.incident(key), desk.case(key), desk.company(), report.law(lang)
+        body = report.write(kind, i, c, company, desk.logs(), lang)
+        return {"kind": kind, "lang": law.LANG, "head": law.HEAD.strip(), "title": law.TITLE[kind], "body": body, "changed": bool(c["reports"].get(report.slot(kind, lang))), "checks": report.check(kind, body, i, c, company, lang) if isinstance(body, str) else [],
+                "approved": c["facts"].get("customer", "") if kind == "customer" and c["facts"].get("customer_lang", "ja") == law.LANG else ""}
 
     @app.get("/api/incidents/{key}/papers/{kind}")
-    def paper_get(key: str, kind: Kind):
-        return paper(key, kind)
+    def paper_get(key: str, kind: Kind, lang: str = "en"):
+        return paper(key, kind, lang)
 
     @app.put("/api/incidents/{key}/papers/{kind}")
-    def paper_put(key: str, kind: Literal["boss", "customer"], body: TextIn):
+    def paper_put(key: str, kind: Literal["boss", "customer"], body: TextIn, lang: str = "en"):
         text = "".join(ch for ch in body.text.replace("\r\n", "\n") if ch in "\n\t" or ord(ch) >= 32)
-        desk.change(key, reports={kind: text}, facts={"customer": ""} if kind == "customer" else None)          # another text needs another approval
-        return paper(key, kind)
+        desk.change(key, reports={report.slot(kind, lang): text}, facts={"customer": ""} if kind == "customer" else None)          # another text needs another approval
+        return paper(key, kind, lang)
 
     @app.delete("/api/incidents/{key}/papers/{kind}")
-    def paper_reset(key: str, kind: Literal["boss", "customer"]):
-        desk.change(key, reports={kind: ""}, facts={"customer": ""} if kind == "customer" else None)
-        return paper(key, kind)
+    def paper_reset(key: str, kind: Literal["boss", "customer"], lang: str = "en"):
+        desk.change(key, reports={report.slot(kind, lang): ""}, facts={"customer": ""} if kind == "customer" else None)
+        return paper(key, kind, lang)
 
     @app.get("/api/incidents/{key}/papers/{kind}/word")
-    def paper_word(key: str, kind: Kind):
-        p = paper(key, kind)
+    def paper_word(key: str, kind: Kind, lang: str = "en"):
+        p = paper(key, kind, lang)
         if kind == "customer" and not p["approved"]:
             raise AIError("not_approved")
         core.store.add_saving(APP, f"report_{kind}", minutes(f"report_{kind}"), f"{key}-{kind}")
-        return Response(report.word(kind, p["body"], desk.company()), media_type=WORD, headers=attachment(f"{report.TITLE[kind]}_{dt.date.today().isoformat()}.docx"))
+        return Response(report.word(kind, p["body"], desk.company(), lang), media_type=WORD, headers=attachment(f"{p['title']}_{dt.date.today().isoformat()}.docx"))
 
     @app.get("/api/incidents/{key}/timeline.csv")
-    def timeline(key: str):
-        return Response(export.timeline(desk.incident(key), desk.logs()), media_type="text/csv; charset=utf-8", headers=attachment(f"時系列_{key}.csv"))
+    def timeline(key: str, lang: str = "en"):
+        return Response(export.timeline(desk.incident(key), desk.logs(), lang), media_type="text/csv; charset=utf-8", headers=attachment(f"{'時系列' if lang == 'ja' else 'Timeline'}_{key}.csv"))
 
     @app.get("/api/incidents/{key}/block/{form}")
-    def block(key: str, form: Literal["nginx", "windows", "plain"]):
-        return Response(export.blocklist(desk.incident(key), form), media_type="text/plain; charset=utf-8", headers=attachment({"nginx": "deny.conf", "windows": "block.bat.txt", "plain": "addresses.txt"}[form]))
+    def block(key: str, form: Literal["nginx", "windows", "plain"], lang: str = "en"):
+        return Response(export.blocklist(desk.incident(key), form, lang), media_type="text/plain; charset=utf-8", headers=attachment({"nginx": "deny.conf", "windows": "block.bat.txt", "plain": "addresses.txt"}[form]))
 
     @app.get("/api/incidents/{key}/evidence.zip")
-    def evidence(key: str):
-        return Response(export.evidence(desk, key), media_type="application/zip", headers=attachment(f"証拠の控え_{key}_{dt.date.today().isoformat()}.zip"))
+    def evidence(key: str, lang: str = "en"):
+        return Response(export.evidence(desk, key, lang), media_type="application/zip", headers=attachment(f"{'証拠の控え' if lang == 'ja' else 'Evidence'}_{key}_{dt.date.today().isoformat()}.zip"))
 
     # -- files ------------------------------------------------------------------------------------------------------------
     @app.get("/api/logs")
     def logs():
-        return {"logs": desk.logs(), "known": desk.known(), "state": desk.state, "zone": desk.meta("zone") or "+09:00"}
+        return {"logs": desk.logs(), "known": desk.known(), "state": desk.state, "zone": desk.meta("zone") or "uk"}
 
     @app.post("/api/logs")
     async def logs_add(file: UploadFile = File(...), modified: int = Form(0), zone: str = Form("")):
@@ -211,6 +215,11 @@ def create_app(autostart: bool = True) -> FastAPI:
     @app.put("/api/logs/{lid}")
     def logs_zone(lid: int, body: dict):
         desk.set_zone(lid, str(body.get("zone", "")))
+        return {"ok": True}
+
+    @app.put("/api/zone")
+    def zone(body: dict):
+        desk.set_default_zone(str(body.get("zone", "")))
         return {"ok": True}
 
     @app.get("/api/logs/{lid}/lines")
@@ -269,7 +278,7 @@ def create_app(autostart: bool = True) -> FastAPI:
     @app.post("/api/incidents/{key}/papers/{kind}/polish")
     def polish(key: str, kind: Literal["boss", "customer"], body: AskIn):
         desk.incident(key)
-        return events(lambda: ask.polish(key, kind, body.draft, body.confirmed))
+        return events(lambda: ask.polish(key, kind, body.draft, body.lang, body.confirmed))
 
     # -- sample ------------------------------------------------------------------------------------------------------------
     @app.post("/api/samples")
