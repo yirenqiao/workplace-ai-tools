@@ -137,7 +137,7 @@ The PC check is also run on a real Windows (GitHub Actions). `scripts/make_sampl
 - The hours in the plan and the savings are assumptions.
 - It is meant for one person on one computer. There is no login and there are no permissions for different users.
 - It has not yet been tried with documents of a real company, and no security expert has reviewed it.
-- The double-click version has only been checked with Wine on Linux.
+- The double-click version is started once on a real Windows (GitHub Actions) before it is published; its screens were only operated with Wine on Linux.
 
 ## Sources and licence
 

@@ -154,4 +154,4 @@ Questions, manuals, logs and models are in this folder. It is also shown at the 
 - The check looks at whether the words are in the manual. An answer that uses the right words with the wrong meaning is not caught.
 - If the original reply was wrong, the draft is wrong as well. A person has to check it before publishing.
 - Pictures in imported manuals are not taken over.
-- It was tested on Linux and with Wine on Linux. On real Windows, testing was still under way at the time of release.
+- It was tested on Linux and with Wine on Linux. On a real Windows, it is started once before each release; longer use there has not been tested.

@@ -116,7 +116,7 @@ To back up, close the program first, then copy this folder.
 - It does not force a decision on an unclear case; it leaves it under "For a person to look at".
 - A CVSS score is the value for the **usual case** of a kind. The real weight depends on how the system is built.
 - The report is a draft. Checking the facts and deciding whether to give it to the customer are done by a person.
-- The Windows build was only checked with Wine on Linux, not yet on real Windows.
+- The Windows build is started once on a real Windows before each release. The practice itself was only checked with Wine on Linux.
 
 ## Sources and licences
 

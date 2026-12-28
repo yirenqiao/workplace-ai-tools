@@ -93,4 +93,4 @@ The tests check that:
 - It looks for contradictions only in the 8 most similar pairs of passages, and the small model also reports pairs that do not contradict each other. Read both sentences before you change a document.
 - It reads a deadline only if it is a calendar date. "By Friday" is not listed. If a text says in unusual words that a task is done, the task is still shown as overdue.
 - There is no login or permission management. One person uses it on one PC.
-- The automated tests, except the UI tests, also pass on real Windows (GitHub Actions). The double-click version was only checked with Wine on Linux. It still has to be checked on real Windows, on a PC with a GPU and with a paid commercial API.
+- The automated tests, except the UI tests, also pass on real Windows (GitHub Actions). The double-click version is started once on a real Windows (GitHub Actions) before it is published; its screens were only operated with Wine on Linux. It still has to be checked on a PC with a GPU and with a paid commercial API.

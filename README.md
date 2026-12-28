@@ -47,6 +47,7 @@ Measured on material that the programs had not seen, after their rules were fixe
 | PulseWatch AI | The real cause of an outage in first place (without AI) | 28 of 40 | Always taking the last change would give 13 |
 | MacroRescue | Excel macros converted to Python with the same result in every cell | 14 of 17 | The other 3 stopped and showed the line number |
 | FlowForge AI | New requests in words turned into flows that do the right thing | 40 of 60 | 11 of the 20 wrong ones show only in the list of changes. So nothing runs before a person has looked |
+| InvoiceLantern | A changed bank account on a later invoice of the same supplier (without AI) | 10 of 10 stopped, 0 of 10 stopped wrongly | It read 287 of 330 values right on new documents; of those marked "sure", 12 of 270 were wrong |
 | AnswerLantern | The right document shown for a question of a customer (with AI) | 118 of 130 | Where it took an answer for fully shown, 13 of 33 were not. So a person decides |
 
 ## Running it

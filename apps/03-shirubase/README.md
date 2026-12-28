@@ -125,4 +125,4 @@ The tests check that:
 - It cannot read PDFs that are only scans. It may read fine conditions in tables wrongly.
 - There is no login. "Viewing as" only lets you try how departments are separated. For use in a company, it has to be connected to the employee sign-in.
 - It does not rewrite policies. It only shows what to change.
-- The automated tests, except the UI tests, run on real Windows in GitHub Actions. The double-click version was only checked with Wine on Linux. It still has to be checked on real Windows and on a PC with a GPU.
+- The automated tests, except the UI tests, run on real Windows in GitHub Actions. The double-click version is started once on a real Windows (GitHub Actions) before it is published; its screens were only operated with Wine on Linux. It still has to be checked on a PC with a GPU.

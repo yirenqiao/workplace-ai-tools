@@ -149,4 +149,4 @@ Files, comparisons and notes are in this folder. You also find it at the bottom 
 - Excel may sort Japanese words by their reading, so the order can differ.
 - With very large workbooks (hundreds of thousands of rows) the converted Python is slower than Excel.
 - It is not meant for looking into other people's or other companies' macros without permission.
-- It was tested on Linux and in Wine on Linux. Tests on a real Windows with Excel were still open at the time of publication.
+- It was tested on Linux and in Wine on Linux. On a real Windows, it is started once before each release; longer use there has not been tested. It has not been tested together with Excel.

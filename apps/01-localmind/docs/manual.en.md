@@ -148,4 +148,4 @@ Documents, reports, logs and models are in this folder. It is also shown at the 
 - Only the eight most similar pairs of passages are compared, not every combination.
 - There is no login or permission management. One person uses it on one PC.
 - Night analysis does not run while the PC is off or asleep.
-- It has been tested on Linux and on Wine under Linux. Testing on real Windows was still in progress at the time of release.
+- It has been tested on Linux and on Wine under Linux. On a real Windows, it is started once before each release; longer use there has not been tested.

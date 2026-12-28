@@ -174,7 +174,7 @@ Reading Windows evtx files is checked on a real Windows (GitHub Actions).
 - **The reports are drafts, not legal advice.** People check the facts, judge the risk to the people concerned and decide whether to send a report outside. This software sends nothing to the ICO. Rules for particular sectors (telecoms, finance, health, essential services) and the new cyber security law that Parliament agreed in December 2026 are not covered.
 - One file can have up to 100 MB. This is not a SIEM that collects the logs of dozens of machines in a large company all the time.
 - It is made for one person on one PC. There is no login and there are no permissions per user.
-- The double-click version has only been checked with Wine on Linux. The check of the screens on a real Windows is still to be done.
+- The double-click version is started once on a real Windows (GitHub Actions) before it is published; its screens were only operated with Wine on Linux.
 
 ## Sources and licence
 

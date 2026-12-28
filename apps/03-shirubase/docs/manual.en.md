@@ -138,4 +138,4 @@ Documents, checks, logs and models are in one folder. You can also see it at the
 - Fine conditions in tables and content of figures may be read wrongly.
 - There is no login. Choosing a person only shows how departments are separated. In real use it has to be connected to the company's sign-in.
 - It does not rewrite policies. It shows what to change.
-- It was tested on Linux and on Wine under Linux. Testing on real Windows was still under way at release.
+- It was tested on Linux and on Wine under Linux. On a real Windows, it is started once before each release; longer use there has not been tested.
