@@ -26,13 +26,20 @@ class Checks:
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self.progress: dict = {"state": "idle"}
+        self._chosen: tuple = (None, [])
 
     # -- contradictions ------------------------------------------------------------------------------------------
     def _rows(self) -> list[dict]:
         return self.search.rows(self.library.valid_at(self.library.all(), self.library.today().isoformat()))
 
     def pairs(self, rows: list[dict]) -> list[dict]:
-        """The pairs worth reading, from all valid documents. Only the program sees this list."""
+        """The pairs worth reading, from all valid documents. Only the program sees this list. It is chosen anew when a document or the day has changed."""
+        key = (self.library.changed, self.library.today(), self.core.embedder.available())
+        if self._chosen[0] != key:
+            self._chosen = key, self._choose(rows)
+        return self._chosen[1]
+
+    def _choose(self, rows: list[dict]) -> list[dict]:
         if self.core.embedder.available():
             vectors = self.search.vectors(rows)
             v = [vectors[r["sha"]] for r in rows]
