@@ -455,7 +455,7 @@ FACTS = ["Total net amount in November 2026: £261,557. The figure for the month
 @pytest.mark.parametrize("text, facts, kept", [
     ("The total net amount was £261,557, a decrease of 11.2% on the month before.", [1], True), ("The total net amount was £261,557, an increase of 11.2% on the month before.", [1], False), ("The total net amount was £261,558.", [1], False), ("Sales were good.", [], False), ("The gross margin was 35.9%.", [1], True),
     ("Staff costs at Ashcombe were 61% of the total.", [3, 4], False), ("Ashcombe's staff costs were £61,737.", [3, 4], False), ("Customer 'Marrowby Hotels' dropped to £0 (fact [5]).", [5], True), ("There were 0 orders.", [1], False), ("Ashcombe was the largest branch with £103,686.", [1], True),
-    ("Sales fell for three months in a row.", [1], False)])
+    ("Sales fell for three months in a row.", [1], False), ("No new customers are mentioned in the facts.", [5], False)])
 def test_sentences_of_the_model(core, monkeypatch, text, facts, kept):
     out = written(core, monkeypatch, FACTS, text, facts)
     assert bool(out["summary"]) is kept and bool(out["dropped"]) is not kept and out["guesses"] == []       # a guess must not bring its own numbers
@@ -481,7 +481,7 @@ def test_text_in_the_wrong_language_is_left_out(core, monkeypatch):
 
 def test_invented_causes_and_cut_sentences_are_left_out(core, monkeypatch):
     lines = ["Total net amount in November 2026: £261,557.", "Sales per customer in November 2026: £11,888.97.", "Product “Floor polish 20 L” fell by £39,236 compared with the month before."]
-    out = {"summary": [{"text": "Sales per customer were £11,888.97 because of the fall of Floor polish 20 L.", "facts": [2, 3]}, {"text": "The fall of £39,236 for Floor polish 20 L caused the decrease.", "facts": [1, 3]}, {"text": "The total net amount was £261,557 and", "facts": [1]}], "guesses": []}
+    out = {"summary": [{"text": "Sales per customer were £11,888.97, driven mainly by the fall of Floor polish 20 L.", "facts": [2, 3]}, {"text": "The fall of £39,236 for Floor polish 20 L caused the decrease.", "facts": [1, 3]}, {"text": "The total net amount was £261,557 and", "facts": [1]}], "guesses": []}
     monkeypatch.setattr(core.gateway, "text", lambda *a, **k: (json.dumps(out), {"model": "x"}))
     seen = report.write(core, {"level": "internal"}, lines, "en", 2)
     assert [d["why"] for d in seen["dropped"]] == ["mixed", "cut"] and len(seen["summary"]) == 1
