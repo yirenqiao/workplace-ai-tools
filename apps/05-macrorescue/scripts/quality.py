@@ -6,7 +6,7 @@
     python scripts/quality.py folder path/to/macros         another folder with macros of the same kind
     python scripts/quality.py model http://127.0.0.1:8099 b04 b14     lets a model (llama-server) write the Python itself, for comparison
 
-Same means: every cell of the resulting workbook, values and formulas, is what the macro makes.
+Same means: every cell of the resulting workbook, values and formulas, is what the macro makes. Formats are counted apart.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ REGION = {"ja": "ja-JP"}
 
 
 def told(result: dict) -> str:
-    return f"{'same' if result['same'] else 'DIFFERENT'}  {result['changed_same']} of {result['changed']} changed cells, {result['differ']} wrong"
+    return f"{'same' if result['same'] else 'DIFFERENT'}  {result['changed_same']} of {result['changed']} changed cells, {result['differ']} wrong" + (f"; {result['looks']} cells with another format" if result["looks"] else "")
 
 
 def by_rules(folder: Path) -> tuple[str, bool | None, str]:
