@@ -39,7 +39,7 @@ def server(home, model):
     env = dict(os.environ, GENBA_AI_HOME=str(home), LLAMA_SERVER=os.environ.get("LLAMA_SERVER", ""), PYTHONIOENCODING="utf-8")
     proc = subprocess.Popen([sys.executable, "-m", "macrorescue", "--no-browser", "--port", str(port)], env=env)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    for _ in range(100):
+    for _ in range(5 * int(os.environ.get("PATIENCE", "20"))):
         try:
             opener.open(f"http://127.0.0.1:{port}/", timeout=1)
             break

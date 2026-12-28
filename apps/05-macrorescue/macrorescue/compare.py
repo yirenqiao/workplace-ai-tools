@@ -11,7 +11,7 @@ from openpyxl.formula import Tokenizer
 from openpyxl.styles.numbers import is_date_format
 from openpyxl.utils import get_column_letter
 
-from .vba_runtime import _format_number
+from .vba_runtime import _format_date, _format_number
 
 _EPOCH = dt.datetime(1899, 12, 30)
 MOST = 500          # differences that are listed; all of them are counted
@@ -91,6 +91,8 @@ def show(v, region: str = "en-GB", f: str = "") -> str:
         return ""
     if isinstance(v, (int, float)) and not isinstance(v, bool) and re.search(r"[0#]", f) and not is_date_format(f):
         return _format_number(float(v), f)
+    if isinstance(v, dt.datetime) and is_date_format(f) and f not in ("mm-dd-yy", "m/d/yy h:mm"):
+        return _format_date(v, f.split(";")[0], True)
     if isinstance(v, dt.datetime):
         return f"{v:{_DAY[region][1]}}" + (f" {v:%H:%M:%S}" if (v.hour, v.minute, v.second) != (0, 0, 0) else "")
     if isinstance(v, float) and v == int(v) and abs(v) < 1e15:

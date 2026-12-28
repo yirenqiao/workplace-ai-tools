@@ -85,7 +85,7 @@
   "vba": "Sub T()\nRange(\"D2:D6\").Formula = \"=C2*2\"\nRange(\"D2:D6\").Value = Range(\"D2:D6\").Value\nEnd Sub",
   "status": "ok",
   "cells": {
-   "Sheet1!D2": "18/07/1900",
+   "Sheet1!D2": "1900-07-18 0:00:00",
    "Sheet1!D3": "500",
    "Sheet1!D4": "600",
    "Sheet1!D5": "820",
@@ -435,7 +435,7 @@
   "vba": "Sub T()\nDim y As Long, m As Long\ny = Year(Range(\"D2\").Value)\nm = Month(DateSerial(y, 1 + 1, 0))\nRange(\"G1\") = DateSerial(y, m, 1)\nRange(\"G1\").NumberFormat = \"yyyy/mm/dd\"\nEnd Sub",
   "status": "ok",
   "cells": {
-   "Sheet1!G1": "01/01/2026"
+   "Sheet1!G1": "2026/01/01"
   },
   "looks": [
    "Sheet1!G1"
