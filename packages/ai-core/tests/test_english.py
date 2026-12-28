@@ -25,7 +25,7 @@ def test_personal_data_is_found_and_masked(text):
 @pytest.mark.parametrize("text", [
     "Mark Invoice 14 as paid", "a Grace Period of 30 days", "Will Meeting Room 3 be free?", "The Head of Sales approves it", "Dear Team,", "Dear Sir or Madam,", "Hello everyone",
     "invoice INV-2026-0145", "a total of £1,240.00", "room 210", "from 10-12 May", "version 2.1", "14 December 2026", "2026-12-14", "14/12/2026", "Kind regards,\nThe IT team",
-    "300 forms at £1.50 each", "Sales in April and May rose by 12%", "The company was founded on 3 May 1985", "the policy issued on 1 April 2010", "effective from 01/04/2009", "extension 210", "Section 7.2 of the Travel Policy", "The Victoria Station office", "Order number 45120", "Q3 2026", "Thank you for your help"])
+    "300 forms at £1.50 each", "Sales in April and May rose by 12%", "The company was founded on 3 May 1985", "the policy issued on 1 April 2010", "effective from 01/04/2009", "extension 210", "Section 7.2 of the Travel Policy", "The Victoria Station office", "Order number 45120", "Staff costs 2025-04-30", "Staff handbook 2026 version 3", "Q3 2026", "Thank you for your help"])
 def test_ordinary_english_is_left_alone(text):
     assert pii.find_spans(text) == [], text
 
@@ -122,6 +122,41 @@ sales in the first half of November|2026-11-01 2026-11-16
 the last half year|2026-04-01 2026-10-01
 sales over the last year|2026-01-01 2027-01-01
 sales in 2026|2026-01-01 2027-01-01
+Orders since beginning of October|2026-10-01 2026-12-15
+Sales from Q1 to Q3|2026-04-01 2027-01-01
+Sales in Q1 and Q2|2026-04-01 2026-10-01
+The first six months of 2026|2026-01-01 2026-07-01
+First nine months of the financial year|2026-04-01 2027-01-01
+Orders w/c 7 December|2026-12-07 2026-12-14
+Orders in the week ending 13 December|2026-12-07 2026-12-14
+Orders per week from 1 October|2026-10-01 2026-12-15
+Sales over the past fortnight|2026-12-01 2026-12-15
+Sales over the summer|2026-06-01 2026-09-01
+Sales since last April|2026-04-01 2026-12-15
+Sales from July onwards|2026-07-01 2026-12-15
+Sales between April and now|2026-04-01 2026-12-15
+Sales to the end of November|2026-04-01 2026-12-01
+The 12 months to November|2025-12-01 2026-12-01
+Sales in Nov '25|2025-11-01 2025-12-01
+Sales in 11/2026|2026-11-01 2026-12-01
+Quarter to date|2026-10-01 2026-12-15
+This financial year so far|2026-04-01 2026-12-15
+The last two financial years|2025-04-01 2027-04-01
+Sales for 25/26|2025-04-01 2026-04-01
+Last year's Q1|2025-04-01 2025-07-01
+The last three full months|2026-09-01 2026-12-01
+Orders last Friday|2026-12-11 2026-12-12
+Orders on Friday 4 December|2026-12-04 2026-12-05
+Sales since the summer|2026-06-01 2026-12-15
+The first two weeks of November|2026-11-01 2026-11-15
+The last week of November|2026-11-24 2026-12-01
+October, November and December|2026-10-01 2027-01-01
+Last month but one|2026-10-01 2026-11-01
+Sales last month against the one before|2026-11-01 2026-12-01 previous
+The last 30 days compared with the 30 days before|2026-11-15 2026-12-15 previous
+Sales in November on the year before|2026-11-01 2026-12-01 prev_year
+Spring water sales|None
+Paper towels 3,000 at 24.60|None
 Sales up to 5 people|None"""
 
 
