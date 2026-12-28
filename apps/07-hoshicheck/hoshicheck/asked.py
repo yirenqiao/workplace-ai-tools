@@ -14,8 +14,8 @@ from ai_core.textindex import TextIndex, tokenize
 from ai_core.words_en import RELATED
 
 from . import specs
-from .judge import MET, NO, NONE, PARTLY, Material, Result, _digits, column, lines, pairs, quote
-from .reading import DONE, IS, RULE, WEAK, days, negated, norm
+from .judge import MET, NO, NONE, PARTLY, Material, Result, _digits, lines
+from .reading import RULE, WEAK, negated, norm
 
 _I = re.I
 _AC = r"(?:accounts?|access|log-?ins?|user IDs?|credentials|privileges|rights)"
