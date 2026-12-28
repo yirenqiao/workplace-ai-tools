@@ -1,7 +1,7 @@
 # Blind test data for the article writer
 
 **Everything in here is made up.** Companies, organisations, places and numbers do not exist.
-Generative AIs made it **without seeing** the program under test or the notes of its author.
+Generative AIs made it **without seeing** the program under test or the notes about it.
 
 | Folder | Tables | For |
 |---|---|---|

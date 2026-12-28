@@ -55,7 +55,7 @@ Three writers (generative AI) who had not seen the program made 36 tables as the
 | Sentences that only describe: marked by mistake | 2 of 24 | 0 of 24 |
 | Numbers in the sentences it wrote itself: traced back to a calculation | 528 of 545 | 599 of 599 |
 
-- **Changed between B and C, after I had seen the answers of B:** the answer "could not be checked" for sentences that do not say clearly whose number it is; hours, tonnes, prices per piece and counts of rows; quarters of two financial years; "two years later"; the names of measures and subtotals. Stricter than before: "rose from 5 to 3", "16% higher" where 16% is a share, and an average that is only the figure of one month.
+- **Changed between B and C, after the answers of B had been seen:** the answer "could not be checked" for sentences that do not say clearly whose number it is; hours, tonnes, prices per piece and counts of rows; quarters of two financial years; "two years later"; the names of measures and subtotals. Stricter than before: "rose from 5 to 3", "16% higher" where 16% is a share, and an average that is only the figure of one month.
 - With these changes, set B itself gives 29 of 39 changes told, 0 of 72 wrong numbers let through, 105 of 133 right ones passed, 28 "could not be checked" and none called wrong. **These numbers were taken after seeing the answers, so they do not show how well it works on new tables.** Sets B and C have different writers, so part of the difference in the table above may come from the sets.
 - The 9 mistakes in set C are sentences such as "no other shop goes above 6.5%" or "£139,815, roughly twice the £70,790 that came in as grants". Six of the 7 causes it missed use no word like "because": "The heatwave sent drinks sales soaring".
 

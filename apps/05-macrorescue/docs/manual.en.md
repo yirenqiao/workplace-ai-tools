@@ -83,7 +83,7 @@ The result of the old macro comes from one of these:
 | Way | When |
 |---|---|
 | A file that was saved after the macro ran in Excel | Always possible. Run the macro in a copy of the workbook and save it under another name |
-| Run it now in the Excel of this PC | Only on Windows with Excel, and only when every command in the macro is known. The author could not test this with a real Excel |
+| Run it now in the Excel of this PC | Only on Windows with Excel, and only when every command in the macro is known. This has not been tested with a real Excel |
 
 - The new result comes from the converted Python. You can also hand in a result file of a version that somebody else wrote.
 - Excel reads and writes dates and money the way Windows is set. The new program does as a British PC does, or as a Japanese one if the code is Japanese. If the macro ran on another PC, press “Name, level and region” and choose the United Kingdom, the United States or Japan.

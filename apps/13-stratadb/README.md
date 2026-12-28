@@ -39,7 +39,7 @@ For each measurement, generative AI that knew nothing about this program wrote n
 | Asked the person "Are you asking the same thing?" about a reworded question | 54 of 220 (25%) | 39 of 220 (18%) | not applicable |
 | Asked the same about a look-alike | 67 of 330 (20%) | 81 of 330 (25%) | not applicable |
 
-- The rules were first written without any of these questions and tuned with a set A. After set B, I repaired its one error ("we never ordered it" and "we ordered it but never got it") and let the rules recognise more, with A and B as tuning material. Then I measured the finished rules with set C.
+- The rules were first written without any of these questions and tuned with a set A. After set B, its one error was repaired ("we never ordered it" and "we ordered it but never got it") and the rules were made to recognise more, with A and B as tuning material. Then the finished rules were measured with set C.
 - The one error of set C is still in the program: "Translate into French: The goods will be delivered on Tuesday." got the old answer to "... The goods were delivered on Tuesday." **Put a text that is to be translated or changed in quotation marks: then it is compared word for word.** Without them, small words such as "will" and "were" are not compared.
 - Most freely reworded questions go to the AI once more. This costs money, but no wrong old answer is returned. **The very same question is always found.**
 - When only a few words differ, the person decides. The words that differ are marked in colour, but if the person decides wrongly, the old answer is shown.
@@ -101,14 +101,14 @@ StrataDB (Rust)
 (*) numbers, dates, negation, kind of question, direction, words
 ```
 
-- **Two questions are compared by rules, not by an AI.** An English question is taken apart (`stratadb/english.py`): "last month" becomes a month of the calendar, "two weeks" becomes 14 days, "How much may I spend on a hotel" becomes "limit, hotel". About 250 self-written lines say which words mean the same in an office (`stratadb/english_words.py`). Every part has to agree. Japanese and Chinese have rules of their own (`stratadb/japanese_chinese.py`).
-- **The memory is a database of my own, written in Rust.** I took the storage part (LSM tree, write-ahead log, detection of damage and recovery, keys with an expiry time) from my earlier work [StrataDB](https://github.com/yirenqiao/1219), and added the following.
+- **Two questions are compared by rules, not by an AI.** An English question is taken apart (`stratadb/english.py`): "last month" becomes a month of the calendar, "two weeks" becomes 14 days, "How much may I spend on a hotel" becomes "limit, hotel". About 250 lines written for this program say which words mean the same in an office (`stratadb/english_words.py`). Every part has to agree. Japanese and Chinese have rules of their own (`stratadb/japanese_chinese.py`).
+- **The memory is its own database, written in Rust.** The storage part (LSM tree, write-ahead log, detection of damage and recovery, keys with an expiry time) comes from my earlier work [StrataDB](https://github.com/yirenqiao/1219). The following was added.
   - Support for Windows (the original ran only on Linux)
   - Vector search
   - An interface for calls from Python (9 C functions. `unsafe` is used only in this one file)
   - The answer, the index and the vector are written in **one atomic batch**. Even if the power fails in the middle, it never happens that only one of them remains.
 - **It also works on a PC without the engine.** It switches to a fallback that uses SQLite from the Python standard library, and says so on the screen. If you add the engine later, it takes over the remembered answers.
-- **How the saving is calculated**: (input tokens × input price + output tokens × output price) ÷ 1,000,000 × exchange rate. Only answers that a commercial API made count, each time they are used again. Answers of the in-house model count as 0, and uses after which "Do not use this, ask again" was pressed are taken out. I checked the prices on the official page of each company on 27 December 2026. The amounts are shown in the currency of the settings, in pounds at first. The exchange rate (£0.75 per dollar) is only an assumption, and you can change it on the screen.
+- **How the saving is calculated**: (input tokens × input price + output tokens × output price) ÷ 1,000,000 × exchange rate. Only answers that a commercial API made count, each time they are used again. Answers of the in-house model count as 0, and uses after which "Do not use this, ask again" was pressed are taken out. The prices were checked on the official page of each company on 27 December 2026. The amounts are shown in the currency of the settings, in pounds at first. The exchange rate (£0.75 per dollar) is only an assumption, and you can change it on the screen.
 
 ### Connecting other software
 
