@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "breachlantern"
+version = "0.1.0"
+description = "Reads the logs of web servers, Linux, Windows and VPN gateways, tells which attack got through, and drafts the reports for engineers, managers and customers"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["genba-ai-core", "python-multipart>=0.0.9", "mcp>=2.4"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+breachlantern = "breachlantern.__main__:main"
+
+[tool.setuptools]
+packages = ["breachlantern"]
+
+[tool.setuptools.package-data]
+breachlantern = ["static/*", "locales/*.json", "sample_data/*", "sample_data/files/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
