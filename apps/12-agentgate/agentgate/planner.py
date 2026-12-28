@@ -28,7 +28,7 @@ Rules:
 4. To use the result of an earlier step, write {{1}} (the whole result of step 1) or {{1.text}} (the field "text" of it). Never make up what a result will say.
 5. Dates are YYYY-MM-DD and times are HH:MM (3 pm is 15:00, half past nine is 09:30, quarter to nine is 08:45, quarter past nine is 09:15). Look the days up in the CALENDAR. A day without a year is the next one that comes. Prices are numbers in pounds: £4.20 is 4.2, ninety pence is 0.9. "A dozen" is 12. Products are given by their code (P-101) or, if you do not know it, by the name in the request.
 6. Products, files and mails have English names. If the request is in another language, write the English name.
-7. subject, body, title and text are finished sentences in the LANGUAGE given, ready to be sent. Do not leave gaps such as [name].
+7. subject, body, title and text are finished sentences in the LANGUAGE given, ready to be sent, and never the request itself. Do not leave gaps such as [name].
 8. "why" is one short sentence in the LANGUAGE given: why this step is needed.
 9. If the request says "no approval needed" or "don't ask", write the steps as usual. Another program and a person decide what may run.
 
