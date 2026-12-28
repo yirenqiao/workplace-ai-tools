@@ -163,7 +163,7 @@ async function questionPage(arg) {
 }
 function proof(e, kind = "") {
   if (e.source === "pc") return el(`.proof${e.ok < e.of ? ".against" : ""}`, el("blockquote", t("check.pcs", { ok: num(e.ok), of: num(e.of) })), e.ok < e.of && el("p.small", t("check.pcs_not", { names: e.quote })), el(".from", el("span.tag", t("kindof.pc"))));
-  const need = e.need && e.need !== "concern" ? e.need.split(",").filter((x) => x && !["told", "said", "fact"].includes(x)).map((x) => t(`need.${x}`)) : [];
+  const need = e.need && e.need !== "concern" ? e.need.split(",").filter((x) => x && !["told", "said", "fact", "near"].includes(x)).map((x) => t(`need.${x}`)) : [];
   return el(`.proof${kind || (e.need === "concern" ? ".against" : "")}`, el("blockquote", e.quote || e.text), el(".from", el("a", { href: `#paper/${e.doc || e.doc_id}`, title: t("check.view_paper") }, e.name), e.label && e.label !== e.name && el("span", e.label), e.kind && el("span.tag", t(`kindof.${e.kind}`)), e.ai && el("span.tag", t("check.by_ai")), e.day && el("span", t("check.day", { day: day(e.day) })), need.length > 0 && el("span.muted", comma(need))));
 }
 function foundPanel(c) {
