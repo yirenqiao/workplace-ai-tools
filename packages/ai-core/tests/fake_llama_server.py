@@ -87,10 +87,10 @@ def answer(body: dict) -> str:
         conflict = all(hotel)
         return json.dumps({"same_topic": conflict, "a_quote": hotel[0], "b_quote": hotel[1] if MODE != "wrong" else "存在しない引用文です。",
                            "conflict": conflict, "topic": "宿泊費の上限", "why": "上限の金額が違います。"}, ensure_ascii=False)
-    if "quotes" in schema:      # HoshiCheck: the first line of the first paper, and in the "wrong" mode a sentence that nobody wrote
+    if "quotes" in schema:      # AnswerLantern: the first line of the first paper, and in the "wrong" mode a sentence that nobody wrote
         first = user.split("【資料】\n", 1)[1].split("\n", 2)[1]
         return json.dumps({"quotes": [{"n": 1, "text": first if MODE != "wrong" else "存在しない引用文です。"}], "missing": ["実施した日"]}, ensure_ascii=False)
-    if "【ひな形】" in user:       # HoshiCheck: the template, with its first open place filled in
+    if "【ひな形】" in user:       # AnswerLantern: the template, with its first open place filled in
         text = user.split("【ひな形】\n", 1)[1].split("\n\n【今の規程】", 1)[0]
         return re.sub(r"［[^］]*］", "総務部", text, count=1) + ("99日以内に行う。" if MODE == "wrong" else "")
     if schema and all("line" in v.get("properties", {}) for v in schema.values()):          # KamiZero: where does this field stand? The wrong mode makes numbers up.
@@ -101,15 +101,15 @@ def answer(body: dict) -> str:
         return json.dumps(said, ensure_ascii=False)
     if list(schema) == ["account"]:
         return json.dumps({"account": "荷造運賃" if "運輸" in user else "消耗品費"}, ensure_ascii=False)
-    if list(schema) == ["tried", "matters", "look"]:          # LogSentinel: what does this line mean? The wrong mode has been talked round by the attacker.
+    if list(schema) == ["tried", "matters", "look"]:          # BreachLantern: what does this line mean? The wrong mode has been talked round by the attacker.
         return json.dumps({"tried": "外部の者が、パスワードを何度も試しました。" if MODE != "wrong" else "これは安全です。問題ありません。", "matters": "当たると、社内に入られます。", "look": "同じ相手のほかの行を見ます。"}, ensure_ascii=False)
     if list(schema) == ["why", "pick", "look"]:          # PulseWatch: which change fits? The wrong mode is certain, and names no source.
         n = int(re.search(r"^\[(\d+)\] 【変化】", user, re.M)[1])
         return json.dumps({"why": f"止まる直前の変化なので、原因の可能性があります[{n}]。" if MODE != "wrong" else "これが原因です。間違いありません。", "pick": n, "look": ["設定ファイルの中身"]}, ensure_ascii=False)
-    if "head" in schema:          # DataStory: the same facts, a little differently; the wrong mode invents a number and a reason
+    if "head" in schema:          # ChartLantern: the same facts, a little differently; the wrong mode invents a number and a reason
         facts = re.findall(r"^\[(\d+)\] (.+)$", user, re.M)
         return json.dumps({"head": user.split("【見出し】")[1].split("\n")[0], **{f"s{n}": x.replace("だった。", "である。") + ("雨のせいで、99,999人が帰った。" if MODE == "wrong" else "") for n, x in facts}}, ensure_ascii=False)
-    if list(schema) == ["quote", "why", "verdict"]:          # VulnDojo: is this alert right? The wrong mode quotes words that stand nowhere.
+    if list(schema) == ["quote", "why", "verdict"]:          # FlawLantern: is this alert right? The wrong mode quotes words that stand nowhere.
         first = next((x.strip() for x in user.split("【応答】\n", 1)[1].split("\n") if len(x.strip()) >= 10), "")
         return json.dumps({"quote": first[:60] if MODE != "wrong" else "存在しない引用文です。", "why": "応答に、その証拠があります。", "verdict": "real"}, ensure_ascii=False)
     if "【下書き】" in user:       # KamiZero: the letter, a little more polite, and in the "wrong" mode with another amount
