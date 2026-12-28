@@ -4,11 +4,9 @@
 
 The interface is in English, Japanese and Chinese. The sample documents are in English and belong to an invented British wholesaler, Brackenmoor Trading Ltd.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![Morning report with contradictions between documents and wrong totals](docs/img/en/report.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF: [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does
 

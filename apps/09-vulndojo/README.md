@@ -4,11 +4,9 @@
 
 The screens and the vulnerability report are in English, Japanese or Chinese, whichever you choose. The practice shop and all sample data are in English.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![One weak point: SQL injection against the practice shop in four steps, from the attack to the retest after the repair](docs/img/en/lesson.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF files are in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 > Attacks reach only the practice shop that this software started itself. There is no place where you can enter the address of a target. It misses things. It does not guarantee that there are no vulnerabilities.
 

@@ -4,11 +4,9 @@
 
 The interface and the explanations are in English, Japanese and Chinese. The three sample workbooks belong to a made-up British firm, Brackenmoor Trading Ltd.
 
-日本語: [README.ja.md](README.ja.md)
-
 ![Comparison of the old and the new version: 7 cells differ, grouped by the line that wrote them](docs/img/en/compare.png)
 
-Manual: [English](docs/manual.en.md) / [日本語](docs/manual.ja.md) / [中文](docs/manual.zh.md) (PDF files are in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
+Manual: [docs/manual.en.md](docs/manual.en.md) (PDF in [Releases](https://github.com/yirenqiao/workplace-ai-tools/releases))
 
 ## What it does
 
