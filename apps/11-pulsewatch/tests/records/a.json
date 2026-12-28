@@ -1,0 +1,2924 @@
+{
+ "companies": [
+  {
+   "name": "Hollowmere Veterinary Group",
+   "services": [
+    {
+     "name": "Booking page",
+     "depends_on": [
+      "Practice system"
+     ]
+    },
+    {
+     "name": "Practice system",
+     "depends_on": [
+      "SQL box"
+     ]
+    },
+    {
+     "name": "SQL box",
+     "depends_on": []
+    },
+    {
+     "name": "X-ray archive",
+     "depends_on": [
+      "NAS"
+     ]
+    },
+    {
+     "name": "NAS",
+     "depends_on": []
+    },
+    {
+     "name": "Text reminders",
+     "depends_on": [
+      "Practice system"
+     ]
+    },
+    {
+     "name": "Branch VPN",
+     "depends_on": []
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Practice system",
+     "started_at": "2026-05-06T07:48:00",
+     "minutes": 35,
+     "symptom": "connect_failed",
+     "error_text": "A network-related or instance-specific error occurred while establishing a connection to SQL Server",
+     "cause_kind": "os",
+     "cause": "After Windows updates and a reboot of the SQL box the database service did not start by itself.",
+     "fix": "Started the service by hand and set it to delayed automatic start."
+    },
+    {
+     "id": "P2",
+     "service": "X-ray archive",
+     "started_at": "2026-05-21T15:20:00",
+     "minutes": 120,
+     "symptom": "http_5xx",
+     "error_text": "500 cannot write study: no space left on volume2",
+     "cause_kind": "disk",
+     "cause": "The image volume on the NAS was full, the clean-up had been off since a restore.",
+     "fix": "Deleted old temp copies and switched the clean-up back on."
+    },
+    {
+     "id": "P3",
+     "service": "Branch VPN",
+     "started_at": "2026-06-09T09:05:00",
+     "minutes": 50,
+     "symptom": "connect_failed",
+     "error_text": "IKE authentication failed, pre-shared key mismatch",
+     "cause_kind": "access",
+     "cause": "The key for one surgery was changed at head office but not on the box at the surgery.",
+     "fix": "Entered the same key at both ends."
+    },
+    {
+     "id": "P4",
+     "service": "Text reminders",
+     "started_at": "2026-06-30T18:15:00",
+     "minutes": 900,
+     "symptom": "beat_missing",
+     "error_text": "SMS gateway: insufficient credit",
+     "cause_kind": "depend",
+     "cause": "The prepaid message credit was used up and nobody saw the mail about it.",
+     "fix": "Topped up and set an alert at 1,000 messages."
+    },
+    {
+     "id": "P5",
+     "service": "Booking page",
+     "started_at": "2026-07-14T00:10:00",
+     "minutes": 465,
+     "symptom": "tls_error",
+     "error_text": "certificate has expired",
+     "cause_kind": "cert",
+     "cause": "The certificate ran out because the automatic renewal had been failing for weeks.",
+     "fix": "Renewed by hand and repaired the renewal task."
+    },
+    {
+     "id": "P6",
+     "service": "Practice system",
+     "started_at": "2026-08-04T10:30:00",
+     "minutes": 85,
+     "symptom": "slow",
+     "error_text": "",
+     "cause_kind": "job",
+     "cause": "A full backup of the database had been started in surgery hours and took all the disk time.",
+     "fix": "Stopped it, moved it back to the night."
+    },
+    {
+     "id": "P7",
+     "service": "Booking page",
+     "started_at": "2026-08-25T12:15:00",
+     "minutes": 30,
+     "symptom": "http_5xx",
+     "error_text": "500 Internal Server Error /slots",
+     "cause_kind": "deploy",
+     "cause": "A new version of the booking widget could not read the answer of the practice system.",
+     "fix": "Went back to the version before."
+    },
+    {
+     "id": "P8",
+     "service": "Branch VPN",
+     "started_at": "2026-09-17T02:20:00",
+     "minutes": 190,
+     "symptom": "timeout",
+     "error_text": "peer 198.51.100.24 not responding",
+     "cause_kind": "depend",
+     "cause": "The line provider was working at the exchange in the night.",
+     "fix": "Waited, tunnels came back by themselves."
+    }
+   ],
+   "outages": [
+    {
+     "id": "A01",
+     "service": "Practice system",
+     "started_at": "2026-10-07T08:02:00",
+     "symptom": "connect_failed",
+     "error_text": "Connection to 192.0.2.10,1433 failed: No connection could be made because the target machine actively refused it (10061)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-01T17:40:00",
+       "kind": "config",
+       "target": "SQL box",
+       "text": "TCP port now 14330 in config manager, pen test point 7. not restarted yet"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-02T11:15:00",
+       "kind": "access",
+       "target": "Practice system",
+       "text": "made a login for the new receptionist at Lower Town, reception role only, she starts on Monday"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-05T13:20:00",
+       "kind": "deploy",
+       "target": "Booking page",
+       "text": "reworded the kennel cough bit, the vets weren't happy with it"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-06T22:10:00",
+       "kind": "os",
+       "target": "SQL box",
+       "text": "cumulative update + reboot, back up 22:31, all services green"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-07T06:00:00",
+       "kind": "job",
+       "target": "",
+       "text": "nightly copy OK, 0 errors, 212 GB"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "The new port only became active with the reboot on the evening before, and the practice system still knocks on 1433; neither note explains it alone.",
+     "similar_past": [
+      "P1"
+     ]
+    },
+    {
+     "id": "A02",
+     "service": "Booking page",
+     "started_at": "2026-10-13T16:50:00",
+     "symptom": "http_4xx",
+     "error_text": "POST /api/v2/appointments 401 Unauthorized {\"error\":\"invalid_client\"}",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-08T09:30:00",
+       "kind": "deploy",
+       "target": "Booking page",
+       "text": "booking widget 3.8.1 went on, fixes the date picker on iPhones that people kept ringing about"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-12T16:45:00",
+       "kind": "access",
+       "target": "Practice system",
+       "text": "tidied up the logins, disabled 6 that don't belong to a person"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-13T12:00:00",
+       "kind": "cert",
+       "target": "Booking page",
+       "text": "Certificate for booking.hollowmere.example expires in 31 days"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-13T15:30:00",
+       "kind": "traffic",
+       "target": "Booking page",
+       "text": "142 visits this hour, normal for a Tuesday"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "One of the disabled logins was the technical account of the booking page, whose token ran for another day; the widget had worked for five days and a certificate does not give a 401.",
+     "similar_past": []
+    },
+    {
+     "id": "A03",
+     "service": "X-ray archive",
+     "started_at": "2026-10-21T10:25:00",
+     "symptom": "slow",
+     "error_text": "study 88213 stored in 48.3 s (avg 2.1 s)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-15T12:30:00",
+       "kind": "deploy",
+       "target": "X-ray archive",
+       "text": "viewer 5.2.1 rolled out to the consulting room PCs, only the viewer, nothing on the archive side"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-20T17:55:00",
+       "kind": "config",
+       "target": "NAS",
+       "text": "dedupe on for volume2, should win us a TB or so"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-20T19:00:00",
+       "kind": "job",
+       "target": "NAS",
+       "text": "weekly snapshot finished, 4 min"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-21T08:40:00",
+       "kind": "access",
+       "target": "",
+       "text": "gave the locum at Mill Street read access to the x-rays, runs out on the 31st"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "Deduplication makes every write to the image volume expensive; viewer, snapshot and a read right do not slow down storing.",
+     "similar_past": []
+    },
+    {
+     "id": "A04",
+     "service": "Branch VPN",
+     "started_at": "2026-10-29T01:12:00",
+     "symptom": "timeout",
+     "error_text": "peer 198.51.100.24 not responding, DPD gave up after 5 tries",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-23T14:05:00",
+       "kind": "depend",
+       "target": "",
+       "text": "line provider: works at the exchange night of 28th/29th, 00:00-06:00"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-26T09:10:00",
+       "kind": "access",
+       "target": "Branch VPN",
+       "text": "changed the pre-shared key for Lower Town at both ends as the old one was in an email. Tunnel was up again straight away"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-27T16:30:00",
+       "kind": "config",
+       "target": "Practice system",
+       "text": "vaccine reminders now after 11 months instead of 12"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-28T18:45:00",
+       "kind": "os",
+       "target": "",
+       "text": "updates on the reception PCs in all 5 surgeries, two had to be restarted twice"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The stop is inside the announced maintenance window; the new key had already worked for three days and would give an authentication error.",
+     "similar_past": [
+      "P8"
+     ]
+    },
+    {
+     "id": "A05",
+     "service": "Booking page",
+     "started_at": "2026-11-05T14:20:00",
+     "symptom": "tls_error",
+     "error_text": "SSL certificate problem: unable to get local issuer certificate",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-30T10:00:00",
+       "kind": "cert",
+       "target": "Booking page",
+       "text": "Certificate for booking.hollowmere.example expires in 14 days"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-02T17:25:00",
+       "kind": "deploy",
+       "target": "Practice system",
+       "text": "11.1.7 fixpack from the vendor, only touches the VAT rounding on estimates"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-04T12:10:00",
+       "kind": "network",
+       "target": "Branch VPN",
+       "text": "guest network off at Mill Street, nobody ever asked for it"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-05T14:15:00",
+       "kind": "cert",
+       "target": "Booking page",
+       "text": "cert done by hand, the auto thing fell over again"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The hand-made installation left out the intermediate certificate; the old one still had a week to run.",
+     "similar_past": [
+      "P5"
+     ]
+    },
+    {
+     "id": "A06",
+     "service": "X-ray archive",
+     "started_at": "2026-11-12T07:35:00",
+     "symptom": "connect_failed",
+     "error_text": "connect to 192.0.2.40:104 failed: No route to host",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-06T16:00:00",
+       "kind": "config",
+       "target": "NAS",
+       "text": "quota for the Mill Street folder up to 500 GB"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-09T12:45:00",
+       "kind": "deploy",
+       "target": "X-ray archive",
+       "text": "added the new dental unit at Lower Town as a sender, test picture came through and opens fine"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-10T02:00:00",
+       "kind": "job",
+       "target": "NAS",
+       "text": "Backup finished 02:00, 1 warning (file in use)"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-11T18:20:00",
+       "kind": "os",
+       "target": "SQL box",
+       "text": "put the memory in, 32 > 64 GB, was up again after 15 mins, everybody had gone home"
+      }
+     ],
+     "answer": [],
+     "why": "The power supply of the NAS died in the night; quota, a new sender and a backup do not take a machine off the network, and the SQL box is not involved.",
+     "similar_past": []
+    },
+    {
+     "id": "A07",
+     "service": "Text reminders",
+     "started_at": "2026-11-19T18:30:00",
+     "symptom": "beat_missing",
+     "error_text": "last ok 18 Nov 18:05. Task could not start (0x80070532): the password for this account has expired",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-13T11:30:00",
+       "kind": "access",
+       "target": "",
+       "text": "new password rule live: 90 days, no exceptions"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-16T09:05:00",
+       "kind": "config",
+       "target": "Text reminders",
+       "text": "shortened the text for boosters, it was going out as 2 messages each time and costing us double"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-17T13:00:00",
+       "kind": "depend",
+       "target": "Text reminders",
+       "text": "top-up of 5,000 SMS credits confirmed"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-18T17:10:00",
+       "kind": "deploy",
+       "target": "Booking page",
+       "text": "Christmas opening hours are on"
+      },
+      {
+       "id": "c5",
+       "at": "2026-11-19T08:15:00",
+       "kind": "disk",
+       "target": "SQL box",
+       "text": "E: 63%"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The rule without exceptions caught the account of the reminder job, whose password was older than 90 days; the shorter text had already gone out for three evenings.",
+     "similar_past": []
+    },
+    {
+     "id": "A08",
+     "service": "Practice system",
+     "started_at": "2026-11-26T10:10:00",
+     "symptom": "slow",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-20T17:30:00",
+       "kind": "deploy",
+       "target": "Practice system",
+       "text": "client on the 3 old laptops swapped for the current one"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-23T12:20:00",
+       "kind": "config",
+       "target": "SQL box",
+       "text": "tempdb on its own disk now, restarted at lunch, feels quicker if anything"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-25T16:00:00",
+       "kind": "access",
+       "target": "Practice system",
+       "text": "nurse at Mill Street moved to the senior role so she can sign off the dispensary list"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-26T09:35:00",
+       "kind": "job",
+       "target": "SQL box",
+       "text": "Started the 5 year history export for the insurers, they need it by Friday"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "A big export on the database in surgery hours takes the disk time; the tempdb move had run well for three days.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "A09",
+     "service": "Booking page",
+     "started_at": "2026-12-03T13:40:00",
+     "symptom": "http_5xx",
+     "error_text": "GET /slots 502 Bad Gateway: invalid response from upstream (expected JSON)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-27T15:10:00",
+       "kind": "deploy",
+       "target": "Booking page",
+       "text": "new photos of the Lower Town team, the old ones still had people on them who left"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-01T08:00:00",
+       "kind": "cert",
+       "target": "Booking page",
+       "text": "certificate ok, 339 days"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-02T18:50:00",
+       "kind": "network",
+       "target": "Branch VPN",
+       "text": "firmware 7.2.9 on the box at Mill Street, tunnel came back by itself after 4 min"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-03T13:05:00",
+       "kind": "deploy",
+       "target": "Practice system",
+       "text": "11.4 in over lunch (from 11.1), everybody can log in again"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The new release answers the booking page in another form; the page itself only got photos and the VPN box is not in between.",
+     "similar_past": [
+      "P7"
+     ]
+    },
+    {
+     "id": "A10",
+     "service": "SQL box",
+     "started_at": "2026-12-15T11:50:00",
+     "symptom": "timeout",
+     "error_text": "Execution Timeout Expired. I/O requests taking longer than 15 seconds on D:\\data (214 occurrences)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-09T17:45:00",
+       "kind": "config",
+       "target": "Practice system",
+       "text": "consent form for operations in the new wording"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-10T20:00:00",
+       "kind": "os",
+       "target": "SQL box",
+       "text": "december updates on, restarted 20:20, checked the logins and opened a few patient records"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-14T12:30:00",
+       "kind": "access",
+       "target": "",
+       "text": "accounts for the two students on placement, end date set to 31 Jan"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-14T23:00:00",
+       "kind": "job",
+       "target": "SQL box",
+       "text": "full backup ok, 41 min (last week 19)"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-15T11:51:00",
+       "kind": "traffic",
+       "target": "SQL box",
+       "text": "38 sessions open, normal"
+      }
+     ],
+     "answer": [],
+     "why": "A disk of the array was slowly dying, which the longer backup already hinted at; more than four normal days lie between the updates and the stop.",
+     "similar_past": []
+    }
+   ]
+  },
+  {
+   "name": "Tarnbeck Homes",
+   "services": [
+    {
+     "name": "Tenant portal",
+     "depends_on": [
+      "Housing system",
+      "Internet line"
+     ]
+    },
+    {
+     "name": "Housing system",
+     "depends_on": [
+      "DB server"
+     ]
+    },
+    {
+     "name": "DB server",
+     "depends_on": []
+    },
+    {
+     "name": "Repairs app",
+     "depends_on": [
+      "Housing system",
+      "Internet line"
+     ]
+    },
+    {
+     "name": "Phone system",
+     "depends_on": [
+      "Internet line"
+     ]
+    },
+    {
+     "name": "Rent import",
+     "depends_on": [
+      "Housing system"
+     ]
+    },
+    {
+     "name": "Internet line",
+     "depends_on": []
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Phone system",
+     "started_at": "2026-05-13T08:31:00",
+     "minutes": 95,
+     "symptom": "connect_failed",
+     "error_text": "SIP registration to 203.0.113.9 failed, trunks 0/4",
+     "cause_kind": "network",
+     "cause": "A new rule on the firewall dropped the telephone traffic.",
+     "fix": "Rule put below the SIP rule."
+    },
+    {
+     "id": "P2",
+     "service": "Rent import",
+     "started_at": "2026-05-28T06:30:00",
+     "minutes": 210,
+     "symptom": "beat_missing",
+     "error_text": "no file matching RENT_*.csv",
+     "cause_kind": "depend",
+     "cause": "The bank had changed the name of the daily file, there was a letter about it.",
+     "fix": "Changed the pattern in the import."
+    },
+    {
+     "id": "P3",
+     "service": "Tenant portal",
+     "started_at": "2026-06-16T07:05:00",
+     "minutes": 75,
+     "symptom": "http_5xx",
+     "error_text": "HTTP Error 503. The service is unavailable.",
+     "cause_kind": "access",
+     "cause": "The password of the service account behind the portal no longer matched, so the application pool stopped.",
+     "fix": "New password entered in the pool."
+    },
+    {
+     "id": "P4",
+     "service": "DB server",
+     "started_at": "2026-07-02T09:40:00",
+     "minutes": 110,
+     "symptom": "slow",
+     "error_text": "",
+     "cause_kind": "job",
+     "cause": "The index rebuild from the night ran on into the morning.",
+     "fix": "Cancelled, split over two nights."
+    },
+    {
+     "id": "P5",
+     "service": "Repairs app",
+     "started_at": "2026-07-23T11:20:00",
+     "minutes": 60,
+     "symptom": "http_4xx",
+     "error_text": "400 unsupported client version",
+     "cause_kind": "deploy",
+     "cause": "After an update of the interface the older app on the phones was refused.",
+     "fix": "Minimum version set back until everybody had updated."
+    },
+    {
+     "id": "P6",
+     "service": "Internet line",
+     "started_at": "2026-08-11T13:50:00",
+     "minutes": 340,
+     "symptom": "timeout",
+     "error_text": "203.0.113.1 100% loss",
+     "cause_kind": "depend",
+     "cause": "A digger cut the fibre in the street.",
+     "fix": "Provider repaired it, mobile router in the meantime."
+    },
+    {
+     "id": "P7",
+     "service": "Tenant portal",
+     "started_at": "2026-08-27T16:45:00",
+     "minutes": 40,
+     "symptom": "keyword_missing",
+     "error_text": "text 'Your rent account' not found",
+     "cause_kind": "deploy",
+     "cause": "A new start page template came without the box for the rent balance.",
+     "fix": "Box added again."
+    },
+    {
+     "id": "P8",
+     "service": "DB server",
+     "started_at": "2026-09-22T03:15:00",
+     "minutes": 270,
+     "symptom": "connect_failed",
+     "error_text": "could not open database 'Housing': insufficient disk space",
+     "cause_kind": "disk",
+     "cause": "Loading the old letters had filled the data disk.",
+     "fix": "Disk enlarged, letters moved to a file share."
+    }
+   ],
+   "outages": [
+    {
+     "id": "B01",
+     "service": "Tenant portal",
+     "started_at": "2026-10-05T07:50:00",
+     "symptom": "dns_failed",
+     "error_text": "portal.tarnbeck.example is an alias for tarnbeckonline.example: NXDOMAIN",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-01T12:10:00",
+       "kind": "deploy",
+       "target": "Tenant portal",
+       "text": "cookie banner replaced, legal wanted a reject button that's as big as the accept one"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-02T15:40:00",
+       "kind": "other",
+       "target": "",
+       "text": "domain renewals: kept the main one, let the 3 old names go"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-02T17:00:00",
+       "kind": "network",
+       "target": "Internet line",
+       "text": "second DNS forwarder added on the firewall in case the first one goes quiet like last month"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-04T03:00:00",
+       "kind": "job",
+       "target": "DB server",
+       "text": "index maintenance done in 1h12"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The portal name only points to one of the old names that were not renewed; a forwarder more in the office does not remove a name from the world.",
+     "similar_past": []
+    },
+    {
+     "id": "B02",
+     "service": "Rent import",
+     "started_at": "2026-10-13T06:30:00",
+     "symptom": "beat_missing",
+     "error_text": "sftp: Host key verification failed. last ok 12 Oct 06:04",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-07T10:20:00",
+       "kind": "depend",
+       "target": "Rent import",
+       "text": "Bank changes the keys of its file transfer on the evening of 12 Oct, letter filed"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-08T16:30:00",
+       "kind": "config",
+       "target": "Rent import",
+       "text": "import now sends an extra mail to finance if the file from the bank is empty"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-09T13:00:00",
+       "kind": "access",
+       "target": "Housing system",
+       "text": "temp in the income team, read only, till xmas"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-12T09:45:00",
+       "kind": "deploy",
+       "target": "Housing system",
+       "text": "hotfix 22.3.4 arrears letters"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-12T21:00:00",
+       "kind": "os",
+       "target": "DB server",
+       "text": "SQL CU installed, restarted 21:08"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The bank changed its keys that evening and the import refuses an unknown one; the error comes from the transfer, long before the database is touched.",
+     "similar_past": [
+      "P2"
+     ]
+    },
+    {
+     "id": "B03",
+     "service": "Housing system",
+     "started_at": "2026-10-20T11:15:00",
+     "symptom": "slow",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-14T17:30:00",
+       "kind": "config",
+       "target": "Housing system",
+       "text": "rent increase letters: template for 2027"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-16T19:00:00",
+       "kind": "os",
+       "target": "Housing system",
+       "text": "memory of the app server doubled to 32 GB, quick restart at 7, users were told"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-19T14:00:00",
+       "kind": "other",
+       "target": "Tenant portal",
+       "text": "survey letters went out to all 8,400 homes, with QR code"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-20T08:55:00",
+       "kind": "access",
+       "target": "",
+       "text": "new starter in repairs, copied the rights from her colleague, laptop is on the desk"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The letters arrive the next morning and thousands log in at once, every one of them a lookup in the housing system; the server had just got more memory.",
+     "similar_past": []
+    },
+    {
+     "id": "B04",
+     "service": "Phone system",
+     "started_at": "2026-10-27T08:05:00",
+     "symptom": "connect_failed",
+     "error_text": "REGISTER 203.0.113.9: 408 Request Timeout, trunks 0/4 up",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-21T11:00:00",
+       "kind": "config",
+       "target": "Phone system",
+       "text": "repairs queue has new hold music and callers can now press 2 to be called back"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-22T14:25:00",
+       "kind": "depend",
+       "target": "Internet line",
+       "text": "provider put us on 500/500, no downtime"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-26T18:40:00",
+       "kind": "network",
+       "target": "Internet line",
+       "text": "new firewall is in, rules typed over from the old one. Web + mail fine"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-26T20:15:00",
+       "kind": "os",
+       "target": "DB server",
+       "text": "patched + rebooted"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-27T07:30:00",
+       "kind": "config",
+       "target": "Phone system",
+       "text": "2 more handsets for the scheme managers, extensions 241 and 242, both ring"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "A rule for the telephone traffic was lost on the new firewall, so the trunks cannot register; the handsets are inside and the faster line had run for days.",
+     "similar_past": [
+      "P1"
+     ]
+    },
+    {
+     "id": "B05",
+     "service": "Tenant portal",
+     "started_at": "2026-11-03T06:45:00",
+     "symptom": "http_5xx",
+     "error_text": "HTTP Error 503. The service is unavailable.",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-28T15:20:00",
+       "kind": "access",
+       "target": "Tenant portal",
+       "text": "new pw for svc_portal, was still the one from 2019"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-30T10:00:00",
+       "kind": "deploy",
+       "target": "Tenant portal",
+       "text": "FAQ on damp and mould updated with the new wording from the board, plus a link to the leaflet"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-02T12:00:00",
+       "kind": "cert",
+       "target": "Tenant portal",
+       "text": "portal.tarnbeck.example, 47 days left"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-02T23:30:00",
+       "kind": "os",
+       "target": "Tenant portal",
+       "text": "web server updates + restart"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "The portal ran on with the old login until the restart, then the application pool could not log in any more; both notes are needed.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "B06",
+     "service": "Repairs app",
+     "started_at": "2026-11-10T10:40:00",
+     "symptom": "http_4xx",
+     "error_text": "POST /jobs/photos 413 Request Entity Too Large",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-04T09:15:00",
+       "kind": "deploy",
+       "target": "Repairs app",
+       "text": "4.9.0 is in both stores, operatives have been asked to update. Has the new signature box for tenants"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-06T16:50:00",
+       "kind": "config",
+       "target": "DB server",
+       "text": "autogrowth set to 512 MB steps"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-09T13:30:00",
+       "kind": "access",
+       "target": "Repairs app",
+       "text": "logins for the roofing contractor, 6 people, only see their own jobs"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-10T10:20:00",
+       "kind": "config",
+       "target": "Housing system",
+       "text": "attachments max 2 MB now"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "Photos from the phones are bigger than the new limit; the app version had been sending photos for six days.",
+     "similar_past": []
+    },
+    {
+     "id": "B07",
+     "service": "DB server",
+     "started_at": "2026-11-18T09:20:00",
+     "symptom": "slow",
+     "error_text": "write latency 180 ms (normal 3)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-12T19:30:00",
+       "kind": "os",
+       "target": "DB server",
+       "text": "Nov updates, reboot ok"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-13T14:00:00",
+       "kind": "config",
+       "target": "Housing system",
+       "text": "added the new reason codes for void properties that lettings had asked for in the summer"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-16T08:00:00",
+       "kind": "disk",
+       "target": "DB server",
+       "text": "F: (logs) 44% used"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-17T12:15:00",
+       "kind": "job",
+       "target": "Rent import",
+       "text": "file from the bank came 20 min late, imported fine, finance have been told"
+      },
+      {
+       "id": "c5",
+       "at": "2026-11-17T17:00:00",
+       "kind": "deploy",
+       "target": "",
+       "text": "app 4.9.1, spelling of 'gutter' fixed"
+      }
+     ],
+     "answer": [],
+     "why": "The battery of the disk controller gave up and the write cache went off; the updates had run for five normal days and nothing else touches the disks.",
+     "similar_past": []
+    },
+    {
+     "id": "B08",
+     "service": "Repairs app",
+     "started_at": "2026-11-25T15:05:00",
+     "symptom": "http_5xx",
+     "error_text": "500: Could not allocate space for object 'dbo.JobPhoto' in database 'Housing' because the 'PRIMARY' filegroup is full",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-19T10:00:00",
+       "kind": "deploy",
+       "target": "Repairs app",
+       "text": "4.10 is out, photos can now be marked up with arrows and circles before they're sent"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-20T17:45:00",
+       "kind": "network",
+       "target": "",
+       "text": "new switch for the 2nd floor, the old one hummed so loudly that income complained"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-23T11:30:00",
+       "kind": "config",
+       "target": "Phone system",
+       "text": "out of hours message for the Christmas closure recorded, starts on 24/12"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-24T19:10:00",
+       "kind": "job",
+       "target": "DB server",
+       "text": "kicked off loading the job pictures 2018-2022"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The mass of old pictures filled the database; marked-up photos are no bigger than plain ones.",
+     "similar_past": [
+      "P8"
+     ]
+    },
+    {
+     "id": "B09",
+     "service": "Tenant portal",
+     "started_at": "2026-12-01T00:05:00",
+     "symptom": "keyword_missing",
+     "error_text": "text 'Your rent account' not found on /",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-26T16:30:00",
+       "kind": "deploy",
+       "target": "Tenant portal",
+       "text": "consultation splash page ready, goes up on the 1st"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-27T09:00:00",
+       "kind": "access",
+       "target": "Housing system",
+       "text": "leaver in lettings closed"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-30T18:20:00",
+       "kind": "deploy",
+       "target": "Housing system",
+       "text": "22.4 with the new arrears screen, half an hour offline. Looked at a balance on the portal afterwards, ok"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-30T22:00:00",
+       "kind": "job",
+       "target": "DB server",
+       "text": "backup ok 00:47:12"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "At midnight the scheduled page took the place of the start page; after the housing update the balance was still seen on the portal.",
+     "similar_past": [
+      "P7"
+     ]
+    },
+    {
+     "id": "B10",
+     "service": "Internet line",
+     "started_at": "2026-12-16T13:25:00",
+     "symptom": "timeout",
+     "error_text": "ping 203.0.113.1: 100% packet loss",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-10T11:45:00",
+       "kind": "network",
+       "target": "Internet line",
+       "text": "finally closed port 3389 from outside, nobody has used it since the VPN came"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-11T15:00:00",
+       "kind": "config",
+       "target": "Phone system",
+       "text": "bank holiday hours"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-14T10:10:00",
+       "kind": "cert",
+       "target": "",
+       "text": "*.tarnbeck.example renewed, runs to 12/2027"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-15T16:35:00",
+       "kind": "deploy",
+       "target": "Tenant portal",
+       "text": "put the Christmas contact numbers on the home page, emergency repairs at the top"
+      }
+     ],
+     "answer": [],
+     "why": "The line itself was dead, a cable had been damaged in the street and nobody had told us; a closed port six days earlier does not stop a ping to the provider.",
+     "similar_past": [
+      "P6"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Ovenwick Craft Bakers",
+   "services": [
+    {
+     "name": "Shop tills",
+     "depends_on": [
+      "Till server"
+     ]
+    },
+    {
+     "name": "Till server",
+     "depends_on": []
+    },
+    {
+     "name": "Click and collect",
+     "depends_on": [
+      "Order database",
+      "Card payments"
+     ]
+    },
+    {
+     "name": "Card payments",
+     "depends_on": []
+    },
+    {
+     "name": "Order database",
+     "depends_on": []
+    },
+    {
+     "name": "Label printers",
+     "depends_on": [
+      "Order database",
+      "Floor Wi-Fi"
+     ]
+    },
+    {
+     "name": "Floor Wi-Fi",
+     "depends_on": []
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Label printers",
+     "started_at": "2026-05-08T03:20:00",
+     "minutes": 70,
+     "symptom": "connect_failed",
+     "error_text": "printer LBL-02 offline",
+     "cause_kind": "network",
+     "cause": "The printers got new addresses after the router was reset and the print service looked for the old ones.",
+     "fix": "Fixed addresses for all printers."
+    },
+    {
+     "id": "P2",
+     "service": "Click and collect",
+     "started_at": "2026-05-26T09:30:00",
+     "minutes": 45,
+     "symptom": "http_5xx",
+     "error_text": "503 Service Unavailable",
+     "cause_kind": "traffic",
+     "cause": "The bank holiday offer went out by newsletter and everybody ordered at once.",
+     "fix": "More database connections, next mail sent in portions."
+    },
+    {
+     "id": "P3",
+     "service": "Shop tills",
+     "started_at": "2026-06-11T07:00:00",
+     "minutes": 100,
+     "symptom": "keyword_missing",
+     "error_text": "PLU 2210: no price",
+     "cause_kind": "job",
+     "cause": "The price import had left out a product group, so those articles had no price in the morning.",
+     "fix": "Import repeated with the missing group."
+    },
+    {
+     "id": "P4",
+     "service": "Till server",
+     "started_at": "2026-06-25T11:10:00",
+     "minutes": 130,
+     "symptom": "slow",
+     "error_text": "",
+     "cause_kind": "config",
+     "cause": "The virus scanner checked the till database at every booking.",
+     "fix": "Folder put on the exception list."
+    },
+    {
+     "id": "P5",
+     "service": "Card payments",
+     "started_at": "2026-07-16T08:00:00",
+     "minutes": 85,
+     "symptom": "tls_error",
+     "error_text": "protocol version not supported",
+     "cause_kind": "depend",
+     "cause": "The payment provider had switched off the old encryption.",
+     "fix": "Newer library installed."
+    },
+    {
+     "id": "P6",
+     "service": "Floor Wi-Fi",
+     "started_at": "2026-08-06T01:30:00",
+     "minutes": 65,
+     "symptom": "timeout",
+     "error_text": "access points not joined",
+     "cause_kind": "os",
+     "cause": "After new firmware on the controller the access points would not join until they had the same version.",
+     "fix": "Firmware pushed to the access points one by one."
+    },
+    {
+     "id": "P7",
+     "service": "Order database",
+     "started_at": "2026-08-20T04:10:00",
+     "minutes": 90,
+     "symptom": "connect_failed",
+     "error_text": "could not write lock file: No space left on device",
+     "cause_kind": "disk",
+     "cause": "Old dumps had filled the disk.",
+     "fix": "Dumps older than a week deleted, clean-up set up."
+    },
+    {
+     "id": "P8",
+     "service": "Till server",
+     "started_at": "2026-09-10T01:30:00",
+     "minutes": 360,
+     "symptom": "beat_missing",
+     "error_text": "eod_close: login failed",
+     "cause_kind": "access",
+     "cause": "The password of the job user had been changed.",
+     "fix": "New password stored in the job."
+    }
+   ],
+   "outages": [
+    {
+     "id": "C01",
+     "service": "Label printers",
+     "started_at": "2026-10-03T03:40:00",
+     "symptom": "connect_failed",
+     "error_text": "LBL-03, LBL-04, LBL-07 offline",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-09-28T13:00:00",
+       "kind": "config",
+       "target": "Label printers",
+       "text": "allergen line is now in bold on all labels, trading standards will like that"
+      },
+      {
+       "id": "c2",
+       "at": "2026-09-30T10:30:00",
+       "kind": "deploy",
+       "target": "Order database",
+       "text": "extra column for 'sliced y/n'"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-02T14:45:00",
+       "kind": "network",
+       "target": "Floor Wi-Fi",
+       "text": "2.4 GHz off as the survey suggested"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-02T16:20:00",
+       "kind": "access",
+       "target": "",
+       "text": "door code + login for the new night packer, starts tonight with the late shift"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-03T01:00:00",
+       "kind": "job",
+       "target": "Order database",
+       "text": "orders for Saturday exported, 1,912 lines"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The older label printers only know 2.4 GHz and found no network when the night shift switched them on; the export shows that the database was working.",
+     "similar_past": []
+    },
+    {
+     "id": "C02",
+     "service": "Card payments",
+     "started_at": "2026-10-12T09:01:00",
+     "symptom": "tls_error",
+     "error_text": "SSL alert number 45: certificate expired",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-06T09:00:00",
+       "kind": "cert",
+       "target": "Card payments",
+       "text": "client cert OVW-TERM valid to 12/10, form for the new one sent off"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-07T17:30:00",
+       "kind": "deploy",
+       "target": "Click and collect",
+       "text": "sourdough workshop dates added"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-08T20:15:00",
+       "kind": "os",
+       "target": "Till server",
+       "text": "monthly updates, restart after closing time, all the tills reconnected by themselves"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-10T06:30:00",
+       "kind": "traffic",
+       "target": "Click and collect",
+       "text": "61 orders in the last hour, usual for a Sat"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-12T08:10:00",
+       "kind": "cert",
+       "target": "Click and collect",
+       "text": "certificate for the shop page renewed automatically, valid for another 90 days"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "The certificate we show to the payment provider ran out that morning before the new one had come; the renewed one belongs to the shop page.",
+     "similar_past": []
+    },
+    {
+     "id": "C03",
+     "service": "Till server",
+     "started_at": "2026-10-21T09:15:00",
+     "symptom": "slow",
+     "error_text": "total after scan 6-8 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-15T15:00:00",
+       "kind": "config",
+       "target": "Shop tills",
+       "text": "receipt footer: autumn text"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-16T12:00:00",
+       "kind": "network",
+       "target": "Floor Wi-Fi",
+       "text": "extra access point by the provers"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-20T18:30:00",
+       "kind": "os",
+       "target": "",
+       "text": "Endpoint protection v14 on all servers, standard policy"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-20T21:00:00",
+       "kind": "job",
+       "target": "Till server",
+       "text": "end of day closed, 14 of 14 shops"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-21T07:45:00",
+       "kind": "access",
+       "target": "Shop tills",
+       "text": "manager card for the station shop replaced"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "With the standard policy the exception for the till database was gone and every booking is scanned again; the rest does not touch the server's speed.",
+     "similar_past": [
+      "P4"
+     ]
+    },
+    {
+     "id": "C04",
+     "service": "Till server",
+     "started_at": "2026-10-25T02:20:00",
+     "symptom": "beat_missing",
+     "error_text": "eod_close: period 25.10. 01:00-02:00 already exists, aborted",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-19T11:20:00",
+       "kind": "deploy",
+       "target": "Till server",
+       "text": "8.3.2 from the till supplier, two small fixes for refunds, tested in the station shop"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-22T16:00:00",
+       "kind": "access",
+       "target": "Till server",
+       "text": "new password for the reporting user because the old one was on a sticky note, spreadsheet updated"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-23T09:30:00",
+       "kind": "other",
+       "target": "",
+       "text": "clocks go back on Sunday! Ovens need doing by hand, computers do it themselves"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-24T21:05:00",
+       "kind": "job",
+       "target": "Order database",
+       "text": "dump ok"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The hour from one to two came twice that night and the closing job fell over its own period; the login of the reporting user is not the one of the job and the message is not about a login.",
+     "similar_past": []
+    },
+    {
+     "id": "C05",
+     "service": "Click and collect",
+     "started_at": "2026-11-04T11:10:00",
+     "symptom": "http_4xx",
+     "error_text": "GET /collect/celebration-cakes 404 Not Found",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-29T17:00:00",
+       "kind": "config",
+       "target": "Click and collect",
+       "text": "last order time for the next day moved from 3 to 4 pm, bakery has agreed to it"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-02T08:00:00",
+       "kind": "cert",
+       "target": "Card payments",
+       "text": "new client certificate in, test payment 1p ok"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-03T19:40:00",
+       "kind": "job",
+       "target": "Order database",
+       "text": "cleared out the customers without an order since 2022, about 9,000 records gone, data protection"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-04T10:50:00",
+       "kind": "deploy",
+       "target": "Click and collect",
+       "text": "neater web addresses for the categories"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The old address of the page no longer exists and there is no redirect; deleted customers do not make a page vanish.",
+     "similar_past": []
+    },
+    {
+     "id": "C06",
+     "service": "Order database",
+     "started_at": "2026-11-12T04:55:00",
+     "symptom": "connect_failed",
+     "error_text": "connection to 192.0.2.61 port 5432 failed: Connection refused",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-06T18:00:00",
+       "kind": "disk",
+       "target": "Order database",
+       "text": "/var 64%"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-09T14:30:00",
+       "kind": "config",
+       "target": "Label printers",
+       "text": "new roll width 62 mm on LBL-02"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-10T20:00:00",
+       "kind": "os",
+       "target": "Order database",
+       "text": "minor update 15.8 > 15.9 and restart of the service. Checked an order and a label afterwards, both fine"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-11T13:15:00",
+       "kind": "deploy",
+       "target": "Click and collect",
+       "text": "mince pies are in the shop!"
+      },
+      {
+       "id": "c5",
+       "at": "2026-11-12T02:10:00",
+       "kind": "job",
+       "target": "",
+       "text": "dump finished, size as usual"
+      }
+     ],
+     "answer": [],
+     "why": "A memory module broke and the machine stopped the database; after the small update it had run for more than a day with normal orders and a good dump.",
+     "similar_past": []
+    },
+    {
+     "id": "C07",
+     "service": "Shop tills",
+     "started_at": "2026-11-20T12:20:00",
+     "symptom": "timeout",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-16T17:45:00",
+       "kind": "config",
+       "target": "Till server",
+       "text": "staff discount from 20 to 25 %"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-17T09:00:00",
+       "kind": "deploy",
+       "target": "Shop tills",
+       "text": "new buttons on page 3 for the soups, all shops have them since this morning"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-18T10:40:00",
+       "kind": "network",
+       "target": "Floor Wi-Fi",
+       "text": "guest access is switched off between 8 pm and 5 am now, nobody needs it then"
+      }
+     ],
+     "answer": [],
+     "why": "The switch in front of the till server was dying at head office; the changes are days old, had been in use since and the Wi-Fi is that of the bakery floor.",
+     "similar_past": []
+    },
+    {
+     "id": "C08",
+     "service": "Click and collect",
+     "started_at": "2026-12-01T08:10:00",
+     "symptom": "http_5xx",
+     "error_text": "500 FATAL: sorry, too many clients already",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-25T14:00:00",
+       "kind": "deploy",
+       "target": "Click and collect",
+       "text": "hamper pages are built, 14 products with pictures, hidden till 1 Dec"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-27T16:30:00",
+       "kind": "os",
+       "target": "Order database",
+       "text": "second memory bank swapped as well, to be on the safe side"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-30T12:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "second login for the marketing agency, they can only write texts and upload pictures"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-01T08:00:00",
+       "kind": "traffic",
+       "target": "Click and collect",
+       "text": "Hampers open! newsletter out at 8 sharp to 22,300 addresses"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The newsletter brought more visitors at once than the database has connections; the pages alone would not have used them up.",
+     "similar_past": [
+      "P2"
+     ]
+    },
+    {
+     "id": "C09",
+     "service": "Shop tills",
+     "started_at": "2026-12-10T06:05:00",
+     "symptom": "keyword_missing",
+     "error_text": "PLU 4471 Mince pies 6pk: no price",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-04T15:30:00",
+       "kind": "config",
+       "target": "Till server",
+       "text": "product groups renumbered, seasonal is now 70 instead of 45"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-07T11:00:00",
+       "kind": "deploy",
+       "target": "Shop tills",
+       "text": "5.0.3 on the two new tills in the station shop, the others follow after New Year"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-07T16:10:00",
+       "kind": "job",
+       "target": "Till server",
+       "text": "Christmas prices imported from the office's Excel (groups as last year), valid from Thursday"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-09T08:20:00",
+       "kind": "network",
+       "target": "",
+       "text": "tidied the cables under the counter in the market shop"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-09T21:00:00",
+       "kind": "job",
+       "target": "Till server",
+       "text": "end of day 14/14 ok"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c3"
+     ],
+     "why": "The price list that became valid that day still uses the old group number, so the seasonal articles found no price; only both changes together do that.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "C10",
+     "service": "Floor Wi-Fi",
+     "started_at": "2026-12-18T02:30:00",
+     "symptom": "timeout",
+     "error_text": "AP-PACK-1 to 6: join timeout, no response",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-12T10:00:00",
+       "kind": "config",
+       "target": "Label printers",
+       "text": "best before + 1 day for stollen"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-15T14:00:00",
+       "kind": "access",
+       "target": "Floor Wi-Fi",
+       "text": "new key for the guest network, poster for the staff room printed and put up"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-17T20:00:00",
+       "kind": "disk",
+       "target": "Order database",
+       "text": "/var 66%"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-17T22:45:00",
+       "kind": "os",
+       "target": "Floor Wi-Fi",
+       "text": "controller 8.10.4 > 8.12.0, its web page looks different now"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "After the new controller version the access points did not join any more; a guest key does not matter between controller and access point.",
+     "similar_past": [
+      "P6"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lanternhouse Arts Centre",
+   "services": [
+    {
+     "name": "What's on site",
+     "depends_on": [
+      "Ticketing system"
+     ]
+    },
+    {
+     "name": "Ticket shop",
+     "depends_on": [
+      "Ticketing system"
+     ]
+    },
+    {
+     "name": "Ticketing system",
+     "depends_on": [
+      "VM host"
+     ]
+    },
+    {
+     "name": "VM host",
+     "depends_on": []
+    },
+    {
+     "name": "Ticket scanners",
+     "depends_on": [
+      "Ticketing system",
+      "Foyer Wi-Fi"
+     ]
+    },
+    {
+     "name": "Foyer Wi-Fi",
+     "depends_on": []
+    },
+    {
+     "name": "Newsletter export",
+     "depends_on": [
+      "Ticketing system"
+     ]
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Ticket shop",
+     "started_at": "2026-05-15T10:01:00",
+     "minutes": 80,
+     "symptom": "slow",
+     "error_text": "seat map 25 s",
+     "cause_kind": "traffic",
+     "cause": "Presale for a well-known comedian, 3,000 people in the first minutes.",
+     "fix": "Waiting room switched on, two more processors for the VM."
+    },
+    {
+     "id": "P2",
+     "service": "What's on site",
+     "started_at": "2026-06-02T16:30:00",
+     "minutes": 35,
+     "symptom": "http_5xx",
+     "error_text": "There has been a critical error on this website.",
+     "cause_kind": "deploy",
+     "cause": "A calendar plugin was updated and did not go with the theme.",
+     "fix": "Old plugin version put back."
+    },
+    {
+     "id": "P3",
+     "service": "Ticket scanners",
+     "started_at": "2026-06-19T18:40:00",
+     "minutes": 55,
+     "symptom": "connect_failed",
+     "error_text": "",
+     "cause_kind": "access",
+     "cause": "The Wi-Fi password was changed in the afternoon and nobody thought of the scanners.",
+     "fix": "New password typed into all eight scanners."
+    },
+    {
+     "id": "P4",
+     "service": "VM host",
+     "started_at": "2026-07-07T14:15:00",
+     "minutes": 210,
+     "symptom": "connect_failed",
+     "error_text": "no ping",
+     "cause_kind": "other",
+     "cause": "Power cut in the street, the battery of the UPS was flat.",
+     "fix": "Started all machines again in order, new battery."
+    },
+    {
+     "id": "P5",
+     "service": "Newsletter export",
+     "started_at": "2026-07-28T05:30:00",
+     "minutes": 300,
+     "symptom": "beat_missing",
+     "error_text": "write error: quota exceeded",
+     "cause_kind": "disk",
+     "cause": "The export folder had reached its limit.",
+     "fix": "Old exports deleted, limit raised."
+    },
+    {
+     "id": "P6",
+     "service": "What's on site",
+     "started_at": "2026-08-13T09:15:00",
+     "minutes": 170,
+     "symptom": "dns_failed",
+     "error_text": "SERVFAIL lanternhouse.example",
+     "cause_kind": "network",
+     "cause": "The domain had been changed at the registrar and the settings there did not match those at the name server.",
+     "fix": "Entry at the registrar corrected."
+    },
+    {
+     "id": "P7",
+     "service": "Ticket shop",
+     "started_at": "2026-09-01T12:50:00",
+     "minutes": 65,
+     "symptom": "http_4xx",
+     "error_text": "403 Forbidden on return from payment",
+     "cause_kind": "config",
+     "cause": "A stricter filter in front of the shop blocked the way back from the payment page.",
+     "fix": "Exception for that address."
+    },
+    {
+     "id": "P8",
+     "service": "Ticketing system",
+     "started_at": "2026-09-24T11:05:00",
+     "minutes": 95,
+     "symptom": "timeout",
+     "error_text": "",
+     "cause_kind": "job",
+     "cause": "A backup snapshot had never been removed on the host and the disk of the machine became slower and slower.",
+     "fix": "Snapshot merged at lunchtime."
+    }
+   ],
+   "outages": [
+    {
+     "id": "D01",
+     "service": "Ticket scanners",
+     "started_at": "2026-10-02T18:45:00",
+     "symptom": "connect_failed",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-09-28T12:00:00",
+       "kind": "deploy",
+       "target": "What's on site",
+       "text": "November programme is up"
+      },
+      {
+       "id": "c2",
+       "at": "2026-09-30T16:10:00",
+       "kind": "access",
+       "target": "Foyer Wi-Fi",
+       "text": "cleared out the list of allowed devices, 31 gone"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-01T11:00:00",
+       "kind": "config",
+       "target": "Ticket scanners",
+       "text": "scanners now beep twice for concessions so the ushers know to ask for the card"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-02T09:30:00",
+       "kind": "job",
+       "target": "",
+       "text": "nightly backup ok"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-02T15:00:00",
+       "kind": "access",
+       "target": "Ticketing system",
+       "text": "added 3 new ushers as scanner users, PINs are in an envelope at the box office"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The scanners were among the devices thrown off the list and were only switched on again for the Friday show; new users and a beep do not cut the connection.",
+     "similar_past": [
+      "P3"
+     ]
+    },
+    {
+     "id": "D02",
+     "service": "What's on site",
+     "started_at": "2026-10-09T03:10:00",
+     "symptom": "http_5xx",
+     "error_text": "PHP Fatal error: Uncaught Error: Call to undefined function create_function()",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-05T10:20:00",
+       "kind": "deploy",
+       "target": "What's on site",
+       "text": "new slider with the pictures of the season on the start page, looks good on phones as well"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-06T08:00:00",
+       "kind": "depend",
+       "target": "What's on site",
+       "text": "web host: PHP 7.4 is end of life, we get 8.2 on 9 October"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-07T17:00:00",
+       "kind": "access",
+       "target": "What's on site",
+       "text": "editor login for the youth theatre lead"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-08T19:30:00",
+       "kind": "cert",
+       "target": "What's on site",
+       "text": "Let's Encrypt: renewal OK"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The host switched the language version that night and the old theme uses a function that no longer exists; the slider had run for four days.",
+     "similar_past": []
+    },
+    {
+     "id": "D03",
+     "service": "Ticket shop",
+     "started_at": "2026-10-20T10:02:00",
+     "symptom": "slow",
+     "error_text": "checkout step 2: 22 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-14T13:45:00",
+       "kind": "traffic",
+       "target": "",
+       "text": "Panto: Friends get their link Monday, general sale Tues 10 am"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-15T18:00:00",
+       "kind": "os",
+       "target": "VM host",
+       "text": "firmware and reboot of the host, took longer than hoped but all 6 machines are back"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-19T09:50:00",
+       "kind": "deploy",
+       "target": "Ticket shop",
+       "text": "seat map in colours that colour-blind visitors can tell apart"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-19T12:00:00",
+       "kind": "config",
+       "target": "Ticketing system",
+       "text": "booking fee for the panto 1.50"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "It became slow two minutes after the general sale opened; the new colours had already carried the Friends' sale on Monday.",
+     "similar_past": [
+      "P1"
+     ]
+    },
+    {
+     "id": "D04",
+     "service": "Newsletter export",
+     "started_at": "2026-10-30T05:30:00",
+     "symptom": "beat_missing",
+     "error_text": "GET /api/customers 401 token revoked. last ok 29 Oct 05:02",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-26T14:15:00",
+       "kind": "config",
+       "target": "Newsletter export",
+       "text": "export has one more column now, favourite genre, marketing wanted it for the mailings"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-27T17:50:00",
+       "kind": "access",
+       "target": "Ticketing system",
+       "text": "new API keys for all partners, old ones work till Thursday evening"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-28T08:30:00",
+       "kind": "disk",
+       "target": "Newsletter export",
+       "text": "export folder 12 of 50 GB"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-29T16:00:00",
+       "kind": "deploy",
+       "target": "What's on site",
+       "text": "Halloween trail page"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The export still used the old key, which ended on Thursday evening; the new column had gone through three nights.",
+     "similar_past": []
+    },
+    {
+     "id": "D05",
+     "service": "VM host",
+     "started_at": "2026-11-06T20:15:00",
+     "symptom": "slow",
+     "error_text": "datastore1 latency 212 ms",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-02T11:30:00",
+       "kind": "access",
+       "target": "VM host",
+       "text": "2nd admin account for the holiday cover"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-04T22:00:00",
+       "kind": "job",
+       "target": "VM host",
+       "text": "backup of all VMs ok, 3h10"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-05T15:20:00",
+       "kind": "network",
+       "target": "Foyer Wi-Fi",
+       "text": "extra SSID for the exhibitors of the craft fair, own password, off again on Monday"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-06T14:00:00",
+       "kind": "deploy",
+       "target": "Ticketing system",
+       "text": "supplier installed the new print layout for the gift vouchers, nothing else was touched"
+      }
+     ],
+     "answer": [],
+     "why": "A disk in the array had failed and the rebuild slowed everything down; an account, a print layout and a Wi-Fi name do not load the disks.",
+     "similar_past": []
+    },
+    {
+     "id": "D06",
+     "service": "What's on site",
+     "started_at": "2026-11-13T09:40:00",
+     "symptom": "dns_failed",
+     "error_text": "lanternhouse.example: SERVFAIL (validation failure, no valid signature)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-10T15:30:00",
+       "kind": "deploy",
+       "target": "What's on site",
+       "text": "Press page with pictures to download"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-12T16:05:00",
+       "kind": "network",
+       "target": "What's on site",
+       "text": "ticked DNSSEC at the registrar"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-12T16:25:00",
+       "kind": "network",
+       "target": "What's on site",
+       "text": "TXT record added for the newsletter tool so that our mails stop landing in people's spam folder"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-12T18:00:00",
+       "kind": "os",
+       "target": "VM host",
+       "text": "patched"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The registrar now demands signatures that the name server does not give; an extra text record cannot make the whole name fail.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "D07",
+     "service": "Ticket shop",
+     "started_at": "2026-11-20T12:35:00",
+     "symptom": "http_4xx",
+     "error_text": "POST /basket/add 403 Forbidden - request blocked (rule 942100)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-16T16:00:00",
+       "kind": "access",
+       "target": "Ticket shop",
+       "text": "box office assistant may now do refunds up to £50"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-18T17:30:00",
+       "kind": "deploy",
+       "target": "Ticket shop",
+       "text": "2.18 is live, the basket now holds seats for 15 rather than 10 min, people kept losing them"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-19T10:00:00",
+       "kind": "cert",
+       "target": "Ticket shop",
+       "text": "Certificate expires in 24 days (auto renew on)"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-20T12:10:00",
+       "kind": "config",
+       "target": "Ticket shop",
+       "text": "web firewall from 'detect' to 'prevent'"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The number in the message is a rule of the web firewall, which has only been blocking since ten past twelve; the new basket had worked for two days.",
+     "similar_past": [
+      "P7"
+     ]
+    },
+    {
+     "id": "D08",
+     "service": "Ticketing system",
+     "started_at": "2026-11-27T17:50:00",
+     "symptom": "timeout",
+     "error_text": "commit waited > 60 s, giving up",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-23T10:45:00",
+       "kind": "job",
+       "target": "VM host",
+       "text": "old snapshots stay for now, want to try a restore first"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-24T13:00:00",
+       "kind": "config",
+       "target": "Ticketing system",
+       "text": "prices rows K-M corrected for the carol concert"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-25T18:20:00",
+       "kind": "job",
+       "target": "VM host",
+       "text": "ticketing VM now backed up every hour instead of once a night"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-26T09:15:00",
+       "kind": "access",
+       "target": "",
+       "text": "agency may see the sales figures"
+      },
+      {
+       "id": "c5",
+       "at": "2026-11-27T16:40:00",
+       "kind": "deploy",
+       "target": "Ticket shop",
+       "text": "stocking filler banner"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c3"
+     ],
+     "why": "Every hour a new snapshot and none is removed: after two days the machine drags almost fifty of them; one of the two changes alone would have been harmless.",
+     "similar_past": [
+      "P8"
+     ]
+    },
+    {
+     "id": "D09",
+     "service": "What's on site",
+     "started_at": "2026-12-04T08:20:00",
+     "symptom": "keyword_missing",
+     "error_text": "'Book now' not found on /whats-on",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-30T12:30:00",
+       "kind": "config",
+       "target": "Foyer Wi-Fi",
+       "text": "guest speed cut to 10 Mbit during shows"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-01T19:00:00",
+       "kind": "os",
+       "target": "What's on site",
+       "text": "WordPress has updated itself to 6.9.1, clicked through all the pages, nothing odd"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-03T22:30:00",
+       "kind": "deploy",
+       "target": "Ticketing system",
+       "text": "7.3 installed, event feed is v2 now"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-04T08:05:00",
+       "kind": "deploy",
+       "target": "What's on site",
+       "text": "swapped the picture for the carol concert, the choir didn't like the old one"
+      }
+     ],
+     "answer": [
+      "c3"
+     ],
+     "why": "The buttons come from the event feed, which has had another format since the night; a picture does not remove the buttons of all events.",
+     "similar_past": []
+    },
+    {
+     "id": "D10",
+     "service": "Ticket shop",
+     "started_at": "2026-12-17T19:20:00",
+     "symptom": "http_5xx",
+     "error_text": "502 Bad Gateway: pay.gateway.example: upstream connect error",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-11T11:00:00",
+       "kind": "deploy",
+       "target": "Ticket shop",
+       "text": "e-vouchers can be bought in the shop now, 40 sold by the evening"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-14T17:00:00",
+       "kind": "config",
+       "target": "Ticketing system",
+       "text": "standing tickets for the NYE concert set up, 120 of them, on sale straight away"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-15T20:30:00",
+       "kind": "os",
+       "target": "VM host",
+       "text": "december patches, all VMs checked"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-16T12:45:00",
+       "kind": "network",
+       "target": "",
+       "text": "AP by the bar replaced"
+      },
+      {
+       "id": "c5",
+       "at": "2026-12-17T14:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "password reset front of house tablet"
+      }
+     ],
+     "answer": [],
+     "why": "The payment provider itself was down and nobody had announced it; our own changes had been running for a day or more or concern the foyer.",
+     "similar_past": []
+    }
+   ]
+  },
+  {
+   "name": "Thrumwick Haulage",
+   "services": [
+    {
+     "name": "Driver app",
+     "depends_on": [
+      "Planning server"
+     ]
+    },
+    {
+     "name": "Planning server",
+     "depends_on": []
+    },
+    {
+     "name": "Customer tracking",
+     "depends_on": [
+      "Planning server"
+     ]
+    },
+    {
+     "name": "Tacho upload",
+     "depends_on": [
+      "Planning server",
+      "Yard network"
+     ]
+    },
+    {
+     "name": "Weighbridge terminal",
+     "depends_on": [
+      "Yard network",
+      "Planning server"
+     ]
+    },
+    {
+     "name": "Yard network",
+     "depends_on": []
+    },
+    {
+     "name": "Mail server",
+     "depends_on": []
+    }
+   ],
+   "past": [
+    {
+     "id": "P1",
+     "service": "Weighbridge terminal",
+     "started_at": "2026-05-11T06:40:00",
+     "minutes": 85,
+     "symptom": "connect_failed",
+     "error_text": "192.0.2.77 unreachable",
+     "cause_kind": "network",
+     "cause": "A new camera had been given the same address as the terminal.",
+     "fix": "Camera got another address."
+    },
+    {
+     "id": "P2",
+     "service": "Mail server",
+     "started_at": "2026-05-29T13:00:00",
+     "minutes": 160,
+     "symptom": "timeout",
+     "error_text": "421 4.3.2 Service not available",
+     "cause_kind": "traffic",
+     "cause": "A hijacked mailbox sent tens of thousands of messages and the queue was blocked.",
+     "fix": "Password reset, queue emptied."
+    },
+    {
+     "id": "P3",
+     "service": "Customer tracking",
+     "started_at": "2026-06-18T09:30:00",
+     "minutes": 40,
+     "symptom": "tls_error",
+     "error_text": "certificate name mismatch",
+     "cause_kind": "cert",
+     "cause": "At renewal the certificate of the mail server had been put on the tracking page.",
+     "fix": "Right certificate installed."
+    },
+    {
+     "id": "P4",
+     "service": "Planning server",
+     "started_at": "2026-07-08T08:15:00",
+     "minutes": 150,
+     "symptom": "slow",
+     "error_text": "",
+     "cause_kind": "deploy",
+     "cause": "A new version loaded all tours again at every click.",
+     "fix": "Vendor sent a corrected version the same day."
+    },
+    {
+     "id": "P5",
+     "service": "Tacho upload",
+     "started_at": "2026-07-30T07:10:00",
+     "minutes": 260,
+     "symptom": "beat_missing",
+     "error_text": "no card reader found",
+     "cause_kind": "os",
+     "cause": "After an update and a restart of the yard PC the driver of the card reader did not load.",
+     "fix": "Older driver installed."
+    },
+    {
+     "id": "P6",
+     "service": "Driver app",
+     "started_at": "2026-08-18T05:05:00",
+     "minutes": 70,
+     "symptom": "http_4xx",
+     "error_text": "401 Unauthorized",
+     "cause_kind": "access",
+     "cause": "The keys for the app had been changed on the server and the drivers had to log in again, which nobody told them.",
+     "fix": "Text message to all drivers, hotline in the traffic office."
+    },
+    {
+     "id": "P7",
+     "service": "Yard network",
+     "started_at": "2026-09-03T10:50:00",
+     "minutes": 420,
+     "symptom": "timeout",
+     "error_text": "gatehouse: no reply",
+     "cause_kind": "other",
+     "cause": "A digger went through the cable between office and gatehouse.",
+     "fix": "Temporary radio link, new cable."
+    },
+    {
+     "id": "P8",
+     "service": "Mail server",
+     "started_at": "2026-09-25T16:20:00",
+     "minutes": 100,
+     "symptom": "connect_failed",
+     "error_text": "452 4.3.1 Insufficient system resources",
+     "cause_kind": "disk",
+     "cause": "Log files had filled drive C.",
+     "fix": "Logs deleted, weekly clean-up set up."
+    }
+   ],
+   "outages": [
+    {
+     "id": "E01",
+     "service": "Mail server",
+     "started_at": "2026-10-08T14:25:00",
+     "symptom": "connect_failed",
+     "error_text": "452 4.3.1 Insufficient system resources",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-02T09:00:00",
+       "kind": "access",
+       "target": "Mail server",
+       "text": "shared mailbox for damage claims, three people from the office can get into it"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-05T07:00:00",
+       "kind": "disk",
+       "target": "Mail server",
+       "text": "C: 4.1 GB free of 120 (last Monday 9.8)"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-06T17:15:00",
+       "kind": "config",
+       "target": "Mail server",
+       "text": "everybody has the signature with the new logo now, picture is only 12 KB this time"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-07T20:00:00",
+       "kind": "network",
+       "target": "",
+       "text": "moved the office printers to the other switch"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-08T06:30:00",
+       "kind": "job",
+       "target": "Planning server",
+       "text": "night import of orders, 318"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "At that speed drive C was full after a few days, and the message is the one the server gives when it has no space; a signature hardly takes any.",
+     "similar_past": [
+      "P8"
+     ]
+    },
+    {
+     "id": "E02",
+     "service": "Driver app",
+     "started_at": "2026-10-16T05:10:00",
+     "symptom": "http_4xx",
+     "error_text": "GET /trips 401 session expired",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-12T12:00:00",
+       "kind": "deploy",
+       "target": "Driver app",
+       "text": "app 3.14 is out, photos of the delivery note turn out sharper and it asks for the pallet count"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-15T17:30:00",
+       "kind": "access",
+       "target": "Planning server",
+       "text": "sessions end after 12 hours now, the insurers insist"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-15T19:00:00",
+       "kind": "os",
+       "target": "Planning server",
+       "text": "October updates on, restarted at 7 pm, two drivers were still on and carried on without noticing"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-15T22:00:00",
+       "kind": "job",
+       "target": "",
+       "text": "backup ok"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "In the morning all sessions from the day before were over and the app cannot log in again by itself; a restart keeps the sessions and the app version was four days old.",
+     "similar_past": [
+      "P6"
+     ]
+    },
+    {
+     "id": "E03",
+     "service": "Weighbridge terminal",
+     "started_at": "2026-10-23T15:50:00",
+     "symptom": "timeout",
+     "error_text": "no answer from 192.0.2.77",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-19T10:00:00",
+       "kind": "config",
+       "target": "Weighbridge terminal",
+       "text": "tare list for the new trailers loaded"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-21T13:30:00",
+       "kind": "deploy",
+       "target": "Weighbridge terminal",
+       "text": "weigh ticket now has the new address and the VAT number, printed one to check"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-22T18:00:00",
+       "kind": "access",
+       "target": "Planning server",
+       "text": "planner back from leave, account on again"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-23T15:30:00",
+       "kind": "network",
+       "target": "Yard network",
+       "text": "swapped the switch in the gatehouse for a spare"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "The spare switch did not have the settings for the network of the terminal; ticket layout and tare list do not affect whether it answers.",
+     "similar_past": []
+    },
+    {
+     "id": "E04",
+     "service": "Customer tracking",
+     "started_at": "2026-10-30T09:05:00",
+     "symptom": "dns_failed",
+     "error_text": "track.thrumwick.example: NXDOMAIN",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-10-26T16:00:00",
+       "kind": "deploy",
+       "target": "Customer tracking",
+       "text": "arrival time now to the nearest quarter of an hour"
+      },
+      {
+       "id": "c2",
+       "at": "2026-10-29T11:40:00",
+       "kind": "network",
+       "target": "",
+       "text": "dns zone tidied, took out 17 old entries from before the move"
+      },
+      {
+       "id": "c3",
+       "at": "2026-10-29T15:00:00",
+       "kind": "cert",
+       "target": "Customer tracking",
+       "text": "Certificate for track.thrumwick.example valid another 61 days"
+      },
+      {
+       "id": "c4",
+       "at": "2026-10-29T18:10:00",
+       "kind": "config",
+       "target": "Mail server",
+       "text": "spam filter set one step stricter, please look in quarantine if something is missing"
+      },
+      {
+       "id": "c5",
+       "at": "2026-10-30T07:20:00",
+       "kind": "traffic",
+       "target": "Customer tracking",
+       "text": "240 requests/h, normal"
+      }
+     ],
+     "answer": [
+      "c2"
+     ],
+     "why": "The name of the tracking page went with the old entries and was only remembered elsewhere until the morning; the certificate message is just a reading.",
+     "similar_past": []
+    },
+    {
+     "id": "E05",
+     "service": "Planning server",
+     "started_at": "2026-11-09T08:20:00",
+     "symptom": "slow",
+     "error_text": "open tour list: 19 s",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-03T12:00:00",
+       "kind": "config",
+       "target": "Planning server",
+       "text": "new depot code TWK"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-05T17:00:00",
+       "kind": "disk",
+       "target": "Planning server",
+       "text": "D: 49%"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-06T08:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "two new planners in the traffic office, get the same rights as the rest from Monday"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-07T10:00:00",
+       "kind": "deploy",
+       "target": "Planning server",
+       "text": "9.6 is on, map now follows the lorries every 10 sec"
+      }
+     ],
+     "answer": [
+      "c4"
+     ],
+     "why": "On Monday all planners had the new map open for the first time and it asks the server every ten seconds; two more users do not make that difference.",
+     "similar_past": [
+      "P4"
+     ]
+    },
+    {
+     "id": "E06",
+     "service": "Tacho upload",
+     "started_at": "2026-11-16T07:15:00",
+     "symptom": "beat_missing",
+     "error_text": "card reader: device cannot start (Code 10)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-11T14:20:00",
+       "kind": "os",
+       "target": "Tacho upload",
+       "text": "reader software 5.1 on the yard PC, clicked 'restart later'"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-12T16:00:00",
+       "kind": "config",
+       "target": "Tacho upload",
+       "text": "drivers now get the reminder after 26 days rather than 28, so nobody is late with the card"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-13T09:30:00",
+       "kind": "network",
+       "target": "Yard network",
+       "text": "second cable to the fuel pump"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-15T20:10:00",
+       "kind": "os",
+       "target": "",
+       "text": "restarted all the PCs in yard and gatehouse"
+      },
+      {
+       "id": "c5",
+       "at": "2026-11-16T05:40:00",
+       "kind": "job",
+       "target": "Planning server",
+       "text": "tours for today released"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "The new driver was only loaded at the restart on Sunday and does not start; until then the old one had gone on reading cards.",
+     "similar_past": [
+      "P5"
+     ]
+    },
+    {
+     "id": "E07",
+     "service": "Yard network",
+     "started_at": "2026-11-24T22:35:00",
+     "symptom": "connect_failed",
+     "error_text": "",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-18T15:00:00",
+       "kind": "network",
+       "target": "Yard network",
+       "text": "labelled the ports, nothing replugged"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-20T11:00:00",
+       "kind": "deploy",
+       "target": "Driver app",
+       "text": "3.15 for Android"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-23T17:30:00",
+       "kind": "config",
+       "target": "Yard network",
+       "text": "gave the gatehouse switch a proper name and set the time server, log now shows the right time"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-24T12:00:00",
+       "kind": "access",
+       "target": "",
+       "text": "visitor wifi voucher for the auditors"
+      }
+     ],
+     "answer": [],
+     "why": "The power supply of the main switch in the yard burnt out late in the evening; labels, names and a time server had made no difference for over a day.",
+     "similar_past": []
+    },
+    {
+     "id": "E08",
+     "service": "Customer tracking",
+     "started_at": "2026-12-01T00:10:00",
+     "symptom": "http_5xx",
+     "error_text": "500 Internal Server Error (tiles.maps.example: 403)",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-11-26T09:20:00",
+       "kind": "depend",
+       "target": "",
+       "text": "map supplier: free plan ends with the month, offer is with the boss"
+      },
+      {
+       "id": "c2",
+       "at": "2026-11-27T14:00:00",
+       "kind": "deploy",
+       "target": "Customer tracking",
+       "text": "customers now see the number of pallets on the status page, asked for by two big ones"
+      },
+      {
+       "id": "c3",
+       "at": "2026-11-30T18:00:00",
+       "kind": "os",
+       "target": "Planning server",
+       "text": ".NET update on the server, restarted at 6 pm, tours and tracking looked at afterwards"
+      },
+      {
+       "id": "c4",
+       "at": "2026-11-30T23:00:00",
+       "kind": "job",
+       "target": "Planning server",
+       "text": "month end figures done"
+      }
+     ],
+     "answer": [
+      "c1"
+     ],
+     "why": "From the first of the month the map supplier refuses our requests and the page cannot cope with that; the message names the maps and not our server.",
+     "similar_past": []
+    },
+    {
+     "id": "E09",
+     "service": "Mail server",
+     "started_at": "2026-12-09T21:40:00",
+     "symptom": "tls_error",
+     "error_text": "TLS negotiation failed: no common protocol",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-04T16:30:00",
+       "kind": "config",
+       "target": "Mail server",
+       "text": "ran the hardening script from the insurers' checklist"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-07T10:00:00",
+       "kind": "cert",
+       "target": "Mail server",
+       "text": "mail.thrumwick.example ok, 353 days"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-08T12:30:00",
+       "kind": "other",
+       "target": "",
+       "text": "out of office on for the two who are on leave"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-09T21:20:00",
+       "kind": "os",
+       "target": "Mail server",
+       "text": "Dec patches and reboot"
+      }
+     ],
+     "answer": [
+      "c1",
+      "c4"
+     ],
+     "why": "The script switched off protocols, which only counts after a restart, and that came with the patches; the certificate is valid for almost a year.",
+     "similar_past": []
+    },
+    {
+     "id": "E10",
+     "service": "Mail server",
+     "started_at": "2026-12-17T10:45:00",
+     "symptom": "timeout",
+     "error_text": "421 4.4.2 Connection timed out",
+     "changes": [
+      {
+       "id": "c1",
+       "at": "2026-12-11T14:10:00",
+       "kind": "config",
+       "target": "Mail server",
+       "text": "company closing days are in the auto reply, starts by itself on the 23rd"
+      },
+      {
+       "id": "c2",
+       "at": "2026-12-14T08:00:00",
+       "kind": "disk",
+       "target": "Mail server",
+       "text": "C: 61 GB free"
+      },
+      {
+       "id": "c3",
+       "at": "2026-12-15T09:30:00",
+       "kind": "deploy",
+       "target": "Customer tracking",
+       "text": "'merry christmas' line with a little lorry"
+      },
+      {
+       "id": "c4",
+       "at": "2026-12-16T19:00:00",
+       "kind": "network",
+       "target": "Yard network",
+       "text": "camera at gate 2 is live, records on its own box in the gatehouse"
+      }
+     ],
+     "answer": [],
+     "why": "A disk in the mail server had been getting worse for weeks and finally held everything up; there is plenty of space and the camera is in another network.",
+     "similar_past": []
+    }
+   ]
+  }
+ ]
+}

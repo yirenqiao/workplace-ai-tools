@@ -25,7 +25,7 @@ from . import APP, __version__, check, mcp_app, report
 from .ai import Ask
 from .alert import Alert
 from .cause import KINDS
-from .desk import LEAST, Desk
+from .desk import LEAST, SAMPLE, Desk
 from .shop import SCENES
 
 HERE = Path(__file__).resolve().parent
@@ -79,16 +79,17 @@ class ActIn(BaseModel):
 
 class TextIn(BaseModel):
     text: str = Field(max_length=16000)
+    lang: str = Field(default="en", max_length=5)
 
 
 class AskIn(BaseModel):
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
     draft: str = Field(default="", max_length=16000)
 
 
 class HookIn(BaseModel):
     url: str = Field(default="", max_length=1000)
-    lang: str = Field(default="ja", max_length=5)
+    lang: str = Field(default="en", max_length=5)
 
 
 def attachment(name: str) -> dict:
@@ -158,7 +159,7 @@ def create_app(autostart: bool = True) -> FastAPI:
                 back = desk.look_back(i["id"], report.words)
                 b |= {"guess": back["candidates"][0] if back["found"] else None, "root": back["root"], "chain": back["chain"], "looked_at": back["looked_at"], "similar": len(back["similar"])}
             out.append(b)
-        return {"at": time.time(), "monitors": rows, "incidents": out, "scene": desk.shop.scene, "busy": desk.shop.busy, "sample": desk.meta("samples") == "1"}
+        return {"at": time.time(), "monitors": rows, "incidents": out, "scene": desk.shop.scene, "busy": desk.shop.busy, "sample": desk.meta("samples") == SAMPLE}
 
     @app.post("/api/play/{scene}")
     def play(scene: str):
@@ -212,37 +213,43 @@ def create_app(autostart: bool = True) -> FastAPI:
         return full(iid)
 
     # -- papers ------------------------------------------------------------------------------------------------------------
-    def paper(iid: int, kind: str) -> dict:
+    def tongue(lang: str) -> str:
+        return lang if lang in report.FACE else "en"
+
+    def paper(iid: int, kind: str, lang: str) -> dict:
+        """A text that a person has saved keeps its language, whatever the screen speaks. Before there was a choice, all were Japanese."""
         i, back = report.look(desk, iid)
         own = i["reports"].get(kind) or ""
-        text = own or report.draft(kind, i, back)
-        return {"kind": kind, "text": text, "changed": bool(own), "stale": bool(own) and i["reports"].get(f"{kind}_from") != report.draft(kind, i, back), "checks": report.check(kind, text, i, back), "approved": i["facts"].get("public", "") if kind == "notice" else "", "sample": i["sample"]}
+        lang = tongue(i["reports"].get(f"{kind}_lang") or "ja" if own else lang)
+        fresh = report.draft(kind, i, back, lang)
+        text = own or fresh
+        return {"kind": kind, "lang": lang, "text": text, "changed": bool(own), "stale": bool(own) and i["reports"].get(f"{kind}_from") != fresh, "checks": report.check(kind, text, i, back, lang), "approved": i["facts"].get("public", "") if kind == "notice" else "", "sample": i["sample"]}
 
     @app.get("/api/incidents/{iid}/papers/{kind}")
-    def paper_get(iid: int, kind: Kind):
-        return paper(iid, kind)
+    def paper_get(iid: int, kind: Kind, lang: str = "en"):
+        return paper(iid, kind, lang)
 
     @app.put("/api/incidents/{iid}/papers/{kind}")
     def paper_put(iid: int, kind: Kind, body: TextIn):
         i, back = report.look(desk, iid)
         text = "".join(ch for ch in body.text.replace("\r\n", "\n") if ch in "\n\t" or ord(ch) >= 32)
-        desk.edit(iid, reports={kind: text, f"{kind}_from": report.draft(kind, i, back)}, facts={"public": ""} if kind == "notice" else None)          # another text needs another approval
-        return paper(iid, kind)
+        desk.edit(iid, reports={kind: text, f"{kind}_lang": tongue(body.lang), f"{kind}_from": report.draft(kind, i, back, tongue(body.lang))}, facts={"public": ""} if kind == "notice" else None)          # another text needs another approval
+        return paper(iid, kind, body.lang)
 
     @app.delete("/api/incidents/{iid}/papers/{kind}")
-    def paper_reset(iid: int, kind: Kind):
+    def paper_reset(iid: int, kind: Kind, lang: str = "en"):
         desk.edit(iid, reports={kind: "", f"{kind}_from": ""}, facts={"public": ""} if kind == "notice" else None)
-        return paper(iid, kind)
+        return paper(iid, kind, lang)
 
     @app.get("/api/incidents/{iid}/papers/{kind}/word")
-    def paper_word(iid: int, kind: Kind):
-        p = paper(iid, kind)
+    def paper_word(iid: int, kind: Kind, lang: str = "en"):
+        p = paper(iid, kind, lang)
         if kind == "notice" and not p["approved"]:
             raise AIError("not_approved")
         i, back = report.look(desk, iid)
         if not i["sample"]:
             core.store.add_saving(APP, f"report_{kind}", minutes(f"report_{kind}"), f"i{iid}-{kind}")
-        return Response(report.word(kind, p["text"], i, back), media_type=WORD, headers=attachment(f"{report.TITLE[kind]}_{dt.datetime.fromtimestamp(i['start']):%Y-%m-%d}.docx"))
+        return Response(report.word(kind, p["text"], i, back, p["lang"]), media_type=WORD, headers=attachment(f"{report.title(kind, p['lang'])} {dt.datetime.fromtimestamp(i['start']):%Y-%m-%d}.docx"))
 
     # -- changes --------------------------------------------------------------------------------------------------------------
     @app.get("/api/changes")
@@ -327,12 +334,12 @@ def create_app(autostart: bool = True) -> FastAPI:
     @app.post("/api/incidents/{iid}/guess")
     def guess(iid: int, body: AskIn):
         desk.incident(iid)
-        return events(lambda: ask.guess(iid, body.lang))
+        return events(lambda: ask.guess(iid, tongue(body.lang)))
 
     @app.post("/api/incidents/{iid}/papers/{kind}/polish")
     def polish(iid: int, kind: Kind, body: AskIn):
         desk.incident(iid)
-        return events(lambda: ask.polish(iid, kind, body.draft))
+        return events(lambda: ask.polish(iid, kind, body.draft, tongue(body.lang)))
 
     # -- sample ---------------------------------------------------------------------------------------------------------------------
     @app.post("/api/samples")
