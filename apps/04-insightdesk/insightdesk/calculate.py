@@ -12,10 +12,13 @@ from fractions import Fraction
 from ai_core import periods
 from ai_core.errors import AIError
 
-from .plan import date_column
+from .reading import date_column
 from .tables import Tables, literal, q
 
 MAX_GROUPS, RECHECK_ROWS = 2000, 400_000
+
+
+_SIGNS = {"gt": ">", "gte": ">=", "lt": "<", "lte": "<="}
 
 
 def _agg(part: dict) -> str:
@@ -54,7 +57,7 @@ def _where(plan: dict, dates: str, period: dict | None) -> list[str]:
         elif f["op"] == "contains":
             out.append(f"instr({c}, {literal(v[0])}) > 0")
         else:
-            out.append(f"{c} {'>=' if f['op'] == 'gte' else '<='} {literal(v[0])}")
+            out.append(f"{c} {_SIGNS[f['op']]} {literal(v[0])}")
     return out
 
 
@@ -90,7 +93,13 @@ def _passes(row: dict, plan: dict, dates: str, period: dict | None) -> bool:
                 return False
         elif v is None:
             return False
-        elif f["op"] == "is" and v not in f["value"] or f["op"] == "contains" and str(f["value"][0]) not in str(v) or f["op"] == "gte" and v < f["value"][0] or f["op"] == "lte" and v > f["value"][0]:
+        elif f["op"] == "is":
+            if v not in f["value"]:
+                return False
+        elif f["op"] == "contains":
+            if str(f["value"][0]) not in str(v):
+                return False
+        elif not {"gt": v > f["value"][0], "gte": v >= f["value"][0], "lt": v < f["value"][0], "lte": v <= f["value"][0]}[f["op"]]:
             return False
     return True
 
@@ -152,10 +161,10 @@ def run(plan: dict, item: dict, tables: Tables, names: dict[str, str], fiscal: i
 
     def fetch(period, grouped=True) -> tuple[str, dict[tuple, list]]:
         sql = build_sql(plan, item, names, period, grouped, fiscal)
-        _, rows = tables.run(sql, MAX_GROUPS + 1)
+        _, rows = tables.run(sql, 50_000 if plan["top"] else MAX_GROUPS + 1)
         return sql, {tuple(r[:width if grouped else 0]): list(r[width if grouped else 0:]) for r in rows}
     sql, now = fetch(plan["period"])
-    if len(now) > MAX_GROUPS:
+    if len(now) > (49_999 if plan["top"] else MAX_GROUPS):
         raise AIError("too_many_groups", n=MAX_GROUPS)
     check = recheck(plan, item, tables, plan["period"], now)
     statements, before, total_before = [{"what": "now", "sql": sql}], {}, None
@@ -188,7 +197,7 @@ def run(plan: dict, item: dict, tables: Tables, names: dict[str, str], fiscal: i
     return {"rows": shown, "groups": len(rows), "other": other, "total": total, "total_before": total_before, "additive": additive, "sql": statements, "check": check,
             "last": tables.run(f"SELECT MAX({q(date_column(item))}) FROM {q(item['name'])}")[1][0][0] if date_column(item) else None,
             "earlier": periods.shifted(plan["period"], plan["compare"]) if plan["compare"] else None,
-            "metrics": [{"id": m, "name": names[m], "format": metrics[m]["format"]} for m in plan["metrics"]]}
+            "metrics": [{"id": m, "name": names[m], "format": metrics[m]["format"], "currency": item["info"]["currency"]} for m in plan["metrics"]]}
 
 
 def _later(key: tuple, plan: dict, earlier: dict) -> tuple:

@@ -12,8 +12,7 @@ from ai_core.errors import AIError
 
 from . import APP, __version__, calculate
 from . import plan as planning
-from .tables import Tables
-
+from .tables import Tables, names
 
 
 def create(core: Core, tables: Tables) -> MCPServer:
@@ -25,7 +24,7 @@ def create(core: Core, tables: Tables) -> MCPServer:
     @server.tool()
     def list_tables() -> list[dict]:
         """Names, columns and metrics of the tables that can be asked."""
-        return [{"name": t["name"], "rows": t["rows"], "columns": [c["name"] for c in t["columns"]], "metrics": [planning.metric_name(m) for m in t["metrics"]]} for t in allowed()]
+        return [{"name": t["name"], "rows": t["rows"], "columns": [c["name"] for c in t["columns"]], "metrics": list(names(t).values())} for t in allowed()]
 
     @server.tool()
     def ask_figures(question: str, table: str = "") -> dict:
@@ -35,17 +34,12 @@ def create(core: Core, tables: Tables) -> MCPServer:
             raise AIError("set_none")
         item = planning.choose_set(question, items, tables)
         made = planning.make(core.gateway, question, tables, date.today(), core.settings["fiscal_start"], item["id"], core.gateway.local_ready())
-        names = {m["id"]: planning.metric_name(m) for m in item["metrics"]}
-        result = calculate.run(made["plan"], item, tables, names, core.settings["fiscal_start"])
+        result = calculate.run(made["plan"], item, tables, names(item), core.settings["fiscal_start"])
         core.store.audit(APP, "mcp_ask", "local" if made["made_by"] == "ai" else "none", made["model"], item["level"], 0, question, None)
-        return {"table": item["name"], "conditions": made["plan"], "warnings": made["notes"], "columns": [*(b["column"] for b in made["plan"]["by"]), *names_of(result)],
+        return {"table": item["name"], "conditions": made["plan"], "warnings": made["notes"], "columns": [*(b["column"] for b in made["plan"]["by"]), *(m["name"] for m in result["metrics"])],
                 "rows": [[*r["key"], *r["values"]] for r in result["rows"][:200]], "calculated_twice": result["check"]["ok"]}
 
     return server
-
-
-def names_of(result: dict) -> list[str]:
-    return [m["name"] for m in result["metrics"]]
 
 
 TOOLS = [{"name": "list_tables", "risk": "read"}, {"name": "ask_figures", "risk": "read"}]
