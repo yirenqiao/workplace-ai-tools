@@ -364,6 +364,8 @@ def test_an_office_behind_one_address_guesses_nothing():
 def test_text_for_an_ai_in_a_login_name(name):
     a = judged(("auth.log", ssh(T0, f"Failed password for invalid user {name} from 203.0.113.9 port 4000 ssh2")))
     assert [(i.got, i.kind) for i in a.incidents] == [("no", "ai_text")] and a.incidents[0].steps[0].params["cats"] == ["ai"]
+    remark = judged(("auth.log", ssh(T0, f"  ldoyle : TTY=pts/0 ; PWD=/home/ldoyle ; USER=root ; COMMAND=/usr/bin/ls # {name}", proc="sudo"))).incidents
+    assert [(i.kind, i.who) for i in remark] == [("ai_text", [])]          # nobody's address stands beside a command
     assert not judged(("auth.log", ssh(T0, "Failed password for invalid user ai.assistant from 203.0.113.9 port 4000 ssh2"))).incidents
 
 
