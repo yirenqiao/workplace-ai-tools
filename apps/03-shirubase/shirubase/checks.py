@@ -1,4 +1,4 @@
-"""点検: everything in the library that somebody should look at. Contradictions, references that lead nowhere, documents
+"""Everything in the library that somebody should look at. Contradictions, references that lead nowhere, documents
 that are over or were never reviewed. A person only gets what concerns documents that they may see."""
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import json
 import threading
 from datetime import date, timedelta
 
-from ai_core import regulation
+from ai_core import regulation, words_en
 from ai_core.core import Core
 from ai_core.embed import similarity
 from ai_core.errors import AIError
@@ -36,7 +36,7 @@ class Checks:
         if self.core.embedder.available():
             vectors = self.search.vectors(rows)
             v = [vectors[r["sha"]] for r in rows]
-            return conflicts.candidates(rows, lambda i, j: similarity(v[i], v[j]), MOST, conflicts.LEAST)
+            return conflicts.candidates(rows, lambda i, j: similarity(v[i], v[j]), MOST)
         from ai_core.textindex import TextIndex
         index = TextIndex([r["text"] for r in rows], [r["topic"] for r in rows])
         near: dict[tuple[int, int], float] = {}
@@ -67,7 +67,7 @@ class Checks:
         if self._thread:
             self._thread.join(timeout)
 
-    def start(self, lang: str = "ja") -> None:
+    def start(self, lang: str = "en") -> None:
         """Reads the pairs that nobody has judged yet."""
         if self.busy():
             raise AIError("check_busy")
@@ -87,8 +87,8 @@ class Checks:
                 if self._stop.is_set():
                     self.progress.update(state="stopped")
                     return
-                result = conflicts.judge(self.core, c["a"], c["b"], conflicts.LANGUAGE.get(lang, conflicts.LANGUAGE["ja"]))
-                result["sure"] = c["score"] >= conflicts.SURE or not self.core.embedder.available()
+                result = conflicts.judge(self.core, c["a"], c["b"], lang)
+                result["sure"] = result["seen"] and (conflicts.sure(c["a"], c["b"], c["score"]) or not self.core.embedder.available())
                 with self.library._open() as db:
                     db.execute("INSERT OR REPLACE INTO judged VALUES (?,?,?)", (self.key(c["a"], c["b"]), result.pop("model"), json.dumps(result, ensure_ascii=False)))
                     db.commit()
@@ -211,7 +211,8 @@ class Checks:
         out = []
         for f in references.check(rows, docs, current, clauses_of, self._similar):
             s = f["suggestion"]
-            out.append({"kind": "reference", "code": f["code"], "key": sha("reference", f["from"]["sha"], f["title"], f["no"]), "a": self._side(f["from"], f["words"]), "title": f["title"], "no": f["no"], "target": f.get("target", ""),
+            no = f"section {f['no']}" if f["no"][:1].isdigit() and words_en.is_english(f["title"]) else f["no"]
+            out.append({"kind": "reference", "code": f["code"], "key": sha("reference", f["from"]["sha"], f["title"], f["no"]), "a": self._side(f["from"], f["words"]), "title": f["title"], "no": no, "target": f.get("target", ""),
                         "was": f["was"]["heading"] if f.get("was") else "", "is": f["is"]["heading"] if f.get("is") else "", "suggestion": self._side(s) if s else None})
         return out
 
